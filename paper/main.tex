@@ -1,0 +1,614 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{cite}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Convenience macros
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\STr}{\operatorname{STr}}
+\newcommand{\detop}{\operatorname{det}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\MPl}{M_{\mathrm{Pl}}}
+\newcommand{\Mrel}{M_{\mathrm{rel}}}
+\newcommand{\mFP}{m_{\mathrm{FP}}}
+\newcommand{\mBD}{m_{\mathrm{BD}}}
+\newcommand{\LIR}{\Lambda_{\mathrm{IR}}}
+\newcommand{\fpi}{f_\pi}
+\newcommand{\mpi}{m_\pi}
+\newcommand{\msoft}{m_{\mathrm{soft}}}
+\newcommand{\Diff}{\mathrm{Diff}(M)}
+\newcommand{\GL}{\mathrm{GL}_4(\mathbb{R})}
+\newcommand{\lean}[1]{\textnormal{\texttt{\small #1}}}
+
+\title{\textbf{Chiral Gauge Matter, Soliton Clocks, and Bimetric Gravity in a Shared Effective Field Theory Window}}
+
+\author{%
+  Dan Woods\thanks{\texttt{https://github.com/vantasnerdan}} \quad and \quad \texttt{@CharlesScottBradley}\thanks{\texttt{https://github.com/CharlesScottBradley}} \\[4pt]
+  \textit{Vantasner AG, Basel, Switzerland} \\
+  \texttt{\small https://vantasner.io/}
+}
+
+\date{December 18, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct a five-stage continuum effective field theory (EFT) model in which anomaly-free chiral gauge matter, localized three-dimensional soliton clocks, and a bimetric gravitational sector couple to a common physical metric through conserved stress inside a single mutually consistent infrared window. Rather than testing emergent-spacetime mechanisms in isolation, we address the multi-sector assembly problem: ensuring that chiral anomaly inflow, induced Newton constants, soliton stability, stress conservation, spin-2 ghost freedom, and Lorentz-violating loop shifts do not invalidate one another once coupled. In the gravitational sector, we work conditionally with supplied nonlinear single-metric Hassan--Rosen kinetic and interaction dynamics (and a square-root-free polynomial four-form composite tetrad formulation on the flat quadratic saddle), stating the matching assumptions and non-perturbative boundaries explicitly.
+
+Four concrete structural results organize the construction: (i) on a smooth finite-thickness dividing wall, exact Stora--Zumino anomaly descent forces a minimal five-Weyl chiral spectrum $\{1,5,-7,-8,9\}$ with strictly positive one-loop Sakharov weight $C_R > 0$ and Ward-protected speed equality $c_\gamma = v_F$; (ii) a ghost-free two-derivative Adkins--Nappi massive-vector $B=1$ soliton defeats Derrick collapse and volume-preserving shear universally ($d^2 H/dt^2 > 2E_2$), passes static three-dimensional grand-spin $K=0,\dots,3$ stability tests, and acquires a $+76.33\%$ inertia enhancement from toroidal vector backreaction that pulls its leading quantized $J=3/2 \to 1/2$ transition below the pion threshold ($0.9255\,\fpi < \mpi$), yielding a bound electromagnetic clock; (iii) exact conservation of static spherical stress enforces $\hat{T}_{ij}(\mathbf{k}) = \frac{3}{2}\hat{p}(\mathbf{k})(\delta_{ij}-k_i k_j/k^2)$, forcing identical massive-mode Yukawa form factors ($F_\Psi \equiv F_\Phi = 1.16683891$) and clean decoupled-GR post-Newtonian matching ($\gamma=\beta=1$); and (iv) superfield-regulated $\mathcal{N}=1$ Wess--Zumino loops cancel the Collins preferred-frame speed shift pointwise for arbitrary locally $C^2$ spatial cutoffs at $\msoft=0$, decoupling quadratically to $1.97\times 10^{-17}$ at $\msoft/\Lambda=10^{-6}$. Selected algebraic and analytic reduced-model theorems are machine-checked in six Lean~4.37.1 modules comprising 531 checked theorem declarations (including helper lemmas) against Lean's standard axioms only, paired with 17 reproducible Python/SymPy/SciPy verification suites in the public repository~\cite{woods2026emergence}. Three explicit microscopic and non-perturbative questions remain open beyond the verified infrared window.
+\end{abstract}
+
+\tableofcontents
+\vspace{1em}
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+Continuum approaches to emergent matter and gravity---ranging from domain-wall chiral fermions~\cite{callan1985anomalies,kaplan1992method} and brane-world or Sakharov induced gravity~\cite{sakharov1967vacuum,visser2002sakharov,randall1999alternative,dvali20004d} to chiral solitons~\cite{adkins1984stabilization} and interacting spin-2 theories~\cite{hassan2012bimetric,hinterbichler2012interacting}---have a well-known track record of succeeding individually while failing upon assembly. A domain wall that localizes a single chiral fermion is inconsistent once coupled to a localized gauge field unless anomaly inflow cancels; a four-derivative effective action generated by integrating out fermions destabilizes localized three-dimensional matter against steep gradients; a composite massive spin-2 exchange matching Einstein's trace coefficient introduces a scalar ghost; an approximate isotropic pressure ansatz breaks stress-tensor conservation and produces spurious post-Newtonian slip; and a preferred-frame ultraviolet regulator generically feeds $O(g^2/(12\pi^2))$ Lorentz violation into low-energy dispersion relations~\cite{collins2004lorentz}.
+
+The central question addressed in this paper is therefore not whether any single ingredient can be mimicked in a toy model, but whether \emph{all five sectors can be assembled together inside one mutually consistent infrared EFT window}, with every cross-sector coupling, conservation law, and stability boundary checked explicitly. We organize the continuum architecture along a five-stage physical dependency ladder:
+\begin{enumerate}
+  \item \textbf{Stages 0 $\to$ 1 (Clock, Universal Cone, and Thermal Origin):} Separating intrinsic thermal time from causal propagation, deriving a common $(3+1)$-dimensional boson--fermion speed cone on a pre-Lorentzian $(4+1)$-dimensional domain wall, and isolating the internal thermal origin of weighted-tree localization.
+  \item \textbf{Stage 2 (Dividing Interface, Chiral Gauge Matter, and Spin-2 Spectral Cone):} Trapping a minimal anomaly-free five-Weyl chiral spectrum and a gapped 4D $U(1)$ gauge mode on a single dynamical wall with positive one-loop Sakharov weight $C_R > 0$, while mapping the exact positive-matrix spin-2 spectral bound that drives the transition to two-frame/bimetric dynamics.
+  \item \textbf{Stage 3 (Shear-Stable Nonlinear Matter):} Stabilizing localized $B=1$ topological matter on the wall via a ghost-free two-derivative massive-vector coupling, defeating both Derrick collapse~\cite{derrick1964comments} and volume-preserving shear universally.
+  \item \textbf{Stage 4 (Compact Quantum Clocks, Conserved Stress, and PPN Matching):} Computing the static 3D grand-spin spectrum, toroidal vector inertia, sub-pion bound electromagnetic clock transition, exact transverse spherical stress conservation, and post-Newtonian exterior matching.
+  \item \textbf{Stage 5 \& UV Frontiers (Conserved Matched-Body Bimetric Closure and Lorentz Protection):} Joining the five-Weyl wall and conserved soliton sources to single-metric Hassan--Rosen bimetric gravity inside an explicit simultaneous scale hierarchy, formulating the flat quadratic saddle through a reference-free polynomial four-form tetrad potential, and quantifying ultraviolet Lorentz protection under $\mathcal{N}=1$ superfield regulation and renormalization-group flow.
+\end{enumerate}
+
+Figure~\ref{fig:architecture} summarizes the five-stage dependency architecture, the simultaneous infrared scale window, and the three sharply delimited open microscopic frontiers.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.65cm,
+  stage/.style={rectangle, rounded corners=3pt, draw=blue!55!black, fill=blue!5, text width=3.1cm, align=center, font=\footnotesize, minimum height=1.15cm, inner sep=4pt},
+  open/.style={rectangle, dashed, rounded corners=3pt, draw=red!60!black, fill=red!4, text width=4.4cm, align=left, font=\scriptsize, inner sep=5pt},
+  window/.style={rectangle, rounded corners=4pt, draw=green!45!black, fill=green!5, text width=14.6cm, align=center, font=\footnotesize, inner sep=6pt},
+  arr/.style={-{Stealth[length=5pt]}, thick, blue!55!black}
+]
+  \node[stage] (s1) {\textbf{Stages 0 $\to$ 1}\\KMS clock vs.\ cone;\\$(4+1)$D wall $c_F=c_B$};
+  \node[stage, right=of s1] (s2) {\textbf{Stage 2}\\5-Weyl $\{1,5,-7,-8,9\}$;\\$C_R>0$; $r_u\ge -1/3$};
+  \node[stage, right=of s2] (s3) {\textbf{Stage 3}\\Adkins--Nappi $B=1$;\\$d^2H/dt^2 > 2E_2$};
+  \node[stage, right=of s3] (s4) {\textbf{Stage 4}\\Toroidal clock $\Delta E<\mpi$;\\$\hat{T}_{ij}=\frac{3}{2}\hat{p}P_{ij}$, $F_\Psi\equiv F_\Phi$};
+
+  \draw[arr] (s1) -- (s2);
+  \draw[arr] (s2) -- (s3);
+  \draw[arr] (s3) -- (s4);
+
+  \node[window, below=0.65cm of s2.south east, xshift=-0.15cm] (s5) {%
+    \textbf{Stage 5 Shared IR EFT Window ($\epsilon=10^{-3}$):}
+    single-metric Hassan--Rosen $2+5$ bimetric closure ($\gamma=\beta=1$) + conserved 5-Weyl wall + matched-body sources\\[2pt]
+    $q_{\mathrm{ext}} \ll \LIR = 0.5\,f < \mFP = 1.5\,f \ll \Lambda_3 \ll \Mrel = 10^9 f < \MPl = 2\times 10^9 f$
+  };
+
+  \draw[arr] (s4.south) -- ++(0,-0.28) -| (s5.north east);
+  \draw[arr] (s2.south) -- (s2.south |- s5.north);
+
+  \node[open, below=0.55cm of s5.south west, anchor=north west] (o1) {%
+    \textbf{Open Frontier 1 (Soliton Clock):}\\
+    Non-rigid centrifugal deformation, finite-$\Omega$ mode mixing, 1-loop Casimir mass, inclusive KLN lifetime.
+  };
+  \node[open, below=0.55cm of s5.south, anchor=north] (o2) {%
+    \textbf{Open Frontier 2 (UV Lorentz):}\\
+    Microscopic $(4+1)$D wall dynamics realizing $\mathcal{N}=1$ superfield regulation or $\gamma_*\ge 0.5$.
+  };
+  \node[open, below=0.55cm of s5.south east, anchor=north east] (o3) {%
+    \textbf{Open Frontier 3 (Gravity Measure):}\\
+    Path-integral Jacobian $D\chi_\pm\to DE_\pm$, induced $S_{\mathrm{EH}}[E_\pm]$, nonlinear symmetric branch, stability above $\Lambda_3$.
+  };
+
+  \draw[-{Stealth[length=4pt]}, dashed, red!60!black] (s5.south -| o1.north) -- (o1.north);
+  \draw[-{Stealth[length=4pt]}, dashed, red!60!black] (s5.south -| o2.north) -- (o2.north);
+  \draw[-{Stealth[length=4pt]}, dashed, red!60!black] (s5.south -| o3.north) -- (o3.north);
+\end{tikzpicture}%
+}
+\caption{Five-stage continuum EFT dependency architecture, shared infrared window (Stage~5), and the three sharply isolated microscopic/non-perturbative frontiers. All solid stages are backed by reproducible symbolic/numerical verification suites and reduced-model Lean~4.37.1 proofs.}
+\label{fig:architecture}
+\end{figure}
+
+\paragraph{Epistemic boundaries and verification methodology.}
+Because multi-sector EFTs are vulnerable to subtle sign errors, omitted counterterms, and hidden assumptions, every result in this work is assigned an explicit epistemic tier and backed by a public, reproducible verification suite~\cite{woods2026emergence}:
+\begin{itemize}
+  \item \textbf{Machine-checked Lean 4 theorems:} Six Lean~4.37.1~\cite{moura2021lean} modules comprising \textbf{531 checked theorem declarations (including helper lemmas)} verify the exact algebraic and analytic identities of the reduced models, with an automated transitive axiom audit restricting all declarations strictly to Lean's standard axioms \lean{[propext, Classical.choice, Quot.sound]} (zero \lean{sorry}, zero custom axioms, zero build warnings).
+  \item \textbf{Conditional EFT and exact symbolic replays:} Seven exact rational/SymPy verification suites (including a 20-component single-metric bimetric exchange solve over $\mathbb{Q}$) verify algebraic closures, tadpole equations, and scale hierarchies.
+  \item \textbf{Numerical BVP, spectral, and quadrature calculations:} Twelve isolated Python/SciPy solvers verify nonlinear soliton profiles, static 3D grand-spin Hessians, weak-field Yukawa form factors, soft-breaking loop integrals, and five-species renormalization-group flows, paired with exposing mutation controls.
+  \item \textbf{Explicit open microscopic questions:} No claim is made that the supplied gravitational kinetic terms, the nonlinear symmetric-tetrad branch, finite-rotation quantum soliton stability, or microscopic ultraviolet Lorentz dynamics have been derived from first principles; these remain explicitly delineated in Section~\ref{sec:open}.
+\end{itemize}
+
+Throughout the paper, we cite exact repository Lean declarations in typewriter font (e.g., \lean{Emergence.Stage3ShearAndNJL.shear\_margin}) and map all 17 modular investigations (\texttt{P254}--\texttt{P270}) to their verification scripts in Table~\ref{tab:verification} so both human readers and automated agents can inspect or replay every claim directly.
+
+%======================================================================
+\section{Pre-Spatial Clocks, Universal Cones, and Thermal Tree Origins}
+\label{sec:stage1}
+%======================================================================
+
+A continuum emergence architecture must first separate two notions that are often conflated: \emph{modular thermal evolution} (an internal clock parameter) and \emph{hyperbolic causal propagation} (a universal limiting speed cone shared by fermions and bosons).
+
+\subsection{Thermal time versus hyperbolic propagation}
+In the Bost--Connes quantum statistical mechanical system~\cite{bost1995hecke}, the modular automorphism group $\sigma_t$ yields an intrinsic thermal clock and a phase transition at inverse temperature $\beta_c = 1$, where the partition function reproduces the Riemann zeta function $\zeta(\beta)$. However, the Bost--Connes algebra carries no spatial metric and generates no finite-speed hyperbolic lightcone. Conversely, linearizing an isothermal Euler fluid around a uniform barotropic background produces an exact Lorentzian acoustic metric of signature $(-,+,+)$ with limiting speed $c_s$ and conserved Klein--Gordon wave operator, demonstrating that a hyperbolic causal cone requires a spatial continuum kinetic operator rather than modular time alone (\texttt{P254}).
+
+\subsection{Common $(3+1)$-dimensional boson--fermion cone on a domain wall}
+To obtain a shared $(3+1)$-dimensional causal cone from a pre-Lorentzian bulk, consider a $(4+1)$-dimensional band-inversion Dirac fermion coupled to a smooth domain-wall scalar profile $m(y) = m_0 \tanh(y/w)$ with bulk Fermi velocity $v_F$ and Wilson curvature parameter $b_W$ (\texttt{P258}). Solving the transverse zero-mode equation yields a normalizable four-dimensional chiral Weyl fermion localized at $y=0$ whose infrared dispersion is strictly isotropic with speed $c_F = v_F$. Simultaneously, integrating out the massive bulk fermion modes generates a composite Goldstone boson localized on the same wall whose leading infrared kinetic term inherits the exact fermion speed,
+\begin{equation}
+  c_B = c_F = v_F \quad \text{(at } b_W = 0 \text{)},
+\end{equation}
+while nonzero ultraviolet Wilson curvature $b_W \neq 0$ produces a quantifiable renormalization of the boson--fermion speed ratio $c_B / c_F \neq 1$. This establishes our first cross-sector lesson: matching infrared speeds at tree level on a wall is natural, whereas controlling ultraviolet dispersion corrections requires an explicit custodial symmetry or fixed-point mechanism (Section~\ref{sec:lorentz}).
+
+\subsection{Weighted word-tree thermal origin and its scope}
+Discrete $p$-ary branching trees provide an attractive toy laboratory for hierarchical localization (\texttt{P255}, \texttt{P260}, \texttt{P263}). An unweighted backward-shift operator on a $q$-ary tree fails to localize either a unique chiral zero mode or a massless normalizable root mode (\texttt{P255}). Introducing depth-dependent weights $\mu_w = a^{|w|}$ on the full nonradial word tree ($0 < qa < 1$) restores a unique constant normalizable zero mode with root vacuum weight $1 - qa$ (\texttt{P260}).
+
+To determine whether these weights arise dynamically rather than by fiat, we consider reversible Markov generators on the $p$-ary word tree together with Toeplitz--Cuntz $\mathcal{T}_p \to \mathcal{O}_p$ KMS states at inverse temperature $\beta > 1$ (\texttt{P263}). Setting $a = p^{-\beta}$ (so $0 < p^{1-\beta} < 1$) dynamically selects the exact Gibbs measure $\mu_w = p^{-\beta|w|}$.
+
+\begin{theorem}[Weighted-tree detailed balance and shifted local zeta {\rm(\lean{WeightedTreeThermal})}]
+\label{thm:tree}
+On the full $p$-ary word tree with positive weights $\mu_w = p^{-\beta|w|}$ ($p \ge 2$, $\beta > 1$), a reversible nearest-neighbor Markov generator satisfies detailed balance if and only if its operator is symmetric with respect to the weighted $\ell^2(\mu)$ inner product (\lean{detailedBalance\_iff\_pairing}). Its Dirichlet form vanishes precisely on constant vectors (\lean{kernel\_iff\_constant}), yielding a unique normalized zero mode (\lean{normalized\_zero\_mode}) with root vacuum weight $1 - p^{1-\beta}$ (\lean{root\_vacuum}) and partition sum
+\begin{equation}
+  Z_{\mathrm{word}}(p,\beta) = \sum_{n=0}^{\infty} p^n \, p^{-\beta n} = \frac{1}{1 - p^{1-\beta}} = \zeta_p(\beta - 1) \neq \zeta_p(\beta)
+  \qquad \text{(\lean{wordZ\_shift})}.
+\end{equation}
+\end{theorem}
+
+Crucially, this weighted-tree thermal engine is strictly internal: it provides an exact algebraic localization mechanism without supplying a functor to four-dimensional Lorentzian spacetime. Accordingly, the continuum $(4+1)$-dimensional finite-thickness wall carries the physical spacetime geometry in Stages~2--5.
+
+%======================================================================
+\section{Dividing Interface: Chiral Gauge Matter, Induced Gravity, and the Spin-2 Cone}
+\label{sec:stage2}
+%======================================================================
+
+We now couple chiral fermions, localized four-dimensional gauge bosons, and induced curvature on a single smooth dividing interface, and establish the exact spectral obstruction that governs the spin-2 sector.
+
+\subsection{Smooth $\phi^4$ wall, gauge localization, and Stora--Zumino descent}
+Consider a dynamical $(4+1)$-dimensional $\phi^4$ kink $\phi(y) = v\tanh(y/w)$ coupled to bulk fermions via a Yukawa term and to a 5D $U(1)$ gauge field with dielectric localization factor $Z(\phi) = \sech^4(y/w)$ (\texttt{P259}). The Kaluza--Klein gauge spectrum possesses a normalizable massless 4D photon mode separated from the first massive excitation by a clean gap $m_1^2 = 3/w^2$.
+
+Integrating out the massive bulk fermion spectrum generates a 5D Chern--Simons bulk term whose gauge variation feeds a Callan--Harvey anomaly inflow onto the wall~\cite{callan1985anomalies}. Tracking the exact Stora--Zumino descent chain between the 5D Chern--Simons variation, the covariant Hall current, and the consistent 4D boundary anomaly yields the exact normalization ratio (\texttt{P259} Attempt~0002):
+\begin{equation}
+  \frac{J_{\mathrm{Hall}}^{\mathrm{cov}}}{J_{\mathrm{consistent}}} = 3
+  \qquad \text{(\lean{Stage45StressAnomalySpeed.storaZuminoRatio})},
+\end{equation}
+with $\delta_\alpha S_{\mathrm{CS}} + \delta_\alpha W_{\mathrm{4D}} = 0$ (\lean{csBulkVariation}, \lean{storaZuminoDescent}). Autonomous four-dimensional gauge closure without an uncancelled bulk inflow therefore requires strict vanishing of both the gravitational-gauge mixed anomaly and the cubic gauge anomaly:
+\begin{equation}
+  \sum_{i=1}^{N_W} q_i = 0, \qquad \sum_{i=1}^{N_W} q_i^3 = 0, \qquad q_i \in \mathbb{Z}\setminus\{0\},
+\end{equation}
+with no vectorlike opposite-charge pairs ($q_i + q_j \neq 0$).
+
+\subsection{Minimal anomaly-free chiral spectrum and positive Sakharov weight}
+Searching over all nonempty chiral integer charge lists establishes an exact minimality theorem that removes any freedom in the smallest consistent chiral matter sector (\texttt{P261}):
+
+\begin{theorem}[Unbounded minimality of the five-Weyl chiral spectrum {\rm(\lean{Stage45StressAnomalySpeed})}]
+\label{thm:5weyl}
+Every nonempty chiral list $q \in \mathrm{List}\,\mathbb{Z}$ with nonzero entries, no opposite-sign pairs, and $\sum q_i = \sum q_i^3 = 0$ satisfies $\mathrm{length}(q) \ge 5$ (\lean{minimalWeylCount}). The minimal primitive charge assignment
+\begin{equation}
+  q = \{1,\; 5,\; -7,\; -8,\; 9\}
+\end{equation}
+satisfies $\sum q_i = 0$, $\sum q_i^3 = 0$, and $\sum q_i^2 = 220$ (\lean{fiveWeylSpectrum}).
+\end{theorem}
+
+Computing the one-loop Seeley--DeWitt $a_1$ heat-kernel coefficient on the wall for $N_0$ real scalars (curvature coupling $\xi$), $N_W$ two-component Weyl fermions, and $N_1$ massless spin-1 vectors gives the induced Einstein--Hilbert weight~\cite{sakharov1967vacuum,visser2002sakharov} (\lean{heatKernelFormula}):
+\begin{equation}
+  C_R = N_0(1 - 6\xi) + N_W - 4N_1,
+\end{equation}
+so that $M_{\mathrm{ind}}^2 \propto C_R \Lambda_{\mathrm{UV}}^2 > 0$ requires $C_R > 0$. On our minimal minimally-coupled ($\xi = 0$) wall with $N_0 = 2$ (wall modulus plus radial phase), $N_W = 5$, and $N_1 = 1$, we obtain $C_R = +3 > 0$; in the full Stage-5 pre-IR matter inventory ($N_0 = 4$, $N_W = 5$, $N_1 = 2$), $C_R = +1 > 0$ remains strictly positive (\lean{heatKernelCounts}), while the chiral gauge Ward identity enforces $c_\gamma = v_F$ at leading induced order (\texttt{P261}).
+
+\subsection{Positive-matrix spin-2 spectral obstruction and two-reservoir wall}
+Why can linearized four-dimensional general relativity not simply emerge as a single massive composite spin-2 resonance on a planar wall, or from planar elastic wall bending? While warped Randall--Sundrum branes localize an \emph{inherited} bulk graviton~\cite{randall1999alternative} (\texttt{P255}), expanding the Nambu--Goto pullback metric around a flat non-gravitating brane yields identically zero linear $h_{\mu\nu} T^{\mu\nu}$ coupling to wall matter, because the embedding deformation enters quadratically (\texttt{P257}). Second, any composite mediator constructed from positive-norm massive Fierz--Pauli~\cite{fierz1939relativistic} spin-2 spectral states satisfies a rigid algebraic inequality (\texttt{P262}):
+
+\begin{theorem}[Positive massive spin-2 spectral cone {\rm(\lean{Spin2Obstruction})}]
+\label{thm:spin2cone}
+For any positive semidefinite spectral mixture of massive spin-2 Fierz--Pauli states (trace coefficient $r_u = -1/3$) and non-ghost spin-0 states ($r_u \ge 0$), the effective conserved-source trace coefficient obeys
+\begin{equation}
+  r_u \ge -\frac{1}{3}
+  \qquad \text{(\lean{positive\_massive\_trace\_bound})}.
+\end{equation}
+Consequently, Einstein's massless trace coefficient $r_u = -1/2$ lies strictly outside the positive massive cone (\lean{einstein\_outside\_positive\_massive\_cone}), and matching $r_u = -1/2$ at a massive pole necessarily forces a negative-residue scalar ghost $R_0 = -R_2/6 < 0$ (\lean{massive\_einstein\_negative\_scalar}).
+\end{theorem}
+
+Theorem~\ref{thm:spin2cone} reproduces the classic van Dam--Veltman--Zakharov discontinuity~\cite{vandam1970massive,zakharov1970linearized} in spectral-cone form and identifies the exact structural requirement for Stage~5: a genuine massless helicity-2 zero mode must be isolated from massive spin-2 excitations. Modeling the dividing interface as a finite-thickness two-reservoir slab of width $d$ with face potential $\lambda$ (\texttt{P262}), tuning to the critical face coupling $\lambda = -m$ produces an isolated common zero atom with positive residue
+\begin{equation}
+  R_+ = \frac{2m}{1 + m Z d} > 0
+\end{equation}
+accompanied by a gapped odd bound state, motivating the two-frame/bimetric spin-2 architecture adopted in Section~\ref{sec:stage5}.
+
+%======================================================================
+\section{Shear-Stable 3D Condensed Matter and a Bound Sub-Threshold Quantum Clock}
+\label{sec:stage34}
+%======================================================================
+
+To place physical rods, clocks, and localized sources on the four-dimensional wall, the nonlinear matter sector must support finite-energy three-dimensional solitons that resist both radial collapse (Derrick's theorem~\cite{derrick1964comments}) and volume-preserving shear deformations.
+
+\subsection{Universal shear stability of the massive-vector $B=1$ soliton versus NJL instability}
+Truncated higher-derivative chiral effective actions generated at one loop from Nambu--Jona-Lasinio (NJL) models~\cite{nambu1961dynamical} fail as a stabilization mechanism: evaluating the static $O(\partial^4)$ NJL invariant on steep radial gradients proves it is unbounded below (\lean{Stage3ShearAndNJL.njl\_unbounded}, witnessing value $-45$, \texttt{P264}). Similarly, global arithmetic topological invariants select discrete sectors without penalizing volume-preserving shear (\texttt{P256}).
+
+By contrast, coupling an $SU(2)$ chiral nonlinear sigma model $U(x)$ with baryon current $B^\mu = \frac{1}{24\pi^2}\epsilon^{\mu\nu\rho\sigma}\Tr(L_\nu L_\rho L_\sigma)$ to a ghost-free two-derivative massive Proca vector field $\omega_\mu$ (the Adkins--Nappi mechanism~\cite{adkins1984stabilization}) yields the static energy functional (\texttt{P264}, benchmark $\fpi = 1$, $\mpi = 1$, $m_V = \sqrt{3}$, $g_\omega = 15$):
+\begin{equation}
+  E_{\mathrm{stat}}[U,\omega_0] = \int \dd^3 x \left[
+    \frac{\fpi^2}{4}\Tr(\partial_i U^\dagger \partial_i U)
+    + \frac{\fpi^2 \mpi^2}{2}\Tr(1 - U)
+    - \frac{1}{2}(\nabla\omega_0)^2 - \frac{1}{2}m_V^2\omega_0^2 + g_\omega \omega_0 B^0
+  \right].
+  \label{eq:an-energy}
+\end{equation}
+Eliminating $\omega_0$ through its elliptic Gauss constraint $(-\nabla^2 + m_V^2)\omega_0 = g_\omega B^0$ produces a positive-definite Yukawa self-repulsion $E_{\mathrm{rep}} = \frac{g_\omega^2}{2}\int \frac{\dd^3 k}{(2\pi)^3}\frac{|\hat{B}^0(\mathbf{k})|^2}{k^2 + m_V^2}$ that defeats Derrick collapse and provides a \emph{universal} positive lower bound under all volume-preserving shear deformations $x \mapsto \mathrm{diag}(\ee^t,\ee^t,\ee^{-2t})x$:
+
+\begin{theorem}[Universal shear stability margin {\rm(\lean{Stage3ShearAndNJL})}]
+\label{thm:shear}
+For every static finite-energy Adkins--Nappi configuration with vector mass $m_V$, the Fourier-space shear response kernel satisfies the uniform margin
+\begin{equation}
+  \mathrm{shear}(k, m_V) \ge \frac{31}{30}(k^2 + 3m_V^2) > 0 \qquad \text{for all } k^2 + m_V^2 > 0
+  \qquad \text{(\lean{shear\_margin}, \lean{shear\_strict})},
+\end{equation}
+with zero extension equality $\mathrm{shear}(0,0)=0$ at the singular origin (\lean{shear\_origin}). Integrating against any nonnegative radial spectral measure yields strict convexity $d^2 H/dt^2|_{t=0} > 2E_2$ (\lean{integrated\_shear}).
+\end{theorem}
+
+Numerically solving the coupled radial hedgehog boundary-value problem ($U = \exp[\ii \boldsymbol{\tau}\cdot\hat{\mathbf{r}}\,F(r)]$, $B=1$) on $R_{\max}=12\,\fpi^{-1}$ with 1717 mesh nodes yields $M_{\mathrm{stat}} = 26.7517\,\fpi$ (massive pion benchmark; $25.4895\,\fpi$ massless), baryon-number error $1.04\times 10^{-8}$, Gauss residual $1.39\times 10^{-8}$, tail-corrected virial residual $2.73\times 10^{-10}$, von Laue stress-balance residual $5.65\times 10^{-11}$ (and $3.91\times 10^{-11}$ at $R_{\max}=20$), and zero negative radial Hessian eigenvalues (\texttt{P264}).
+
+\subsection{Static 3D grand-spin stability and the toroidal sub-pion quantum clock}
+Spherical radial stability does not rule out non-spherical multipole instabilities, and truncating a spinning soliton to its static temporal vector $\omega_0$ omits the spatial magnetic vector field sourced by the convective baryon current (\texttt{P266}, \texttt{P268}). Quantizing the collective isorotation $A(t) \in SU(2)$ with angular velocity $\boldsymbol{\Omega}$ sources a convective spatial baryon current $\mathbf{B} = (\boldsymbol{\Omega}\times\mathbf{r})B^0(r)$, which drives an axial-toroidal spatial vector field $\boldsymbol{\omega}(\mathbf{r}) = (\boldsymbol{\Omega}\times\hat{\mathbf{r}})\,\psi(r)/r$ satisfying the coupled radial Lagrangian density (\lean{UVFrontiers.Rotor.torDensity})
+\begin{equation}
+  \mathcal{L}_{\mathrm{tor}} = \frac{4\pi}{3}\Omega^2 \left[
+    -(\psi')^2 - \left(\frac{2}{r^2} + m_V^2\right)\psi^2
+    - \frac{g_\omega}{\pi^2}\,\psi\,F'\sin^2 F
+  \right].
+  \label{eq:tor-lagrangian}
+\end{equation}
+Varying the full rotating radial action derives both the exact finite-rotation scaling virial (\lean{toroidal\_scaling\_virial}) and the coupled Euler--Lagrange equations with exact cancellation of $\sin F\cos F$ cross-terms in the pion backreaction (\lean{toroidal\_backreaction\_F\_equation}, \lean{toroidal\_psi\_ode}):
+\begin{equation}
+  \psi'' - \left(\frac{2}{r^2} + m_V^2\right)\psi = \frac{g_\omega}{2\pi^2}\,F'\sin^2 F.
+\end{equation}
+
+Solving the coupled six-ODE non-rigid boundary-value problem (\texttt{P268}) yields a dramatic physical shift summarized in Table~\ref{tab:soliton}. Restoring the toroidal vector field adds $\Lambda_{\mathrm{toroidal}} = 0.701638\,\fpi^{-1}$ to the pion inertia $\Lambda_\pi = 0.919195\,\fpi^{-1}$, raising the total zero-speed moment of inertia by $\mathbf{+76.33\%}$ to $\Lambda_{\mathrm{full}}(0) = 1.620833\,\fpi^{-1}$ (virial residual $1.17\times 10^{-9}$, Legendre check $dE/dJ = 0.400011\,\fpi$ at $\Omega = 0.4\,\fpi$). Under Finkelstein--Rubinstein half-integer collective quantization~\cite{finkelstein1968connection} ($E_J = M_{\mathrm{stat}} + \frac{J(J+1)}{2\Lambda_{\mathrm{full}}}$), the leading $J = 3/2 \to 1/2$ rigid-rotor transition drops from $1.6319\,\fpi$ (above the pion threshold $\mpi = 1.0\,\fpi$) to
+\begin{equation}
+  \Delta E(3/2 \to 1/2) = \frac{3}{2\Lambda_{\mathrm{full}}} = 0.92545\,\fpi < \mpi = 1.0\,\fpi,
+  \label{eq:subpion}
+\end{equation}
+closing single-pion strong decay at leading rigid-rotor order by a $7.45\%$ margin and turning the soliton doublet into a bound electromagnetic quantum clock.
+
+\begin{table}[t]
+\centering
+\caption{Adkins--Nappi $B=1$ soliton clock benchmarks ($\fpi=1$, $\mpi=1$, $m_V=\sqrt{3}$, $g_\omega=15$, $e=0.1$) comparing the pion-only rotor (\texttt{P266}) against full toroidal vector backreaction (\texttt{P268}), together with static ($\Omega=0$) 3D grand-spin $K=0,\dots,3$ convergence.}
+\label{tab:soliton}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Observable / Check & Without toroidal $\boldsymbol{\omega}$ & With toroidal $\boldsymbol{\omega}$ & Verification tier \\
+\midrule
+Static mass $M_{\mathrm{stat}}$ $[\fpi]$ & $26.7517$ & $26.7517$ & BVP (virial $\le 1.17\times 10^{-9}$) \\
+Zero-speed inertia $\Lambda(0)$ $[\fpi^{-1}]$ & $0.919195$ & $1.620833$ ($+76.33\%$) & 6-ODE BVP / Lean virial \\
+Legendre slope $dE/dJ$ at $\Omega=0.4\,\fpi$ & $0.400017$ & $0.400011$ & Non-rigid BVP \\
+Leading gap $\Delta E(3/2\to 1/2)$ $[\fpi]$ & $1.63186$ ($>\mpi$) & $0.92545$ ($<\mpi$) & Rigid-rotor FR quantization \\
+Isovector M1 width $\Gamma_{\mathrm{M1}}$ $[\fpi]$ & --- & $5.9214\times 10^{-5}$ & Lean Euler--Haar + BVP \\
+M1 quality factor $Q_{\mathrm{M1}}=\omega/\Gamma_{\mathrm{M1}}$ & --- & $1.5629\times 10^4$ & Leading radiative channel \\
+Static 3D $K=1$ zero modes (6 total) & --- & $O(h^2)\to 0$ ($N=150,300,600$) & 3-mesh, 2-box ($R=14,20$) \\
+Static 3D $K=0$ lowest continuum mode & --- & $\mpi^2 + (\alpha_{1,1}/R)^2$ ($\ell=1$) & $p$-wave floor ($\alpha_{1,1}=4.4934$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Static 3D stability and radiative channels.}
+At $\Omega = 0$, discretizing the full 3D perturbation operator in grand-spin sectors $K = 0,1,2,3$ across three radial meshes ($N = 150, 300, 600$) and two box radii ($R\fpi = 14, 20$) shows that the six symmetry zero modes (three translations and three isorotations in $K=1$) converge quadratically $O(h^2) \to 0$, while all nonsymmetry modes remain positive and track the box continuum floor---specifically the $\ell=1$ $p$-wave floor $\mpi^2 + (\alpha_{1,1}/R)^2$ ($\alpha_{1,1} \simeq 4.4934$) in the natural $K=0$ channel (\texttt{P268}). As emphasized in Section~\ref{sec:open}, this certifies static ($\Omega=0$) Hessian stability in $K=0,\dots,3$, not finite-rotation quantum stability.
+
+For the bound $3/2 \to 1/2$ transition, exact integration of the phase-selected $SU(2)$ Wigner $D$-matrices against normalized Euler Haar measure proves that the summed isovector M1 transition probability equals $1/3$ (\lean{UVFrontiers.Rotor.m1\_full\_haar\_transition\_sum}), yielding at $e = 0.1$ ($\alpha = e^2/4\pi$):
+\begin{equation}
+  \Gamma_{\mathrm{M1}} = \frac{\alpha}{9}\,\Lambda_\pi^2\,\omega^3 = 5.9214\times 10^{-5}\,\fpi,
+  \qquad Q_{\mathrm{M1}} = \frac{\omega}{\Gamma_{\mathrm{M1}}} \simeq 1.563\times 10^4.
+\end{equation}
+Two further channels sharpen the clock's radiative budget:
+\begin{enumerate}
+  \item \emph{Internal conversion (five-Weyl Dalitz pairs):} Evaluating the exact Kroll--Wada~\cite{kroll1955internal} phase-space integral over $x = s/\omega^2 \in [a,1]$ ($0 < a \le 1$) gives (\lean{UVFrontiers.Rotor.kroll\_wada\_interval})
+  \begin{equation}
+    \int_a^1 \frac{(1-x)^3}{x}\,\dd x = -\ln a - \frac{11}{6} + 3a - \frac{3}{2}a^2 + \frac{a^3}{3},
+  \end{equation}
+  yielding a logarithmic infrared divergence $\frac{\Gamma_{\mathrm{Dalitz}}}{\Gamma_{\mathrm{M1}}} = \frac{110\alpha}{3\pi}\left(\ln\frac{\omega^2}{s_{\min}} - \frac{11}{6} + O(a)\right)$ across the five-Weyl spectrum ($\sum q_i^2 = 220$). As the cut drops from $a=10^{-2}$ to $10^{-4}$, this ratio grows from $0.0685$ to $0.1541$, certifying that an inclusive, infrared-safe lifetime requires KLN/Bloch--Nordsieck virtual-loop dressing.
+  \item \emph{Gravitational-wave selection rule:} Because the static hedgehog is spherical and the leading mass-quadrupole operator $Q_{ij}^{(I=0)}$ is an isoscalar, exact isospin symmetry forbids gravitational-wave emission between $I=3/2$ and $I=1/2$: $\langle I=\tfrac{1}{2}\,|\,Q_{ij}^{(I=0)}\,|\,I=\tfrac{3}{2}\rangle = 0$. Any nonzero quadrupole GW transition requires explicit isospin breaking; using Stage~5's reduced Planck scale $\MPl = 2\times 10^9\fpi$ provides only a conditional scaling benchmark (note also that $\omega = 0.9255\,\fpi$ lies above Stage~5's $0.5\,\fpi$ matched-body cutoff).
+\end{enumerate}
+
+%======================================================================
+\section{Conserved-Stress Gravity, Bimetric Closure, and the Composite Tetrad Saddle}
+\label{sec:stage5}
+%======================================================================
+
+We now couple localized conserved wall matter to four-dimensional gravity, construct the shared Stage-5 infrared EFT window, and analyze the reference-free composite tetrad formulation of the flat quadratic saddle.
+
+\subsection{Exact transverse spherical stress and Yukawa potential equality}
+A recurring trap in weak-field modified gravity is treating a compact body's internal pressure as an isotropic tensor $T_{ij} = p\,\delta_{ij}$, which violates $\partial_i T^{ij} = 0$ whenever $p(r)$ has a radial gradient. For any static, spherically symmetric, locally conserved stress tensor ($\partial_i T^{ij} = 0$, vanishing at infinity), Fourier transformation forces $k_i \hat{T}_{ij}(\mathbf{k}) = 0$, which uniquely determines the spatial stress tensor in terms of the isotropic pressure trace $\hat{p}(\mathbf{k}) = \frac{1}{3}\hat{T}_{ii}(\mathbf{k})$ (\texttt{P266} Attempt~0002):
+
+\begin{theorem}[Conserved spherical stress and identical Yukawa form factors {\rm(\lean{Stage45StressAnomalySpeed})}]
+\label{thm:transverse}
+Any static spherically symmetric conserved stress tensor satisfies
+\begin{equation}
+  \hat{T}_{ij}(\mathbf{k}) = \frac{3}{2}\,\hat{p}(\mathbf{k})\left(\delta_{ij} - \frac{k_i k_j}{k^2}\right)
+  \qquad \text{(\lean{conservedSphericalStress})}.
+\end{equation}
+Consequently, in a linearized Einstein plus Fierz--Pauli gravitational sector, pressure cancels identically from the spatial Einstein potential $\Psi_E$,
+\begin{equation}
+  \nabla^2 \Phi_E = 4\pi G_\infty (\rho + 3p), \qquad \nabla^2 \Psi_E = 4\pi G_\infty \rho
+  \qquad \text{(\lean{projectedSources})},
+\end{equation}
+while the massive Fierz--Pauli potentials obey $(\nabla^2 - \mFP^2)\Psi_{\mathrm{FP}} \equiv \frac{1}{2}(\nabla^2 - \mFP^2)\Phi_{\mathrm{FP}}$, forcing exact equality of the exterior Yukawa form factors (\lean{yukawaFormFactors}):
+\begin{equation}
+  F_\Psi(\mFP) \equiv F_\Phi(\mFP) = \frac{1}{M}\int \dd^3 r \left[\rho(r) + \frac{3}{2}p(r)\right]\frac{\sinh(\mFP r)}{\mFP r}.
+\end{equation}
+\end{theorem}
+
+On the Adkins--Nappi soliton profile ($M = 26.7517\,\fpi$, von Laue residual $2.14\times 10^{-10}$), numerical evaluation confirms $|F_\Phi - F_\Psi| = 0$ identically, with $F_\Phi = F_\Psi = 1.16683891$ at $\mFP = 1.5\,\fpi$ (carrying a common pressure D-term shift of $+5.614\times 10^{-3}$ relative to $\rho$-only) and $1.00263586$ at $\mFP = 0.2\,\fpi$.
+
+In the exterior weak-field window $r \gg \max(R_*, r_S, r_V, \Lambda_{\mathrm{cut}}^{-1})$ where the massive Yukawa mode decouples, the full nonlinear vacuum Einstein equations $G_{\mu\nu}(g)=0$ uniquely yield post-Newtonian parameters $\gamma = 1$ and $\beta = 1$, while proportional bimetric backgrounds $\bar{f}_{\mu\nu} = c^2 \bar{g}_{\mu\nu}$ guarantee exact tree-level equality of tensor and photon speeds $c_{\mathrm{GW},0} = c_\gamma$ (\texttt{P266}). For light bending at finite massive-to-massless coupling ratio $\chi = M_g^2 / (c^2 M_f^2)$, a line-of-sight deflection proxy ($x K_1(x)$ versus $(1+x)\ee^{-x}$) reaches its global maximum slope $0.780794$ at $x = \mFP b = 0.6961$, yielding an all-$x$ proxy bound $\chi < 2.946\times 10^{-5}$ (and analytic sufficient bound $\chi < 8.625\times 10^{-6}$ at the $2.3\times 10^{-5}$ Cassini scale~\cite{bertotti2003test}; an actual planetary Shapiro-delay fit requires dynamically calibrated masses).
+
+\subsection{From embedding geometry to conditional Hassan--Rosen $2+5$ closure}
+Before adopting intrinsic gravitational degrees of freedom, we tested whether free isometric embeddings into a flat ambient space could supply 10 independent metric components (\texttt{P265}). Constructing an explicit 24-dimensional rank-10 free embedding removes the purely kinematic rank barrier (\lean{BimetricEmbedding.ten\_form\_rank}, determinant $1$), but fails both physical Lorentz invariance on null cones and flat-ambient area stationarity (\lean{flat\_lorentz\_no\_go}).
+
+We therefore formulate Stage~5 conditionally using the nonlinear ghost-free Hassan--Rosen bimetric action~\cite{hassan2012bimetric} with single-metric matter coupling to $g_{\mu\nu}$:
+\begin{equation}
+  S_{\mathrm{HR}}[g,f] = \frac{M_g^2}{2}\int \dd^4 x\sqrt{-g}\,R(g)
+  + \frac{M_f^2}{2}\int \dd^4 x\sqrt{-f}\,R(f)
+  - m_0^4 \int \dd^4 x\sqrt{-g}\sum_{n=0}^{4}\beta_n\, e_n\!\left(\sqrt{g^{-1}f}\right)
+  + S_{\mathrm{matter}}[g,\Phi].
+  \label{eq:hr-action}
+\end{equation}
+Machine-checked proofs in \lean{BimetricEmbedding} and an exact 20-component rational exchange solve in \texttt{scripts/verify\_marvin\_sympy.py} establish the complete conditional closure:
+\begin{itemize}
+  \item \textbf{Tadpoles and branch stability:} Both proportional-vacuum tadpole equations are solved simultaneously (\lean{both\_vacuum\_tadpoles}), fixing the background scale ratio $c$ (\lean{tadpoles\_determine\_ratio}) and yielding the exact de~Sitter Higuchi stability gap~\cite{higuchi1987forbidden} $\frac{2(6u - \rho_g)}{3M^2} > 0$ on the healthy branch domain (\lean{exact\_higuchi\_gap}, \lean{healthy\_branch\_domain}).
+  \item \textbf{Ghost-free single-metric exchange:} Diagonalizing into the massless Einstein mode and massive Fierz--Pauli mode yields $2+5$ healthy propagating degrees of freedom with exact massive-to-massless Yukawa ratio $4b/(3a)$ (\lean{Spin2Obstruction.single\_metric\_exchange}, \lean{point\_source\_exchange\_factor}).
+  \item \textbf{Lapse-linearity boundaries:} Preserving the Boulware--Deser constraint~\cite{boulware1972can} strictly requires single-metric matter coupling and the elementary symmetric potential; both double-coupled matter (\lean{double\_coupled\_hessian\_negative}) and cubic locking deformations (\lean{cubic\_locking\_hessian\_nonzero}) break lapse linearity and reintroduce the sixth ghost degree of freedom.
+\end{itemize}
+
+\subsection{The shared Stage-5 infrared EFT window}
+Joining the anomaly-free five-Weyl chiral wall (\texttt{P259}, \texttt{P261}), the conserved transverse-stress matched-body sector (\texttt{P264}, \texttt{P266}), and the single-metric Hassan--Rosen parent (\texttt{P265}) yields one explicit simultaneous matched-IR scale witness (\texttt{P267}), summarized in Table~\ref{tab:window}.
+
+\begin{table}[t]
+\centering
+\caption{Shared Stage-5 matched-IR EFT working point (\texttt{P267}, $\epsilon = 10^{-3}$, $\Delta = 1$, $f \equiv \fpi = 10^{-6}\Delta$) uniting anomaly-free 5-Weyl gauge matter, conserved localized oscillators, and ghost-free single-metric Hassan--Rosen gravity.}
+\label{tab:window}
+\footnotesize
+\begin{tabular}{@{}l l p{5.4cm}@{}}
+\toprule
+Quantity & Benchmark Value & Physical Role / Constraint \\
+\midrule
+Small expansion parameter & $\epsilon = 10^{-3}$ & External interrogation $q_{\mathrm{ext}} = \epsilon\LIR$ \\
+Matched-body EFT cutoff & $\LIR = 0.5\,f$ & Valid exterior matched-body regime \\
+Massive spin-2 mass & $\mFP = 1.5\,f$ & Above $\LIR$; decouples for $r \gg \mFP^{-1}$ \\
+Strong-coupling scale $\Lambda_3$ & $1.31037\times 10^{-3}\,\Delta$ & $(\mFP^2 \Mrel)^{1/3} \gg \mFP$ \\
+Relative / Planck mass scales & $\Mrel = 10^9 f$, $\MPl = 2\times 10^9 f$ & $\mFP / \MPl = 7.5\times 10^{-10}$ \\
+Pre-IR Sakharov / trace counts & $C_R = +1$, $\STr(1) = -2$ & $N_0=4, N_W=5, N_1=2$ \\
+1-loop $U(1)$ beta function & $\beta_e = \frac{440}{3}\frac{e^3}{16\pi^2}$ & $e: 0.1 \to 0.10114$ over $[0.15f, 0.5f]$ \\
+Polarization oscillator bare terms & $\mu_b = 17.7777\,f$, $\kappa_b = 4.3696\times 10^{-6}\,f^3$ & Autonomous positive-energy emitter ($R_{\mathrm{osc}}=10/f$) \\
+Oscillator GW/EM power ratio & $P_{\mathrm{GW}}/P_\gamma = 7.11\times 10^{-17}$ & At $\omega = 0.15\,f$ (Dawson feedback $8.42\times 10^{-11}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Several cross-sector consistency checks emerge only once all five stages are coupled simultaneously (\texttt{P267}):
+\begin{enumerate}
+  \item \emph{Local versus integrated wall stress balance:} Thin-wall conservation requires $\partial_\mu t^{\mu\nu} = T^{5\nu}(-d/2) - T^{5\nu}(d/2)$, with exact inflow primitive $K(y) = -\frac{729}{4}\epsilon_a (1-y^2)^2$ balancing local bulk traction against boundary flux.
+  \item \emph{Fixed-ratio interrogation discipline:} Because the core soliton frequency ratio $\Omega_{\mathrm{core}}/\LIR = 0.8$ does not shrink with $\epsilon$, adiabatic EFT precision relies on slow external interrogation ($q_{\mathrm{ext}} = \epsilon\LIR$) of matched-body levels rather than naive cutoff scaling.
+  \item \emph{Autonomous positive-energy emitter:} A Gaussian polarization oscillator of radius $R_{\mathrm{osc}} = 10/f$ inside the matched-body window admits strictly positive bare inertia $\mu_b = 17.77774785\,f$ and stiffness $\kappa_b = 4.36961648\times 10^{-6}\,f^3$ even after subtracting longitudinal Coulomb spring and transverse radiative-inertia feedback (finite-size power shift $2.50\times 10^{-5}$, Dawson feedback bound $8.42\times 10^{-11}$), radiating cleanly with $P_{\mathrm{GW}}/P_\gamma = 7.11\times 10^{-17}$ at $\omega = 0.15\,f$.
+  \item \emph{Charged Q-ball discharge caveat:} Because the five massless chiral Weyl fermions permit the gauge-invariant Yukawa operator $\Phi^\dagger \psi_{-8}\psi_9$, a unit-charge scalar Q-ball discharges into light fermions unless protected by an independent global $\Phi$-number symmetry; the neutral baryon-number Adkins--Nappi soliton avoids this decay channel automatically.
+\end{enumerate}
+
+\subsection{Reference-free composite tetrad saddle and Boulware--Deser detuning}
+The metric Hassan--Rosen potential~\eqref{eq:hr-action} involves the matrix square root $\sqrt{g^{-1}f}$, which is non-polynomial and requires a branch choice. Moving to a first-order-like pair of dynamical coframes (tetrads) $E_+^A{}_\mu$ and $E_-^A{}_\mu$ associated with two wall reservoirs eliminates the square root completely~\cite{hinterbichler2012interacting} through the degree-four polynomial four-form interaction (\texttt{P270}):
+\begin{equation}
+  W_n(E_+, E_-) = \frac{1}{n!(4-n)!}\,\epsilon_{A_1\cdots A_4}\epsilon^{\mu_1\cdots\mu_4}
+  E_{+,\mu_1}^{A_1}\cdots E_{+,\mu_{4-n}}^{A_{4-n}} E_{-,\mu_{5-n}}^{A_{5-n}}\cdots E_{-,\mu_4}^{A_4},
+  \qquad V(\beta; E_+, E_-) = \sum_{n=0}^{4} \beta_n W_n(E_+, E_-).
+  \label{eq:tetrad-wedge}
+\end{equation}
+
+\begin{theorem}[Universal polynomial four-form, signed local-Lorentz Hessian, and detuned BD pole {\rm(\lean{UVFrontiers.Wedge}, \lean{Lorentz}, \lean{Detuning})}]
+\label{thm:tetrad}
+Let $E_+, E_- \in M_4(\mathbb{R})$ be arbitrary $4\times 4$ coframes.
+\begin{enumerate}
+  \item \textbf{Exact four-form equivalence:} Whenever $\det(E_+) \neq 0$, the literal double-Levi-Civita permutation contraction~\eqref{eq:tetrad-wedge} obeys identically (\lean{Wedge.four\_form})
+  \begin{equation}
+    W_n(E_+, E_-) = \det(E_+)\, e_n(E_+^{-1} E_-), \qquad n \in \{0,1,2,3,4\}.
+  \end{equation}
+  \item \textbf{Signed 12D local-Lorentz block:} Around any flat tadpole solution $(p, m, \beta)$ with parameter $B = pm(p^2\beta_1 + 2pm\beta_2 + m^2\beta_3)$, the second variation of $V(\beta; E_+, E_-)$ on the 12-dimensional antisymmetric local-Lorentz tangent space decomposes exactly into three eigenblocks (\lean{Lorentz.eigen\_blocks}, \lean{block\_dimensions}):
+  \begin{equation}
+    \mathrm{spec}\!\left(\nabla^2_{\mathrm{Lor}} V\right)
+    = \bigl\{ \underbrace{-4B,\,-4B,\,-4B}_{\text{3 relative rotations}},\;
+      \underbrace{0,0,0,0,0,0}_{\text{6 diagonal Lorentz gauge}},\;
+      \underbrace{+4B,\,+4B,\,+4B}_{\text{3 relative boosts}} \bigr\}.
+  \end{equation}
+  On the benchmark flat saddle $(p,m) = (1, 6/5)$, $\beta = (-342/125, 1, -1/5, 0, -35/216)$, $B = 78/125$ gives exact eigenvalues $\{-312/125, 0, +312/125\} = \{-2.496, 0, +2.496\}$ (\lean{benchmark\_spectrum}, numerical block error $3.98\times 10^{-9}$).
+  \item \textbf{Detuned Boulware--Deser pole and residue dichotomy:} In the supplied quadratic Einstein--Hilbert plus detuned mass sector with mass parameter $M = \mFP^2$ and trace detuning $\delta = 1 - c_{\mathrm{trace}}$ ($s = -q^2$), the scalar factor $(3-4\delta)M - 2\delta s$ has no root at $\delta = 0$ (\lean{Detuning.tuned}) and otherwise produces a Boulware--Deser pole at
+  \begin{equation}
+    \mBD^2 = \frac{M(3 - 4\delta)}{2\delta} \qquad (\delta \neq 0, \text{ \lean{scalar\_root}}),
+    \label{eq:bd-pole}
+  \end{equation}
+  which is positive only for $0 < \delta < 3/4$ (\lean{pole\_positive}), tachyonic for $\delta < 0$ or $\delta > 3/4$ (\lean{pole\_tachyonic}), and coincides with the spin-2 pole $M$ precisely at $\delta = 1/2$ (\lean{coincident}). Away from coincidence, the dust exchange propagator separates with strictly opposite residues (\lean{dust\_exchange}, \lean{residue\_signs}):
+  \begin{equation}
+    \frac{2}{w}\bigl(H^{-1}\bigr)_{00}
+    = \frac{+4/(3w)}{M - s} + \frac{-1/(3w)}{\mBD^2 - s} \qquad (w > 0).
+  \end{equation}
+  For positive detuning, keeping $\mBD^2 \ge L$ requires $\delta \le \frac{3M}{4M+2L}$ (\lean{eft\_bound}); in Stage~5's cutoff units ($\mFP = 3\LIR$, threshold $10\LIR$), this is the exact rational bound $\delta \le 27/236$ (\lean{p267\_bound}).
+\end{enumerate}
+\end{theorem}
+
+Supplying positive Einstein--Hilbert kinetic terms $S_{\mathrm{EH}}[E_+]+S_{\mathrm{EH}}[E_-]$ yields a 20-dimensional symmetric flat saddle with four diagonal $\Diff$ null directions (residual $5.12\times 10^{-9}$) and exact conserved-source trace coefficients $r_u = -1/2$ (diagonal Einstein) and $r_u = -1/3$ (relative Fierz--Pauli), while an exposing fixed-background perturbation of $\epsilon = 10^{-3}$ immediately lifts all four null directions and snaps $r_u$ to $-1/3$ in accordance with Weinberg--Witten~\cite{weinberg1980limits} (\texttt{P270}). Note the exact physical interpretation of the 12D antisymmetric block: it is an algebraic second-order constraint fixing the relative local Lorentz frame between $E_+$ and $E_-$ (with opposite signs on rotations and boosts reflecting the Minkowski signature $\eta$), not a first-order Palatini torsion calculation.
+
+%======================================================================
+\section{Ultraviolet Lorentz Protection and Radiative Speed Control}
+\label{sec:lorentz}
+%======================================================================
+
+Even when tree-level speeds align on the dividing wall ($c_F = c_B = c_\gamma = c_{\mathrm{GW},0}$), radiative loops regulated by a preferred-frame ultraviolet cutoff generically spoil Lorentz invariance at $O(g^2/(12\pi^2))$~\cite{collins2004lorentz}, far above the $\sim 10^{-15}$ observational envelope set by multimessenger propagation~\cite{abbott2017gravitational} and precision clock/cosmic-ray bounds. Moreover, retaining both bare and induced photon kinetic terms gives $c_\gamma^2 - v_F^2 = \frac{Z_A}{Z_A+Z_F}(c_A^2 - v_F^2)$, which does not decouple automatically in the infrared (\texttt{P267}). We therefore quantify both the baseline preferred-frame shift and two concrete protection mechanisms (\texttt{P269}).
+
+\subsection{Exact Collins preferred-frame normalization across spatial cutoffs}
+In a scalar-Yukawa loop regulated by a smooth spatial momentum cutoff $f(|\mathbf{p}|/\Lambda)$ with $f(0)=1$ and decaying tail, the one-loop preferred-frame anisotropy evaluates via integration by parts to the complete Collins et~al.\ Eq.~A.2 expression (\lean{UVFrontiers.Collins.xi\_limit}):
+\begin{equation}
+  \xi(g_Y, f) = \frac{g_Y^2}{6\pi^2}\left(1 + 2 I_f\right),
+  \qquad I_f = \int_0^\infty x\,\bigl[f'(x)\bigr]^2\,\dd x,
+  \qquad \Delta c = \frac{\xi}{4} = \frac{g_Y^2}{24\pi^2}(1 + 2 I_f),
+  \label{eq:collins}
+\end{equation}
+where the universal ``$1$'' arises strictly from the $x=0$ lower boundary term $f(0)^2 = 1$ (\lean{raw\_eq}, \lean{xi\_limit}). Evaluating the three improper integrals rigorously in Lean~4 (\lean{gaussian\_collins}, \lean{exponential\_collins}, \lean{rational\_collins}) yields $I_f = 1/2$ (Gaussian $\ee^{-x^2}$), $1/4$ (exponential $\ee^{-x}$), and $1/3$ (rational $(1+x^2)^{-1}$), producing $\Delta c = 8.4434\times 10^{-7}$, $6.3326\times 10^{-7}$, and $7.0362\times 10^{-7}$ at $g_Y = 0.01$---all independent of the ultraviolet cutoff scale $\Lambda$.
+
+\subsection{Exact $\mathcal{N}=1$ Wess--Zumino superfield cancellation and soft decoupling}
+Supersymmetry provides an exact custodial symmetry that cancels the marginal Lorentz-violating operator whenever the regulator acts uniformly on the quadratic superfield K\"ahler and mass terms while leaving the cubic superpotential local (\texttt{P269}). Combining the matched-mass fermion ($K_F$), quartic/auxiliary ($K_Q$), and mass-trilinear ($K_T$) one-loop kernels gives a universal pointwise identity:
+
+\begin{theorem}[Pointwise $\mathcal{N}=1$ WZ cancellation and two-leg radial Leibniz operator {\rm(\lean{UVFrontiers.Wess})}]
+\label{thm:wz}
+Let $D_\pm = (p \pm q/2)^2 + m^2$. Wherever $D_+ \neq 0$ and $D_- \neq 0$, the sum of the three equal-mass Wess--Zumino kernels satisfies (\lean{three\_kernel\_identity})
+\begin{equation}
+  K_{\mathrm{tot}}(p,q;m) = K_F + K_Q + K_T = \frac{q^2/2}{D_+ D_-},
+\end{equation}
+which is strictly $O(4)$-isotropic in $q$ and vanishes quadratically at $q=0$. Consequently, for \emph{any} locally $C^2$ spatial cutoff $f(\mathbf{p}_+)\,f(\mathbf{p}_-)$, all four coordinate-axis second derivatives $\partial_{q_i}^2\big[f(\mathbf{p}_+)f(\mathbf{p}_-) K_{\mathrm{tot}}\big]_{q=0}$ are equal, and the preferred-frame anisotropy vanishes pointwise. For radial cutoffs $f(|\mathbf{p}|)$ at $r > 0$, the exact two-leg Leibniz operator on any locally $C^2$ kernel $K$ is (\lean{radial\_H\_formula}, \lean{radial\_leibniz})
+\begin{equation}
+  \mathcal{A}\bigl[f_+ f_- K\bigr] = f(r)^2\,\mathcal{A}[K] - H_f(r)\,K(0),
+  \qquad H_f(r) = \frac{f(r) f''(r) + \frac{2}{r}f(r) f'(r) - \bigl[f'(r)\bigr]^2}{6}.
+  \label{eq:leibniz}
+\end{equation}
+\end{theorem}
+
+The explicit two-leg operator $H_f(r)$ is essential: a naive Gaussian-only shortcut fails on non-Gaussian regulators, whereas~\eqref{eq:leibniz} holds identically on both Gaussian ($H_f(r)=\ee^{-2r^2}$ at $\Lambda=1$) and rational cutoffs. When soft supersymmetry breaking $\msoft \neq 0$ splits scalar and fermion masses ($m_f/\Lambda = 10^{-4}$), numerical quadrature confirms quadratic decoupling $\Delta c \propto (\msoft/\Lambda)^2$, dropping from the $O(10^{-7})$ Collins floor down to $1.968\times 10^{-17}$ (Gaussian) and $1.925\times 10^{-17}$ (rational) at $\msoft/\Lambda = 10^{-6}$ (Table~\ref{tab:lorentz}). Two exposing mutation controls confirm the mechanism is non-trivial: decoupling the superpartner restores $99.53\%$ of the Collins shift, while applying component-wise non-superfield cutoffs restores $\approx 75\%$.
+
+\begin{table}[t]
+\centering
+\caption{Preferred-frame speed shift $\Delta c$ at $g_Y = 0.01$ across Collins spatial cutoffs, superfield-regulated $\mathcal{N}=1$ Wess--Zumino loops ($m_f/\Lambda = 10^{-4}$), exposing mutations, and 19-decade five-Weyl weak RG flow (\texttt{P269}).}
+\label{tab:lorentz}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Regime / Control & Regulator / Sector & $\Delta c$ (or IR spread) & Status / Mechanism \\
+\midrule
+Unprotected Collins baseline & Gaussian ($I_f = 1/2$) & $8.4434\times 10^{-7}$ & Lean (\lean{gaussian\_collins}) \\
+Unprotected Collins baseline & Exponential ($I_f = 1/4$) & $6.3326\times 10^{-7}$ & Lean (\lean{exponential\_collins}) \\
+Unprotected Collins baseline & Rational ($I_f = 1/3$) & $7.0362\times 10^{-7}$ & Lean (\lean{rational\_collins}) \\
+Unbroken $\mathcal{N}=1$ WZ ($\msoft=0$) & Arbitrary locally $C^2$ $f$ & $0$ (pointwise) & Lean (\lean{three\_kernel\_identity}) \\
+Soft-broken WZ ($\msoft/\Lambda=10^{-6}$) & Gaussian / Rational & $1.968\times 10^{-17}$ / $1.925\times 10^{-17}$ & Quad.\ decoupling ($\ll 10^{-15}$) \\
+Mutation: decoupled superpartner & Gaussian & $99.53\%$ of Collins & Exposes SUSY necessity \\
+Mutation: component cutoff & Gaussian & $\approx 75\%$ of Collins & Exposes superfield necessity \\
+5-Weyl weak RG ($e_{\mathrm{UV}}=0.1$, 19 dec.) & $\{1,5,-7,-8,9\}$ & $(5.51\text{--}1.77)\times 10^{-7}$ & Retains $65.24\% \to 21.00\%$ \\
+Phenom.\ interacting fixed point & Assumed $\gamma_*\ge 0.5, \eta_A=1$ & $< 10^{-15}$ & Conditional template only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Species-dependent five-Weyl weak RG versus interacting fixed-point scaling}
+To test whether ordinary weak gauge renormalization~\cite{anber2011emergence} suffices without supersymmetry, we evolve the full charge-weighted five-Weyl one-loop speed matrix for $q = \{1, 5, -7, -8, 9\}$ ($b_0 = \frac{2}{3}\sum q_i^2 = \frac{440}{3}$, fermion coefficient $16/3$, photon coefficient $4/3$ per Weyl fermion) from $e_{\mathrm{UV}} = 0.1$ across 19 decades of scale ($e_{\mathrm{IR}} = 0.07427$), starting with all five fermions faster than the photon by the Gaussian benchmark $8.4434\times 10^{-7}$ (\texttt{P269}). At the infrared scale, the fermion-minus-photon speed differences remain $(5.508, 4.003, 2.865, 2.301, 1.773)\times 10^{-7}$ ($65.24\%$ down to $21.00\%$ retention), leaving large observable inter-species spreads well above $10^{-15}$. By contrast, a phenomenological strongly interacting fixed point with assumed anomalous dimensions $\gamma_* \ge 0.5$ and $\eta_A = 1$ drives speed differences below $10^{-15}$, cleanly identifying the quantitative target for any non-supersymmetric microscopic wall dynamics.
+
+%======================================================================
+\section{Formal Verification Architecture and Reproducibility}
+\label{sec:verification}
+%======================================================================
+
+A practical goal of this work is to make multi-sector EFT calculations auditable both by human referees and by automated reasoning agents. Running \texttt{.venv/bin/python scripts/verify\_all.py} from the root of the public repository~\cite{woods2026emergence} executes the entire verification pipeline end-to-end in approximately 80 seconds on a standard workstation:
+\begin{enumerate}
+  \item validates all 17 YAML proposal manifests (\texttt{P254}--\texttt{P270}) and 13 synthesis/memory records;
+  \item replays all 7 exact symbolic/rational SymPy checks (\texttt{scripts/verify\_marvin\_sympy.py}, including the 20D single-metric bimetric exchange over $\mathbb{Q}$);
+  \item runs all 12 isolated standalone Python/SciPy numerical oracles inside temporary directories (leaving published \texttt{results.json} archives untouched); and
+  \item builds the six-module Lean~4.37.1 package (\texttt{formal/Emergence.lean}) and runs an automated transitive axiom checker over every theorem declaration (including private and generated helper lemmas), failing the build if any declaration depends on \lean{sorryAx} or any axiom outside \lean{[propext, Classical.choice, Quot.sound]}.
+\end{enumerate}
+
+Table~\ref{tab:verification} maps each physical sector in Sections~\ref{sec:stage1}--\ref{sec:lorentz} to its Lean~4 module, declaration count, proposal records, and epistemic verification tier.
+
+\begin{table}[t]
+\centering
+\caption{Complete cross-reference between paper sections, Lean~4.37.1 modules (\textbf{531 checked theorem declarations including helper lemmas}, strictly standard axioms), proposal suites (\texttt{P254}--\texttt{P270}), and verification tiers.}
+\label{tab:verification}
+\footnotesize
+\begin{tabular}{@{}l p{4.2cm} p{2.1cm} p{7.1cm}@{}}
+\toprule
+Sec. & Lean 4 Module (Decls.) & Proposals & Verified Scope (Formal vs.\ Numerical/Symbolic) \\
+\midrule
+\ref{sec:stage1} & \lean{WeightedTreeThermal} (41) & \texttt{P254, P258, P260, P263} & \emph{Lean:} detailed balance, shifted $\zeta_p(\beta-1)$, zero mode. \emph{Num/Sym:} KMS clock vs.\ Euler cone, $(4+1)$D kink $c_F=c_B$. \\[3pt]
+\ref{sec:stage2} & \lean{Spin2Obstruction} (36), \lean{Stage45StressAnomalySpeed} (51$^*$) & \texttt{P255, P257, P259, P261, P262} & \emph{Lean:} $r_u\ge -1/3$ cone, forced ghost, 5-Weyl minimality, Stora--Zumino ratio 3, heat-kernel $a_1$. \emph{Num:} kink gauge gap. \\[3pt]
+\ref{sec:stage34} & \lean{Stage3ShearAndNJL} (15), \lean{UVFrontiers.Rotor} (in 255) & \texttt{P256, P264, P266, P268} & \emph{Lean:} $\frac{31}{30}$ shear margin, NJL unbounded, toroidal virial \& E--L, Euler--Haar M1 sum, cut Kroll--Wada. \emph{Num:} 6-ODE BVP, static 3D $K=0..3$. \\[3pt]
+\ref{sec:stage5} & \lean{BimetricEmbedding} (133), \lean{Stage45StressAnomalySpeed} (51$^*$), \lean{UVFrontiers.\{Wedge,Lorentz,Detuning\}} & \texttt{P265, P266, P267, P270} & \emph{Lean:} 24D rank-10 no-go, HR tadpoles, Higuchi gap, lapse linearity, transverse $\hat{T}_{ij}$, $F_\Psi\equiv F_\Phi$, $\GL$ 4-form, signed 12D Lorentz block, BD pole \& $\delta\le 27/236$. \emph{Sym:} $\mathbb{Q}$ 20D exchange, IR window. \\[3pt]
+\ref{sec:lorentz} & \lean{UVFrontiers.\{Wess,Collins\}} (in 255) & \texttt{P267, P269} & \emph{Lean:} 3-kernel WZ cancellation, 4-axis $H_f(r)$, 3 improper Collins integrals. \emph{Num:} soft-SUSY quadrature, 5-Weyl weak RG. \\
+\midrule
+\textbf{All} & \textbf{6 modules (531 decls.)} & \textbf{17/17 suites} & \textbf{0 \texttt{sorry}, 0 warnings, standard axioms only.} \\
+\bottomrule
+\multicolumn{4}{@{}p{15.4cm}@{}}{\scriptsize $^*$ \lean{Stage45StressAnomalySpeed} (51 declarations) spans both Stage-2 anomaly/heat-kernel theorems and Stage-4/5 stress/speed theorems.}
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Open Microscopic and Non-Perturbative Questions}
+\label{sec:open}
+%======================================================================
+
+Establishing a consistent shared infrared EFT window does not solve the microscopic ultraviolet completion of the substrate; rather, it converts open-ended speculation into three sharply posed calculations:
+
+\begin{enumerate}
+  \item \textbf{Finite-rotation and quantum stability of the soliton clock (\texttt{P268}):} The sub-pion margin $\Delta E(3/2\to 1/2) = 0.9255\,\fpi < 1.0\,\fpi$ ($7.45\%$) is established in the leading rigid-rotor approximation with static ($\Omega=0$) 3D grand-spin $K=0,\dots,3$ stability. Determining whether the clock remains bound in full quantum field theory requires bounding non-rigid centrifugal level shifts, finite-$\Omega$ dynamical mode mixing across grand-spin sectors, one-loop Casimir mass renormalization, and an inclusive KLN/Bloch--Nordsieck dressed lifetime combining M1, virtual-photon, and five-Weyl Dalitz channels, together with deriving $(f_\pi, m_\pi, m_V, g_\omega)$ from a concrete microscopic wall action.
+  \item \textbf{Microscopic realization of ultraviolet Lorentz protection (\texttt{P269}):} Both superfield-regulated $\mathcal{N}=1$ Wess--Zumino cancellation and interacting fixed-point scaling ($\gamma_* \ge 0.5$, $\eta_A = 1$) suppress preferred-frame speed shifts below $10^{-15}$, whereas weak five-Weyl $U(1)$ running alone does not. Constructing concrete $(4+1)$-dimensional wall dynamics that dynamically implement superfield-regulated supersymmetry or flow to an interacting fixed point with $\gamma_* \ge 0.5$ remains open.
+  \item \textbf{Non-perturbative gravitational measure, kinetic induction, and UV completion (\texttt{P270}):} The polynomial four-form potential $W_n(E_+, E_-)$ eliminates reference metrics and matrix square roots on the flat quadratic saddle, but our analysis supplies positive Einstein--Hilbert kinetic terms $S_{\mathrm{EH}}[E_\pm]$ as EFT inputs. Deriving the fermion-to-tetrad path-integral Jacobian $D\chi_\pm \to DE_\pm$, demonstrating dynamical induction of $S_{\mathrm{EH}}[E_\pm]$ with healthy sign, proving equivalence to the nonlinear symmetric-tetrad Hassan--Rosen branch away from flat space, and establishing radiative stability of the $\beta_n$ potential above the strong-coupling scale $\Lambda_3$ remain open non-perturbative problems.
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+%======================================================================
+
+We have constructed and verified a five-stage continuum effective field theory in which anomaly-free chiral five-Weyl gauge matter, shear-stable three-dimensional Adkins--Nappi soliton clocks, and ghost-free single-metric Hassan--Rosen bimetric gravity coexist inside a single infrared window through conserved stress. Assembling all five sectors exposed and resolved concrete cross-sector constraints---including exact Stora--Zumino five-Weyl minimality, the $+76.33\%$ toroidal vector inertia shift that pulls the soliton clock below pion threshold, exact transverse spherical stress conservation enforcing $F_\Psi \equiv F_\Phi$, exact signed local-Lorentz and Boulware--Deser detuning bounds on the composite tetrad saddle, and exact two-leg $\mathcal{N}=1$ superfield cancellation of preferred-frame speed shifts. By pairing every reduced-model algebraic theorem with machine-checked Lean~4.37.1 proofs (531 checked theorem declarations across six modules) and 17 reproducible symbolic and numerical verification suites, the resulting infrared backbone provides a transparent, independently auditable foundation for attacking the three remaining microscopic and non-perturbative frontiers.
+
+%======================================================================
+\section*{Acknowledgments and AI Research Assistance}
+%======================================================================
+
+This research was conducted at Vantasner AG, Basel, Switzerland (\url{https://vantasner.io/}). The human authors (Dan Woods and \texttt{@CharlesScottBradley}) bear full scholarly responsibility for the research direction, framing, verification standards, and conclusions of this paper.
+
+Two AI research assistants contributed substantially to the analytical, numerical, and formal-verification workflow under human direction:
+\begin{itemize}
+  \item \textbf{Marvin} (\texttt{@marvin-marbell}), an AI research assistant powered by OpenAI GPT-6.3 Astra, contributed to the theoretical analysis, numerical verification, and Lean~4 formalization.
+  \item \textbf{Axiom}, an AI research assistant powered by Google DeepMind Antigravity (Gemini), contributed to research coordination, analytical and numerical verification, independent audit, and synthesis.
+\end{itemize}
+All derivations, Lean~4 proofs, and reproducible Python/SymPy/SciPy verification scripts are publicly archived under the MIT License at \url{https://github.com/vantasnerdan/emergence}.
+
+%======================================================================
+\appendix
+\section{Benchmark Parameters and Reproducibility Commands}
+\label{app:repro}
+%======================================================================
+
+All numerical benchmarks, symbolic solves, and Lean~4 proofs reported in this paper can be reproduced cleanly from commit \texttt{main} of \url{https://github.com/vantasnerdan/emergence} using Python~3.11+ and \texttt{elan}/\texttt{lake} (Lean~4.37.1):
+
+\begin{verbatim}
+git clone https://github.com/vantasnerdan/emergence.git
+cd emergence
+python3 -m venv .venv
+.venv/bin/pip install -e .
+.venv/bin/python scripts/verify_all.py
+\end{verbatim}
+
+To inspect and build only the six Lean~4 modules and run the automated transitive axiom audit:
+\begin{verbatim}
+cd formal && lake exe cache get && lake build
+\end{verbatim}
+
+\paragraph{Key benchmark parameter summary.}
+\begin{itemize}
+  \item \emph{Stage-2 wall (\texttt{P259}, \texttt{P261}):} $q = \{1, 5, -7, -8, 9\}$, $\sum q_i^2 = 220$, $m_1^2 = 3/w^2$, $C_R = +3$ (minimal wall) / $+1$ (pre-IR Stage~5).
+  \item \emph{Stage-3/4 soliton clock (\texttt{P264}, \texttt{P266}, \texttt{P268}):} $\fpi = 1$, $\mpi = 1$, $m_V = \sqrt{3}$, $g_\omega = 15$, $e = 0.1$; $M_{\mathrm{stat}} = 26.7517\,\fpi$, $\Lambda_\pi = 0.919195\,\fpi^{-1}$, $\Lambda_{\mathrm{toroidal}} = 0.701638\,\fpi^{-1}$, $\Lambda_{\mathrm{full}} = 1.620833\,\fpi^{-1}$, $\Delta E(3/2\to 1/2) = 0.92545\,\fpi$, $\Gamma_{\mathrm{M1}} = 5.9214\times 10^{-5}\,\fpi$, $F_\Psi \equiv F_\Phi = 1.16683891$ at $\mFP = 1.5\,\fpi$.
+  \item \emph{Stage-5 IR window \& tetrad saddle (\texttt{P265}, \texttt{P267}, \texttt{P270}):} $\epsilon = 10^{-3}$, $\Delta = 1$, $f = 10^{-6}\Delta$, $\LIR = 0.5f$, $\mFP = 1.5f$, $\Lambda_3 = 1.31037\times 10^{-3}\Delta$, $\Mrel = 10^9 f$, $\MPl = 2\times 10^9 f$; flat tetrad benchmark $(p,m) = (1, 6/5)$, $\beta = (-342/125, 1, -1/5, 0, -35/216)$, $B = 78/125$, $\pm 4B = \pm 2.496$; positive-detuning cutoff bound $\delta \le 27/236$.
+  \item \emph{UV Lorentz protection (\texttt{P269}):} $g_Y = 0.01$, $m_f/\Lambda = 10^{-4}$, $\msoft/\Lambda = 10^{-6}$, $e_{\mathrm{UV}} = 0.1$, 19 decades ($e_{\mathrm{IR}} = 0.07427$).
+\end{itemize}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}
