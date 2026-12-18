@@ -64,11 +64,19 @@ and P267, checks coverage against the manifests, and builds the Lean package.
 Replay leaves the archived `results.json` files untouched.
 
 For just the proofs, run `cd formal && lake exe cache get && lake build`.
-[Emergence.lean](formal/Emergence.lean) imports five modules and checks transitive
+[Emergence.lean](formal/Emergence.lean) imports six modules and checks transitive
 axiom dependencies against Lean's standard `propext`, `Classical.choice` and
 `Quot.sound`. The theorems concern the stated reduced models, not microscopic
 emergence. In particular the strict shear bound requires `k² + mV² > 0`; at
 the origin the denominator vanishes and the zero extension gives equality.
+
+[UVFrontiers.lean](formal/Emergence/UVFrontiers.lean) covers the finite-rotation
+scaling derivative, toroidal backreaction, reduced Wigner integrals and cut
+Dalitz integral (P268); one-loop kernel cancellation on its nonsingular domain,
+the two-leg cutoff derivative and three Collins integrals (P269); and the
+mixed determinant, signed local-Lorentz Hessian and detuned scalar exchange
+(P270). The soliton boundary-value problem and grid spectrum, soft-mass
+quadrature and phenomenological running remain numerical.
 
 ---
 
