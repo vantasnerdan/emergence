@@ -5,15 +5,17 @@ Standalone verification runner for the emergence repository.
 Checks:
   1. YAML schema/required fields on every proposals/*/proposal.yaml (P254-P267+).
   2. YAML frontmatter validity on every memory/*/proposals/*.md.
-  3. Optional full replay of all standalone Python verification oracles (--quick skips oracle replay).
+  3. Full mode: replay every proposal's Python checks and build the Lean proofs.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -71,16 +73,26 @@ def check_memory_docs() -> int:
 
 
 def replay_oracles() -> int:
+    # Limit BLAS before importing any numerical packages, even on threaded hosts.
+    os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+    from verify_marvin_sympy import CHECKS, main as replay_symbolic
+
     scripts = sorted(ROOT.glob("proposals/*/attempts/*/verify_*.py"))
-    assert scripts, "No verification scripts found"
-    env = os.environ.copy()
-    env.setdefault("OMP_NUM_THREADS", "1")
-    env.setdefault("OPENBLAS_NUM_THREADS", "1")
-    env.setdefault("MKL_NUM_THREADS", "1")
-    for s in scripts:
+    expected = {p.parent.name.split("-")[0] for p in ROOT.glob("proposals/*/proposal.yaml")}
+    covered = {s.parents[2].name.split("-")[0] for s in scripts} | set(CHECKS)
+    if expected != covered:
+        raise SystemExit(f"Oracle coverage mismatch: missing {sorted(expected - covered)}, "
+                         f"unknown {sorted(covered - expected)}")
+
+    replay_symbolic()
+    for script in scripts:
         t0 = time.perf_counter()
-        rel = s.relative_to(ROOT)
-        proc = subprocess.run([sys.executable, str(s)], cwd=str(ROOT), env=env, capture_output=True, text=True)
+        rel = script.relative_to(ROOT)
+        # Each historical standalone script writes results.json beside __file__.
+        # Run a private copy so replay cannot overwrite the published evidence.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = shutil.copyfile(script, Path(tmp) / script.name)
+            proc = subprocess.run([sys.executable, str(path)], cwd=tmp, capture_output=True, text=True)
         dt = time.perf_counter() - t0
         if proc.returncode != 0:
             print(f"[FAIL] {rel} (exit {proc.returncode}, {dt:.2f}s)")
@@ -88,18 +100,30 @@ def replay_oracles() -> int:
             print(proc.stderr[-1200:])
             raise SystemExit(proc.returncode)
         print(f"[PASS] {rel} ({dt:.2f}s)")
-    print(f"[PASS] All {len(scripts)} standalone Python verification oracles passed")
-    return len(scripts)
+    print(f"[PASS] Python oracles covered {len(covered)}/{len(expected)} proposals")
+    return len(scripts) + len(CHECKS)
+
+
+def build_proofs() -> None:
+    formal = ROOT / "formal"
+    if not shutil.which("lake"):
+        raise SystemExit("Full verification requires Lean's lake on PATH (install elan).")
+    if not (formal / ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib").is_dir():
+        subprocess.run(["lake", "exe", "cache", "get"], cwd=formal, check=True)
+    subprocess.run(["lake", "build"], cwd=formal, check=True)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Verify emergence repository manifests, docs, and oracles.")
-    parser.add_argument("--quick", action="store_true", help="Skip replaying Python numerical/symbolic oracles.")
+    parser = argparse.ArgumentParser(description="Verify emergence manifests, docs, Python oracles and Lean proofs.")
+    parser.add_argument("--quick", action="store_true", help="Check manifests and frontmatter only.")
     args = parser.parse_args()
+    if not __debug__:
+        parser.error("Python optimization disables verification assertions; run without -O or PYTHONOPTIMIZE.")
     check_proposals()
     check_memory_docs()
     if not args.quick:
         replay_oracles()
+        build_proofs()
 
 
 if __name__ == "__main__":

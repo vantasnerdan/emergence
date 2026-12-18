@@ -1,0 +1,43 @@
+module
+
+public import Emergence.Spin2Obstruction
+public import Emergence.BimetricEmbedding
+public import Emergence.Stage3ShearAndNJL
+public import Emergence.Stage45StressAnomalySpeed
+public import Emergence.WeightedTreeThermal
+
+-- Inspect the full declarations, including private helpers. In the public
+-- interface alone Lean represents opaque theorem bodies as axiom stubs.
+import all Emergence.Spin2Obstruction
+import all Emergence.BimetricEmbedding
+import all Emergence.Stage3ShearAndNJL
+import all Emergence.Stage45StressAnomalySpeed
+import all Emergence.WeightedTreeThermal
+meta import Lean.Util.CollectAxioms
+
+/-! Audit the declarations of the imported project modules, regardless of
+namespace. Use the same transitive dependency query as `#print axioms`;
+checking source text would miss a dependency hidden behind a helper. -/
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let permitted := #[``propext, ``Classical.choice, ``Quot.sound]
+  for modName in env.header.moduleNames do
+    unless (`Emergence).isPrefixOf modName do continue
+    let some idx := env.getModuleIdx? modName | throwError "missing module {modName}"
+    let mut count : Nat := 0
+    for decl in env.header.moduleData[idx.toNat]!.constants do
+      if decl.isAxiom then throwError "custom axiom {decl.name} in {modName}"
+      if decl.isTheorem then count := count + 1
+      for ax in ← collectAxioms decl.name do
+        unless permitted.contains ax do
+          throwError "{decl.name} depends on forbidden axiom {ax}"
+    if count == 0 then throwError "no theorems in {modName}"
+    logInfo m!"{modName}: checked axiom dependencies ({count} theorem declarations)"
+
+#print axioms Emergence.Spin2Obstruction.single_metric_exchange
+#print axioms Emergence.BimetricEmbedding.flat_lorentz_no_go
+#print axioms Emergence.Stage3ShearAndNJL.integrated_shear
+#print axioms Emergence.Stage45StressAnomalySpeed.projectedSources
+#print axioms Emergence.WeightedTreeThermal.detailedBalance_iff_pairing
