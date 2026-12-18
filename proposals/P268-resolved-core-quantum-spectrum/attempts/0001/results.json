@@ -1,0 +1,828 @@
+{
+  "part1_symbolic": {
+    "baryon_current_convective": "B_i = (Omega x x)_i B^0(r)",
+    "toroidal_virial": "E2 - E_gw + 3*E_mpi - 3*E_mw - 3*L_pi*Omega**2/2 - Omega**2*(L_tk - L_tm)/2",
+    "su2_me_diagonal_D00": "1/3",
+    "su2_me_transition_D00": "sqrt(2)/3",
+    "dalitz_asymptotic_integral": "ln(omega^2/s_min) - 11/6"
+  },
+  "part2_toroidal_clock": {
+    "family": [
+      {
+        "Omega": 0.0,
+        "include_toroidal": true,
+        "B_err": 1.1917638764735727e-08,
+        "r_rms": 0.40581954614405225,
+        "M_stat": 26.75167515220882,
+        "E_tot": 26.75167515220882,
+        "J": 0.0,
+        "Lambda_pi": 0.9191949114963142,
+        "Lambda_toroidal": 0.701638106498451,
+        "Lambda_full": 1.6208330179947652,
+        "gauss_w0_rel": 1.5605768700871397e-08,
+        "gauss_tor_rel": 3.094523695427991e-08,
+        "virial_rel": 1.168413935130324e-09
+      },
+      {
+        "Omega": 0.2,
+        "include_toroidal": true,
+        "B_err": 1.187300568972205e-08,
+        "r_rms": 0.40641421055709687,
+        "M_stat": 26.751754181990172,
+        "E_tot": 26.78432826793388,
+        "J": 0.3257408594370871,
+        "Lambda_pi": 0.9266525802799024,
+        "Lambda_toroidal": 0.7020517169055328,
+        "Lambda_full": 1.6287042971854353,
+        "gauss_w0_rel": 1.5545410033684498e-08,
+        "gauss_tor_rel": 3.0838442702431496e-08,
+        "virial_rel": 1.1462337557038897e-09
+      },
+      {
+        "Omega": 0.4,
+        "include_toroidal": true,
+        "B_err": 1.1738873095801239e-08,
+        "r_rms": 0.40824448565015325,
+        "M_stat": 26.75300461996198,
+        "E_tot": 26.885286590721602,
+        "J": 0.6614098537981044,
+        "Lambda_pi": 0.9502250128732206,
+        "Lambda_toroidal": 0.7032996216220403,
+        "Lambda_full": 1.6535246344952608,
+        "gauss_w0_rel": 1.5365004189184816e-08,
+        "gauss_tor_rel": 3.0515644532367585e-08,
+        "virial_rel": 1.0811072381394573e-09
+      },
+      {
+        "Omega": 0.55,
+        "include_toroidal": true,
+        "B_err": 1.1579142311646251e-08,
+        "r_rms": 0.41051597929165984,
+        "M_stat": 26.75674021192891,
+        "E_tot": 27.011697917640888,
+        "J": 0.9271189298617312,
+        "Lambda_pi": 0.9808751257814529,
+        "Lambda_toroidal": 0.704795655785331,
+        "Lambda_full": 1.6856707815667837,
+        "gauss_w0_rel": 1.5151120692325307e-08,
+        "gauss_tor_rel": 3.012677698354648e-08,
+        "virial_rel": 1.00780242026111e-09
+      },
+      {
+        "Omega": 0.7,
+        "include_toroidal": true,
+        "B_err": 1.1367881636026311e-08,
+        "r_rms": 0.4136902472965542,
+        "M_stat": 26.76625224750286,
+        "E_tot": 27.19093727270292,
+        "J": 1.2133857862858963,
+        "Lambda_pi": 1.0266197649717888,
+        "Lambda_toroidal": 0.7067885011509202,
+        "Lambda_full": 1.733408266122709,
+        "gauss_w0_rel": 1.4870230682679777e-08,
+        "gauss_tor_rel": 2.960463174423151e-08,
+        "virial_rel": 9.171615653866622e-10
+      }
+    ],
+    "legendre_dE_dJ_at_040": 0.40001068447796423,
+    "legendre_rel_err": 2.671119491051699e-05,
+    "toroidal_inertia_boost_percent": 76.33180925210817,
+    "mutation_no_toroidal_Om040_Lambda": 0.9497477836877725
+  },
+  "part3_3d_stability": {
+    "background_Omega": 0.0,
+    "background_R_max": 24.0,
+    "outer_boundary": "Dirichlet on mass-normalized radial pion variables",
+    "magnetic_K1_K3": {
+      "K1": {
+        "eval0": -0.0008773929308529059,
+        "eval1": 1.1038955979248808,
+        "eval2": 1.3103934284839482,
+        "eigenpair_residuals_mass_norm": [
+          7.63909440803594e-12,
+          5.754819142195153e-12,
+          1.6075399531375934e-12
+        ],
+        "assembly_skew_relative": 0.0,
+        "angular_multiplicity": 3,
+        "symmetry_mode": {
+          "analytic_rayleigh": -0.0008770514928029454,
+          "analytic_residual_mass_norm": 0.005470298963668315,
+          "eigenpair_residual_mass_norm": 7.63909440803594e-12,
+          "mass_overlap_abs": 0.9999999849849089,
+          "radial_eigenvalue_count": 1,
+          "angular_multiplicity": 3
+        }
+      },
+      "K2": {
+        "eval0": 1.1694579168461117,
+        "eval1": 1.4218419324444371,
+        "eval2": 1.7739428756831128,
+        "eigenpair_residuals_mass_norm": [
+          1.1716073572277612e-12,
+          1.706474199720565e-11,
+          2.55106928264726e-13
+        ],
+        "assembly_skew_relative": 0.0,
+        "angular_multiplicity": 5
+      },
+      "K3": {
+        "eval0": 1.2491109126729423,
+        "eval1": 1.553426371662226,
+        "eval2": 1.9565150954565176,
+        "eigenpair_residuals_mass_norm": [
+          3.4029368387289014e-11,
+          4.888716448786195e-11,
+          3.3128288044338994e-11
+        ],
+        "assembly_skew_relative": 0.0,
+        "angular_multiplicity": 7
+      }
+    },
+    "natural_K0_K3": {
+      "K0": {
+        "eval0": 1.1028069003533338,
+        "eval1": 1.3027063319408865,
+        "eval2": 1.599601631216319,
+        "eigenpair_residuals_mass_norm": [
+          4.246888860274611e-12,
+          5.031247802576056e-12,
+          4.172199532949085e-12
+        ],
+        "assembly_skew_relative": 1.6678608656185709e-19,
+        "angular_multiplicity": 1
+      },
+      "K1": {
+        "eval0": -0.0008992250081124539,
+        "eval1": 1.0505904214982649,
+        "eval2": 1.1694745821104675,
+        "eigenpair_residuals_mass_norm": [
+          5.5092413584675734e-11,
+          4.6484312471367076e-12,
+          8.981349876230487e-12
+        ],
+        "assembly_skew_relative": 1.044679467228358e-19,
+        "angular_multiplicity": 3,
+        "symmetry_mode": {
+          "analytic_rayleigh": -0.000897974403677653,
+          "analytic_residual_mass_norm": 0.014501442401112678,
+          "eigenpair_residual_mass_norm": 5.5092413584675734e-11,
+          "mass_overlap_abs": 0.9999999924204718,
+          "radial_eigenvalue_count": 1,
+          "angular_multiplicity": 3
+        }
+      },
+      "K2": {
+        "eval0": 1.1030154407097654,
+        "eval1": 1.2491109025042226,
+        "eval2": 1.3044853102357543,
+        "eigenpair_residuals_mass_norm": [
+          1.0467835443561877e-11,
+          1.5558751520238236e-11,
+          2.616422200472722e-11
+        ],
+        "assembly_skew_relative": 1.6046555100680112e-17,
+        "angular_multiplicity": 5
+      },
+      "K3": {
+        "eval0": 1.1694614194954351,
+        "eval1": 1.3415592010264625,
+        "eval2": 1.4218903110807075,
+        "eigenpair_residuals_mass_norm": [
+          6.223309721795375e-12,
+          3.744798510364496e-12,
+          4.155562710524628e-12
+        ],
+        "assembly_skew_relative": 1.567054142928537e-19,
+        "angular_multiplicity": 7
+      }
+    },
+    "mesh_refinement_R14": [
+      {
+        "N": 150,
+        "R_box": 14.0,
+        "dxi": 0.0281370812002408,
+        "magnetic_K1_K3": {
+          "K1": {
+            "eval0": -0.003489223212273967,
+            "eval1": 1.1038725322907639,
+            "eval2": 1.3101121542240994,
+            "eigenpair_residuals_mass_norm": [
+              1.753202079120967e-12,
+              7.909372431809414e-13,
+              1.4849490479838968e-12
+            ],
+            "assembly_skew_relative": 0.0,
+            "angular_multiplicity": 3,
+            "symmetry_mode": {
+              "analytic_rayleigh": -0.0034838290596511503,
+              "analytic_residual_mass_norm": 0.021707655063296773,
+              "eigenpair_residual_mass_norm": 1.753202079120967e-12,
+              "mass_overlap_abs": 0.9999997629167102,
+              "radial_eigenvalue_count": 1,
+              "angular_multiplicity": 3
+            }
+          },
+          "K2": {
+            "eval0": 1.1694123953189761,
+            "eval1": 1.4214062456455991,
+            "eval2": 1.772279770961119,
+            "eigenpair_residuals_mass_norm": [
+              5.737087005148697e-12,
+              1.8746073901120222e-12,
+              3.051528278922663e-12
+            ],
+            "assembly_skew_relative": 0.0,
+            "angular_multiplicity": 5
+          },
+          "K3": {
+            "eval0": 1.2490286916852469,
+            "eval1": 1.5527541688249369,
+            "eval2": 1.9541517954715726,
+            "eigenpair_residuals_mass_norm": [
+              1.1189025617651576e-11,
+              9.417001698241252e-12,
+              1.0839160188508755e-11
+            ],
+            "assembly_skew_relative": 0.0,
+            "angular_multiplicity": 7
+          }
+        },
+        "natural_K0_K3": {
+          "K0": {
+            "eval0": 1.102786389736827,
+            "eval1": 1.3024566552353056,
+            "eval2": 1.59854476485995,
+            "eigenpair_residuals_mass_norm": [
+              2.5130340935781577e-12,
+              3.094630652614354e-12,
+              1.0197981819290799e-12
+            ],
+            "assembly_skew_relative": 5.256141672504425e-19,
+            "angular_multiplicity": 1
+          },
+          "K1": {
+            "eval0": -0.003566492699957546,
+            "eval1": 1.050583496950158,
+            "eval2": 1.169429013763048,
+            "eigenpair_residuals_mass_norm": [
+              1.3548520462269079e-11,
+              3.0159728405619065e-12,
+              1.5299554732514574e-12
+            ],
+            "assembly_skew_relative": 1.6656637443326285e-18,
+            "angular_multiplicity": 3,
+            "symmetry_mode": {
+              "analytic_rayleigh": -0.003546770416387092,
+              "analytic_residual_mass_norm": 0.05750983377199242,
+              "eigenpair_residual_mass_norm": 1.3548520462269079e-11,
+              "mass_overlap_abs": 0.9999998804923772,
+              "radial_eigenvalue_count": 1,
+              "angular_multiplicity": 3
+            }
+          },
+          "K2": {
+            "eval0": 1.1029949164591146,
+            "eval1": 1.249028681531359,
+            "eval2": 1.30423147692257,
+            "eigenpair_residuals_mass_norm": [
+              6.97512138728769e-12,
+              1.5885144063980007e-12,
+              2.6915470631509876e-12
+            ],
+            "assembly_skew_relative": 1.5991469908938583e-17,
+            "angular_multiplicity": 5
+          },
+          "K3": {
+            "eval0": 1.16941589461929,
+            "eval1": 1.3414272924107098,
+            "eval2": 1.4214543988847046,
+            "eigenpair_residuals_mass_norm": [
+              7.191024261130951e-13,
+              6.0001851728046454e-12,
+              1.0615539990371652e-11
+            ],
+            "assembly_skew_relative": 9.994863690314112e-18,
+            "angular_multiplicity": 7
+          }
+        },
+        "mutations": {}
+      },
+      {
+        "N": 300,
+        "R_box": 14.0,
+        "dxi": 0.014115279937662328,
+        "magnetic_K1_K3": {
+          "K1": {
+            "eval0": -0.0008773929308529059,
+            "eval1": 1.1038955979248808,
+            "eval2": 1.3103934284839482,
+            "eigenpair_residuals_mass_norm": [
+              7.63909440803594e-12,
+              5.754819142195153e-12,
+              1.6075399531375934e-12
+            ],
+            "assembly_skew_relative": 0.0,
+            "angular_multiplicity": 3,
+            "symmetry_mode": {
+              "analytic_rayleigh": -0.0008770514928029454,
+              "analytic_residual_mass_norm": 0.005470298963668315,
+              "eigenpair_residual_mass_norm": 7.63909440803594e-12,
+              "mass_overlap_abs": 0.9999999849849089,
+              "radial_eigenvalue_count": 1,
+              "angular_multiplicity": 3
+            }
+          },
+          "K2": {
+            "eval0": 1.1694579168461117,
+            "eval1": 1.4218419324444371,
+            "eval2": 1.7739428756831128,
+            "eigenpair_residuals_mass_norm": [
+              1.1716073572277612e-12,
+              1.706474199720565e-11,
+              2.55106928264726e-13
+            ],
+            "assembly_skew_relative": 0.0,
+            "angular_multiplicity": 5
+          },
+          "K3": {
+            "eval0": 1.2491109126729423,
+            "eval1": 1.553426371662226,
+            "eval2": 1.9565150954565176,
+            "eigenpair_residuals_mass_norm": [
+              3.4029368387289014e-11,
+              4.888716448786195e-11,
+              3.3128288044338994e-11
+            ],
+            "assembly_skew_relative": 0.0,
+            "angular_multiplicity": 7
+          }
+        },
+        "natural_K0_K3": {
+          "K0": {
+            "eval0": 1.1028069003533338,
+            "eval1": 1.3027063319408865,
+            "eval2": 1.599601631216319,
+            "eigenpair_residuals_mass_norm": [
+              4.246888860274611e-12,
+              5.031247802576056e-12,
+              4.172199532949085e-12
+            ],
+            "assembly_skew_relative": 1.6678608656185709e-19,
+            "angular_multiplicity": 1
+          },
+          "K1": {
+            "eval0": -0.0008992250081124539,
+            "eval1": 1.0505904214982649,
+            "eval2": 1.1694745821104675,
+            "eigenpair_residuals_mass_norm": [
+              5.5092413584675734e-11,
+              4.6484312471367076e-12,
+              8.981349876230487e-12
+            ],
+            "assembly_skew_relative": 1.044679467228358e-19,
+            "angular_multiplicity": 3,
+            "symmetry_mode": {
+              "analytic_rayleigh": -0.000897974403677653,
+              "analytic_residual_mass_norm": 0.014501442401112678,
+              "eigenpair_residual_mass_norm": 5.5092413584675734e-11,
+              "mass_overlap_abs": 0.9999999924204718,
+              "radial_eigenvalue_count": 1,
+              "angular_multiplicity": 3
+            }
+          },
+          "K2": {
+            "eval0": 1.1030154407097654,
+            "eval1": 1.2491109025042226,
+            "eval2": 1.3044853102357543,
+            "eigenpair_residuals_mass_norm": [
+              1.0467835443561877e-11,
+              1.5558751520238236e-11,
+              2.616422200472722e-11
+            ],
+            "assembly_skew_relative": 1.6046555100680112e-17,
+            "angular_multiplicity": 5
+          },
+          "K3": {
+            "eval0": 1.1694614194954351,
+            "eval1": 1.3415592010264625,
+            "eval2": 1.4218903110807075,
+            "eigenpair_residuals_mass_norm": [
+              6.223309721795375e-12,
+              3.744798510364496e-12,
+              4.155562710524628e-12
+            ],
+            "assembly_skew_relative": 1.567054142928537e-19,
+            "angular_multiplicity": 7
+          }
+        },
+        "mutations": {
+          "g_omega_0_derrick_force_over_E2": -1.2059057804244673,
+          "wrong_sign_vector_K0_eval0": -18.801607308309787
+        }
+      },
+      {
+        "N": 600,
+        "R_box": 14.0,
+        "dxi": 0.007069383130176973,
+        "magnetic_K1_K3": {
+          "K1": {
+            "eval0": -0.00022003338839238058,
+            "eval1": 1.1039014157143612,
+            "eval2": 1.310464310439261,
+            "eigenpair_residuals_mass_norm": [
+              4.787224888374361e-11,
+              8.379162676706163e-12,
+              3.178617330198515e-11
+            ],
+            "assembly_skew_relative": 0.0,
+            "angular_multiplicity": 3,
+            "symmetry_mode": {
+              "analytic_rayleigh": -0.00022001194703989363,
+              "analytic_residual_mass_norm": 0.0013728545268468144,
+              "eigenpair_residual_mass_norm": 4.787224888374361e-11,
+              "mass_overlap_abs": 0.999999999055157,
+              "radial_eigenvalue_count": 1,
+              "angular_multiplicity": 3
+            }
+          },
+          "K2": {
+            "eval0": 1.1694693979603485,
+            "eval1": 1.4219516704111976,
+            "eval2": 1.7743612875927846,
+            "eigenpair_residuals_mass_norm": [
+              7.723557889462988e-11,
+              2.5738581696579904e-11,
+              7.94515324244673e-11
+            ],
+            "assembly_skew_relative": 0.0,
+            "angular_multiplicity": 5
+          },
+          "K3": {
+            "eval0": 1.24913165104173,
+            "eval1": 1.5535956247480676,
+            "eval2": 1.9571093241175341,
+            "eigenpair_residuals_mass_norm": [
+              6.121562094851052e-11,
+              5.2497493959897095e-11,
+              4.580178994294499e-11
+            ],
+            "assembly_skew_relative": 0.0,
+            "angular_multiplicity": 7
+          }
+        },
+        "natural_K0_K3": {
+          "K0": {
+            "eval0": 1.1028120719061256,
+            "eval1": 1.3027692288001802,
+            "eval2": 1.5998676189565821,
+            "eigenpair_residuals_mass_norm": [
+              4.200789559319246e-11,
+              5.43043641865222e-12,
+              1.3965599978337525e-11
+            ],
+            "assembly_skew_relative": 4.953082292534635e-20,
+            "angular_multiplicity": 1
+          },
+          "K1": {
+            "eval0": -0.00022566040865979982,
+            "eval1": 1.050592167567571,
+            "eval2": 1.1694860750473852,
+            "eigenpair_residuals_mass_norm": [
+              2.7439571073279095e-10,
+              4.6129244054794974e-11,
+              5.86289826943083e-11
+            ],
+            "assembly_skew_relative": 5.23231777671776e-20,
+            "angular_multiplicity": 3,
+            "symmetry_mode": {
+              "analytic_rayleigh": -0.00022558165754640332,
+              "analytic_residual_mass_norm": 0.003639413199681483,
+              "eigenpair_residual_mass_norm": 2.7439571073279095e-10,
+              "mass_overlap_abs": 0.9999999995229428,
+              "radial_eigenvalue_count": 1,
+              "angular_multiplicity": 3
+            }
+          },
+          "K2": {
+            "eval0": 1.1030206167178669,
+            "eval1": 1.2491316408502406,
+            "eval2": 1.3045492637399296,
+            "eigenpair_residuals_mass_norm": [
+              1.0431331421741412e-10,
+              1.450763513381991e-10,
+              5.519039829911715e-11
+            ],
+            "assembly_skew_relative": 3.139404347371209e-20,
+            "angular_multiplicity": 5
+          },
+          "K3": {
+            "eval0": 1.1694729012648781,
+            "eval1": 1.3415924743599983,
+            "eval2": 1.4220001059578555,
+            "eigenpair_residuals_mass_norm": [
+              1.199809620168329e-10,
+              1.0410270648199966e-10,
+              4.918800152727062e-11
+            ],
+            "assembly_skew_relative": 3.924260308324986e-20,
+            "angular_multiplicity": 7
+          }
+        },
+        "mutations": {}
+      }
+    ],
+    "second_box_R20": {
+      "N": 600,
+      "R_box": 20.0,
+      "dxi": 0.0076626791530639326,
+      "magnetic_K1_K3": {
+        "K1": {
+          "eval0": -0.0002585187895573753,
+          "eval1": 1.0506353831134527,
+          "eval2": 1.1503751571823688,
+          "eigenpair_residuals_mass_norm": [
+            3.191767310373214e-11,
+            5.922064425371937e-12,
+            7.465604377529367e-12
+          ],
+          "assembly_skew_relative": 0.0,
+          "angular_multiplicity": 3,
+          "symmetry_mode": {
+            "analytic_rayleigh": -0.0002584891682021859,
+            "analytic_residual_mass_norm": 0.0016126132607674083,
+            "eigenpair_residual_mass_norm": 3.191767310373214e-11,
+            "mass_overlap_abs": 0.9999999986959835,
+            "radial_eigenvalue_count": 1,
+            "angular_multiplicity": 3
+          }
+        },
+        "K2": {
+          "eval0": 1.083041136946453,
+          "eval1": 1.2067726628341018,
+          "eval2": 1.379531939351656,
+          "eigenpair_residuals_mass_norm": [
+            2.220682511684694e-12,
+            4.0925629663503203e-11,
+            4.0031502629166994e-11
+          ],
+          "assembly_skew_relative": 0.0,
+          "angular_multiplicity": 5
+        },
+        "K3": {
+          "eval0": 1.122073982121576,
+          "eval1": 1.2712581724350085,
+          "eval2": 1.4689742261576377,
+          "eigenpair_residuals_mass_norm": [
+            1.2033760003034732e-11,
+            7.245295566914835e-11,
+            1.0829508639564458e-10
+          ],
+          "assembly_skew_relative": 0.0,
+          "angular_multiplicity": 7
+        }
+      },
+      "natural_K0_K3": {
+        "K0": {
+          "eval0": 1.0504421986119818,
+          "eval1": 1.148901291279112,
+          "eval2": 1.2960712489720212,
+          "eigenpair_residuals_mass_norm": [
+            1.8383028985520823e-11,
+            3.642869458575881e-12,
+            7.962086189471325e-12
+          ],
+          "assembly_skew_relative": 4.992817089700586e-20,
+          "angular_multiplicity": 1
+        },
+        "K1": {
+          "eval0": -0.00026511945932226406,
+          "eval1": 1.0247513856185222,
+          "eval2": 1.0830426308678414,
+          "eigenpair_residuals_mass_norm": [
+            2.1077635435896645e-10,
+            2.28229315895007e-11,
+            5.148315087271807e-11
+          ],
+          "assembly_skew_relative": 1.1342848072776284e-19,
+          "angular_multiplicity": 3,
+          "symmetry_mode": {
+            "analytic_rayleigh": -0.0002650108427352929,
+            "analytic_residual_mass_norm": 0.004275661962682309,
+            "eigenpair_residual_mass_norm": 2.1077635435896645e-10,
+            "mass_overlap_abs": 0.9999999993415091,
+            "radial_eigenvalue_count": 1,
+            "angular_multiplicity": 3
+          }
+        },
+        "K2": {
+          "eval0": 1.0504771704064437,
+          "eval1": 1.1220739818110994,
+          "eval2": 1.1491989774644664,
+          "eigenpair_residuals_mass_norm": [
+            1.7400710090893946e-11,
+            7.448393482789148e-11,
+            1.6431851987457872e-11
+          ],
+          "assembly_skew_relative": 6.805743687585207e-20,
+          "angular_multiplicity": 5
+        },
+        "K3": {
+          "eval0": 1.0830414313307792,
+          "eval1": 1.16737936881643,
+          "eval2": 1.2067768352459973,
+          "eigenpair_residuals_mass_norm": [
+            9.72406117332289e-12,
+            1.1480292964063674e-10,
+            1.2143914857627848e-10
+          ],
+          "assembly_skew_relative": 4.253596011265895e-20,
+          "angular_multiplicity": 7
+        }
+      },
+      "mutations": {}
+    },
+    "symmetry_mode_convergence": {
+      "rotations": {
+        "radial_profile": "r sin(F)",
+        "angular_multiplicity": 3,
+        "eigenvalue_orders": [
+          2.0011867083109087,
+          2.0002983319120244
+        ],
+        "rayleigh_orders": [
+          1.9995081561487467,
+          1.9998763764115601
+        ],
+        "two_finest_h2_extrapolated_eigenvalue": 6.05950018028964e-08
+      },
+      "translations": {
+        "radial_profile": "(r F', sqrt(2) sin(F))",
+        "angular_multiplicity": 3,
+        "eigenvalue_orders": [
+          1.997309206467393,
+          1.999324204874331
+        ],
+        "rayleigh_orders": [
+          1.9912881582481785,
+          1.9978163124090211
+        ],
+        "two_finest_h2_extrapolated_eigenvalue": -1.4072545577205335e-07
+      }
+    },
+    "continuum_box_scaling": {
+      "magnetic_K1_K3:K1": {
+        "continuum_eigenvalue_index": 1,
+        "asymptotic_l": 1,
+        "eval_R14": 1.1039014157143612,
+        "eval_R20": 1.0506353831134527,
+        "R2_gap_R14": 20.36467748001479,
+        "R2_gap_R20": 20.25415324538109,
+        "relative_scaled_drift": 0.005427251904291941,
+        "free_dirichlet_R2_gap": 20.19072855642663
+      },
+      "magnetic_K1_K3:K2": {
+        "continuum_eigenvalue_index": 0,
+        "asymptotic_l": 2,
+        "eval_R14": 1.1694693979603485,
+        "eval_R20": 1.083041136946453,
+        "R2_gap_R14": 33.216002000228315,
+        "R2_gap_R20": 33.216454778581195,
+        "relative_scaled_drift": 1.3631332057340018e-05,
+        "free_dirichlet_R2_gap": 33.21746191426835
+      },
+      "magnetic_K1_K3:K3": {
+        "continuum_eigenvalue_index": 0,
+        "asymptotic_l": 3,
+        "eval_R14": 1.24913165104173,
+        "eval_R20": 1.122073982121576,
+        "R2_gap_R14": 48.82980360417909,
+        "R2_gap_R20": 48.82959284863038,
+        "relative_scaled_drift": 4.316125258752024e-06,
+        "free_dirichlet_R2_gap": 48.8311936436181
+      },
+      "natural_K0_K3:K0": {
+        "continuum_eigenvalue_index": 0,
+        "asymptotic_l": 1,
+        "eval_R14": 1.1028120719061256,
+        "eval_R20": 1.0504421986119818,
+        "R2_gap_R14": 20.151166093600622,
+        "R2_gap_R20": 20.17687944479274,
+        "relative_scaled_drift": 0.001276022989075587,
+        "free_dirichlet_R2_gap": 20.19072855642663
+      },
+      "natural_K0_K3:K1": {
+        "continuum_eigenvalue_index": 1,
+        "asymptotic_l": 0,
+        "eval_R14": 1.050592167567571,
+        "eval_R20": 1.0247513856185222,
+        "R2_gap_R14": 9.916064843243896,
+        "R2_gap_R20": 9.900554247408877,
+        "relative_scaled_drift": 0.0015641886252475423,
+        "free_dirichlet_R2_gap": 9.869604401089358
+      },
+      "natural_K0_K3:K2": {
+        "continuum_eigenvalue_index": 0,
+        "asymptotic_l": 1,
+        "eval_R14": 1.1030206167178669,
+        "eval_R20": 1.0504771704064437,
+        "R2_gap_R14": 20.19204087670191,
+        "R2_gap_R20": 20.19086816257749,
+        "relative_scaled_drift": 5.8078038350783956e-05,
+        "free_dirichlet_R2_gap": 20.19072855642663
+      },
+      "natural_K0_K3:K3": {
+        "continuum_eigenvalue_index": 0,
+        "asymptotic_l": 2,
+        "eval_R14": 1.1694729012648781,
+        "eval_R20": 1.0830414313307792,
+        "R2_gap_R14": 33.216688647916115,
+        "R2_gap_R20": 33.216572532311694,
+        "relative_scaled_drift": 3.4957007801761364e-06,
+        "free_dirichlet_R2_gap": 33.21746191426835
+      }
+    },
+    "mutation_g_omega_0_derrick_force_over_E2": -1.2059057804244673,
+    "mutation_wrong_sign_vector_K0_eval0": -18.801607308309787,
+    "zero_mode_count_verified": 6,
+    "zero_mode_count_meaning": "Two independent radial K=1 modes, each with exact angular multiplicity 3.",
+    "scope_note": "Finite K=0..3 static constrained-Hessian audit, not a continuum proof or a finite-Omega dynamical spectrum including delta omega_i. All resolved nonsymmetry modes are above the pion threshold; a shallower bound state or an unexamined K sector is not excluded by proof."
+  },
+  "part4_quantum_spectrum_radiation": {
+    "levels": {
+      "J_1over2": {
+        "J": 0.5,
+        "E_full": 26.983037665087497,
+        "E_no_toroidal": 27.159640857098932,
+        "rigid_spin_norm_over_Lambda": 0.5343088363635714
+      },
+      "J_3over2": {
+        "J": 1.5,
+        "E_full": 27.908487716602206,
+        "E_no_toroidal": 28.79150367665939,
+        "rigid_spin_norm_over_Lambda": 1.1947508790877572
+      },
+      "J_5over2": {
+        "J": 2.5,
+        "E_full": 29.450904469126726,
+        "E_no_toroidal": 31.511275042593486,
+        "rigid_spin_norm_over_Lambda": 1.8250121133448933
+      }
+    },
+    "DeltaE_32_to_12_full": 0.925450051514711,
+    "DeltaE_32_to_12_no_toroidal": 1.631862819560457,
+    "DeltaE_52_to_32_full": 1.5424167525245185,
+    "sub_pion_threshold_with_toroidal": true,
+    "above_pion_threshold_without_toroidal": true,
+    "e_em": 0.1,
+    "alpha": 0.0007957747154594769,
+    "Gamma_M1_fpi": 5.9213645776408284e-05,
+    "Q_M1": 15628.999690531231,
+    "dalitz_5weyl_prefactor": 0.009287775167214298,
+    "dalitz_resolution_scan": [
+      {
+        "mu_res_over_omega": 0.1,
+        "I_KW": 2.801687185988091,
+        "Gamma_Dalitz_over_Gamma_M1": 0.026021440672322697
+      },
+      {
+        "mu_res_over_omega": 0.01,
+        "I_KW": 7.377307023643182,
+        "Gamma_Dalitz_over_Gamma_M1": 0.06851876897510877
+      },
+      {
+        "mu_res_over_omega": 0.001,
+        "I_KW": 11.98218022462944,
+        "Gamma_Dalitz_over_Gamma_M1": 0.11128779593939955
+      },
+      {
+        "mu_res_over_omega": 0.0001,
+        "I_KW": 16.587347440619034,
+        "Gamma_Dalitz_over_Gamma_M1": 0.15405955364893711
+      }
+    ],
+    "rotor_approximation": "Leading rigid E_J=M0+J(J+1)/(2 Lambda_full(0)); non-rigid O([J(J+1)]^2) shifts omitted.",
+    "quadrupole_GW_scaling": {
+      "P267_eps": 0.001,
+      "Mrel_over_fpi": 1000000000.0,
+      "reduced_Mpl_over_fpi": 2000000000.0,
+      "fpi_over_Mpl": 5e-10,
+      "G_N_fpi2": 9.947183943243458e-21,
+      "M0_over_fpi": 26.75167515220882,
+      "r_rms_times_fpi": 0.40581954614405225,
+      "Omega_def_over_fpi": 0.4,
+      "deformation_beta": 0.16000000000000003,
+      "Q_eff_times_fpi_per_C_transition": 0.7049152180572084,
+      "Gamma_GW_fpi_per_C_transition_squared": 6.71071565216019e-22,
+      "Gamma_GW_over_Gamma_M1_per_C_transition_squared": 1.133305602816615e-17,
+      "P267_Lambda_IR_over_fpi": 0.5,
+      "transition_over_P267_Lambda_IR": 1.850900103029422,
+      "Einstein_IR_validity_note": "The transition exceeds P267 Lambda_IR=0.5 f_pi; its Planck scale is only a normalization benchmark, not controlled matched-IR GW dynamics.",
+      "static_spherical_quadrupole": 0.0,
+      "exact_isospin_transition_Gamma_GW_fpi": 0.0,
+      "assumption": "Q_eff=C_transition M0 r_rms^2 (Omega_def/m_pi)^2; C_transition is uncomputed, not bounded, and vanishes at exact isospin."
+    },
+    "scope_note": "Leading rigid-rotor M1 and resolution-cut Kroll-Wada Dalitz rates, plus conditional deformed mass-quadrupole scaling, not a bound-clock lifetime. The massless-Weyl collinear logarithm requires a physically defined inclusive/collinear-safe observable and virtual/degenerate contributions; neither their KLN cancellation nor an inclusive width is computed here. The gap exceeds P267's matched-IR cutoff 0.5 f_pi, independent of epsilon; the Planck-normalized Einstein quadrupole is only conditional scaling outside that IR witness."
+  },
+  "status": "PASS"
+}
