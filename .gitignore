@@ -6,3 +6,11 @@ __pycache__/
 .DS_Store
 scratch/
 formal/.lake/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.pdf
+paper/*.tar.gz
