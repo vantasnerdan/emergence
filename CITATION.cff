@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+title: "Emergence: Five-Stage Continuum Emergence Program (Formally Verified in Lean 4)"
+message: "If you use the derivations, numerical oracles, or Lean 4 proofs in this repository, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Woods"
+    given-names: "Dan"
+    alias: "vantasnerdan"
+    affiliation: "Vantasner AG, Switzerland"
+  - name: "CharlesScottBradley"
+    alias: "CharlesScottBradley"
+    website: "https://github.com/CharlesScottBradley"
+repository-code: "https://github.com/vantasnerdan/emergence"
+url: "https://vantasner.io/"
+license: "MIT"
+version: "0.1.0"
+date-released: "2026-12-18"
+keywords:
+  - effective-field-theory
+  - lean4
+  - formal-verification
+  - emergent-gravity
+  - bimetric-gravity
+  - chiral-solitons
+  - lorentz-invariance
+  - mathematical-physics
+abstract: >-
+  A five-stage continuum effective field theory program demonstrating—with
+  531 machine-checked Lean 4.37.1 theorem declarations across 6 modules and
+  17/17 reproducible Python/SymPy/SciPy verification oracles—how anomaly-free
+  chiral gauge matter, induced gravity, shear-stable 3D soliton quantum clocks,
+  conserved-stress ghost-free bimetric gravity, and UV Lorentz-protection
+  mechanisms coexist inside a single mutually consistent infrared window.
+  Research by Vantasner AG, Switzerland.

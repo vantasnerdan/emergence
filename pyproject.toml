@@ -5,9 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "emergence"
 version = "0.1.0"
-description = "Clean-slate continuum-first emergence research program (Stages 0-5 and UV frontiers, P254-P270)."
+description = "Five-stage continuum effective field theory emergence program (Stages 0-5 and UV frontiers, P254-P270) by Vantasner AG."
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.11"
+authors = [
+    { name = "Dan Woods" },
+    { name = "CharlesScottBradley" },
+]
+urls = { Homepage = "https://vantasner.io/", Repository = "https://github.com/vantasnerdan/emergence" }
 dependencies = [
     "mpmath>=1.3",
     "numpy>=2.0",
