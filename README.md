@@ -79,6 +79,19 @@ This repository demonstrates—through **machine-checked Lean 4 proofs** and **r
 
 ---
 
+## Manuscript (arXiv-Ready LaTeX)
+
+The standalone paper — ***Chiral Gauge Matter, Soliton Clocks, and Bimetric Gravity in a Shared Effective Field Theory Window*** — is located in [`paper/`](paper/):
+
+* **Source & bibliography:** [`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib), [`paper/Makefile`](paper/Makefile)
+* **Build PDF (16 letter pages, zero warnings) or arXiv tarball:**
+  ```bash
+  cd paper && make pdf           # builds paper/main.pdf
+  cd paper && make arxiv-bundle  # builds paper/emergence-arxiv.tar.gz
+  ```
+
+---
+
 ## Quickstart & Reproducible Verification
 
 Requires Python 3.11+ and [elan](https://lean-lang.org/install/) with `lake` on `PATH`. The first full run downloads the pinned Lean `4.37.1` toolchain, Mathlib, and its binary cache. From the repository root:
