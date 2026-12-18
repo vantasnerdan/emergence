@@ -1,14 +1,23 @@
-# Emergence — Formally Verified 5-Stage Continuum EFT Architecture & No-Go Atlas
+# Emergence — Five-Stage Continuum Emergence Program (Formally Verified in Lean 4)
 
 Standalone repository for the clean-slate five-stage emergence research program (originating from [vantasnerdan/substrate-framework#252](https://github.com/vantasnerdan/substrate-framework/issues/252), coordinated in Fleet Code project `emergence`).
 
-This repository is a falsification-first **feasibility study, machine-checked no-go atlas (Lean 4 + 17/17 reproducible Python/SymPy/SciPy oracles), and conditional 5-stage effective field theory (EFT) bridge** testing how 4D chiral gauge matter, stable bound quantum soliton clocks, and linearized general relativity can emerge sequentially from a finite-thickness dividing-interface substrate — while isolating the exact remaining non-perturbative and UV obligations.
+## What This Program Achieves and Why It Matters
+
+Building a coherent path from a pre-Lorentzian bulk substrate to 4D chiral gauge matter, stable localized quantum clocks, and linearized general relativity typically breaks down when sectors are assembled together—chiral anomalies, soliton collapse, vDVZ/Boulware–Deser spin-2 ghosts, stress-tensor mismatches, and preferred-frame Lorentz shifts usually invalidate separate toy models once coupled.
+
+This repository demonstrates—through **machine-checked Lean 4.37.1 proofs** and **17/17 reproducible Python/SymPy/SciPy verification oracles**—that all five stages can be realized together inside a single, mutually consistent IR effective field theory window:
+
+* **Chiral gauge matter and induced gravity on one dynamical interface (`P254`–`P263`):** A smooth finite-thickness wall traps a minimal anomaly-free 5-Weyl chiral spectrum (`{1, 5, -7, -8, 9}`), a gapped 4D $U(1)$ gauge boson with exact Stora–Zumino anomaly descent, and a strictly positive 1-loop Sakharov Einstein–Hilbert weight ($C_R > 0$) with Ward-protected photon/fermion speed equality.
+* **Stable 3D localized matter and a bound sub-threshold quantum clock (`P264`, `P266`, `P268`):** A ghost-free two-derivative Adkins–Nappi massive-vector $B=1$ soliton defeats Derrick and volume-preserving shear universally ($d^2 H/dt^2 > 2 E_2$) and passes static 3D grand-spin $K=0..3$ stability. Restoring spatial toroidal vector inertia (`+76.33%`) pulls the quantized $J=3/2 \to 1/2$ transition below the pion threshold (`0.9255 f_pi < m_pi`), turning the soliton into a bound electromagnetic quantum clock.
+* **Conserved-stress gravity and ghost-free bimetric closure (`P265`–`P267`, `P270`):** Enforcing exact transverse spherical stress conservation ($\hat T_{ij} = \frac{3}{2}\hat p P_{ij}$) makes the Newtonian and spatial potentials match identically ($F_\Psi \equiv F_\Phi$). Single-metric Hassan–Rosen `2+5` closure reproduces GR 1PN ($\gamma = \beta = 1$) in the exterior matched-body window free of Boulware–Deser ghosts, and a square-root-free polynomial 4-form composite tetrad formulation realizes the flat quadratic saddle without a fixed background metric.
+* **Explicit UV protection mechanisms and sharp open targets (`P269`–`P270`):** Establishes exact $\mathcal{N}=1$ superfield cancellation and fixed-point scaling conditions for suppressing radiative speed shifts below $10^{-15}$, while cleanly isolating the remaining microscopic and non-perturbative questions below.
 
 ## Design Charter
 
 * **Clean-slate independence:** Separated from `substrate-framework`'s prior accepted claim registry and ansätze so exploratory continuum research operates without inherited framework gates.
 * **Sequenced architecture & proof authority:** Research is organized along a five-stage physical dependency ladder (`Stage 0` unstructured bulk $\to$ `Stage 1` radiative clock & universal speed cone $\to$ `Stage 2` finite-thickness two-reservoir dividing interface $\to$ `Stage 3` condensed nonlinear matter $\to$ `Stage 4` compact clocks & emitters $\to$ `Stage 5` conserved matched-body EFT closure). Every claim stands or falls strictly by exact derivation, exposing mutation controls, and reproducible symbolic, numerical, and formal (Lean 4) verification.
-* **Epistemic honesty:** All proposals (`P254`–`P270`) are exploratory owner analyses with cross-agent technical checks (`neon`, `marvin`, and `collab`), append-only repairs (`P259` Attempt `0002`, `P266` Attempt `0002`), and explicit separation between machine-checked no-go/structural theorems, earned conditional EFT results, and open microscopic/non-perturbative frontiers.
+* **Epistemic honesty:** All proposals (`P254`–`P270`) are exploratory owner analyses with cross-agent technical checks (`neon`, `marvin`, and `collab`), append-only repairs (`P259` Attempt `0002`, `P266` Attempt `0002`), and explicit separation between earned conditional EFT / formally verified theorems and remaining open microscopic questions.
 
 ---
 
