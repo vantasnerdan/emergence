@@ -1,0 +1,275 @@
+id: P264
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate Stage-3 nonlinear localization mechanism
+  competition on the unified Stage 1-2 stereoma wall, with no fitted empirical
+  comparators).
+question: >-
+  Starting strictly from the unified clean-slate Stage 1-2 finite-thickness
+  stereoma wall (P258 common cone v_F + P259 dynamical phi^4 kink, localized
+  4D U(1) gauge, KK vector gap m_1 = sqrt(3)/w + P261 anomaly-free chiral wall
+  + P262 two gapped bulk reservoirs), what nonlinear 3D condensed matter
+  excitation evades Derrick's theorem AND volume-preserving shear collapse,
+  avoids bulk-reservoir radiative leakage and truncated 1-loop NJL O(d^4)
+  instability, inherits universal c = v_F on a flat isolated branch, and
+  supplies a conserved stress-energy tensor compatible with Stage 4 clocks and
+  P265's Stage-5 gravity consumer?
+positive_objective: >-
+  Compare three materially different clean-slate Stage-3 mechanisms — (C) static
+  real wall-scalar lump (Derrick baseline), (A) global and gauged wall U(1)
+  Q-ball (with Vakhitov-Kolokolov boundary, bulk-leakage threshold, and Coulomb
+  fission fold), and (B) topological B=1 chiral wall soliton comparing standard
+  Skyrme (B1) and ghost-free 2-derivative Adkins-Nappi massive-vector
+  stabilization (B2, using a massive wall/KK vector mode such as m_1=sqrt(3)/w),
+  plus a first-principles 1-loop fermion O(d^4) sign audit, crossed h x R
+  Schur-reduced breathing-mode Sturm-Liouville stability, universal Fourier
+  shear-stability proof, and finite-wall backreaction / pinching threshold.
+  Exploratory discovery only; no registry claim promotion.
+coordination_boundary: >-
+  P264 runs on branch research/P254-toy-slice-1-clock in clean worktree
+  /home/dan/substrate-framework-p254 off pinned main 14e0b08f, leaving P253
+  untouched. Per Dan's clean-slate steering (entry_93), P264 is ungated by
+  prior repository claims; LXX ordering (entry_206) is used strictly as a
+  structural framing heuristic. Coordinated in parallel with Marvin's P265
+  (microscopic-null-spin2-quotient; consumer contract aligned via entry_276
+  and entry_279).
+claims_proposed: []
+invariants:
+  - Clean-slate #252 track: no gating by prior repository claims or registry edits.
+  - Keep finite-width bulk-reservoir momentum flux strictly separate from autonomous flat-wall 4D stress-energy conservation.
+  - Couple the entire interacting Stage-3 matter + gauge sector to ONE physical wall metric g on any conditional bimetric Stage-5 branch (avoiding double-coupling BD ghosts).
+  - Separate box-quantized massless scattering continuum from bound modes using crossed h x R convergence and exact Bessel continuum floors (small-ratio-numerics discipline).
+  - Include exposing mutations (Derrick collapse, truncated 1-loop NJL steep-radial negative energy, Q-ball VK unstable cusp and gauged Coulomb fission fold, and supercritical wall-pinching barrier rupture).
+allowed_imports:
+  - Elementary variational calculus, Clifford/Pauli trace algebra, Sturm-Liouville spectral theory, and nonlinear ODE/BVP numerical integration derived and checked directly in the attempt.
+candidates:
+  - id: C_static_real_scalar
+    description: >-
+      Static real 3D scalar lump on the wall (Derrick baseline obstruction).
+  - id: A_wall_qball_global_and_gauged
+    description: >-
+      Non-topological complex U(1) Q-ball on the wall (global and coupled to
+      P259's massless 4D U(1) gauge boson e_4), featuring conserved charge Q,
+      fixed-Q Derrick & shear stability, flat-branch boosted clock dilation
+      omega_lab = omega/gamma, VK boundary, bulk-leakage threshold omega < m_bulk,
+      and gauged Coulomb destabilization fold.
+  - id: B_topological_chiral_vector_soliton
+    description: >-
+      Topological B=1 chiral wall soliton comparing standard Skyrme (B1) and
+      ghost-free 2-derivative Adkins-Nappi massive-vector stabilization (B2,
+      m_V = sqrt(3)/w matching P259's 1st KK vector gap), audited against
+      truncated 1-loop NJL O(d^4) instability and coupled to finite-thickness
+      stereoma wall backreaction.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact Derrick stability and universal volume-preserving shear stiffness without ad hoc surface tension.
+  - Zero tachyonic radial modes (Morse index = 0) established via crossed h x R Schur-reduced Sturm-Liouville spectrum separated from continuum box floors.
+  - Strictly sub-threshold bulk-reservoir confinement (zero radiative leakage into the two P262 reservoirs) and finite-wall backreaction stability below pinching threshold.
+  - Exact conserved stress-energy tensor (div T = 0, von Laue balance) and explicit Stage 4/5 consumer compatibility.
+candidate_universe:
+  scope: >-
+    Nonlinear 3D finite-energy condensed matter mechanisms built on the unified
+    Stage 1-2 finite-thickness stereoma wall.
+  frozen_from:
+    - vantasnerdan/substrate-framework#252 (Round-4 stage3-nonlinear-condensed-matter)
+    - Fleet emergence entry_276 and entry_279 (P265 Stage-3 consumer contract)
+  route_families:
+    - C_static_real_scalar
+    - A_wall_qball_global_and_gauged
+    - B_topological_chiral_vector_soliton
+  append_only_expansions: []
+license_registry:
+  - id: L1_analytic_obstructions_and_shear_theorem
+    proposition: >-
+      Exact symbolic verification of Route C Derrick refutation, Route A fixed-Q
+      virial/shear/boosted-clock identities, first-principles 8x8 Clifford+Pauli
+      1-loop NJL O(d^4) instability (4*Skyrme - S2^2 < 0 on steep radial/1D
+      gradients), Route B2 exact virial E2 = E_grad_w + 3 E_mass_w, exact local
+      stress conservation div T = 0, universal pointwise-positive Fourier shear
+      stability d^2 H_B2 / dt^2 > 2 E2 for all m_V >= 0, P265 far-zone monopole
+      ratio 4/3, and finite-wall swelling/rupture threshold.
+    status: earned
+    evidence: proposals/P264-stage3-nonlinear-condensed-matter/attempts/0001/results.json
+    earned_by: proposals/P264-stage3-nonlinear-condensed-matter/attempts/0001/derivation.md
+  - id: L2_route_B2_converged_soliton_and_stability
+    proposition: >-
+      Converged BVP solution of Route B2 (m_V = sqrt(3), g_w = 15) across boxes
+      R = 12, 18, 24 (B = 1 to 1.04e-8, virial 1.89e-10, von Laue 3.91e-11,
+      direct FD shear agreement 3.76e-5), plus crossed h x R Schur-reduced
+      breathing-mode spectrum (R=12,16; N=199,399,799) proving Morse index = 0
+      matching the l=1 Bessel scattering floor (4.4934/R)^2 with eigenpair
+      residual <= 6.94e-17, plus Route B1 Skyrme comparator (E/(6pi^2)=1.231446).
+    status: earned
+    evidence: proposals/P264-stage3-nonlinear-condensed-matter/attempts/0001/verify_p264_stdout.txt
+    earned_by: proposals/P264-stage3-nonlinear-condensed-matter/attempts/0001/derivation.md
+  - id: L3_route_A_qball_and_wall_pinching_boundaries
+    proposition: >-
+      Converged global Q-ball family exposing the Vakhitov-Kolokolov boundary
+      (dQ/dw < 0 stable/bound vs dQ/dw > 0 unstable/unbound), coupled gauged
+      Q-ball sweep exposing exact Coulomb branch termination at e_4 in (0.12,
+      0.13) at omega = 0.80, and finite-thickness stereoma wall swelling vs
+      supercritical pinching-rupture controls.
+    status: earned
+    evidence: proposals/P264-stage3-nonlinear-condensed-matter/attempts/0001/results.json
+    earned_by: proposals/P264-stage3-nonlinear-condensed-matter/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: O1_analytic_obstructions_and_shear_theorem
+      status: established
+      positive_intent: >-
+        Establish exact symbolic analytic closure across Routes C, A, B1, B2,
+        1-loop NJL O(d^4) sign audit, stress conservation, and finite-wall
+        pinching threshold before numerical verification.
+      requires: []
+      pass_licenses:
+        - L1_analytic_obstructions_and_shear_theorem
+      does_not_license:
+        - Does not derive a microscopic composite spin-2 null quotient (owned by P265) or quantized fermionic soliton zero modes.
+      maximum_verdict: >-
+        Exact symbolic proof of Derrick refutation (C), NJL O(d^4) instability,
+        Route B2 virial/div-T/universal shear theorem, and wall swelling threshold.
+      failure_scope: >-
+        Classical 4D effective wall actions derived from Stage 1-2 smooth wall
+        degrees of freedom.
+      unlocks:
+        - O2_route_B2_converged_soliton_and_stability
+        - O3_route_A_qball_and_wall_pinching_boundaries
+      license_chain:
+        object: >-
+          Static real scalar (C), U(1) complex scalar (A), and SU(2) chiral
+          sigma field + massive Proca vector omega_mu (B2) on the Stage 1-2 wall.
+        symmetry_or_conservation: >-
+          Topological baryon charge B in pi_3(SU(2))=Z (Route B), U(1) Noether
+          charge Q (Route A), flat-branch Poincare covariance with c = v_F, and
+          local stress conservation div T = 0.
+        ensemble: >-
+          Fixed topological sector B = 1 (Route B) and fixed-Q Routhian (Route A).
+        variational_functional: >-
+          2-derivative chiral + Proca static functional H_B2 (exact Gauss-law
+          Schur elimination of omega_0) and fixed-Q Q-ball Routhian E_Q.
+        admissible_space: >-
+          Finite-energy spherically symmetric radial profiles on R^3 with regular
+          origin and dipole/Yukawa asymptotic decay, plus volume-preserving shears.
+        representation_coverage: >-
+          Exact SymPy Clifford/Pauli traces, variational identities, Fourier
+          spherical averages, and Euler-Lagrange stress-divergence identities.
+        observable: >-
+          Virial residuals, div T residual, universal Fourier shear kernel,
+          NJL O(d^4) sign on steep radial gradients, and wall-rupture threshold.
+        numerical_representation: >-
+          Exact SymPy symbolic algebra (zero discretization error).
+        permitted_verdict: >-
+          Established analytic superiority of ghost-free 2-derivative Route B2
+          over Route C and truncated 1-loop NJL, with exact shear stability.
+    - id: O2_route_B2_converged_soliton_and_stability
+      status: established
+      positive_intent: >-
+        Solve Route B2 numerically across box sizes, verify topological charge,
+        virial, Gauss-law, von Laue, and direct FD shear agreement, and establish
+        Morse index = 0 via crossed h x R Schur-reduced radial spectrum.
+      requires:
+        - L1_analytic_obstructions_and_shear_theorem
+      pass_licenses:
+        - L2_route_B2_converged_soliton_and_stability
+      does_not_license:
+        - Does not check non-radial l >= 2 fluctuation sectors beyond the proven volume-preserving quadrupole shear theorem.
+      maximum_verdict: >-
+        High-precision converged B=1 wall soliton with Morse index = 0 in the
+        radial breathing sector and exact continuum l=1 Bessel floor separation.
+      failure_scope: >-
+        Radial B=1 hedgehog BVP and Schur-reduced Sturm-Liouville breathing
+        operator on [0, R_box].
+      unlocks: []
+      license_chain:
+        object: >-
+          Coupled radial profiles (F(r), omega_0(r)) and Schur-reduced second-
+          variation operator H_u for u = r delta F.
+        symmetry_or_conservation: >-
+          B = 1 winding, Gauss-law constraint, symmetric Sturm-Liouville operator
+          (||H - H^T||/||H|| < 1e-14).
+        ensemble: >-
+          Static B = 1 soliton at m_V = sqrt(3) (P259 1st KK mass) and m_V = 1.
+        variational_functional: >-
+          Static energy H_B2 and exact Schur-eliminated radial second variation.
+        admissible_space: >-
+          C^2 radial profiles with exact asymptotic Robin dipole/Yukawa BCs and
+          Dirichlet u(0) = u(R_box) = 0 perturbations.
+        representation_coverage: >-
+          Crossed box sweep R = 12, 18, 24 and crossed h x R spectral sweep
+          R_box = 12, 16 x N = 199, 399, 799 plus Route B1 Skyrme comparator.
+        observable: >-
+          |B-1|, virial, Gauss-law, von Laue (raw and dipole-tail-corrected),
+          FD vs Fourier shear stiffness, lambda_min / (z_{1,1}/R)^2, and residual.
+        numerical_representation: >-
+          float64 scipy.integrate.solve_bvp + 8-pt composite Gauss-Legendre with
+          compensated math.fsum + dense symmetric eigh (single-thread BLAS).
+        permitted_verdict: >-
+          Established converged, shear-stable, radially Morse-index-0 Stage-3
+          topological wall soliton (Route B2) cleanly outperforming Route C and
+          truncated NJL.
+    - id: O3_route_A_qball_and_wall_pinching_boundaries
+      status: established
+      positive_intent: >-
+        Solve global and gauged wall Q-ball families to locate VK and Coulomb
+        destabilization boundaries, and verify finite-wall swelling vs pinching
+        rupture controls.
+      requires:
+        - L1_analytic_obstructions_and_shear_theorem
+      pass_licenses:
+        - L3_route_A_qball_and_wall_pinching_boundaries
+      does_not_license:
+        - Does not establish full 5D PDE dynamical collapse past the wall-pinching threshold.
+      maximum_verdict: >-
+        Quantitative demarcation of Route A's viable Stage-4 clock window
+        (omega < min(m_bulk, m_FP), dQ/dw < 0, e_4 < e_{4,max}) and wall-tension
+        safety bound 2*kap*rho_S(0)/sig_0 < 1.
+      failure_scope: >-
+        Sextic wall Q-ball coupled to massless 4D U(1) gauge field and 1D+3D
+        local kink-thickness backreaction model.
+      unlocks: []
+      license_chain:
+        object: >-
+          Global and gauged Q-ball profiles (f(r), A_0(r)) and local wall-width
+          modulus w_eq(r) on P259's phi^4 kink.
+        symmetry_or_conservation: >-
+          Conserved U(1) Noether charge Q, Gauss law for A_0, and fixed-Q virial.
+        ensemble: >-
+          Global frequency sweep omega in [0.60, 0.97] and gauged coupling sweep
+          e_4 in [0.00, 0.15] at omega = 0.80.
+        variational_functional: >-
+          Fixed-Q Q-ball Routhian / gauged static functional and kink surface
+          energy density u_pinch(w).
+        admissible_space: >-
+          Regular shooting / Robin-BC BVP profiles on [r_min, R_max].
+        representation_coverage: >-
+          DOP853 shooting (rtol=1e-12) for global Q-balls and continuation BVP
+          with exact Coulomb Robin BC for gauged Q-balls.
+        observable: >-
+          Q(omega), E/(mQ), virial residual, dQ/domega sign change, omega_eff(0),
+          E_elec, branch-termination coupling e_{4,max}, and w_eq/w_0 swelling.
+        numerical_representation: >-
+          float64 DOP853 shooting + scipy.integrate.solve_bvp continuation.
+        permitted_verdict: >-
+          Established viable sub-threshold Stage-4 clock window and exact VK,
+          Coulomb-fission, bulk-leakage, and wall-pinching boundaries.
+route_frontier:
+  considered:
+    - C_static_real_scalar
+    - A_wall_qball_global_and_gauged
+    - B_topological_chiral_vector_soliton
+  tried:
+    - C_static_real_scalar
+    - A_wall_qball_global_and_gauged
+    - B_topological_chiral_vector_soliton
+  failure_generated: []
+  remaining: []
+  active_obligation: null
+execution_state: terminal_success
+objective_state: complete
+exhaustion_certificate: null

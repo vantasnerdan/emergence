@@ -1,0 +1,326 @@
+id: P265
+schema_version: 2
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+question: >-
+  Does an explicit reference-free microscopic two-frame composite model on
+  the finite two-reservoir wall yield a diagonal null helicity-two gauge
+  quotient and healthy relative Fierz-Pauli constraint? If not earned, what
+  precise non-circular conditional intrinsic-frame, curved-saddle,
+  tadpole-consistent nonlinear EFT can Stage 5 actually use?
+campaign_type: discovery
+target_kind: mechanism_selection
+status: draft
+execution_authorized: false
+discovery_state: complete
+discovery_deliverable: memory/marvin/proposals/P265-intrinsic-frame-closure.md
+scientific_authority:
+  issue: https://github.com/vantasnerdan/substrate-framework/issues/252
+  permission: Dan Round-4 goal event 268 and Main explicit P265 allocation
+  steering: Clean slate entry_93; prior results optional, not canon gates
+  heuristic: Entry_206 finite-thickness stereoma between two active reservoirs, not physical evidence
+  added_consumer: One complete interacting gauge-plus-matter sector on one physical metric, with actual relative force and separate traction boundary conditions
+  base_release_role: Storage provenance only
+shared_plan:
+  id: emergence-p265-20261218
+  initial_revision: 2072ab998a42d7fbc4641813d05752684c0a366ba8ba9ae665376ca353a69bdc
+  template: original-physics-invention
+  template_revision: 0e9292432ffbf22ed7eabf5520a1c15404c0f20859e4b6e46fe2e7807bd861ac
+  work_item: quotient
+  sole_writer: InterfaceSol
+candidate_universe:
+  scope: >-
+    P265 only: explicit shape/free-embedding test and the authorized alternative
+    of conditional nonlinear intrinsic-frame closure. No microscopic quotient
+    is declared earned, and no independent metric dynamics is relabelled as
+    composite emergence.
+  frozen_from:
+    - Main exact microscopic-or-conditional-EFT criterion and single-sector matter consumer
+    - FrameRoute physical shape/free-embedding insight and disclosed BimetricInputs primary-source packet
+    - Explicit source map, action normalization, two vacuum equations and physical kinetic norms
+    - Real nonsingular proportional HR branch, separate matter sectors and matched finite-wall cutoff requirements
+  route_families:
+    - Physical-codimension-one-shape-only-Gaussian-response
+    - Explicit-high-codimension-free-embedding
+    - Conditional-nonlinear-intrinsic-HR-frame-EFT
+  append_only_expansions:
+    - A microscopic Lorentz-breaking escape requires a derived IR Lorentz/gauge limit, not rank alone
+    - Free embedding of an inserted gravity action is a variable substitution, not the origin of that action
+    - Reference-free microscopic action, measure and actual finite-wall matching remain open
+obligation_graph:
+  nodes:
+    - id: embedding-test
+      positive_intent: Test a real full-rank induced-frame candidate and isolate its physical symmetry and stationarity obligations
+      requires: []
+      pass_licenses: [L-shape]
+      does_not_license: [Emergent EH kinetics, Reference-free microscopic quotient, Quantum composite-gravity no-go]
+      maximum_verdict: Exact kinematic construction and conditional physical-shape obstruction
+      failure_scope: Homogeneous shape-only Gaussian source and positive-normal physical Lorentz-invariant extrinsic classes; explicit area candidate
+      unlocks: [action, comparison]
+      status: established
+      license_chain:
+        object: Two induced face metrics, codimension-one source maps and explicit 24-dimensional one-time circular free embedding
+        symmetry_or_conservation: Conserved one-face probes, real positive normal metric and physical extrinsic Lorentz invariance distinguished from intrinsic g=eta
+        ensemble: Linear actual shape response and elementary area saddle test, not a quantum composite bound-state calculation
+        variational_functional: Induced metric and positive-tension area action with all vacuum/normal loads stated
+        admissible_space: Full normal variations, ten spanning symmetric forms, true saddle and complete Gaussian reservoir kernel
+        representation_coverage: Two independent null helicity probes, rank-ten normal map, extrinsic null moment, mean curvature and isometric-fiber measure remainder
+        observable: Shape pole rank at most one versus Einstein rank two; full freeness possible but physical Lorentz and nonzero-area stationarity fail in the example
+        numerical_representation: Exact determinant one/rank ten, one-time signature and moment factors 22 and 16, with analytic source/Lorentz/saddle proofs
+        permitted_verdict: Kinematic freeness removes the planar rank obstruction but does not derive microscopic gravity or its physical quotient
+    - id: action
+      positive_intent: Define a complete conditional nonlinear intrinsic-frame action with an actual diagonal quotient and relative scalar constraint pair
+      requires: []
+      pass_licenses: [L-action]
+      does_not_license: [Microscopic origin of intrinsic metrics, Radiatively exact ghost freedom, FP naming substitutes for nonlinear constraints]
+      maximum_verdict: Conditional classical nonlinear EFT closure
+      failure_scope: Positive two-EH Hassan-Rosen action with admissible square root and allowed matter coupling
+      unlocks: [background, source]
+      status: established
+      license_chain:
+        object: Intrinsic dynamical g and f with positive M_g^2 and M_f^2 and full square-root elementary-symmetric potential
+        symmetry_or_conservation: Diagonal diffeomorphisms, actual HR primary-plus-secondary scalar constraint and correct source Ward identities
+        ensemble: Classical nonlinear two-derivative EFT, higher operators only within a matched cutoff
+        variational_functional: Half-normalized EH terms minus U sqrt(-g) sum beta_n e_n plus both vacuum terms and separately minimally coupled matter
+        admissible_space: Real nonsingular square root connected to cI with c positive and constraint-preserving matter action
+        representation_coverage: 24 spatial phase dimensions, four first-class generators and one second-class pair; diagonal-diffeomorphism cubic mutant shows FP alone insufficient
+        observable: Seven classical propagating modes, reducing to two plus five around the selected proportional branch
+        numerical_representation: Primary nonlinear constraint theorem imported explicitly; exact noncommuting quadratic potential and lapse mutants corroborate the changed action assumptions
+        permitted_verdict: Nonlinear intrinsic-frame action is a genuine conditional axiom, not a derived composite wall mechanism
+    - id: background
+      positive_intent: Solve both vacuum tadpoles and exhibit the actual curved-saddle healthy and unhealthy branches
+      requires: [L-action]
+      pass_licenses: [L-background]
+      does_not_license: [Flat propagator on curved or off-shell saddle, Nonlinear partially massless symmetry, Stability on all nonproportional backgrounds]
+      maximum_verdict: Exact proportional-vacuum family with specified flat/dS linear health domain
+      failure_scope: Constant proportional metrics with vacuum stresses and real positive c, excluding the degenerate ratio line
+      unlocks: [source, comparison]
+      status: established
+      license_chain:
+        object: Full g/f vacuum equations with independent rho_g and rho_f, relative mass and cosmological linearized Einstein/FP operators
+        symmetry_or_conservation: Both background equations and source constraints on their true proportional saddle
+        ensemble: Vacuum proportional Einstein branch, flat or dS; independent localized perturbations need not preserve exact proportionality
+        variational_functional: Renormalized displayed action including beta0, beta4 and both physical vacuum energies
+        admissible_space: Positive kinetic weights, c^2 positive, rho_f not equal 6u for the ratio formulas, strict massive/Higuchi domain and cutoff margin
+        representation_coverage: Exact asymmetric two-vacuum solution, flat/dS/ghost controls, excluded degenerate PM line and full trace-source constraint
+        observable: c^2=(6u-rho_g)/(6u-rho_f), exact Lambda and mFP^2, Higuchi difference 2(6u-rho_g)/(3M^2)
+        numerical_representation: Exact symbolic two-tadpole solution and four parameter points, not a fitted pole or flat-background detuning assumption
+        permitted_verdict: Conditional curved continuation is consistent only on the solved branch; positive Planck terms and no BD mode alone do not ensure health
+    - id: source
+      positive_intent: Deliver full physical source exchange and the observable force for a single complete Stage-3 matter sector
+      requires: [L-action, L-background]
+      pass_licenses: [L-source]
+      does_not_license: [Discarding relative force, Double minimal matter coupling, Conservation inferred from static frequency, Exact boosts on curved space]
+      maximum_verdict: Action-derived conditional weak-field source consumer
+      failure_scope: Conserved normalized sources near the selected proportional background, flat for the explicit Fourier/potential formulas
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: Common and relative source channels with a=M_g^2, b=c^2 M_f^2, A=a+b, w=ab/A
+        symmetry_or_conservation: Complete gauge-plus-matter stress in one physical metric, source rescaling and separate normal-force/flux conditions
+        ensemble: Weak-field conserved-source exchange and far-zone static nonrelativistic bodies; soliton interiors retain full stress
+        variational_functional: Action-derived C/r kinetic diagonalization and linear source coupling, not coupling matter to an assumed common nonlinear metric
+        admissible_space: Correct f-source factors, positive residues, valid branch and scales below EFT/wall cutoffs
+        representation_coverage: Independent reservoirs, massless Einstein and massive FP trace terms, one-metric matter force, cross force, nonlinear locking and double-matter failure controls
+        observable: Single-g response N_E/(A s)+b N_FP/[a A(s+mFP^2)], Newton coefficient 1/(8 pi A) and point-source Yukawa relative strength 4b/(3a), with extended-source stress/form factors retained
+        numerical_representation: Exact source/kinetic congruence and tensor-coefficient check, physical potential derived analytically, no nonlinear soliton-gravity simulation
+        permitted_verdict: A single physical matter metric still feels a relative massive force unless parameters, distance or a separately analyzed nonlinear regime suppress it
+    - id: comparison
+      positive_intent: Integrate explicit microscopic-candidate boundaries and usable conditional Stage-5 intrinsic-frame premises
+      requires: [L-shape, L-action, L-background, L-source]
+      pass_licenses: [L-handoff]
+      does_not_license: [Reference-free composite gravity achieved, Full issue 252 closure, Claim promotion or next campaign]
+      maximum_verdict: Concrete conditional closure discovery brief
+      failure_scope: Tested shape classes and stated intrinsic-action/branch/coupling assumptions
+      unlocks: [microscopic-origin]
+      status: established
+      license_chain:
+        object: Explicit free-embedding test and complete conditional nonlinear intrinsic-frame source/saddle action
+        symmetry_or_conservation: Clean slate, correct Lorentz/WW physical-total-stress distinction and independent reservoir source access
+        ensemble: Exposed exploratory derivation with bounded exact checks and primary theorem imports
+        variational_functional: Microscopic area and intrinsic HR actions kept distinct, including measures and finite-wall matching requirements
+        admissible_space: No inserted propagator, ignored tadpole, discarded relative mode, false PM symmetry or unsafe matter coupling
+        representation_coverage: Kinematics, dynamics, source normalization, both vacuum equations, nonlinear constraints, curved health and EFT scale window
+        observable: Conditional Stage-5 axiom with actual one-sector force and an honest microscopic-origin remainder
+        numerical_representation: Exact symbolic rank/action/tadpole/source/matter witnesses and scoped record checks; no full solver or claim campaign
+        permitted_verdict: Authorized conditional-EFT branch delivered, not the stronger microscopic quotient branch
+    - id: microscopic-origin
+      positive_intent: Derive reference-free composite frames, intrinsic action, physical measure and finite-wall matching from actual microscopic fields
+      requires: []
+      pass_licenses: []
+      does_not_license: [Execution under this draft, Relabelling an inserted gravity action as emergence]
+      maximum_verdict: Open construction
+      failure_scope: Other microscopic models and Lorentz-recovery mechanisms remain unexhausted
+      unlocks: []
+      status: active
+      license_chain:
+        object: E_plus[chi_plus], E_minus[chi_minus], actual finite-wall/reservoir action, functional measure and constraint algebra
+        symmetry_or_conservation: Derive the diagonal null quotient, healthy relative constraint, real physical cone and WW generator/charge hypothesis failure
+        ensemble: Not constructed or executed here
+        variational_functional: No unique microscopic action or path-integral measure supplied by the free embedding or the conditional EFT
+        admissible_space: True wall saddle, all source maps and modes, matching coefficients and regulator/cutoff under control
+        representation_coverage: Extrinsic isometric fibers, possible microscopic Lorentz breaking, normal traction, quantum composite contractions and higher operators
+        observable: Actual microscopic connected composite correlator with the required healthy gravitational source response
+        numerical_representation: Missing physical mechanism, not a precision-limited numerical remainder
+        permitted_verdict: Open, with no claim promotion or additional campaign permission
+license_registry:
+  - id: L-shape
+    proposition: >-
+      A homogeneous one-normal shape source on one face has pole residue
+      rank at most one, versus the two-helicity Einstein source minor.
+      An explicit one-time 24-dimensional circular embedding has exact
+      induced eta and full normal rank ten, but observable extrinsic data
+      violate microscopic Lorentz invariance and the nonzero-tension area
+      saddle. Physical Lorentz-invariant positive-normal flat extrinsic
+      geometry cannot be free. An inserted EH pullback does not derive EH.
+    status: earned
+    evidence: memory/marvin/proposals/P265-intrinsic-frame-closure.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol explicit construction and source/Lorentz/saddle proof, consuming FrameRoute insight; no quantum composite no-go claimed
+  - id: L-action
+    proposition: >-
+      Conditional on the explicit positive two-EH HR action, real admissible
+      square root and restricted matter coupling, diagonal diffeomorphisms
+      plus the actual primary/secondary scalar pair leave seven classical
+      modes. The conditional action is an input, not microscopic emergence;
+      FP quadratic response and Ward covariance alone do not ensure it.
+    status: earned
+    evidence: memory/marvin/proposals/P265-intrinsic-frame-closure.md#analytic-construction-and-numerical-remainder
+    earned_by: Explicit primary nonlinear constraint theorem import and owner action/normalization derivation with exposing cubic lapse mutant
+  - id: L-background
+    proposition: >-
+      Both vacuum equations must be solved before mass/source analysis.
+      The beta2 family has exact independent-vacuum proportional solutions
+      and strict dS Higuchi domain. The ratio excludes rho_g=rho_f=6u:
+      c is undetermined in the unsimplified equations and linear Higuchi
+      saturation is not evidence of nonlinear PM symmetry. Curved
+      backgrounds do not inherit a global flat 1/s description.
+    status: earned
+    evidence: memory/marvin/proposals/P265-intrinsic-frame-closure.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol exact two-tadpole algebra and full relative trace constraint, using primary proportional/Higuchi results at their stated scope
+  - id: L-source
+    proposition: >-
+      Proper source normalization yields common Einstein and relative FP
+      channels. With a complete interacting gauge-plus-matter sector on g
+      alone, response is N_E/(A s)+b N_FP/[a A(s+mFP^2)] and the far-zone
+      point-source Newton potential contains relative Yukawa coefficient 4b/(3a);
+      finite-size/long-tail bodies require the full stress kernel.
+      Static frequency alone does not establish vanishing normal traction;
+      full stress and force-balance conditions must be retained.
+    status: earned
+    evidence: memory/marvin/proposals/P265-intrinsic-frame-closure.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol exact kinetic/source congruence and tensor contraction plus action-derived potential; no soliton-gravity stability computation claimed
+  - id: L-handoff
+    proposition: >-
+      A non-circular conditional Stage-5 intrinsic-frame EFT axiom is
+      delivered with actual nonlinear action, both tadpoles, source force,
+      matter restrictions and cutoff. The microscopic quotient, field
+      measure, finite-wall matching and corresponding WW evasion remain
+      open; intrinsic gauge-gravity WW accounting is not a microscopic proof.
+    status: earned
+    evidence: memory/marvin/proposals/P265-intrinsic-frame-closure.md
+    earned_by: InterfaceSol owner integration/self-review using direct FrameRoute and BimetricInputs evidence; not independent claim acceptance
+source_inventory:
+  - source: Paston-Zaitseva Nontrivial isometric embeddings for flat spaces
+    access: https://arxiv.org/html/2111.04188v2
+    extracted: Owner primary reading sections 1-3, induced-map variation, freeness and RT-versus-Einstein distinction; our explicit 24D example and physical tests derived separately
+  - source: Hassan-Rosen Bimetric Gravity from Ghost-free Massive Gravity
+    access: https://arxiv.org/html/1109.3515v1
+    extracted: Owner read sections 2-6, complete action, linear modes, nonlinear count and matter restrictions; intrinsic dynamics explicitly imported
+  - source: Hassan-Rosen Confirmation of Secondary Constraint
+    access: https://arxiv.org/html/1111.2070v1
+    extracted: Owner read primary/secondary construction and section 4 extension; actual constraint theorem, not mode-count inference
+  - source: Hassan-Schmidt-May-von Strauss Consistent Massive Spin-2 Fields Coupled to Gravity
+    access: https://arxiv.org/html/1208.1515v2
+    extracted: Owner read sections 2-3, both source-normalized background equations, proportional branch and mass/source formulas; EH half-normalization converted explicitly
+  - source: Bengtsson Note on massive spin 2 in curved space
+    access: https://arxiv.org/html/gr-qc/9411057v1
+    extracted: Owner read Einstein-space constraints, Higuchi sign and PM boundary; no global positivity inference from restricted data
+  - source: de Rham-Heisenberg-Ribeiro matter couplings
+    access: https://arxiv.org/html/1408.1678v3
+    extracted: BimetricInputs targeted primary evidence sections 2-4, double-coupling failure; owner derives explicit homogeneous Hamiltonian test
+  - source: de Rham-Heisenberg-Ribeiro effective-metric limit
+    access: https://arxiv.org/html/1409.3834v2
+    extracted: BimetricInputs primary evidence, decoupling/minisuperspace successes do not prove exact generic-background ghost freedom
+  - source: Heisenberg radiative corrections
+    access: https://arxiv.org/html/1410.4239v2
+    extracted: BimetricInputs primary evidence of graviton-loop potential detuning outside decoupling; no automatic in-cutoff ghost or radiative protection assumed
+  - source: Weinberg-Witten physical total-stress hypothesis
+    access: https://inspirehep.net/api/literature/154422
+    extracted: Conditional gauge-gravity stress/constraint accounting distinguished from an unconstructed microscopic chi-theory evasion
+  - source: FrameRoute and BimetricInputs discovery packets
+    access: Direct primary-grounding and route-selection evidence consumed by InterfaceSol
+    extracted: Exposed shape/Lorentz and action/normalization/source/cutoff caveats, not acceptance votes or new permission
+invariants:
+  - Clean slate; earlier claims optional and not gates
+  - Only two P265 records; no other proposal/code/registry/release/P253/Fleet/commit/PR/campaign changes
+  - Strong microscopic branch and authorized conditional intrinsic-EFT branch remain distinct
+  - Full-rank induced metric Jacobian does not derive an Einstein action, measure or physical gauge quotient
+  - Intrinsic flat g does not prove the full physical extrinsic saddle is Lorentz invariant
+  - All vacuum and normal loads enter true stationarity; no hidden off-shell flat background
+  - Positive kinetic weights, real square-root branch and actual relative scalar constraint pair required
+  - Both vacuum tadpoles, physical f-source scaling and curvature units retained
+  - Independent perturbative sources do not impose arbitrary independently proportional background stresses
+  - Degenerate rho_g=rho_f=6u excluded from ratio; no nonlinear partially massless promotion
+  - Complete interacting gauge-plus-matter sector on one physical metric; massive relative force retained unless physically suppressed
+  - Static zero frequency excludes radiation, not evanescent traction; separate normal-force balance required
+  - Flat source numerators and Poincare boosts not copied unchanged onto curved saddles
+  - Classical BD absence, dS Higuchi health and quantum/cutoff control are separate propositions
+  - No reference-free microscopic WW evasion, UV completion or finite-wall matching claimed
+allowed_imports:
+  - Supplied real Lorentz and ambient geometry for the explicit candidate, clearly marked external data
+  - Declared complete nonlinear intrinsic HR action and its primary published constraint theorem as conditional EFT premises
+  - Primary proportional-background and Einstein-space massive-spin-two results with explicit normalization conversion
+  - Separate matter minimal coupling, source Ward identities and a matched cutoff/normal gap as physical assumptions
+  - Exact installed SymPy algebra for bounded scientific consumers, not a software test suite
+candidates:
+  - id: shape
+    description: Physical codimension-one Gaussian shape source, decisively rank deficient for a one-face Einstein null residue
+  - id: free-embedding
+    description: Explicit rank-ten 24D one-time induced-metric map; physical Lorentz/stationarity/measure/dynamics remain unearned
+  - id: intrinsic-eft
+    description: Conditional nonlinear two-EH HR action with exact two-tadpole curved branch and full single-sector observable consumer
+uniqueness_evidence: null
+selection_criteria:
+  - Actual microscopic source map and true saddle, not merely embedding dimension or a desired propagator
+  - Nonlinear constraint pair and full traceful source response from a specified action
+  - Both vacuum equations solved with renormalized energies; curved massive health explicitly tested
+  - Complete one-metric matter sector with retained massive relative correction and separate bulk-force assumptions
+  - Conditional imports, WW hypothesis and quantum/finite-wall matching remainder named precisely
+claims_proposed: []
+comparators_blinded_until: null
+exposure: Main criterion and direct FrameRoute/BimetricInputs evidence known during exploratory construction; not blinded or claim-bearing preregistration
+route_frontier:
+  active_obligation: microscopic-origin
+  considered: [Physical-codimension-one-shape-only-Gaussian-response, Explicit-high-codimension-free-embedding, Conditional-nonlinear-intrinsic-HR-frame-EFT]
+  tried: [One-face-null-source-minor, Explicit-full-rank-embedding-and-Lorentz-area-tests, Noncommuting-action-potential-expansion, Two-vacuum-curved-tadpoles-and-Higuchi-domain, Single-sector-source-force-and-nonlinear-matter-controls]
+  failure_generated: [True-microscopic-reference-free-measure-and-quotient-required, Finite-wall-matching-and-cutoff-required]
+  remaining: [Microscopic-action-and-physical-generator, Actual-normal-mode-and-overlap-matching, Quantum-radiative-control, Generic-background-health]
+execution_state: active
+objective_state: active
+state_semantics: >-
+  Active schema state preserves the open microscopic-origin frontier, not
+  a running campaign or execution authority. Bounded authorized conditional
+  closure can complete without earning the stronger microscopic branch.
+exhaustion_certificate:
+  historical_routes: []
+  external_routes: []
+  failure_generated_routes: []
+  equivalence_partition: []
+  adversarial_generation_artifact: null
+  adversarial_reviewer: null
+  adversarial_reviewer_role: null
+  infinite_class_coverage: []
+  route_verdicts: []
+  routes_remaining: null
+  review: null
+exploratory_evidence:
+  method: Exact installed-Python shape/action/tadpole/source/matter oracle
+  runtime_seconds: 1.36
+  exit_status: 0
+  result: Rank-ten shape determinant one; extrinsic moments 22 and 16; Einstein source minor four versus shape zero; full noncommuting FP potential coefficient 189/2 with B=42; exact four-point vacuum table and Higuchi difference; single-source ratio 4b/(3a); locking and double-matter lapse failures
+  scope: Analytic and finite exact corroboration only, not microscopic composite correlator, full nonlinear solver, independent theorem proof or quantum wall matching
+record_validation:
+  interpreter: /home/administrator/substrate-framework/.venv/bin/python
+  proposal_api: substrate_framework.governance.validate_proposal
+  memory_command: memory validate --base /home/administrator/substrate-p255 /home/administrator/substrate-p255/memory/marvin/proposals/P265-intrinsic-frame-closure.md
+  scope: These two records only; schema/frontmatter/alignment checks are not claim acceptance or physical emergence

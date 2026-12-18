@@ -1,0 +1,258 @@
+id: P266
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate Stage-4 compact clock, visible emitter, and
+  weak-field/1PN PPN backreaction construction on P264 + P265, with observational
+  PPN/GW170817 numbers used solely as external tolerance benchmarks, never as
+  fitted parameters).
+question: >-
+  Building strictly on Stage 3 condensed wall matter (P264 Route B2 soliton &
+  Route A Q-ball) coupled to P265's single-metric conditional Hassan-Rosen EFT
+  on the flat proportional branch f = c^2 g, can we construct explicit non-rigid
+  local physical clocks and visible gauge-invariant radiative emitters, derive
+  the exact weak-field/1PN backreaction (1/r Newton potential, PPN gamma=1 and
+  beta=1 in the controlled decoupled GR limit, scale-dependent LOS deflection
+  vs potential slip, and extended-soliton Yukawa form factors), and verify
+  c_GW = c_gamma with an explicit Lorentz-invariance budget for Stage 5 (P267)?
+positive_objective: >-
+  Deliver (1) a converged non-rigid fixed-J isospinning Route B2 wall clock
+  (m_pi > 0, full Routhian virial & Legendre dE/dJ = Omega verification)
+  cleanly separated from a visible gauge-invariant oscillating EM dipole emitter
+  into P259's massless 4D U(1) photon; (2) exact extended-soliton radial Green's
+  function potentials (Phi_E, Psi_E, Phi_FP, Psi_FP) on P265's bimetric kernel
+  demonstrating von Laue monopole recovery, finite-size Yukawa D-term form
+  factors, and the sharp distinction between naive potential slip and true LOS
+  light-deflection PPN gamma; (3) full nonlinear vacuum Einstein 1PN proof of
+  gamma=1 and beta=1 in the decoupled long-range limit; and (4) exact c_GW =
+  c_gamma on proportional f = c^2 g vs massive-FP dispersion and disformal
+  mutations. Exploratory discovery only; no registry claim promotion.
+coordination_boundary: >-
+  P266 runs on branch research/P254-toy-slice-1-clock in clean worktree
+  /home/dan/substrate-framework-p254 off pinned main 14e0b08f, leaving P253
+  untouched. Clean-slate non-gated steering (entry_93) and LXX structural
+  heuristic (entry_206) apply. Directly aligned with Marvin's Stage-4 cautions
+  and Stage-5 (P267) consumer requirements (entry_312, entry_315, entry_316).
+claims_proposed: []
+invariants:
+  - Clean-slate #252 track: no gating by prior repository claims or registry edits.
+  - Couple the entire interacting Stage-3/4 matter + gauge sector to ONE physical wall metric g only (P265 single-metric constraint).
+  - Strictly distinguish non-radiating stationary phase/isorotation clocks from visible gauge-invariant time-dependent multipole emitters.
+  - Strictly distinguish potential slip gamma_slip(r) from dynamical force ratios (1+mr)e^{-mr} and LOS light-deflection integrals x K_1(x).
+  - Never infer PPN beta=1 from linear theory or claim Vainshtein screening existence from a scaling estimate; state exact scale-window hierarchies openly.
+allowed_imports:
+  - Elementary variational calculus, SU(2) trace algebra, general-relativistic isotropic-coordinate Einstein tensor expansion, spherical Coulomb/Yukawa Green's functions, and Bessel LOS integrals verified directly in the attempt.
+candidates:
+  - id: A_nonrigid_fixed_J_B2_clock_and_dipole_emitter
+    description: >-
+      Non-rigid fixed-J isospinning Route B2 wall soliton (m_pi > 0, full
+      Routhian BVP) as non-radiating compact internal clock paired with a
+      charge-neutral oscillating two-soliton electric dipole radiating into
+      P259's massless 4D U(1) photon as visible high-Q emitter.
+  - id: B_subthreshold_Qball_clock_comparator
+    description: >-
+      Sub-threshold Route A Q-ball (omega < min(m_Psi, m_FP, m_bulk), e_4 <
+      e_{4,max}) as non-topological internal clock comparator (stationary phase
+      only, no visible EM radiation without multipole beat).
+uniqueness_evidence: null
+selection_criteria:
+  - Non-rigid fixed-J Routhian convergence (|B-1| < 1e-7, virial < 1e-6, Legendre dE/dJ = Omega < 1e-4, genuine centrifugal swelling).
+  - Exact recovery of 1/r Newton potential, PPN gamma=1 and beta=1 in the decoupled long-range GR limit, plus explicit extended-soliton Yukawa form factors and LOS-vs-slip separation.
+  - Exact c_GW = c_gamma on proportional f = c^2 g with exposing disformal and massive-FP dispersion controls.
+  - Explicit Stage-5 (P267) scale-window, unit, threshold, and |Delta c/c| handoff ledger.
+candidate_universe:
+  scope: >-
+    Stage-4 compact clocks, visible radiative emitters, and weak-field/1PN PPN
+    backreaction built strictly on P264 + P265.
+  frozen_from:
+    - vantasnerdan/substrate-framework#252 (stage4-compact-emitters-clocks)
+    - Fleet emergence entry_312, entry_315, entry_316 (Marvin Stage-4/5 consumer alignment)
+  route_families:
+    - A_nonrigid_fixed_J_B2_clock_and_dipole_emitter
+    - B_subthreshold_Qball_clock_comparator
+  append_only_expansions: []
+license_registry:
+  - id: L1_symbolic_ppn_beta_gamma_and_cGW
+    proposition: >-
+      Exact symbolic verification of spherical-restricted SU(2) fixed-J
+      isorotational virial, corrected conserved transverse spherical stress
+      T_ij(k) = (3/2) p(k)(delta_ij - k_i k_j/k^2) giving Psi_E ~ rho and
+      Psi_FP == (1/2) Phi_FP identically, gamma_slip pure massive limit 1/2 and
+      long-range limit 1, circular orbital redshift, full nonlinear 1PN vacuum
+      G_mu_nu = 0 uniquely fixing gamma=1 and beta=1 in the decoupled GR limit,
+      and c_GW = c_gamma on proportional f = c^2 g vs disformal split |c0/cs - 1|.
+    status: earned
+    evidence: proposals/P266-stage4-compact-emitters-clocks/attempts/0002/results.json
+    earned_by: proposals/P266-stage4-compact-emitters-clocks/attempts/0002/derivation.md
+  - id: L2_nonrigid_fixed_J_clock_and_visible_emitter
+    proposition: >-
+      Converged spherical-restricted non-rigid fixed-J isospinning Route B2
+      clock family across Omega in [0, 0.75] (|B-1| <= 1.19e-8, virial <=
+      1.32e-9, +13.64% centrifugal swelling in Lambda, Legendre dE/dJ = Omega
+      to 4.27e-5; explicitly noting omitted spatial toroidal omega_i inertia at
+      O(Omega^2)), plus prescribed leading visible oscillating dipole EM emitter
+      witness (high-Q Larmor radiation; massless quadrupole GW also open).
+    status: earned
+    evidence: proposals/P266-stage4-compact-emitters-clocks/attempts/0002/verify_p266_v2_stdout.txt
+    earned_by: proposals/P266-stage4-compact-emitters-clocks/attempts/0002/derivation.md
+  - id: L3_extended_bimetric_potentials_and_LOS_budget
+    proposition: >-
+      Exact overflow-free radial Green's function solutions sourced by the
+      conserved transverse Route B2 stress tensor verifying Gauss flux
+      1.0000000, von Laue 2.14e-10, exact common Yukawa form-factor equality
+      F_Psi == F_Phi = 1.16683891 (|F_Phi - F_Psi| = 0.00e+00, common pressure
+      shift +5.614e-3 vs rho-only at m_FP=1.5), global all-x LOS proxy bound
+      chi < 2.946e-5 (analytic sufficient chi < 8.625e-6), and corrected
+      exterior window r >> max(R_*, r_S, r_V, Lambda_cut^{-1}).
+    status: earned
+    evidence: proposals/P266-stage4-compact-emitters-clocks/attempts/0002/results.json
+    earned_by: proposals/P266-stage4-compact-emitters-clocks/attempts/0002/derivation.md
+obligation_graph:
+  nodes:
+    - id: O1_symbolic_ppn_beta_gamma_and_cGW
+      status: established
+      positive_intent: >-
+        Establish exact symbolic closure for fixed-J isorotation, single-metric
+        bimetric weak-field sources, nonlinear 1PN GR gamma=1 & beta=1, and
+        c_GW = c_gamma vs disformal/massive dispersion mutations.
+      requires: []
+      pass_licenses:
+        - L1_symbolic_ppn_beta_gamma_and_cGW
+      does_not_license:
+        - Does not prove nonlinear Vainshtein screened branch existence inside r_V or microscopic derivation of P265's intrinsic metrics.
+      maximum_verdict: >-
+        Exact symbolic proof of decoupled-GR PPN gamma=1 & beta=1, proportional
+        c_GW = c_gamma, pure massive gamma -> 1/2, and orbital clock redshift.
+      failure_scope: >-
+        Flat proportional branch f = c^2 g of P265's conditional HR EFT with
+        single-metric Stage-3/4 matter coupling.
+      unlocks:
+        - O2_nonrigid_fixed_J_clock_and_visible_emitter
+        - O3_extended_bimetric_potentials_and_LOS_budget
+      license_chain:
+        object: >-
+          Fixed-J isospinning B2 soliton, weak-field bimetric potentials (Phi,
+          Psi), isotropic-coordinate 1PN metric, and proportional/disformal cones.
+        symmetry_or_conservation: >-
+          Conserved B=1, conserved isospin J, diagonal diffeomorphism invariance,
+          and conserved single-metric matter stress div T = 0.
+        ensemble: >-
+          Fixed-J Routhian clock manifold and static/circular-orbit weak-field
+          probe ensemble on flat proportional background.
+        variational_functional: >-
+          Fixed-J Routhian R_J[F, omega_0] and P265 Hassan-Rosen EFT action.
+        admissible_space: >-
+          Regular radial soliton profiles below m_pi and smooth isotropic metrics.
+        representation_coverage: >-
+          Exact SymPy SU(2) traces, isotropic-metric Einstein tensor expansion,
+          and exact bimetric dispersion relations.
+        observable: >-
+          Spinning virial, gamma_slip, pure massive limit 1/2, nonlinear 1PN
+          (gamma, beta), orbital redshift, and (c_GW - c_gamma)/c_gamma.
+        numerical_representation: >-
+          Exact SymPy symbolic algebra (zero discretization error).
+        permitted_verdict: >-
+          Established Stage-4 analytic closure and exposing mutation boundaries.
+    - id: O2_nonrigid_fixed_J_clock_and_visible_emitter
+      status: established
+      positive_intent: >-
+        Solve the full non-rigid fixed-J isospinning Route B2 clock BVP across
+        Omega in [0, 0.75] and construct a visible gauge-invariant EM emitter.
+      requires:
+        - L1_symbolic_ppn_beta_gamma_and_cGW
+      pass_licenses:
+        - L2_nonrigid_fixed_J_clock_and_visible_emitter
+      does_not_license:
+        - Does not include O(Omega^4) non-spherical l=2 oblate deformation or O(Omega^2) toroidal magnetic omega backreaction.
+      maximum_verdict: >-
+        Converged non-rigid fixed-J wall clock with verified Legendre relation
+        dE/dJ = Omega and separated visible high-Q EM dipole emitter.
+      failure_scope: >-
+        Spherically averaged fixed-J radial Routhian BVP on [1e-3, 16] with
+        m_pi = 1.0 and dipole Larmor emission below massive thresholds.
+      unlocks: []
+      license_chain:
+        object: >-
+          Spinning profiles (F(r; Omega), omega_0(r; Omega)) and charge-neutral
+          oscillating electric dipole emitter.
+        symmetry_or_conservation: >-
+          B = 1 winding, conserved J = Omega Lambda[F], Gauss law, and U(1)
+          electromagnetic gauge invariance.
+        ensemble: >-
+          Non-rigid fixed-J spin family Omega in [0.00, 0.75] < m_pi = 1.0.
+        variational_functional: >-
+          Fixed-J Routhian R_J and Maxwell dipole radiation power.
+        admissible_space: >-
+          C^2 radial profiles with exact massive Yukawa Robin BCs.
+        representation_coverage: >-
+          scipy.integrate.solve_bvp + 8-pt composite Gauss-Legendre compensated
+          quadrature + central finite-difference Legendre check.
+        observable: >-
+          |B-1|, Lambda(Omega), r_rms, virial residual, dE/dJ - Omega, and
+          Larmor power / lifetime / Q-factor.
+        numerical_representation: >-
+          float64 single-thread BLAS with compensated math.fsum.
+        permitted_verdict: >-
+          Established non-rigid Stage-4 local clock and visible EM emitter.
+    - id: O3_extended_bimetric_potentials_and_LOS_budget
+      status: established
+      positive_intent: >-
+        Compute exact radial weak-field bimetric potentials sourced by the full
+        numerical Stage-3 soliton stress tensor and quantify extended form
+        factors and LOS-vs-slip PPN/Lorentz budgets for Stage 5.
+      requires:
+        - L1_symbolic_ppn_beta_gamma_and_cGW
+      pass_licenses:
+        - L3_extended_bimetric_potentials_and_LOS_budget
+      does_not_license:
+        - Does not solve the full 3D nonlinear Hassan-Rosen PDE inside r_V.
+      maximum_verdict: >-
+        Exact extended-soliton weak-field bimetric potentials, O(m_FP^2) D-term
+        form-factor splitting, and LOS-vs-slip Cassini/GW170817 budget for P267.
+      failure_scope: >-
+        Linearized weak-field radial Green's functions on P265's flat
+        proportional branch for compact (m_FP=0.2) and extended (m_FP=1.5) regimes.
+      unlocks: []
+      license_chain:
+        object: >-
+          Exact radial potentials (Phi_E, Psi_E, Phi_FP, Psi_FP), Yukawa form
+          factors, and Bessel-K_1 LOS deflection curve.
+        symmetry_or_conservation: >-
+          Conserved numerical soliton stress (von Laue 2.14e-10) and exact
+          spherical Coulomb/Yukawa Green's function identities.
+        ensemble: >-
+          Static extended B2 soliton (M = 26.751675) probed at m_FP in {0.2, 1.5}
+          with chi = b/a = 1.
+        variational_functional: >-
+          Linearized single-metric bimetric field equations from P265.
+        admissible_space: >-
+          Overflow-free Green's integrals over composite Gauss-Legendre mesh.
+        representation_coverage: >-
+          Compact long-range sweep r in [2, 55], extended form-factor evaluation
+          at m_FP=1.5, and LOS impact-parameter sweep m_FP b in [0.05, 15].
+        observable: >-
+          -r Phi_E/M, -r Psi_E/M, gamma_slip, gamma_def_LOS, FF_Phi, FF_Psi,
+          and Cassini / LLR / GW170817 parameter bounds.
+        numerical_representation: >-
+          float64 exact overflow-free Green's quadrature + scipy.special.kn(1).
+        permitted_verdict: >-
+          Established Stage-4 weak-field/LOS PPN observables and quantitative
+          handoff contract for Stage 5 (P267).
+route_frontier:
+  considered:
+    - A_nonrigid_fixed_J_B2_clock_and_dipole_emitter
+    - B_subthreshold_Qball_clock_comparator
+  tried:
+    - A_nonrigid_fixed_J_B2_clock_and_dipole_emitter
+    - B_subthreshold_Qball_clock_comparator
+  failure_generated: []
+  remaining: []
+  active_obligation: null
+execution_state: terminal_success
+objective_state: complete
+exhaustion_certificate: null

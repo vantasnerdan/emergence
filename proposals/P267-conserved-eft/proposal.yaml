@@ -1,0 +1,347 @@
+id: P267
+schema_version: 2
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+question: >-
+  What joined closed, conserved, ghost-free and anomaly-free low-energy EFT
+  can actually be earned from conditional P265 intrinsic gravity, the corrected
+  P266 revision-2 clock/source consumer and a complete single-g chiral gauge
+  sector, with explicit quantum/UV matching and observable-specific Lorentz
+  and radiation budgets rather than an unearned microscopic GR-plus-SM claim?
+campaign_type: discovery
+target_kind: mechanism_selection
+status: draft
+execution_authorized: false
+discovery_state: complete
+discovery_deliverable: memory/marvin/proposals/P267-conserved-eft.md
+scientific_authority:
+  issue: https://github.com/vantasnerdan/substrate-framework/issues/252
+  owner: InterfaceSol
+  scope: Main-authorized P267 discovery only; no claim promotion or campaign
+  clean_slate: entry_93
+  heuristic_not_mechanism: entry_206
+  upstream_consumer: P266 entry_336 selected revision 2, commit d42a2cd9f4c9824a30cca45a340216ec2f5dd0bf
+shared_plan:
+  id: emergence-p267-20261218
+  initial_revision: 8d9785777fd0ef5336e0819cf892bf40d3f93f69ecd29cbe398199875347b8fb
+  template: original-physics-invention
+  template_revision: 0e9292432ffbf22ed7eabf5520a1c15404c0f20859e4b6e46fe2e7807bd861ac
+  work_item: closure
+  requirements: [joined-outcome, constructive-advance, euler-consumer, claim-scope]
+  consumer_meaning: actual EFT/source/clock/radiation consumer, not Euler fluid dynamics
+candidate_universe:
+  scope: >-
+    Joined Stage-5 conditional EFT closure and its actual failed interfaces;
+    preserve the stronger resolved-core/microscopic route as an open frontier.
+    No new claim, registry, code, production computation or exhaustive campaign.
+  frozen_from:
+    - Main P267 outcome and four shared-plan requirements
+    - P265 nonlinear action, constraints, tadpoles and one-metric source coupling
+    - Actual corrected P266 Attempt0002 source/clock/emitter artifacts
+    - Five-Weyl chiral U1 field content and primary radiative/speed evidence
+    - Physical flux, positivity, scale, normalized-error and exposure invariants
+  route_families: [resolved-core, matched-ir, unaligned-uv-control]
+  append_only_expansions:
+    - Conditional positive-energy polarization oscillator completing a prescribed current
+obligation_graph:
+  nodes:
+    - id: anomaly-flux
+      positive_intent: >-
+        Close the full gauge and matter Ward/Gauss/Bianchi identities with
+        local anomaly, inflow/end flux and normal-force conditions explicit.
+      requires: []
+      pass_licenses: [L-anomaly, L-conservation]
+      does_not_license:
+        - Integrated charge sums alone do not cancel distinct local anomaly densities or endpoint currents
+        - A closed wall subsystem or zero frequency alone does not establish zero traction or physical total-stress WW evasion
+        - U1-only anomaly cancellation does not derive the Standard Model or its microscopic chiral spectrum
+      maximum_verdict: Exact conditional complete-sector identities and an explicit inflow primitive with zero endpoint remainder
+      failure_scope: Specified five left Weyls, matched density profiles and finite-wall boundary hypotheses
+      unlocks: [joined-consumer]
+      status: established
+      license_chain:
+        object: Five LH charges 1,5,-7,-8,9, Maxwell field, neutral AN/body sector and wall/end currents
+        symmetry_or_conservation: U1 gauge and diagonal diffeomorphism Ward identities, winding current closure, full energy and charge balances
+        ensemble: Local wall fields with matched normal profiles and fixed endpoint/traction hypotheses
+        variational_functional: Complete single-g gauge/matter action plus required matched Chern-Simons or Wess-Zumino terms
+        admissible_space: Smooth fields, consistent regulator, complete charged spectrum, specified end and normal-force boundary conditions
+        representation_coverage: Cubic/mixed anomalies, local profile mutation, endpoint primitive, Gauss and stress balance; not microscopic mirror localization
+        observable: Gauge nonconservation and bulk/end energy-charge flux, not merely integrated anomaly sums
+        numerical_representation: Exact integer/rational charge and polynomial identities; no wall solver or source-spectrum computation
+        permitted_verdict: Conditional anomaly-free conserved U1 EFT, not actual SM or full microscopic wall closure
+    - id: gravity-parent
+      positive_intent: Retain the actual nonlinear parent constraints, two vacuum tadpoles and full traceful healthy exchange
+      requires: []
+      pass_licenses: [L-gravity]
+      does_not_license:
+        - No imported intrinsic EH or Lorentz cone is relabeled emergent
+        - Classical HR constraint absence of BD does not establish quantum or generic-background health
+        - The degenerate beta2-family rho_g=rho_f=6U line is not a nonlinear partially massless symmetry
+      maximum_verdict: Conditional 2+5 HR parent, positive physical flat residues and a strictly qualified curved continuation
+      failure_scope: Real positive proportional branch and specified single-g matter coupling
+      unlocks: [joined-consumer]
+      status: established
+      license_chain:
+        object: Nonlinear two-EH HR action, proportional backgrounds and traceful single-g source response
+        symmetry_or_conservation: Diagonal diffeomorphisms, genuine scalar constraint pair and complete-source conservation
+        ensemble: Flat renormalized proportional vacuum; curved continuation only with strict Higuchi and scale margin
+        variational_functional: P265 normalized HR action including both vacuum terms and higher operators treated as EFT corrections
+        admissible_space: Positive kinetic weights and square-root branch, strict massive health, one physical matter metric and valid cutoff
+        representation_coverage: Null and massive spin-two, trace coefficients, physical residues, tadpoles and constraint distinction from quantum detuning
+        observable: Einstein 1/s residue, -1/2 versus -1/3 trace, massive relative force and curved health margin
+        numerical_representation: Reuse unaffected P265 analytic/constraint evidence; exact finite common-window arithmetic only
+        permitted_verdict: Conditional gravitational parent and matched IR Einstein sector, not a microscopic gauge quotient or WW evasion
+    - id: joined-consumer
+      positive_intent: Integrate actual P266 revision 2 and derive one simultaneous matched-source and low-energy window
+      requires: [L-anomaly, L-conservation, L-gravity]
+      pass_licenses: [L-consumer, L-window]
+      does_not_license:
+        - No differential Yukawa D-term splitting survives the transverse-stress correction
+        - LOS deflection proxy is not Cassini Shapiro delay or an all-distance PPN fit
+        - Cutoff ordering does not establish internal derivative or level precision
+        - Inverse rms radius is not a maximum-gradient or resolved-core quantum control
+      maximum_verdict: Corrected full-source consumer with a positive matched-IR scale witness and separately slow external probe
+      failure_scope: Slow probes of matched compact-body data; restricted core/clock benchmarks retain their original scope
+      unlocks: [precision-energy]
+      status: established
+      license_chain:
+        object: Conserved spherical stress, P266 current clock and emitter data, HR-to-IR matching and slow external interrogation
+        symmetry_or_conservation: Transverse spatial stress, full exchange projectors, source-force and proper-time coupling identities
+        ensemble: Static sources, matched clock levels, finite-frequency benchmark and a distinct adiabatic external scale
+        variational_functional: Complete source action and tree HR kernel; body Hamiltonian and finite-size operators as renormalized matching inputs
+        admissible_space: Convergent source tails and exterior window, positive masses, no unsupported internal-mode precision assumption
+        representation_coverage: Einstein/FP trace and pressure terms, massive-parent versus integrated-out IR, all named cutoff ratios and counterexamples
+        observable: Common form factor, source potentials, mass-normalized weak field, matched redshift ratios and kernel remainder
+        numerical_representation: Exact symbolic tensor/source identities plus actual Attempt0002 JSON data and bounded rational/float scale calculations
+        permitted_verdict: Conditional matched-IR construction; not a fully resolved quantum B2 particle or clock
+    - id: precision-energy
+      positive_intent: Derive stable observable-specific kinetic error inequalities and a closed positive-energy classical emitter completion
+      requires: [L-conservation, L-gravity, L-consumer, L-window]
+      pass_licenses: [L-speed, L-oscillator]
+      does_not_license:
+        - No unknown UV kinetic or higher-operator coefficient is assigned an empirical precision value
+        - Equal two-derivative cones do not imply equal massive group velocities or a measured arrival delay
+        - A nominal leading Larmor channel does not give an all-orders inclusive quantum lifetime
+        - The oscillator matching data are not a derived charged B2 bound device
+      maximum_verdict: Conditional positive-Hamiltonian emitter, complete classical energy identity and stable precision inequalities with explicit adverse cases
+      failure_scope: Declared finite-frequency, weak-field, matched-coefficient and classical regimes
+      unlocks: [microscopic-uv]
+      status: established
+      license_chain:
+        object: Renormalized speed ratios, dual photon kinetic terms, local oscillator plus fields and matched mass quadrupole
+        symmetry_or_conservation: Gauge-invariant polarization current, full energy/stress exchange and covariant renormalization under the supplied common cone
+        ensemble: Finite-band kinetic matching and slow external oscillator; internal clock levels held as matching data
+        variational_functional: Complete gauge/matter action and polarization Legendre Hamiltonian with finite-size regularization
+        admissible_space: Positive electric denominator, bounded matching errors, positive oscillator inertia/restoring force and perturbative low-energy support
+        representation_coverage: Model and denominator errors, marginal UV mismatch, massive dispersion, leading EM/GW flux and uncomputed inclusive channels
+        observable: Relative speed bound, characteristic versus group/arrival distinction, available energy, quality factor and rotor drift
+        numerical_representation: Exact ratio bounds and Gaussian integral; exact Legendre/time-average algebra and bounded numerical witnesses
+        permitted_verdict: Conditional speed/radiation budgets, not empirical Lorentz closure or protected UV and microscopic emergence
+    - id: microscopic-uv
+      positive_intent: Obtain the actual wall matching, quantum core spectrum and UV-protected coefficients needed for stronger emergence and precision claims
+      requires: [L-anomaly, L-conservation, L-gravity, L-consumer, L-window, L-speed, L-oscillator]
+      pass_licenses: []
+      does_not_license:
+        - No new campaign or claim-bearing execution is authorized by this frontier
+      maximum_verdict: Open scientific interface identified precisely, not an exhaustion or impossibility theorem
+      failure_scope: Microscopic #252 transition, intrinsic gravity origin, stable matter/core and quantum/UV observable matching
+      unlocks: []
+      status: active
+      license_chain:
+        object: Physical total microscopic stress, chiral/end spectrum, normal traction and quantum effective action
+        symmetry_or_conservation: Required actual gauge quotient, anomaly matching and custodial or matched Lorentz invariance
+        ensemble: Not computed; no microscopic parent or source matching invented
+        variational_functional: Missing actual microscopic wall action, measure and renormalized matching calculation
+        admissible_space: To be physically specified; not supplied by a desired propagator or restricted radial ansatz
+        representation_coverage: Open quotient, mirrors, full fluctuations, vacuum and kinetic thresholds and inclusive source/detector response
+        observable: Joined GR-plus-SM emergence and actual clock/Lorentz/lifetime predictions
+        numerical_representation: No production computation or proposed numerical certificate
+        permitted_verdict: Open frontier only
+license_registry:
+  - id: L-anomaly
+    proposition: Exact charge sums, profile-coincidence criterion and explicit polynomial inflow primitive show conditional local/end anomaly closure
+    status: earned
+    evidence: memory/marvin/proposals/P267-conserved-eft.md#b-anomaly-gauss-local-inflow-and-physical-closure
+    earned_by: Exact charge and local-profile consumer oracle; primary chiral U1 anomaly conditions
+  - id: L-conservation
+    proposition: Full single-g gauge/matter EOM obey the Gauss/Ward/Bianchi identities provided boundary energy, end currents and normal loads are matched
+    status: earned
+    evidence: memory/marvin/proposals/P267-conserved-eft.md#b-anomaly-gauss-local-inflow-and-physical-closure
+    earned_by: Complete-action variation and explicit wall-integrated flux identity
+  - id: L-gravity
+    proposition: Declared P265 nonlinear HR action yields the actual conditional constraints, both tadpoles and full healthy flat conserved-source exchange
+    status: earned
+    evidence: memory/marvin/proposals/P265-intrinsic-frame-closure.md
+    earned_by: Reused unaffected P265 source/action/constraint evidence with unchanged scope, not new microscopic certification
+  - id: L-consumer
+    proposition: Conserved transverse spherical stress gives Psi_E sourced by rho and Psi_FP by 2rho/3+p, with identical normalized massive form factors
+    status: earned
+    evidence: memory/marvin/proposals/P267-conserved-eft.md#c-actual-corrected-p266-consumer
+    earned_by: Exact tensor-derived trace contractions and current P266 Attempt0002 artifact integration
+  - id: L-window
+    proposition: A nonempty positive matched-IR ordering exists with separately slow external q; fixed internal ratios do not establish core precision
+    status: earned
+    evidence: memory/marvin/proposals/P267-conserved-eft.md#d-one-common-window-with-the-internal-frequency-trap-exposed
+    earned_by: Rational and floating arithmetic on actual source normalization, parent threshold and external-probe ratios
+  - id: L-speed
+    proposition: Renormalized dual-kinetic speed and denominator-error inequalities are stable; preferred-frame and massive-packet controls refute generic UV or cone-to-arrival shortcuts
+    status: earned
+    evidence: memory/marvin/proposals/P267-conserved-eft.md#f-relative-speed-budget-definition-propagated-error-and-adverse-control
+    earned_by: Exact algebra, primary Gaussian regulator integral and source-specific primary observational assumptions
+  - id: L-oscillator
+    proposition: The declared finite-size polarization oscillator has a positive Legendre Hamiltonian and a complete classical leading EM/GW energy budget, with quantum and matching errors separate
+    status: earned
+    evidence: memory/marvin/proposals/P267-conserved-eft.md#g-closed-conditional-emitter-clock-drift-and-charge-discharge
+    earned_by: Exact Legendre Hamiltonian, quadrupole time average and available-energy/quality-factor calculations
+  - id: L-microscopic-precision
+    proposition: The actual wall produces the intrinsic gravitational quotient, stable quantized core, closed inclusive emitter and radiatively protected precision Lorentz matching
+    status: unearned
+    evidence: null
+    earned_by: null
+source_inventory:
+  - source: Governing #252 allocation, clean-slate entry_93 and heuristic entry_206
+    access: https://github.com/vantasnerdan/substrate-framework/issues/252
+    extracted: Main-authorized conditional Stage-5 discovery only; no new claim or campaign
+  - source: P265 intrinsic HR discovery
+    access: memory/marvin/proposals/P265-intrinsic-frame-closure.md
+    sha256: b8caa053422584e477a63f6d5afa4f7a675b86ef4f4e73aeb7da73b0a68979af
+    extracted: Reused action, source/constraint/tadpole normalization and open microscopic/quantum qualifications
+  - source: P266 proposal at d42a2cd9f4c9824a30cca45a340216ec2f5dd0bf
+    access: proposals/P266-stage4-compact-emitters-clocks/proposal.yaml
+    sha256: e2518331c1090e792e07db2e714874eb51f884fc109004eb17ad04d795191d25
+    extracted: Actual owner bytes, revision 2 contract; not every residual overbroad manifest phrase is accepted
+  - source: P266 Attempt0002 corrected derivation
+    access: proposals/P266-stage4-compact-emitters-clocks/attempts/0002/derivation.md
+    sha256: d2423c9696e129e4cbac8a896a62d6824d20cb32d386435658289dafb17b59a9
+    extracted: Actual transverse stress, common pressure factor, proxy/exterior/clock/radiation scope correction
+  - source: P266 Attempt0002 actual results
+    access: proposals/P266-stage4-compact-emitters-clocks/attempts/0002/results.json
+    sha256: 707247e1a1495e0917fe028bfcbda3399ae5c03d5c46a62ec54007798a93f2c8
+    extracted: Corrected source coefficients and actual current clock/emitter/common-factor data; producer code not run
+  - source: Hassan-Rosen nonlinear action and secondary constraint
+    access: https://arxiv.org/abs/1109.3515
+    extracted: Primary constraint result inherited with P265; secondary constraint reference arXiv 1111.2070
+  - source: Batra-Dobrescu-Spivak chiral U1
+    access: https://arxiv.org/abs/hep-ph/0510181
+    extracted: Owner-read section 2 and Table 1, five-charge anomaly conditions
+  - source: Collins preferred-frame radiative mismatch
+    access: https://arxiv.org/abs/gr-qc/0403053
+    extracted: Owner-read text/appendix and explicit Gaussian example; not the wall coefficient
+  - source: GW170817 and GRB170817A primary timing bound
+    access: https://arxiv.org/abs/1710.05834
+    extracted: SpeedSources primary section 4.1 and eq 1 with arrival, distance and source-lag hypotheses
+  - source: Altschul electron-photon coefficient constraints
+    access: https://arxiv.org/abs/2104.04587
+    extracted: SpeedSources primary sections 2-3 and tables; not universal or a species identification
+  - source: Bimetric radiative correction boundary
+    access: https://arxiv.org/abs/1410.4239
+    extracted: Inherited P265 quantum-potential-detuning qualification; no exact UV ghost-freedom inference
+  - source: Same-species matter double-coupling boundary
+    access: https://arxiv.org/abs/1408.1678
+    extracted: Complete interacting matter retained on g only; no common-metric or double-metric shortcut
+invariants:
+  - Only the two P267 discovery records; no P253, code, registry, release, commit, PR, Fleet or heavy compute
+  - Derived EFT consequences versus imported intrinsic gravity, Lorentz cone, spectrum and matching are explicit
+  - Complete interacting gauge and matter sector couples to one physical metric g
+  - Both vacuum tadpoles and strict curved health margin retained; degenerate PM ratio line excluded
+  - Full traceful source and nonlinear constraints, not TT alone or a desired propagator
+  - Integrated anomaly cancellation, local density cancellation, endpoint current and normal traction are separate
+  - The actual unpaired spectrum and omitted physical mirror, shape/branon and reservoir gap or decoupling are matching hypotheses
+  - Gauss uses kinetic displacement with bound charge on the right, or full canonical D with only free charge on the right, never both
+  - Scalar f in scale formulas denotes f_pi, distinct from the second metric f_mu nu
+  - Corrected P266 revision 2 replaces all changed Attempt0001 source and scope blocks
+  - Common pressure shift is not differential Yukawa splitting; LOS proxy is not Cassini
+  - No inverse-cutoff-length versus Schwarzschild-radius ordering required
+  - Independent even vector mass sqrt(3)f_pi is not an odd first KK or automatically tied to wall thickness
+  - Massive parent modes integrated out below IR are not called propagating light IR modes
+  - Fixed internal Omega/cutoff ratios do not improve with epsilon; slow external q has a separate limit
+  - Restricted classical clock residuals do not quantify omitted vector inertia, level or lifetime errors
+  - Both bare dielectric and induced photon kinetic terms and all renormalization errors retained
+  - A hypothetical coefficient box or UV adverse example is not a measured wall matching coefficient
+  - Any preferred-frame selecting tensor in an adverse model needs its own dynamics and stress for full Ward closure
+  - Characteristics, massive group speed, finite-frequency arrival and source-delay assumptions remain distinct
+  - Leading classical EM power is not inclusive all-orders quantum loss; available mechanical energy is not rest mass
+  - Positive conditional oscillator Hamiltonian does not derive a charged B2 device or close all quantum channels
+  - Finite polarization Coulomb spring and transverse inertia are retained; the slow finite witness is not an arbitrary fixed-profile epsilon-to-zero continuation
+  - Five Weyls are a chiral U1 toy, not the Standard Model electron/flavor/Higgs spectrum
+allowed_imports:
+  - Exact declared HR action and primary nonlinear constraint theorem with unchanged P265 normalization and limits
+  - Conventional anomaly-free chiral U1 quantum EFT and covariant renormalization when the tangent Lorentz matching premise holds
+  - Actual corrected P266 artifact data with source precision distinguished from model precision
+  - Positive matched body/oscillator Hamiltonians, gaps, multipoles and wall boundary conditions as explicit conditional inputs
+  - Standard weak-field conserved-source EM and mass-quadrupole flux at their stated leading orders
+  - Bounded installed-Python exact algebra and finite ratio/window calculations; no new producer or campaign
+candidates:
+  - id: resolved-core
+    description: Full AN wall core, chiral spectrum and quantum clock with all angular/vector/current modes; not earned by existing radial data
+  - id: matched-ir
+    description: Selected conditional one-metric conserved EFT with matched levels/multipoles, separate adiabatic external q and positive-energy oscillator completion
+  - id: unaligned-uv-control
+    description: Explicit dual-kinetic and preferred-frame radiative adverse cases; not a complete alternative microscopic gravity construction
+uniqueness_evidence: null
+selection_criteria:
+  - Complete source, action, anomaly, local/end flux and Bianchi contracts before observable comparison
+  - Positive physical pole residues and genuine nonlinear constraints with both tadpoles
+  - One simultaneous parent/IR window with internal versus external and resolved versus matched scales separated
+  - No unsupported UV coefficients, generic momentum suppression or core precision claims
+  - Stable model/denominator/threshold error inequalities and complete classical energy conservation
+claims_proposed: []
+comparators_blinded_until: null
+exposure: >-
+  Main criteria, P265 and actual P266 revisions, plus direct SpeedSources and
+  CommonWindow evidence were known during exploratory construction. The
+  calculations are exposed discovery evidence, not blinded preregistration.
+route_frontier:
+  active_obligation: microscopic-uv
+  considered: [resolved-core, matched-ir, unaligned-uv-control]
+  tried: [complete-anomaly-flux-identities, full-traceful-corrected-source, shared-parent-ir-window, stable-kinetic-ratios, positive-polarization-oscillator, classical-em-gw-energy-budget]
+  failure_generated: [internal-fixed-ratio-not-precision, inclusive-massless-charge-radiation-required, quantum-core-matching-required, uv-marginal-lorentz-matching-required]
+  remaining: [microscopic-gravitational-quotient, physical-normal-and-chiral-end-matching, stable-quantized-core-and-readout, protected-uv-kinetic-and-vacuum-matching, inclusive-radiation-and-detector-response]
+execution_state: active
+objective_state: active
+state_semantics: >-
+  Active schema state preserves the open microscopic and physical-precision
+  frontier, not a running campaign or authorization to execute one. The bounded
+  P267 conditional discovery handoff is complete without earning the stronger
+  microscopic GR-plus-SM, quantum-core or empirical-precision claims.
+exhaustion_certificate:
+  historical_routes: []
+  external_routes: []
+  failure_generated_routes: []
+  equivalence_partition: []
+  adversarial_generation_artifact: null
+  adversarial_reviewer: null
+  adversarial_reviewer_role: null
+  infinite_class_coverage: []
+  route_verdicts: []
+  routes_remaining: null
+  review: null
+exploratory_evidence:
+  interpreter: /home/administrator/substrate-framework/.venv/bin/python
+  first_oracle_seconds: 1.42
+  current_0002_consumer_seconds: 1.26
+  oscillator_oracle_seconds: 1.36
+  finite_size_feedback_seconds: 1.06
+  result: >-
+    Exact charge/profile and reference-field-count identities; explicit kinetic
+    and UV adverse cases; corrected tensor-derived FP sources and common
+    normalized pressure factor; actual current clock and physical dipole data;
+    positive common scale and weak-field normalization; rematched finite-band
+    gauge running; positive oscillator Legendre Hamiltonian and exact averaged
+    mass-quadrupole flux; Gaussian Coulomb/inertia shifts with positive bare
+    coefficients, exact on-shell form factor and normalized feedback remainder;
+    conditional energy/quality-factor inequalities.
+  repaired_receipt: >-
+    Initial source harness used structural SymPy equality on differently
+    factored equal expressions. It stopped there; algebraic simplification
+    repaired that assertion and the tensor-derived source and subsequent
+    current-0002 consumer controls passed. This was not a physical failure.
+  scope: >-
+    Finite exact/analytic consumer evidence only. No upstream BVP/code run,
+    generic-background health certificate, full quantum core, inclusive
+    all-orders lifetime, observed PPN/GW fit or wall UV matching inferred.
+record_validation:
+  interpreter: /home/administrator/substrate-framework/.venv/bin/python
+  proposal_api: substrate_framework.governance.load_yaml and validate_proposal
+  memory_command: memory validate --base /home/administrator/substrate-p255 /home/administrator/substrate-p255/memory/marvin/proposals/P267-conserved-eft.md
+  scope: These two aligned records only; governance, metadata and evidence-contract checks are not physical emergence or claim acceptance

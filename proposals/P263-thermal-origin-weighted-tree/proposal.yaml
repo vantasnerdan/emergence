@@ -1,0 +1,198 @@
+id: P263
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate exploratory thermal/algebraic origin test for
+  P260's weighted tree complex, with no fitted empirical comparators).
+question: >-
+  Can a genuine dynamical or thermal/KMS mechanism (not a mere
+  reparameterization) derive P260's weighted 0-form->1-form Bruhat-Tits tree
+  complex (vertex measure mu_v = p^(-beta n), edge conductance c_e = mu_child,
+  Dirichlet form d^dag d, and root zero-mode weight 1 - p^(1-beta) for beta>1),
+  how does its partition function zeta_p(beta-1) differ from local Bost-Connes
+  zeta_p(beta), and exactly where does the transfer to 4D Lorentz/gauge/spin-2
+  physics stop?
+positive_objective: >-
+  Compare two concrete dynamical origins of P260's weighted tree complex —
+  (A) a classical reversible word-tree Markov process (erasure rate gamma,
+  p append moves at rate gamma p^(-beta)) and (B) the quantum Toeplitz-Cuntz
+  algebra T_p -> O_p KMS phase transition on word Fock space — verifying exact
+  detailed balance, Dirichlet form equivalence, finite-tree spectrum across
+  beta in {0.5, 1.0, 2.0, 3.0}, Toeplitz-Cuntz vacuum weight 1 - p^(1-beta),
+  and the exact non-transferring boundary to 4D Lorentz/spinor/Einstein
+  dynamics. Exploratory discovery only; no registry claim promotion.
+coordination_boundary: >-
+  P263 runs on branch research/P254-toy-slice-1-clock in clean worktree
+  /home/dan/substrate-framework-p254 off pinned main 14e0b08f, leaving P253
+  untouched. Per Dan's clean-slate steering (entry_93), P263 is ungated by
+  prior repository claims. Disclosed discovery seed: Marvin's entry_197 and
+  entry_229 on Fleet emergence.
+claims_proposed: []
+invariants:
+  - Clean-slate #252 track: no gating by prior repository claims.
+  - Preserve the exact mathematical distinction between word-tree sum zeta_p(beta-1) (p^n degeneracy at depth n) and local Bost-Connes factor zeta_p(beta) (1 state per prime power).
+  - Distinguish classical dissipative Markov generator (-gamma d^dag d) and internal KMS time flow from unitary 4D Lorentzian Weyl/Einstein dynamics.
+  - Include exposing mutations (hot phase beta < 1 losing constant zero mode with reopened gap (r-1)^2, commutative single-prime Boson Fock shifting threshold to beta=0, and broken detailed balance).
+allowed_imports:
+  - Elementary reversible Markov chain / Dirichlet form theory and Toeplitz-Cuntz KMS algebra relations derived directly in the attempt.
+candidates:
+  - id: A_word_tree_markov
+    description: >-
+      Classical reversible Markov process on the p-ary word tree T_p^+ with
+      erasure rate gamma and p append moves each at rate gamma p^(-beta)
+      (energy cost log p), deriving mu(child)/mu(parent) = p^(-beta),
+      c_e = mu_child, Dirichlet form gamma ||df||^2, and reflected birth-death
+      trichotomy across beta > 1, beta = 1, beta < 1.
+  - id: B_toeplitz_cuntz_kms
+    description: >-
+      Quantum word Fock space F_p carrying the Toeplitz-Cuntz C*-algebra T_p
+      (p isometric creation operators S_a, gauge time flow sigma_t(S_a)=p^(it)S_a),
+      whose unique KMS_beta state gives partition function Z_word(beta)=zeta_p(beta-1),
+      Type I Gibbs vacuum weight omega_beta(P_0) = 1 - p^(1-beta) for beta > 1,
+      and factors through the simple Cuntz algebra O_p at beta = 1.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact dynamical derivation (not reparameterization) of P260's vertex measure, edge conductance, and incidence Dirichlet form.
+  - Exact accounting of the beta > 1 / beta = 1 / beta < 1 phase trichotomy and vacuum-projection / root-residue transition.
+  - Explicit demarcation of what does NOT transfer to 4D Minkowski space, Weyl spinors, or Einstein spin-2 exchange.
+candidate_universe:
+  scope: >-
+    Dynamical and thermal/KMS mechanisms generating P260's weighted 0-form->
+    1-form Bruhat-Tits tree complex.
+  frozen_from:
+    - vantasnerdan/substrate-framework#252 (Round-3 [R3-P3] thermal-origin-weighted-tree)
+    - Fleet emergence entry_197 and entry_229 (disclosed discovery seeds)
+  route_families:
+    - A_word_tree_markov
+    - B_toeplitz_cuntz_kms
+  append_only_expansions: []
+license_registry:
+  - id: L1_markov_detailed_balance_origin
+    proposition: >-
+      Exact symbolic and finite-tree matrix verification that the reversible
+      word-tree Markov process (erasure gamma, p appends gamma p^(-beta))
+      dynamically derives P260's vertex measure mu_v = p^(-beta n), edge
+      conductance c_e = mu_child, Dirichlet form gamma ||df||^2, and the
+      beta > 1 / beta = 1 / beta < 1 recurrence/spectral-gap trichotomy.
+    status: earned
+    evidence: proposals/P263-thermal-origin-weighted-tree/attempts/0001/results.json
+    earned_by: proposals/P263-thermal-origin-weighted-tree/attempts/0001/derivation.md
+  - id: L2_toeplitz_cuntz_kms_and_boundary
+    proposition: >-
+      Exact symbolic verification of the Toeplitz-Cuntz T_p -> O_p KMS
+      transition on word Fock space (Z_word = zeta_p(beta-1) != local
+      Bost-Connes zeta_p(beta), vacuum projection weight 1 - p^(1-beta)
+      vanishing at beta=1), plus explicit demarcation of missing 4D Lorentz,
+      Weyl spinor, and Einstein spin-2 structure.
+    status: earned
+    evidence: proposals/P263-thermal-origin-weighted-tree/attempts/0001/verify_p263_stdout.txt
+    earned_by: proposals/P263-thermal-origin-weighted-tree/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: O1_markov_detailed_balance_origin
+      status: established
+      positive_intent: >-
+        Verify the reversible word-tree Markov derivation of P260's weighted
+        incidence complex and its beta > 1 / beta = 1 / beta < 1 phase behavior.
+      requires: []
+      pass_licenses:
+        - L1_markov_detailed_balance_origin
+      does_not_license:
+        - Does not derive unitary 4D wave dynamics, Weyl spinors, or Einstein spin-2 exchange.
+      maximum_verdict: >-
+        Exact algebraic and finite-tree matrix verification of detailed balance,
+        Dirichlet form equivalence, and spectral trichotomy.
+      failure_scope: >-
+        Reversible nearest-neighbor birth-death/erasure-append Markov dynamics
+        on the rooted p-ary word tree.
+      unlocks:
+        - O2_toeplitz_cuntz_kms_and_boundary
+      license_chain:
+        object: >-
+          Continuous-time Markov generator Q on rooted p-ary word tree T_p^+,
+          invariant measure mu_v, and symmetric Dirichlet operator -gamma B^dag B.
+        symmetry_or_conservation: >-
+          Detailed balance (reversibility) with respect to Boltzmann weight
+          mu_v = p^(-beta n(v)); probability conservation sum_u Q_{vu} = 0.
+        ensemble: >-
+          Thermal reversible Markov equilibrium at inverse temperature beta.
+        variational_functional: >-
+          Reversible Dirichlet form E(f,f) = (1/2) sum mu(u) q(u,v) |f(v)-f(u)|^2.
+        admissible_space: >-
+          l^2(T_p^+, mu) and finite depth-D binary tree matrix witness (D=4,
+          31 vertices, 30 edges).
+        representation_coverage: >-
+          Exact SymPy detailed-balance and birth-death algebra + exact finite-
+          tree matrix conjugation check across beta in {0.5, 1.0, 2.0, 3.0}.
+        observable: >-
+          Detailed-balance residual, Dirichlet-vs-P260 residual, root stationary
+          probability 1 - p^(1-beta), and hot/cold spectral lower edge |1 - r|^2.
+        numerical_representation: >-
+          Exact SymPy + NumPy/SciPy exact finite-tree eigenspectrum witness.
+        permitted_verdict: >-
+          Established dynamical derivation of P260's internal weighted incidence
+          complex from thermal detailed balance (classical dissipative scope).
+    - id: O2_toeplitz_cuntz_kms_and_boundary
+      status: established
+      positive_intent: >-
+        Verify the quantum Toeplitz-Cuntz T_p -> O_p KMS phase transition on
+        word Fock space, prove its exact difference from local Bost-Connes
+        zeta_p(beta), and expose the exact non-transferring boundary to 4D
+        Lorentzian gravity/chirality.
+      requires:
+        - L1_markov_detailed_balance_origin
+      pass_licenses:
+        - L2_toeplitz_cuntz_kms_and_boundary
+      does_not_license:
+        - Does not construct a functor from T_p/O_p to 4D Minkowski spacetime or Einstein tensor exchange.
+      maximum_verdict: >-
+        Exact operator-algebraic KMS check + mutation distinguishing word-Fock
+        zeta_p(beta-1) from commutative single-prime zeta_p(beta).
+      failure_scope: >-
+        Toeplitz-Cuntz algebra T_p with canonical gauge time evolution
+        sigma_t(S_a) = p^(it) S_a.
+      unlocks: []
+      license_chain:
+        object: >-
+          Word Fock space F_p, Toeplitz-Cuntz isometries S_a, vacuum projection
+          P_0 = I - sum_a S_a S_a^*, and KMS_beta state omega_beta.
+        symmetry_or_conservation: >-
+          Cuntz-Toeplitz isometry relations S_a^* S_b = delta_ab I and KMS_beta
+          analytic periodicity under sigma_t(S_a) = p^(it) S_a.
+        ensemble: >-
+          Quantum KMS_beta thermal equilibrium on T_p.
+        variational_functional: >-
+          Gibbs density rho_beta = (1 - p^(1-beta)) exp(-beta H_word) for beta>1.
+        admissible_space: >-
+          Bounded operators on F_p (verified explicitly on truncated Fock basis
+          and symbolically in closed form).
+        representation_coverage: >-
+          Exact SymPy closed-form KMS trace + finite-depth Fock matrix witness.
+        observable: >-
+          Z_word(beta) = zeta_p(beta-1), KMS residual omega_beta(S_a S_b^*) -
+          p^(-beta) omega_beta(S_b^* S_a), vacuum weight omega_beta(P_0) =
+          1 - p^(1-beta) -> 0 at beta=1, and Boson-Fock mutation shift.
+        numerical_representation: >-
+          Exact SymPy algebra + explicit truncated Fock operator matrices.
+        permitted_verdict: >-
+          Established quantum KMS/Cuntz origin of the internal weights and
+          beta=1 phase transition, with explicit non-transfer to 4D Lorentzian
+          spinor/spin-2 dynamics.
+route_frontier:
+  considered:
+    - A_word_tree_markov
+    - B_toeplitz_cuntz_kms
+  tried:
+    - A_word_tree_markov
+    - B_toeplitz_cuntz_kms
+  failure_generated: []
+  remaining: []
+  active_obligation: null
+execution_state: terminal_success
+objective_state: complete
+exhaustion_certificate: null

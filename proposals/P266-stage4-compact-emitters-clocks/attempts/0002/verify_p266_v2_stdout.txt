@@ -1,0 +1,33 @@
+==============================================================================
+PART 1: EXACT SYMBOLIC STAGE-4 ANALYTICS (ATTEMPT 0002 — TRANSVERSE T_ij REPAIR)
+==============================================================================
+  [1.1] Spherical-restricted fixed-J virial: -E2 + Egw - 3*Empi + 3*Emw + 3*Lam_I*Om**2/2 = 0
+  [1.2] Corrected transverse spherical sources: Phi_E~3*p + rho, Psi_E~rho (p cancels!),
+        Phi_FP~2*p + 4*rho/3, Psi_FP~p + 2*rho/3 == (1/2)*Phi_FP IDENTICALLY!
+  [1.3] Nonlinear 1PN decoupled-GR vacuum G_mu_nu=0 uniquely fixes: {alp2_s: 3/2, bet_s: 1, gam_s: 1}
+  [1.4] Proportional f=c^2 g: c_GW,0 = c_gamma = v_F (exact); disformal split = (c0 - cs)/cs
+
+==============================================================================
+PART 2.1: SPHERICAL-RESTRICTED FIXED-J ISOSPINNING B2 CLOCK
+==============================================================================
+  [Om=0.00] B_err=1.19e-08, Lambda=0.919195, J=0.000000, E=26.751675, virial=1.17e-09
+  [Om=0.20] B_err=1.19e-08, Lambda=0.926535, J=0.185307, E=26.770280, virial=1.18e-09
+  [Om=0.40] B_err=1.19e-08, Lambda=0.949748, J=0.379899, E=26.828899, virial=1.21e-09
+  [Om=0.55] B_err=1.18e-08, Lambda=0.979956, J=0.538976, E=26.904649, virial=1.25e-09
+  [Om=0.70] B_err=1.18e-08, Lambda=1.025094, J=0.717566, E=27.016575, virial=1.30e-09
+  [Om=0.75] B_err=1.17e-08, Lambda=1.044560, J=0.783420, E=27.064335, virial=1.32e-09
+  [Legendre Om=0.40] dE/dJ=0.40001706 (rel err=4.27e-05); Lambda(0.75)/Lambda(0)=1.13639
+
+==============================================================================
+PART 2.2: CORRECTED EXTENDED-SOLITON BIMETRIC POTENTIALS (F_Psi == F_Phi EXACT!)
+==============================================================================
+  [m_FP=0.2, chi=1] F_Phi=1.00263586, F_Psi=1.00263586 (|F_Phi-F_Psi|=0.00e+00), D-term common shift=+1.25299e-04
+  [m_FP=1.5, chi=1] F_Phi=1.16683891, F_Psi=1.16683891 (|F_Phi-F_Psi|=0.00e+00), F_rho_only=1.16122465, common pressure shift=+5.61426e-03
+
+==============================================================================
+PART 2.3: EXACT GLOBAL MAX OF LOS DEFLECTION PROXY & STAGE-5 BUDGET
+==============================================================================
+  [LOS proxy slope |1 - gamma_LOS|/chi] x->0: 0.6667; x=1: 0.758209; GLOBAL MAX at x=0.6961: 0.780794
+  [Global all-x bound on LOS proxy < 2.3e-5] chi < 2.946e-05 (stricter than naive 3.45e-5!)
+
+ALL P266 ATTEMPT 0002 CHECKS PASSED in 2.693 s -> /home/dan/substrate-framework-p254/proposals/P266-stage4-compact-emitters-clocks/attempts/0002/results.json

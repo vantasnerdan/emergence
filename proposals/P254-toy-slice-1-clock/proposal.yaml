@@ -1,0 +1,280 @@
+id: P254
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (exploratory structural kinematics comparison with no fitted
+  empirical comparators; all speeds and dispersion ratios are derived
+  analytically and tested against mutation controls).
+question: >-
+  In Toy Slice 1 of substrate-framework#252 (Stage 1 -> Stage 2 Kinematics),
+  which minimal mathematical construction yields a well-defined pre-spatial or
+  pre-Lorentzian clock and a unique causal cone speed c shared by two distinct
+  localized modes, and where exactly is the boundary between a genuinely derived
+  common causal cone and a supplied Lorentzian metric?
+positive_objective: >-
+  Establish an analytically derived, mutation-tested comparative verdict across
+  three materially distinct mechanisms (pre-spatial Bost-Connes/heat-kernel
+  spectral continuation, single-cone continuum radiative waveguide trapping two
+  distinct modes, and pre-Lorentzian barotropic acoustic/Gordon emergence),
+  explicitly separating derived vs supplied causal cones and delivering a clean
+  kinematic contract to Toy Slice 2 (P255). Exploratory discovery only; no
+  registry claim promotion inside P254.
+coordination_boundary: >-
+  P254 runs on branch research/P254-toy-slice-1-clock in a clean worktree off
+  pinned main 14e0b08f6099698b6d117840e65f86cbe70d4efb, leaving the active P253
+  checkout untouched. Slice 2 (P255) is owned in parallel by Marvin in Fleet
+  project emergence; Slice 3 (P256) remains unclaimed. Canonical src modules are
+  consumed read-only during exploratory discovery.
+claims_proposed: []
+invariants:
+  - Distinguish explicitly between a derived common causal cone and a supplied ambient Lorentzian metric.
+  - No claim promotion or governance/claims.yaml edits during exploratory Toy Slice 1.
+  - Every positive kinematic check must be paired with an exposing mutation test (two-speed bulk, parabolic Wick continuation, or UV healing dispersion) that fails cleanly.
+  - Separate primary-source openai/math ATG results (Families 382-385) from external literature (Bost-Connes, Osterwalder-Schrader, Unruh/Gordon, Vladimirov).
+  - Reuse accepted repository conventions (mostly-plus Gordon metric C-GOR-001, optical geometry C-OG-001..005) read-only.
+allowed_imports:
+  - C-OG-001..005 and C-GOR-001..002 for optical/Gordon metric conventions
+  - C-SG-008 for boosted localized-mode kinematics baseline
+  - Standard theorems cited with explicit hypotheses (KMS/Tomita-Takesaki modular flow, Osterwalder-Schrader reflection positivity, Unruh acoustic metric, Poschl-Teller / hyperbolic-secant bound states)
+candidates:
+  - id: A_bost_connes_spectral
+    description: >-
+      Pre-spatial Bost-Connes thermal/spectral clock (prime frequencies log p,
+      partition function Z(beta)=zeta(beta), KMS modular time flow sigma_t)
+      tested under Euclidean-to-Lorentzian analytic continuation (tau -> i t)
+      and minimal archimedean vs p-adic Vladimirov spatialization.
+  - id: B_single_cone_radiative_bulk
+    description: >-
+      Single massless Stage-1 hyperbolic radiative wave sector in a (d+1)D bulk
+      with a confining transverse domain wall / Poschl-Teller waveguide V(y)
+      trapping two distinct localized interface modes (psi_0 even, psi_1 odd,
+      distinct rest masses m_0 != m_1), testing derived multi-species
+      universality of c_0 from a single supplied bulk speed.
+  - id: C_barotropic_acoustic_cone
+    description: >-
+      Pre-Lorentzian non-relativistic barotropic inviscid continuum medium
+      (continuity + irrotational Euler, with optional Gross-Pitaevskii healing
+      term) with zero supplied Minkowski metric; derives the Lorentzian
+      (-,+,+,+) acoustic/Gordon wave operator (speed c_s) and tests two
+      distinct trapped waveguide modes for common IR cone vs UV dispersion and
+      two-sector bi-metricity.
+uniqueness_evidence: null
+selection_criteria:
+  - Whether a Lorentzian (-,+,+,+) hyperbolic principal symbol is genuinely derived vs supplied as input.
+  - Whether two distinct localized modes (distinct profiles, parities, and rest masses) share the exact same asymptotic/IR causal cone speed without fine-tuning.
+  - Whether the mechanism exposes its exact breakdown scale/assumption under mutation tests (parabolic continuation, two-speed bulk, UV healing dispersion, non-archimedean symbol).
+  - Direct usability as a transparent upstream contract (derived vs conditional) for Toy Slice 2 (P255).
+candidate_universe:
+  scope: >-
+    Minimal Toy Slice 1 constructions linking Stage-1 clock/radiative kinematics
+    to Stage-2 interface propagation with two distinct localized modes.
+  frozen_from:
+    - vantasnerdan/substrate-framework#252 (Toy Slice 1 & Honest Obstruction #1)
+    - Fleet emergence canon-and-sources entry_20 / entry_21 (main 14e0b08f)
+    - Fleet emergence entry_17 Slice-2 consumer boundary (derived vs supplied cone)
+  route_families:
+    - A_bost_connes_spectral
+    - B_single_cone_radiative_bulk
+    - C_barotropic_acoustic_cone
+  append_only_expansions: []
+license_registry:
+  - id: L1_spectral_clock_obstruction
+    proposition: >-
+      Exact characterization of what pre-spatial Bost-Connes / heat-kernel
+      spectral continuation establishes (canonical clock sigma_t and beta=1
+      transition) and the exact missing Osterwalder-Schrader 2nd-order
+      archimedean principal-symbol bridge required for a hyperbolic light cone.
+    status: earned
+    evidence: proposals/P254-toy-slice-1-clock/attempts/0001/verify_slice1_stdout.txt
+    earned_by: proposals/P254-toy-slice-1-clock/attempts/0001/derivation.md
+  - id: L2_two_mode_common_cone
+    proposition: >-
+      Exact symbolic and numerical verification of two distinct localized modes
+      sharing a universal causal cone in Route B (exact UV+IR inherited from
+      single bulk cone) and Route C (derived IR Lorentzian cone without a
+      supplied Minkowski metric), with exposing mutation failures under
+      two-speed bulk, parabolic continuation, and UV healing dispersion.
+    status: earned
+    evidence: proposals/P254-toy-slice-1-clock/attempts/0001/results.json
+    earned_by: proposals/P254-toy-slice-1-clock/attempts/0001/derivation.md
+  - id: L3_slice2_kinematic_contract
+    proposition: >-
+      Explicit derived-vs-supplied causal cone contract published to Fleet
+      emergence for Toy Slice 2 (P255) consumption.
+    status: earned
+    evidence: proposals/P254-toy-slice-1-clock/attempts/0001/derivation.md
+    earned_by: proposals/P254-toy-slice-1-clock/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: O1_spectral_clock_continuation
+      status: established
+      positive_intent: >-
+        Determine analytically whether pre-spatial Bost-Connes/heat-kernel
+        analytic continuation produces a hyperbolic causal cone, and isolate
+        the exact mathematical bridge if it does not.
+      requires: []
+      pass_licenses:
+        - L1_spectral_clock_obstruction
+      does_not_license:
+        - Does not license a claim that arithmetic/spectral systems can never yield hyperbolic geometry under enriched operators.
+      maximum_verdict: >-
+        Exact symbolic theorem on first-order vs second-order Euclidean
+        continuation and archimedean vs p-adic Vladimirov principal symbols.
+      failure_scope: >-
+        Pure KMS modular flow without spatial metric, first-order heat-kernel
+        Wick rotation, and pure p-adic Vladimirov spatial operators.
+      unlocks:
+        - O3_slice2_kinematic_contract
+      license_chain:
+        object: >-
+          Bost-Connes modular flow sigma_t, heat-kernel generator
+          d_tau + H_spatial, reflection-positive 2nd-order Euclidean operator
+          -d_tau^2 + H_spatial, and p-adic Vladimirov operator D_p^alpha.
+        symmetry_or_conservation: >-
+          KMS thermal equilibrium at inverse temperature beta, unitary time
+          translation under Wick continuation, and archimedean vs ultrametric
+          scaling.
+        ensemble: >-
+          Fixed inverse temperature beta (thermal equilibrium) and linear
+          Cauchy initial-value dispersion analysis.
+        variational_functional: >-
+          Euclidean quadratic action S_E[phi] = 1/2 integral [(d_tau phi)^2 +
+          phi H_spatial phi] vs first-order diffusion semigroup exp(-tau H).
+        admissible_space: >-
+          Smooth Schwartz/L^2 wavepackets on R x R^d and locally constant
+          Bruhat-Schwartz functions on Q_p.
+        representation_coverage: >-
+          Fourier/spectral representation over continuous archimedean momentum
+          k in R^d and p-adic dual k_p in Q_p.
+        observable: >-
+          Dispersion relation omega(k), group velocity v_g(k) = d omega / d k,
+          and principal-symbol characteristic speed lim_{|k|->inf} omega/|k|.
+        numerical_representation: >-
+          Exact SymPy algebraic verification plus finite-grid wavepacket front
+          propagation cross-check (parabolic vs hyperbolic).
+        permitted_verdict: >-
+          Blocked-with-named-missing-bridge for pure Bost-Connes/heat-kernel
+          cone emergence; established exact Osterwalder-Schrader bridge
+          condition.
+    - id: O2_common_cone_two_modes
+      status: established
+      positive_intent: >-
+        Construct two distinct localized interface/waveguide modes in Route B
+        (single-cone bulk) and Route C (pre-Lorentzian barotropic acoustic
+        medium), verify universal cone speed c and relativistic dispersion
+        without fine-tuning, and demonstrate exposing mutation failures.
+      requires: []
+      pass_licenses:
+        - L2_two_mode_common_cone
+      does_not_license:
+        - Does not establish nonlinear self-trapping in flat 3+1D (Derrick's theorem; deferred to Toy Slice 3).
+        - Does not establish dynamical 3+1D spin-2 gravity or chiral fermions (owned by Toy Slice 2).
+      maximum_verdict: >-
+        Exact analytic + spectral/PDE verification of multi-mode common cone
+        universality in Routes B and C with explicit UV/IR and supplied-vs-derived
+        scope separation.
+      failure_scope: >-
+        Linearized transverse-confined modes of single-speed hyperbolic and
+        irrotational barotropic Euler/Gross-Pitaevskii substrates.
+      unlocks:
+        - O3_slice2_kinematic_contract
+      license_chain:
+        object: >-
+          Route B: (2+1)D scalar wave equation with transverse Poschl-Teller
+          confining well V(y) = -lambda(lambda+1) sech^2(y/w) / w^2 (lambda=2,
+          yielding exactly two bound modes psi_0, psi_1). Route C: linearized
+          irrotational barotropic Euler/GP medium with transverse density/sound-
+          speed channel producing an Unruh/Gordon metric g_eff^{mu nu} and two
+          trapped bound modes.
+        symmetry_or_conservation: >-
+          Interface translation invariance along (t, x), transverse parity
+          y -> -y (separating even psi_0 and odd psi_1), conserved wave/acoustic
+          energy and momentum along x.
+        ensemble: >-
+          Linearized harmonic perturbations around stationary background
+          interface/flow profile.
+        variational_functional: >-
+          Route B: relativistic scalar action S = 1/2 int [(d_t phi)^2/c_0^2 -
+          (grad phi)^2 - V(y) phi^2]. Route C: Clebsch/irrotational fluid
+          Lagrangian L = -rho (d_t phi + 1/2 |grad phi|^2 + e(rho)) linearized
+          about (rho_0(y), v_0).
+        admissible_space: >-
+          L^2(R_y) transverse bound states decaying exponentially as |y| -> inf,
+          Fourier modes exp(i(k_x x - omega t)) along the interface.
+        representation_coverage: >-
+          Exact analytic Poschl-Teller eigenfunctions + independent 1D
+          finite-difference / spectral Sturm-Liouville eigensolver across
+          refined grids and box sizes, plus exact Gordon-metric algebraic check.
+        observable: >-
+          Transverse eigenvalues mu_0^2 != mu_1^2, interface dispersion
+          omega_n(k_x), asymptotic/IR front speed c_n, relativistic invariant
+          (omega_n^2 - c^2 k_x^2), and mutation speed-splitting |c_1 - c_0|.
+        numerical_representation: >-
+          Exact SymPy symbolic derivation + independent discrete Sturm-Liouville
+          eigenvalue refinement (N=200, 400, 800; L=10, 15, 20) + 1+1D
+          wavepacket propagation check.
+        permitted_verdict: >-
+          Established for Route B (supplied bulk cone -> exact derived multi-mode
+          universality) and Route C (derived IR Lorentzian cone from
+          pre-Lorentzian continuum, with explicit UV healing and bi-metricity
+          breakdown boundaries).
+    - id: O3_slice2_kinematic_contract
+      status: established
+      positive_intent: >-
+        Synthesize Routes A, B, and C into a concise derived-vs-supplied cone
+        contract for Toy Slice 2 (P255) and record it on Fleet node
+        toy-slice-1-clock.
+      requires:
+        - L1_spectral_clock_obstruction
+        - L2_two_mode_common_cone
+      pass_licenses:
+        - L3_slice2_kinematic_contract
+      does_not_license:
+        - Does not promote any claim to governance/claims.yaml.
+      maximum_verdict: >-
+        Audited exploratory discovery summary and Slice-2 kinematic interface
+        contract.
+      failure_scope: >-
+        Toy Slice 1 architectural synthesis.
+      unlocks: []
+      license_chain:
+        object: >-
+          Comparative kinematic classification table across Routes A, B, C.
+        symmetry_or_conservation: >-
+          Preserves explicit distinction between derived and supplied Lorentz
+          invariance.
+        ensemble: >-
+          Cross-route synthesis of verified O1 and O2 results.
+        variational_functional: >-
+          Inherited from O1 and O2.
+        admissible_space: >-
+          Inherited from O1 and O2.
+        representation_coverage: >-
+          All three frozen Toy Slice 1 route families.
+        observable: >-
+          Binary derived-vs-supplied metric classification, UV/IR cone validity
+          window, and exact missing bridge for each route.
+        numerical_representation: >-
+          Exact summary of O1 and O2 verification receipts.
+        permitted_verdict: >-
+          Established exploratory synthesis for Fleet emergence.
+route_frontier:
+  considered:
+    - A_bost_connes_spectral
+    - B_single_cone_radiative_bulk
+    - C_barotropic_acoustic_cone
+  tried:
+    - A_bost_connes_spectral
+    - B_single_cone_radiative_bulk
+    - C_barotropic_acoustic_cone
+  failure_generated: []
+  remaining: []
+  active_obligation: null
+execution_state: terminal_success
+objective_state: complete
+exhaustion_certificate: null

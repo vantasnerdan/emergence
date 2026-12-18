@@ -1,0 +1,305 @@
+{
+  "part1_symbolic": {
+    "isorot_kin_dens": "Om**2*sin(F)**2*sin(th)**2/2",
+    "isorot_sph_avg": "2/3",
+    "spinning_virial": "-E2 + Egw - 3*Empi + 3*Emw + 3*Lam_I*Om**2/2",
+    "src_Phi_E": "3*p + rho",
+    "src_Psi_E": "rho",
+    "src_Phi_FP": "2*p + 4*rho/3",
+    "src_Psi_FP": "p + 2*rho/3",
+    "exact_Psi_FP_over_Phi_FP": "1/2",
+    "gamma_slip_r": "(2*chi + 3*exp(mFP*r))/(4*chi + 3*exp(mFP*r))",
+    "orbital_clock_shift": "Ginf*M*(-4*chi*mFP*r - 12*chi - 9*exp(mFP*r))*exp(-mFP*r)/(6*r)",
+    "nonlinear_1PN_GR_solution": {
+      "alp2_s": "3/2",
+      "bet_s": "1",
+      "gam_s": "1"
+    },
+    "c_GW_minus_c_gamma_proportional": 0,
+    "disformal_speed_split": "(c0 - cs)/cs"
+  },
+  "part2_1_fixed_J_clock": {
+    "family": [
+      {
+        "Omega": 0.0,
+        "B_num": 0.9999999880826118,
+        "B_err": 1.191738818739907e-08,
+        "Lambda_I": 0.9191949114996387,
+        "J": 0.0,
+        "E_tot": 26.751675152241845,
+        "r_rms": 0.4058195461444343,
+        "virial_rel": 1.167665704485477e-09,
+        "gauss_rel": 1.5606873110080966e-08
+      },
+      {
+        "Omega": 0.2,
+        "B_num": 0.9999999880945168,
+        "B_err": 1.1905483154883711e-08,
+        "Lambda_I": 0.9265350609311083,
+        "J": 0.18530701218622167,
+        "E_tot": 26.77027956783761,
+        "r_rms": 0.40634161446394673,
+        "virial_rel": 1.1783177901135647e-09,
+        "gauss_rel": 1.5599506656172954e-08
+      },
+      {
+        "Omega": 0.4,
+        "B_num": 0.9999999881307305,
+        "B_err": 1.1869269456177278e-08,
+        "Lambda_I": 0.9497477836889645,
+        "J": 0.3798991134755858,
+        "E_tot": 26.82889863810579,
+        "r_rms": 0.4079527824216853,
+        "virial_rel": 1.2101379137445632e-09,
+        "gauss_rel": 1.557797721700985e-08
+      },
+      {
+        "Omega": 0.55,
+        "B_num": 0.9999999881756765,
+        "B_err": 1.182432352031526e-08,
+        "Lambda_I": 0.9799562573733166,
+        "J": 0.5389759415553241,
+        "E_tot": 26.904648558671425,
+        "r_rms": 0.4099614815584384,
+        "virial_rel": 1.2492310421708984e-09,
+        "gauss_rel": 1.5551096946004537e-08
+      },
+      {
+        "Omega": 0.7,
+        "B_num": 0.9999999882385004,
+        "B_err": 1.1761499552065402e-08,
+        "Lambda_I": 1.025094386957707,
+        "J": 0.7175660708703948,
+        "E_tot": 27.016574883065385,
+        "r_rms": 0.412785581748594,
+        "virial_rel": 1.3023950426956544e-09,
+        "gauss_rel": 1.5513114119913248e-08
+      },
+      {
+        "Omega": 0.75,
+        "B_num": 0.9999999882639992,
+        "B_err": 1.1736000837814231e-08,
+        "Lambda_I": 1.0445598174010846,
+        "J": 0.7834198630508135,
+        "E_tot": 27.064334866408178,
+        "r_rms": 0.4139405264972899,
+        "virial_rel": 1.3231950309395053e-09,
+        "gauss_rel": 1.549708093651275e-08
+      }
+    ],
+    "legendre_dE_dJ_at_040": 0.40001706327193687,
+    "legendre_rel_err": 4.2658179842114397e-05,
+    "scope_note": "Spherical-restricted radial Routhian; omits spatial toroidal omega_i inertia contribution at O(Omega^2) in energy."
+  },
+  "part2_2_bimetric_potentials": {
+    "compact_mFP_02": {
+      "mFP": 0.2,
+      "chi": 1.0,
+      "M_tot": 26.75167515221587,
+      "von_laue_rel": 2.1366267414418794e-10,
+      "form_factor_common_Phi": 1.0026358618885476,
+      "form_factor_common_Psi": 1.0026358618885476,
+      "form_factor_exact_equality_err": 0.0,
+      "form_factor_rho_only": 1.0025105628447641,
+      "common_pressure_D_term_shift": 0.00012529904378344447,
+      "profile": [
+        {
+          "r": 2.0,
+          "r_Phi_E_over_M": 0.9998646644430681,
+          "r_Psi_E_over_M": 0.9996704800596944,
+          "gamma_slip_num": 0.7636208981964898,
+          "gamma_slip_pt": 0.7640249998911797,
+          "Phi_rel_diff_vs_pt": 0.0010083823494494342,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 4.0,
+          "r_Phi_E_over_M": 1.000000988129444,
+          "r_Psi_E_over_M": 0.999998471820486,
+          "gamma_slip_num": 0.8123649911597645,
+          "gamma_slip_pt": 0.8126748467014824,
+          "Phi_rel_diff_vs_pt": 0.0009879177905282753,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 8.0,
+          "r_Phi_E_over_M": 1.000000000816673,
+          "r_Psi_E_over_M": 0.9999999997988738,
+          "gamma_slip_num": 0.893730264015717,
+          "gamma_slip_pt": 0.8939503852687751,
+          "Phi_rel_diff_vs_pt": 0.0005590649055446898,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 15.0,
+          "r_Phi_E_over_M": 1.000000000640988,
+          "r_Psi_E_over_M": 1.0000000000000002,
+          "gamma_slip_num": 0.9687978752813385,
+          "gamma_slip_pt": 0.968874797844966,
+          "Phi_rel_diff_vs_pt": 0.00016408406936178565,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 25.0,
+          "r_Phi_E_over_M": 1.0000000006409882,
+          "r_Psi_E_over_M": 1.0,
+          "gamma_slip_num": 0.9955364008564198,
+          "gamma_slip_pt": 0.9955480315042973,
+          "Phi_rel_diff_vs_pt": 2.3470183455512565e-05,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 40.0,
+          "r_Phi_E_over_M": 1.000000000640988,
+          "r_Psi_E_over_M": 1.0000000000000002,
+          "gamma_slip_num": 0.999775868632959,
+          "gamma_slip_pt": 0.999776458234609,
+          "Phi_rel_diff_vs_pt": 1.1790911412307547e-06,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 55.0,
+          "r_Phi_E_over_M": 1.000000000640988,
+          "r_Psi_E_over_M": 1.0,
+          "gamma_slip_num": 0.9999888357921782,
+          "gamma_slip_pt": 0.9999888657807539,
+          "Phi_rel_diff_vs_pt": 5.933750217207284e-08,
+          "Psi_FP_over_Phi_FP": 0.5
+        }
+      ]
+    },
+    "extended_mFP_15": {
+      "mFP": 1.5,
+      "chi": 1.0,
+      "M_tot": 26.75167515221587,
+      "von_laue_rel": 2.1366267414418794e-10,
+      "form_factor_common_Phi": 1.166838906483189,
+      "form_factor_common_Psi": 1.166838906483189,
+      "form_factor_exact_equality_err": 0.0,
+      "form_factor_rho_only": 1.1612246452701414,
+      "common_pressure_D_term_shift": 0.005614261213047644,
+      "profile": [
+        {
+          "r": 2.0,
+          "r_Phi_E_over_M": 0.9998646644430681,
+          "r_Psi_E_over_M": 0.9996704800596944,
+          "gamma_slip_num": 0.9640332788686908,
+          "gamma_slip_pt": 0.9688747978449659,
+          "Phi_rel_diff_vs_pt": 0.009904391401806661,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 4.0,
+          "r_Phi_E_over_M": 1.000000988129444,
+          "r_Psi_E_over_M": 0.999998471820486,
+          "gamma_slip_num": 0.9980769606558609,
+          "gamma_slip_pt": 0.9983529420800944,
+          "Phi_rel_diff_vs_pt": 0.0005500472078521997,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 8.0,
+          "r_Phi_E_over_M": 1.000000000816673,
+          "r_Psi_E_over_M": 0.9999999997988738,
+          "gamma_slip_num": 0.999995219504827,
+          "gamma_slip_pt": 0.9999959038919874,
+          "Phi_rel_diff_vs_pt": 1.367568481120308e-06,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 15.0,
+          "r_Phi_E_over_M": 1.000000000640988,
+          "r_Psi_E_over_M": 1.0000000000000002,
+          "gamma_slip_num": 0.9999999992274007,
+          "gamma_slip_pt": 0.9999999998872066,
+          "Phi_rel_diff_vs_pt": 6.786245940419529e-10,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 25.0,
+          "r_Phi_E_over_M": 1.0000000006409882,
+          "r_Psi_E_over_M": 1.0,
+          "gamma_slip_num": 0.9999999993590118,
+          "gamma_slip_pt": 1.0,
+          "Phi_rel_diff_vs_pt": 6.409881078500483e-10,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 40.0,
+          "r_Phi_E_over_M": 1.000000000640988,
+          "r_Psi_E_over_M": 1.0000000000000002,
+          "gamma_slip_num": 0.9999999993590121,
+          "gamma_slip_pt": 1.0,
+          "Phi_rel_diff_vs_pt": 6.40987941845786e-10,
+          "Psi_FP_over_Phi_FP": 0.5
+        },
+        {
+          "r": 20.0,
+          "r_Phi_E_over_M": 1.000000000640988,
+          "r_Psi_E_over_M": 1.0000000000000002,
+          "gamma_slip_num": 0.9999999993589391,
+          "gamma_slip_pt": 0.9999999999999376,
+          "Phi_rel_diff_vs_pt": 6.410086923784915e-10,
+          "Psi_FP_over_Phi_FP": 0.5
+        }
+      ]
+    }
+  },
+  "part2_3_tolerance_budget": {
+    "los_proxy_slope_at_x1": 0.7582092258532231,
+    "los_proxy_global_max_x": 0.6961250570022801,
+    "los_proxy_global_max_slope": 0.7807942986250105,
+    "chi_bound_all_x_los_proxy": 2.9457182308456037e-05,
+    "chi_bound_naive_slip": 3.45e-05,
+    "cassini_caveat": "Actual Cassini constraint uses Shapiro time delay with dynamically calibrated planetary masses, not this single-impact-parameter deflection proxy.",
+    "exterior_weak_field_window": "r >> max(R_*, r_S, r_V, Lambda_cut^{-1})",
+    "los_table_chi1": [
+      {
+        "mFP_b": 0.05,
+        "gamma_slip": 0.7204288231788943,
+        "gamma_def_LOS": 0.7115971850934171
+      },
+      {
+        "mFP_b": 0.5,
+        "gamma_slip": 0.7764404898002377,
+        "gamma_def_LOS": 0.6522095831275385
+      },
+      {
+        "mFP_b": 1.0,
+        "gamma_slip": 0.835456567308396,
+        "gamma_def_LOS": 0.6172616390532994
+      },
+      {
+        "mFP_b": 0.6961250570022801,
+        "gamma_slip": 0.8003572385278688,
+        "gamma_def_LOS": 0.6329798008843108
+      },
+      {
+        "mFP_b": 5.0,
+        "gamma_slip": 0.9955480315042974,
+        "gamma_def_LOS": 0.9360842689357061
+      },
+      {
+        "mFP_b": 12.0,
+        "gamma_slip": 0.9999959038919874,
+        "gamma_def_LOS": 0.9998419956449858
+      },
+      {
+        "mFP_b": 15.0,
+        "gamma_slip": 0.9999997960652028,
+        "gamma_def_LOS": 0.9999899907517891
+      }
+    ],
+    "visible_em_dipole_witness": {
+      "e4": 0.1,
+      "d0": 0.5,
+      "omega": 0.15,
+      "P_larmor": 3.357174580844668e-08,
+      "tau_rad": 1489347.6283684943,
+      "Q_factor": 223402.14425527415,
+      "scope_note": "Prescribed leading EM dipole channel; massless quadrupole GW radiation is also kinematically open at 2*omega > 0."
+    }
+  },
+  "elapsed_seconds": 2.694348711054772,
+  "status": "PASS"
+}

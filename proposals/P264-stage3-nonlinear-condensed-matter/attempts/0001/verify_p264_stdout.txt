@@ -1,0 +1,63 @@
+==============================================================================
+PART 1: EXACT SYMBOLIC ANALYTIC CLOSURE (ROUTES C, A, B1, B2 & WALL COUPLING)
+==============================================================================
+  [1.1] Route C Derrick dE/dlam|_1 = -T2 - 3*V0 < 0 (exact refutation)
+  [1.2] Route A Q-ball: virial=3*I_mom*w_freq**2/2 - T2 - 3*V0=0, shear d2E/dt2=8*T2/3, clock=w_freq*sqrt(vF**2 - v_vel**2)/vF
+  [1.3] Exact 1-loop NJL O(d^4) energy (4*Skyrme - S2^2): isotropic=3, steep radial(3,1,1)=-45 < 0, 1D=-1 < 0 (unbounded below!)
+  [1.4] Route B2 virial: -E2 + Egw + 3*Emw = 0; div T = 0; P265 far-zone ratio = 4/3; universal shear kernel = 4*(4*k**4 + 15*mV**2*(k**2 + mV**2))/(15*(k**2 + mV**2)) > 0
+  [1.5] Stereoma wall swelling w_eq = sqrt(sig0)*w0/sqrt(-2*kap*rho0 + sig0), stiffness = (-2*kap*rho0 + sig0)**(3/2)/(sqrt(sig0)*w0**2) (rupture at 2*kap*rho0 >= sig0)
+
+==============================================================================
+PART 2: ROUTE B2 (ADKINS-NAPPI MASSIVE-VECTOR B=1 SOLITON) + CROSSED CONVERGENCE
+==============================================================================
+  [B2 R=12.0] B=0.9999999896 (err=1.04e-08), E=25.48946489, virial=2.73e-10, gauss=1.39e-08, vonLaue=5.65e-11 (raw=1.13e-05), shear=35.162882 (FD diff=1.96e-05)
+  [B2 R=18.0] B=0.9999999896 (err=1.04e-08), E=25.48946489, virial=1.86e-10, gauss=1.39e-08, vonLaue=3.84e-11 (raw=3.34e-06), shear=35.162882 (FD diff=2.64e-05)
+  [B2 R=24.0] B=0.9999999896 (err=1.04e-08), E=25.48946489, virial=1.89e-10, gauss=1.39e-08, vonLaue=3.91e-11 (raw=1.41e-06), shear=35.162882 (FD diff=3.76e-05)
+  [B2 alt mV=1.0, g_w=10] B=0.9999999720, E=20.26452871, virial=1.05e-08, shear=24.720720
+
+  [B2 Breathing-Mode Sturm-Liouville Spectrum (Schur-reduced, crossed h x R)]
+    R_box=12.0, N=199 (h=0.0600): lam_min=0.13955669, lam_2=0.40907497, ratio=0.3412, res=6.94e-17, l1_floor=0.140213 (lam/floor=0.9953)
+    R_box=12.0, N=399 (h=0.0300): lam_min=0.13956519, lam_2=0.40915630, ratio=0.3411, res=5.20e-17, l1_floor=0.140213 (lam/floor=0.9954)
+    R_box=12.0, N=799 (h=0.0150): lam_min=0.13956696, lam_2=0.40917331, ratio=0.3411, res=4.08e-17, l1_floor=0.140213 (lam/floor=0.9954)
+    R_box=16.0, N=199 (h=0.0800): lam_min=0.07870884, lam_2=0.23178981, ratio=0.3396, res=6.10e-17, l1_floor=0.078870 (lam/floor=0.9980)
+    R_box=16.0, N=399 (h=0.0400): lam_min=0.07871317, lam_2=0.23183083, ratio=0.3395, res=4.65e-17, l1_floor=0.078870 (lam/floor=0.9980)
+    R_box=16.0, N=799 (h=0.0200): lam_min=0.07871405, lam_2=0.23183928, ratio=0.3395, res=3.77e-17, l1_floor=0.078870 (lam/floor=0.9980)
+    Observed mesh convergence order of lam_min (R=16, exact h halving N=199,399,799): p = 2.2958
+
+==============================================================================
+PART 3: ROUTE B1 COMPARATOR (STANDARD SKYRME E2 + E4)
+==============================================================================
+  [B1 Skyrme] B=0.9999999983 (err=1.72e-09), E/(6 pi^2)=1.231446, virial=1.01e-10, shear=194.462110
+
+==============================================================================
+PART 4: ROUTE A (GLOBAL & GAUGED WALL Q-BALL + VK BOUNDARY & COULOMB FISSION)
+==============================================================================
+  [Global Q-ball w=0.60] f0=1.264908, Q= 2178.4214, E/(mQ)=0.651788, virial=4.92e-10
+  [Global Q-ball w=0.70] f0=1.299795, Q=  291.8593, E/(mQ)=0.800273, virial=1.42e-11
+  [Global Q-ball w=0.80] f0=1.287083, Q=   95.2006, E/(mQ)=0.931026, virial=5.96e-11
+  [Global Q-ball w=0.85] f0=1.232281, Q=   64.7927, E/(mQ)=0.982059, virial=1.34e-10
+  [Global Q-ball w=0.90] f0=1.114012, Q=   49.3163, E/(mQ)=1.016612, virial=2.42e-10
+  [Global Q-ball w=0.93] f0=0.991422, Q=   45.1590, E/(mQ)=1.026184, virial=2.15e-10
+  [Global Q-ball w=0.95] f0=0.873372, Q=   45.0239, E/(mQ)=1.026544, virial=1.76e-09
+  [Global Q-ball w=0.97] f0=0.705325, Q=   49.1935, E/(mQ)=1.021129, virial=3.09e-07
+  [VK Boundary] dQ/dw(0.70-0.80) = -1966.59 < 0 (stable, bound); dQ/dw(0.95-0.97) = +208.48 > 0 (unstable, unbound)
+
+  [Gauged Q-ball Coulomb Destabilization Sweep at w=0.80]
+    e4=0.00: f0=1.28708, w_eff(0)=0.80000, Q=  95.201, E_elec=  0.000, E/(mQ)=0.93103, bound=True
+    e4=0.03: f0=1.28791, w_eff(0)=0.79650, Q=  97.130, E_elec=  0.122, E/(mQ)=0.92966, bound=True
+    e4=0.06: f0=1.29019, w_eff(0)=0.78533, Q= 103.681, E_elec=  0.548, E/(mQ)=0.92520, bound=True
+    e4=0.09: f0=1.29304, w_eff(0)=0.76384, Q= 118.264, E_elec=  1.552, E/(mQ)=0.91625, bound=True
+    e4=0.12: f0=1.29338, w_eff(0)=0.72222, Q= 156.489, E_elec=  4.480, E/(mQ)=0.89754, bound=True
+    e4=0.13: branch terminated / Coulomb fission
+
+==============================================================================
+PART 5: FINITE-THICKNESS STEREOMA WALL BACKREACTION & PINCHING MUTATION
+==============================================================================
+  [Wall Safe] eps=0.20: w_eq/w0 = 1.11803, stiffness ratio = 0.71554 > 0
+  [Wall Pinch Mutation] eps=1.15 > 1: local kink barrier collapses (rupture detected!)
+  [Bulk Leakage] Route B2 static omega=0 < m_1=1.7321: ZERO radiative bulk leakage
+
+==============================================================================
+ALL P264 ANALYTIC + NUMERICAL + EXPOSING CHECKS PASSED in 7.775 s
+Wrote /home/dan/substrate-framework-p254/proposals/P264-stage3-nonlinear-condensed-matter/attempts/0001/results.json
+==============================================================================

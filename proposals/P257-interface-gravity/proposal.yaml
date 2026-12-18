@@ -1,0 +1,269 @@
+id: P257
+schema_version: 2
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+question: >-
+  Without a supplied five-dimensional Einstein-Hilbert bulk, compare genuinely
+  distinct induced intrinsic-metric, elastic pullback and constrained composite
+  mechanisms on full conserved-source four-dimensional exchange: massless 1/s
+  pole, Einstein -1/2 trace, positive G4, physical ghost accounting and actual
+  Weinberg-Witten hypotheses. Earn the strongest conditional positive discovery
+  without confusing a background curvature coefficient with dynamical gravity.
+campaign_type: discovery
+target_kind: mechanism_selection
+status: draft
+execution_authorized: false
+discovery_state: complete
+discovery_deliverable: memory/marvin/proposals/P257-interface-gravity.md
+scientific_authority:
+  issue: https://github.com/vantasnerdan/substrate-framework/issues/252#issuecomment-7846477426
+  steering: Dan clean-slate entry_93, relayed by Main
+  prior_canon_role: Optional comparison only; not a scientific prerequisite, constraint or gate
+  base_release_role: Storage provenance only; registry and releases untouched
+shared_plan:
+  id: emergence-round2-gravity-tree-20261218
+  initial_revision: 12605b5356c7a43527e61598512c1bc7fcae4511d461c55869abe6b05b518916
+  template: original-physics-invention
+  template_revision: 0e9292432ffbf22ed7eabf5520a1c15404c0f20859e4b6e46fe2e7807bd861ac
+  work_item: gravity
+  sole_writer: InterfaceSol
+  second_scope: P260 tree-local, not P259
+candidate_universe:
+  scope: >-
+    Clean-slate issue 252 Round-2 P257 only: no supplied bulk EH, full physical
+    wall-source exchange and its hidden assumptions. Bounded exploratory
+    discovery, not a claim transaction or complete emergent gravity theory.
+  frozen_from:
+    - Issue 252 clean-slate Round-2 objective and Dan steering
+    - Main's exact P257 full conserved-source criterion
+    - Explicit action/field-space choices and primary literature
+    - TreeSources read-only evidence, especially background/dynamics and ghost distinctions
+  route_families:
+    - A-independent-intrinsic-metric-Sakharov
+    - B-pure-elastic-pullback-wall
+    - C-constrained-metric-independent-composite
+  append_only_expansions:
+    - Nonsingular composite or intrinsic metric wall matching remains unexecuted
+    - Physical covariant regulator and positive UV completion remain unexecuted
+obligation_graph:
+  nodes:
+    - id: intrinsic
+      positive_intent: Obtain complete positive IR Einstein exchange from an actual varied independent metric with no bare EH
+      requires: []
+      pass_licenses: [L-intrinsic]
+      does_not_license: [Origin of the metric, Derived Lorentz cone, Wall-mode localization, All-energy ghost freedom, Universal regulator prediction]
+      maximum_verdict: Conditional analytic IR construction
+      failure_scope: Declared independent intrinsic metric plus massive scalar worldvolume EFT
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: Independent Lorentzian 4D metric g on prescribed interface, massive real scalars, no tree R and no bulk EH
+        symmetry_or_conservation: Supplied 4D diffeomorphism gauge structure and conserved external sources
+        ensemble: Large-N matter-induced quadratic effective action at a tuned flat saddle
+        variational_functional: Actual g variation or metric path integral of scalar-plus-vacuum action followed by the one-loop determinant
+        admissible_space: Independent g, not constrained to the embedding pullback; physical matching cutoff and counterterms declared
+        representation_coverage: Both transverse spin-two and scalar source channels, gauge constraints, higher-derivative and threshold caveats
+        observable: Positive massless pole (X-Y/2)/(M4^2 s) with no other physical pole in controlled IR domain
+        numerical_representation: Analytic heat coefficient and projector inverse; exact source-residue check only, no loop simulation
+        permitted_verdict: Induced positive IR stiffness for minimal scalars under explicit matching and metric-dynamics assumptions
+    - id: elastic
+      positive_intent: Decide whether a pure codimension-one pullback wall supplies the required linear tensor source channel
+      requires: []
+      pass_licenses: [L-elastic]
+      does_not_license: [All composite mechanisms refuted, Nonperturbative bound-state exclusion, Curved embedding treated as flat]
+      maximum_verdict: Representation-scoped analytic counterexample
+      failure_scope: Weak planar positive-tension wall in fixed flat 4+1 bulk with only one normal scalar
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: Embedding X=(x,pi), gamma=eta+dpi dpi, fixed ambient metric and no bulk EH
+        symmetry_or_conservation: Worldvolume reparametrization and conserved external source remove tangential gauge response
+        ensemble: Quadratic fluctuations and tree source exchange about planar wall
+        variational_functional: Positive Nambu-Goto tension and possible local induced R(gamma) term
+        admissible_space: Embedding fluctuations only; independent metric is not silently added
+        representation_coverage: Bending scalar, absent linear source vertex, EH boundary identity, rank-one curved-normal response
+        observable: No tree gravitational source pole or two-helicity Einstein residue; phonon correlator is not graviton exchange
+        numerical_representation: Exact expansion and polynomial Fourier boundary identity, not a truncated mode search
+        permitted_verdict: Pure weak pullback elasticity does not supply the required tensor exchange
+    - id: composite
+      positive_intent: Preserve a genuine non-inherited resummed composite pole while deciding its physical-scope limits
+      requires: []
+      pass_licenses: [L-composite]
+      does_not_license: [Completed ghost-free wall theory, Regulator-independent Planck scale, Quantum equivalence to auxiliary-metric integration]
+      maximum_verdict: Primary-source leading-large-N pole candidate with explicit limitations
+      failure_scope: CEV constrained scalar theory and its specified PV/clock prescription
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: Non-polynomial metric-independent scalar action from total-stress constraint with clock/ruler and internal Lorentzian data
+        symmetry_or_conservation: Supplied worldvolume diffeomorphisms; total T=0 differs from nonzero matter source tensor
+        ensemble: Leading-large-N low-transfer scalar scattering and tuned flat vacuum
+        variational_functional: Constrained quantum theory and bubble-chain A=A0+K A, not a background determinant
+        admissible_space: Specified gauge/measure, finite regulator masses and normal-ordering/vacuum tunings
+        representation_coverage: Massless tuned pole, detuned massive scalar-ghost branch, threshold and singular-clock caveats
+        observable: Positive leading Planck coefficient and Einstein source numerator; ghost issue not decided by trace alone
+        numerical_representation: Published resummation imported conditionally; independent exact adverse residue check, not a new resummation
+        permitted_verdict: Actual leading composite pole survives the PV calculation; full healthy 4+1 wall construction remains open
+    - id: comparison
+      positive_intent: Deliver a decision-ready no-bulk-EH mechanism comparison with hidden-input ledger
+      requires: [L-intrinsic, L-elastic, L-composite]
+      pass_licenses: [L-comparison]
+      does_not_license: [Accepted claim, Solved issue 252, Claim-bearing execution permission]
+      maximum_verdict: Concrete exploratory discovery handoff
+      failure_scope: These explicit mechanism families, not all gravity emergence
+      unlocks: [wall-completion]
+      status: established
+      license_chain:
+        object: Integrated full-source comparison of independent metric, restricted pullback and constrained composite field spaces
+        symmetry_or_conservation: Exact Weinberg-Witten stress hypothesis separately identified for each route
+        ensemble: Exposed discovery comparison, not blinded prediction
+        variational_functional: Keep each action and quantum definition distinct; no supplied bulk EH or hand-added fundamental tensor kinetic term
+        admissible_space: Conditional positive IR branch retained and missing wall/UV bridge named
+        representation_coverage: Pole, trace, positive G, scalar/vector/ghost and branch-cut regimes, background versus dynamical distinction
+        observable: Which mechanism supplies an actual Einstein source response and which assumptions remain independent inputs
+        numerical_representation: Analytic derivations plus exact polynomial discriminator and scoped record validation
+        permitted_verdict: Select intrinsic induced IR benchmark; retain composite pole candidate; pure weak pullback is insufficient
+    - id: wall-completion
+      positive_intent: Construct a nonsingular positive-spectrum metric or composite wall realization with physical regulator and embedding coupling
+      requires: []
+      pass_licenses: []
+      does_not_license: [Execution under this draft, Calling a background R coefficient a graviton]
+      maximum_verdict: Open construction
+      failure_scope: Broader alternatives remain unadjudicated
+      unlocks: []
+      status: active
+      license_chain:
+        object: Missing no-bulk-EH wall matching and complete physical quantum spectrum
+        symmetry_or_conservation: Must identify the real gauge constraints and physical stress/source operators
+        ensemble: Not constructed or executed
+        variational_functional: Cannot be supplied by another calculation of the same background curvature coefficient
+        admissible_space: Must specify metric/composite measure, transverse support, boundaries, extra modes and controlled energy window
+        representation_coverage: No universal no-go or full nonlinear ghost claim earned
+        observable: Same full conserved-source Einstein pole with positive physical spectrum on an actual wall
+        numerical_representation: Missing mechanism, not precision-limited numerics
+        permitted_verdict: Open; requires separate owner direction for claim-bearing work
+license_registry:
+  - id: L-intrinsic
+    proposition: >-
+      An actual varied independent intrinsic metric with no bare EH obtains
+      M_ind^2=N(1-6xi)I2/(96*pi^2). For positive N,m, minimal scalars,
+      specified B_R=0 matching and tuned flat vacuum it has a positive
+      Einstein pole and no extra poles in a sufficiently small analytic
+      low-energy domain. Metric dynamics, cone, measure and support are inputs.
+    status: earned
+    evidence: memory/marvin/proposals/P257-interface-gravity.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol conditional heat-kernel and full projector derivation; not a microscopic wall or UV proof
+  - id: L-elastic
+    proposition: >-
+      A weak positive-tension planar codimension-one pure pullback wall
+      has h_mu_nu=partial_mu pi partial_nu pi, no linear source vertex and
+      no tree Einstein source pole. Its induced EH quadratic embedding
+      expression is a boundary term. A curved normal response is rank one.
+    status: earned
+    evidence: memory/marvin/proposals/P257-interface-gravity.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol exact field-space, vertex and boundary calculation; no nonperturbative universal no-go
+  - id: L-composite
+    proposition: >-
+      The cited constrained scalar PV resummation yields a tuned leading
+      Einstein pole with M_Pl^2 approximately N M_PV^2/(192*pi^2).
+      It supplies strong diffeomorphism/constraint/regulator/vacuum inputs;
+      off tuning a massive pole with Einstein numerator can contain a
+      degenerate scalar ghost. The actual healthy wall realization is open.
+    status: earned
+    evidence: memory/marvin/proposals/P257-interface-gravity.md#analytic-construction-and-numerical-remainder
+    earned_by: Primary-source CEV/Carone/Li-Vaman result integrated by InterfaceSol and TreeSources; adverse residue checked exactly
+  - id: L-comparison
+    proposition: >-
+      No supplied bulk EH is needed for conditional intrinsic induced IR
+      gravity, but pure pullback elasticity is not that field space. A
+      published actual composite pole is stronger than an R coefficient
+      but is not by itself a completed ghost-free wall construction.
+    status: earned
+    evidence: memory/marvin/proposals/P257-interface-gravity.md
+    earned_by: InterfaceSol owner self-review and primary-source integration at discovery scope
+source_inventory:
+  - source: Visser 2002 Sakharov induced gravity modern perspective
+    access: https://arxiv.org/html/gr-qc/0204062v1
+    extracted: Sections 1-2, background geometry premise, determinant, regulator and independent tree/matching terms
+  - source: Solodukhin 2015 Newton constant contact terms and entropy
+    access: https://arxiv.org/html/1502.03758v4
+    extracted: TreeSources extraction and owner reading of sections 2-3, a1=(1/6-xi)R, cutoff sign and contact caveats
+  - source: Akama-Hattori Dynamical Foundations of Brane Induced Gravity
+    access: https://arxiv.org/html/1309.3090v1
+    extracted: Sections II-V and VIII-X; auxiliary metric versus pullback, physical cutoff and vacuum tuning, not full source/spectrum proof
+  - source: Carone-Erlich-Vaman Emergent Gravity from Vanishing Energy-Momentum Tensor
+    access: https://arxiv.org/html/1610.08521v2
+    extracted: Sections II-III; constrained action and actual resummed pole; historical sign/gauge error not imported uncorrected
+  - source: Carone 2019 Composite Gravitons from Metric-Independent Quantum Field Theories
+    access: https://arxiv.org/html/1911.13166v1
+    extracted: Sections II-V, corrected epsilon sign, zero clock profile, scalar ghost and measure caveat, no-clock proposal
+  - source: Li-Vaman 2025 A model of composite gravity with Pauli-Villars regulators
+    access: https://arxiv.org/pdf/2512.06132
+    extracted: Pages 3-4 and 11-13, tuned PV pole/coefficient and detuned ghost; finite regulator is not a unitary completion
+  - source: Weinberg-Witten 1980 Limits on Massless Particles
+    access: https://inspirehep.net/api/literature/154422
+    extracted: Published theorem statement only; physical stress hypothesis, no proof audit or entire-bulk hypothesis inferred
+invariants:
+  - Clean slate per Dan entry_93; prior claims and ansatze optional only, not authority gates
+  - No supplied five-dimensional Einstein-Hilbert bulk or hand-added fundamental four-dimensional EH term
+  - Full conserved-source exchange, not TT-only agreement or a background functional
+  - Independent metric and pure pullback fields are explicitly different models
+  - Physical ghost positivity distinguished from the Einstein trace coefficient alone
+  - Matching regulator, finite counterterms, vacuum tuning, mass thresholds and derivative-expansion regime explicit
+  - Only two P257 records added; no registry/release/P253, code, campaign, PR, commit, push, heavy compute or live-session action
+allowed_imports:
+  - Named primary-source heat-kernel and scalar-loop results with their stated conventions and regulator scope
+  - Standard transverse source projectors and linearized gauge constraints, explicitly derived/convention-matched
+  - Published CEV and PV leading-large-N resummation, not promoted to an independently reproduced full quantum theory
+  - Exact symbolic algebra for adverse source residues and pullback expansion
+candidates:
+  - id: A
+    description: No-bare-EH induced intrinsic metric with massive scalar wall fields, actual metric variation/path integral and explicit matching
+  - id: B
+    description: Weak pure elastic codimension-one pullback wall in fixed flat bulk, with no independent metric or supplied EH
+  - id: C
+    description: CEV constrained metric-independent composite scalar model with actual tuned large-N PV pole and explicit ghost/measure limits
+uniqueness_evidence: null
+selection_criteria:
+  - Actual dynamical or composite source variable rather than background curvature response
+  - Positive massless pole, correct trace, physical residue and no extra ghosts in the declared regime
+  - No hidden bulk EH or elementary tensor kinetic input
+  - Explicit gauge and Weinberg-Witten hypothesis accounting
+  - Distinct field spaces and complete regulator/counterterm/vacuum/extra-mode ledger
+claims_proposed: []
+comparators_blinded_until: null
+exposure: Primary sources, TreeSources extraction and Main's candidate suggestions were known during discovery; no blinded prediction or preregistration claimed
+route_frontier:
+  active_obligation: wall-completion
+  considered: [A-independent-intrinsic-metric-Sakharov, B-pure-elastic-pullback-wall, C-constrained-metric-independent-composite]
+  tried: [Intrinsic-IR-full-source-derivation, Pure-pullback-vertex-boundary-derivation, Composite-primary-source-and-adverse-residue-analysis]
+  failure_generated: [Nonsingular-wall-metric-or-composite-matching-unexecuted]
+  remaining: [Physical-regulator-and-UV-spectrum, Intrinsic-or-composite-wall-matching, Universal-matter-and-embedding-coupling]
+execution_state: active
+objective_state: active
+state_semantics: >-
+  Active schema state retains open scientific wall completion; it grants no
+  execution authority. The bounded P257 discovery can be complete while
+  issue 252 and shared-plan P260 remain open.
+exhaustion_certificate:
+  historical_routes: []
+  external_routes: []
+  failure_generated_routes: []
+  equivalence_partition: []
+  adversarial_generation_artifact: null
+  adversarial_reviewer: null
+  adversarial_reviewer_role: null
+  infinite_class_coverage: []
+  route_verdicts: []
+  routes_remaining: null
+  review: null
+exploratory_evidence:
+  method: Installed-Python exact SymPy conserved-source/pullback discriminator
+  exit_status: 0
+  result: Null residue is a positive two-helicity sum; massive Einstein-looking pole gives -3/2 on an explicit conserved source; linear pullback vertex absent; quadratic EH boundary identity zero
+  scope: Exact adverse algebra, not a reproduced composite loop resummation or full ghost-spectrum certificate
+record_validation:
+  interpreter: /home/administrator/substrate-framework/.venv/bin/python
+  proposal_api: substrate_framework.governance.validate_proposal
+  memory_command: memory validate --base /home/administrator/substrate-p255 /home/administrator/substrate-p255/memory/marvin/proposals/P257-interface-gravity.md
+  scope: These two discovery records only; record validation is not physics acceptance

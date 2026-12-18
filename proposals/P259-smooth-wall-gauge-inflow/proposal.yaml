@@ -1,0 +1,199 @@
+id: P259
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate exploratory dynamical-wall gauge and anomaly-
+  inflow comparison with no fitted empirical comparators).
+question: >-
+  In a clean-slate (4+1)D continuum framework (ungated by prior repository
+  claims), can a single dynamical smooth domain wall simultaneously support
+  (a) a normalizable 4D chiral Weyl zero mode, (b) a localized massless 4D
+  gauge mode with finite positive 4D coupling and mass gap to KK excitations,
+  and (c) explicit Callan-Harvey 5D bulk Chern-Simons anomaly inflow cancelling
+  the 4D chiral gauge anomaly?
+positive_objective: >-
+  Derive and verify symbolically and numerically a comparative verdict across
+  three clean-slate mechanisms: (A) flat-space smooth phi^4 kink with constant
+  bulk gauge kinetic term (delocalization no-go), (B) dynamical smooth phi^4
+  kink with gauge-invariant dielectric kinetic profile Z(phi)=(1-phi^2/v^2)^gamma
+  yielding a gapped massless 4D gauge mode plus explicit Callan-Harvey 5D CS
+  anomaly inflow, and (C) Dvali-Shifman non-Abelian bulk confinement as the
+  physical strong-coupling dual of Z(phi)->0 in the bulk. Exploratory discovery
+  only; no registry claim promotion.
+coordination_boundary: >-
+  P259 runs on branch research/P254-toy-slice-1-clock in clean worktree
+  /home/dan/substrate-framework-p254 off pinned main 14e0b08f, leaving P253
+  untouched. Per Dan's director steering (Fleet entry_93), P259 is a clean-slate
+  exploratory track not gated by prior substrate-framework claims.
+claims_proposed: []
+invariants:
+  - Clean-slate #252 track: do NOT gate or constrain constructions by prior repository claims; treat prior claims as optional comparison points only.
+  - Background wall must be an exact dynamical solution of a smooth scalar field equation (not a static thin delta-function probe), with verified non-negative stability spectrum.
+  - Gauge localization must preserve exact 4D U(1) gauge invariance (massless zero mode m_4 = 0 with finite positive 1/e_4^2), not a massive Proca mode.
+  - Anomaly accounting must distinguish 5D inflow cancellation (for a single charged Weyl mode) from autonomous 4D gauge anomaly cancellation (sum q_i^3 = 0).
+  - Every positive result must be paired with exposing mutations (flat bulk Z=1, dropped CS inflow, periodic kink+antikink circle).
+allowed_imports:
+  - Standard mathematical physics results derived directly in the attempt (phi^4 Bogomolny kink stability, Jackiw-Rebbi chiral zero mode, Liouville gauge-kinetic Sturm-Liouville transform, Callan-Harvey 5D Chern-Simons gauge variation).
+candidates:
+  - id: A_flat_constant_gauge
+    description: >-
+      Dynamical smooth phi^4 kink with Yukawa chiral fermion and constant 5D
+      gauge coupling (Z=1), establishing exact 4D gauge delocalization
+      (1/e_4^2 = oo => e_4 = 0).
+  - id: B_dielectric_kink_inflow
+    description: >-
+      Dynamical smooth phi^4 kink with positive gauge-invariant dielectric
+      profile Z(phi)=(1-phi^2/v^2)^gamma (gamma=2 => sech^4(y/w)), trapping a
+      strictly massless 4D U(1) gauge mode separated by a mass gap 3/w^2 from
+      KK modes, simultaneously with one chiral Weyl zero mode and exact
+      Callan-Harvey 5D Chern-Simons anomaly inflow.
+  - id: C_dvali_shifman_confinement_dual
+    description: >-
+      Non-Abelian bulk confinement (Dvali-Shifman) as the physical UV/strong-
+      coupling dual explaining why effective inverse gauge coupling Z(phi)->0
+      (e_5_eff -> oo) outside the wall core.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact dynamical kink equilibrium and tachyon-free stability spectrum.
+  - Simultaneous normalizable unpaired 4D Weyl zero mode and normalizable massless 4D U(1) gauge mode (finite e_4 > 0, positive KK mass gap).
+  - Exact symbolic cancellation of 4D chiral gauge anomaly by 5D bulk Hall inflow, plus explicit autonomous 4D cancellation condition sum q_i^3 = 0.
+candidate_universe:
+  scope: >-
+    Clean-slate dynamical smooth-wall mechanisms for joint chiral fermion,
+    massless 4D gauge localization, and Callan-Harvey anomaly inflow.
+  frozen_from:
+    - vantasnerdan/substrate-framework#252 (Round-2 node [P3] smooth-wall-gauge-inflow)
+    - Fleet emergence director steering entry_93 (clean-slate, non-gated)
+  route_families:
+    - A_flat_constant_gauge
+    - B_dielectric_kink_inflow
+    - C_dvali_shifman_confinement_dual
+  append_only_expansions: []
+license_registry:
+  - id: L1_kink_and_delocalization
+    proposition: >-
+      Exact dynamical phi^4 kink solution, Bogomolny tension, tachyon-free
+      stability spectrum, chiral zero mode, and exact constant-Z gauge
+      delocalization no-go (e_4 = 0).
+    status: earned
+    evidence: proposals/P259-smooth-wall-gauge-inflow/attempts/0001/results.json
+    earned_by: proposals/P259-smooth-wall-gauge-inflow/attempts/0001/derivation.md
+  - id: L2_dielectric_gauge_and_inflow
+    proposition: >-
+      Exact symbolic and crossed FD verification of joint chiral fermion +
+      gapped massless 4D U(1) gauge localization for Z(phi)=(1-phi^2/v^2)^2
+      (finite 1/e_4^2 = 4w/(3 e_5^2), KK mass-squared gap m_1^2 = 3/w^2),
+      first-principles Stora-Zumino Callan-Harvey 5D CS inflow cancellation
+      (consistent q^3/(24 pi^2) F^F, covariant q^3/(8 pi^2) F^F, nonvanishing
+      y=+-oo end flux for y-independent Lambda), bulk strong-coupling analogy
+      to Dvali-Shifman, and exposing mutations.
+    status: earned
+    evidence: proposals/P259-smooth-wall-gauge-inflow/attempts/0002/verify_p259_descent_stdout.txt
+    earned_by: proposals/P259-smooth-wall-gauge-inflow/attempts/0002/derivation.md
+obligation_graph:
+  nodes:
+    - id: O1_kink_and_delocalization
+      status: established
+      positive_intent: >-
+        Verify the smooth dynamical phi^4 kink, its tachyon-free spectrum, its
+        chiral zero mode, and the constant-Z gauge delocalization obstruction.
+      requires: []
+      pass_licenses:
+        - L1_kink_and_delocalization
+      does_not_license:
+        - Does not establish bulk gravitational backreaction.
+      maximum_verdict: >-
+        Exact symbolic + FD verification of smooth kink stability and flat-Z
+        gauge delocalization.
+      failure_scope: >-
+        Constant-coupling 5D Maxwell field on a flat-space phi^4 kink.
+      unlocks:
+        - O2_dielectric_gauge_and_inflow
+      license_chain:
+        object: >-
+          Smooth phi^4 kink phi_0(y)=v tanh(y/w), stability operator H_phi,
+          Yukawa Dirac mode, and constant-Z 5D Maxwell zero mode.
+        symmetry_or_conservation: >-
+          Z_2 reflection, transverse translation invariance, 4D Poincare & U(1).
+        ensemble: >-
+          Static dynamical wall background + linearized fluctuations.
+        variational_functional: >-
+          S = int d^5x [1/2 (d phi)^2 - (lambda/4)(phi^2-v^2)^2 - 1/(4 e_5^2) Z(phi) F^2 + bar(Psi)(i D_slash - g_Y phi)Psi].
+        admissible_space: >-
+          Finite-energy kink fluctuations and L^2(R_y) weighted gauge/fermion modes.
+        representation_coverage: >-
+          Exact SymPy calculus + crossed 3x3 FD spectral verification.
+        observable: >-
+          Kink EOM residual, Bogomolny energy, lowest stability eigenvalues,
+          4D inverse gauge coupling integral 1/e_4^2.
+        numerical_representation: >-
+          SymPy + 1D FD Sturm-Liouville ladder (N in {200,400,800}, L in {10,15,20}).
+        permitted_verdict: >-
+          Established dynamical kink + chiral mode; refuted constant-Z gauge
+          localization.
+    - id: O2_dielectric_gauge_and_inflow
+      status: established
+      positive_intent: >-
+        Verify joint gapped massless 4D U(1) gauge localization via Z(phi)=
+        (1-phi^2/v^2)^2, exact Callan-Harvey 5D Chern-Simons anomaly inflow
+        cancellation, Dvali-Shifman strong-coupling bulk interpretation, and
+        exposing mutations.
+      requires:
+        - L1_kink_and_delocalization
+      pass_licenses:
+        - L2_dielectric_gauge_and_inflow
+      does_not_license:
+        - Does not construct full non-Abelian confinement dynamically from 5D Yang-Mills lattice/PDE simulation.
+      maximum_verdict: >-
+        Exact symbolic + FD verification of joint smooth-wall chiral fermion,
+        gapped massless 4D gauge mode, and Callan-Harvey inflow.
+      failure_scope: >-
+        Dielectric-localized Abelian 5D gauge + chiral kink with CS inflow.
+      unlocks: []
+      license_chain:
+        object: >-
+          Weighted gauge Sturm-Liouville operator -(1/Z) d_y(Z d_y chi),
+          Liouville-equivalent Schrodinger potential W_A(y), and 5D CS inflow
+          current J^y_bulk paired with 4D covariant chiral anomaly.
+        symmetry_or_conservation: >-
+          Exact 4D U(1) gauge invariance (m_4=0), 5D total current conservation
+          d_M(J^M_bulk + delta(y) J^M_4D) = 0.
+        ensemble: >-
+          Linearized gauge fluctuations + one-loop chiral anomaly inflow balance.
+        variational_functional: >-
+          S_gauge + S_4D_chiral + S_5D_CS.
+        admissible_space: >-
+          Weighted L^2(R_y, Z(y) dy) gauge profiles and smooth gauge parameters.
+        representation_coverage: >-
+          Exact SymPy Sturm-Liouville + crossed 3x3 FD spectral ladder +
+          explicit symbolic 5D exterior-derivative gauge variation.
+        observable: >-
+          Finite 1/e_4^2, gauge zero mode m_0^2=0, KK gap m_1^2=3/w^2,
+          inflow-vs-anomaly cancellation residual = 0, mutation failures.
+        numerical_representation: >-
+          SymPy + 1D FD ladder on Liouville-transformed gauge operator.
+        permitted_verdict: >-
+          Established joint smooth-wall chiral + gapped massless 4D gauge +
+          Callan-Harvey inflow benchmark, with explicit bulk-strong-coupling
+          (Dvali-Shifman) physical interpretation and sum q_i^3 = 0 autonomous
+          4D boundary.
+route_frontier:
+  considered:
+    - A_flat_constant_gauge
+    - B_dielectric_kink_inflow
+    - C_dvali_shifman_confinement_dual
+  tried:
+    - A_flat_constant_gauge
+    - B_dielectric_kink_inflow
+    - C_dvali_shifman_confinement_dual
+  failure_generated: []
+  remaining: []
+  active_obligation: null
+execution_state: terminal_success
+objective_state: complete
+exhaustion_certificate: null

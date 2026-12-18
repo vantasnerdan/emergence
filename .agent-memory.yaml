@@ -1,0 +1,11 @@
+# Repository-local configuration for the agent-memory CLI.
+categories:
+  - efforts
+  - inventory
+  - structure
+  - synthesis
+  - claims
+  - proposals
+  - decisions
+  - releases
+  - attempts
