@@ -1,0 +1,116 @@
+{
+  "part1_collins_baseline": {
+    "regulators": {
+      "gaussian": {
+        "I_f_exact": "1/2",
+        "I_f_float": 0.5,
+        "xi_at_gY_001": 3.377372788077926e-06,
+        "Delta_c_at_gY_001": 8.443431970194816e-07
+      },
+      "exponential": {
+        "I_f_exact": "1/4",
+        "I_f_float": 0.25,
+        "xi_at_gY_001": 1.688686394038963e-06,
+        "Delta_c_at_gY_001": 4.221715985097408e-07
+      },
+      "rational_pv": {
+        "I_f_exact": "1/3",
+        "I_f_float": 0.3333333333333333,
+        "xi_at_gY_001": 2.2515818587186175e-06,
+        "Delta_c_at_gY_001": 5.628954646796544e-07
+      }
+    },
+    "dual_kinetic_identity_verified": true,
+    "collins_gaussian_benchmark_Delta_c": 8.443431970194816e-07
+  },
+  "part2_custodial_susy": {
+    "exact_WZ_cancellation_verified": true,
+    "mf_over_Lambda_benchmark": 0.0001,
+    "soft_breaking_scan": [
+      {
+        "m_soft_over_Lambda": 0.0,
+        "Delta_c_over_Delta_c_Collins": 1.2282170429030038e-17,
+        "Delta_c_at_gY_001": 1.037036704638536e-23
+      },
+      {
+        "m_soft_over_Lambda": 1e-06,
+        "Delta_c_over_Delta_c_Collins": 2.3305870804642528e-11,
+        "Delta_c_at_gY_001": 1.9678153464514868e-17
+      },
+      {
+        "m_soft_over_Lambda": 1e-05,
+        "Delta_c_over_Delta_c_Collins": 2.330351600085705e-09,
+        "Delta_c_at_gY_001": 1.9676165201958285e-15
+      },
+      {
+        "m_soft_over_Lambda": 0.0001,
+        "Delta_c_over_Delta_c_Collins": 2.3033424052963038e-07,
+        "Delta_c_at_gY_001": 1.9448114903184235e-13
+      },
+      {
+        "m_soft_over_Lambda": 0.001,
+        "Delta_c_over_Delta_c_Collins": 1.876779136985272e-05,
+        "Delta_c_at_gY_001": 1.584645696621608e-11
+      },
+      {
+        "m_soft_over_Lambda": 0.01,
+        "Delta_c_over_Delta_c_Collins": 0.001199019779421484,
+        "Delta_c_at_gY_001": 1.0123841938463293e-09
+      },
+      {
+        "m_soft_over_Lambda": 0.1,
+        "Delta_c_over_Delta_c_Collins": 0.05212504555505551,
+        "Delta_c_at_gY_001": 4.4011427608741685e-08
+      }
+    ],
+    "mutation_M1a_decoupled_superpartner_ratio": 0.995346909365423,
+    "mutation_M1b_nonsusy_component_cutoff_ratio": 0.7500353118968934
+  },
+  "part3_conformal_rg": {
+    "weak_P267_5weyl_control": {
+      "A_cn": 2.6666666666666665,
+      "b0_5weyl": 146.66666666666666,
+      "e0": 0.1,
+      "decades": 19,
+      "suppression_factor": 0.9946073424767989,
+      "Delta_c_IR": 8.397899433259108e-07
+    },
+    "conformal_fixed_point_scan": [
+      {
+        "gamma_LV_star": 0.25,
+        "g_IR_fixed_point": 0.9999999999999994,
+        "Delta_c_IR_from_0p1_19dec": 2.046787054690978e-06,
+        "Delta_c_IR_from_Collins_19dec": 1.728190725375868e-11,
+        "decades_required_from_0p1_to_1e15": 56.0,
+        "decades_required_from_Collins_to_1e15": 35.70607603425643
+      },
+      {
+        "gamma_LV_star": 0.5,
+        "g_IR_fixed_point": 0.9999999999999989,
+        "Delta_c_IR_from_0p1_19dec": 4.1893372472756815e-11,
+        "Delta_c_IR_from_Collins_19dec": 3.5372384047575576e-16,
+        "decades_required_from_0p1_to_1e15": 28.0,
+        "decades_required_from_Collins_to_1e15": 17.853038017128213
+      },
+      {
+        "gamma_LV_star": 1.0,
+        "g_IR_fixed_point": 0.9999999999999979,
+        "Delta_c_IR_from_0p1_19dec": 1.75505465716076e-20,
+        "Delta_c_IR_from_Collins_19dec": 1.4818684601710443e-25,
+        "decades_required_from_0p1_to_1e15": 14.0,
+        "decades_required_from_Collins_to_1e15": 8.926519008564107
+      },
+      {
+        "gamma_LV_star": 1.5,
+        "g_IR_fixed_point": 0.9999999999999997,
+        "Delta_c_IR_from_0p1_19dec": 7.352518971215812e-30,
+        "Delta_c_IR_from_Collins_19dec": 6.20804937430275e-35,
+        "decades_required_from_0p1_to_1e15": 9.333333333333334,
+        "decades_required_from_Collins_to_1e15": 5.951012672376071
+      }
+    ],
+    "conformal_dual_kinetic_16dec_ratio": 1e-16
+  },
+  "elapsed_seconds": 2.492110167630017,
+  "status": "PASS"
+}

@@ -1,0 +1,191 @@
+{
+  "part1_symbolic": {
+    "baryon_current_convective": "B_i = (Omega x x)_i B^0(r)",
+    "toroidal_virial": "E2 - E_gw + 3*E_mpi - 3*E_mw - 3*L_pi*Omega**2/2 - Omega**2*(L_tk - L_tm)/2",
+    "su2_me_diagonal_D00": "1/3",
+    "su2_me_transition_D00": "sqrt(2)/3",
+    "dalitz_asymptotic_integral": "ln(omega^2/s_min) - 11/6"
+  },
+  "part2_toroidal_clock": {
+    "family": [
+      {
+        "Omega": 0.0,
+        "include_toroidal": true,
+        "B_err": 1.1917638764735727e-08,
+        "r_rms": 0.40581954614405225,
+        "M_stat": 26.751675152208815,
+        "E_tot": 26.751675152208815,
+        "J": 0.0,
+        "Lambda_pi": 0.919194911496314,
+        "Lambda_toroidal": 0.701638106498451,
+        "Lambda_full": 1.620833017994765,
+        "gauss_w0_rel": 1.5605768700871397e-08,
+        "gauss_tor_rel": 3.094523679604692e-08,
+        "virial_rel": 1.168413935130324e-09
+      },
+      {
+        "Omega": 0.2,
+        "include_toroidal": true,
+        "B_err": 1.1873005800744352e-08,
+        "r_rms": 0.40641421055709687,
+        "M_stat": 26.75175418199017,
+        "E_tot": 26.784328267933876,
+        "J": 0.325740859437087,
+        "Lambda_pi": 0.9266525802799023,
+        "Lambda_toroidal": 0.7020517169055328,
+        "Lambda_full": 1.628704297185435,
+        "gauss_w0_rel": 1.5545409872786398e-08,
+        "gauss_tor_rel": 3.0838442702431496e-08,
+        "virial_rel": 1.146233513972689e-09
+      },
+      {
+        "Omega": 0.4,
+        "include_toroidal": true,
+        "B_err": 1.1738873206823541e-08,
+        "r_rms": 0.40824448565015325,
+        "M_stat": 26.753004619961978,
+        "E_tot": 26.8852865907216,
+        "J": 0.6614098537981044,
+        "Lambda_pi": 0.9502250128732206,
+        "Lambda_toroidal": 0.7032996216220403,
+        "Lambda_full": 1.6535246344952608,
+        "gauss_w0_rel": 1.5365004189184816e-08,
+        "gauss_tor_rel": 3.0515644532367585e-08,
+        "virial_rel": 1.0811074790822098e-09
+      },
+      {
+        "Omega": 0.55,
+        "include_toroidal": true,
+        "B_err": 1.1579142311646251e-08,
+        "r_rms": 0.41051597929165984,
+        "M_stat": 26.75674021192891,
+        "E_tot": 27.011697917640888,
+        "J": 0.9271189298617312,
+        "Lambda_pi": 0.9808751257814529,
+        "Lambda_toroidal": 0.7047956557853308,
+        "Lambda_full": 1.6856707815667837,
+        "gauss_w0_rel": 1.5151120692325307e-08,
+        "gauss_tor_rel": 3.012677729859467e-08,
+        "virial_rel": 1.0078024202611101e-09
+      },
+      {
+        "Omega": 0.7,
+        "include_toroidal": true,
+        "B_err": 1.1367881747048614e-08,
+        "r_rms": 0.4136902472965542,
+        "M_stat": 26.766252247502855,
+        "E_tot": 27.190937272702918,
+        "J": 1.2133857862858963,
+        "Lambda_pi": 1.0266197649717888,
+        "Lambda_toroidal": 0.7067885011509202,
+        "Lambda_full": 1.733408266122709,
+        "gauss_w0_rel": 1.4870230847556535e-08,
+        "gauss_tor_rel": 2.960463158715157e-08,
+        "virial_rel": 9.171615653866623e-10
+      }
+    ],
+    "legendre_dE_dJ_at_040": 0.40001068447796423,
+    "legendre_rel_err": 2.671119491051699e-05,
+    "toroidal_inertia_boost_percent": 76.33180925210817,
+    "mutation_no_toroidal_Om040_Lambda": 0.9497477836877725
+  },
+  "part3_3d_stability": {
+    "magnetic_K1_K3": {
+      "K1": {
+        "eval0": -0.0008773929257472471,
+        "eval1": 1.103895597919127,
+        "eval2": 1.3103934284824206
+      },
+      "K2": {
+        "eval0": 1.169457916847277,
+        "eval1": 1.4218419324615053,
+        "eval2": 1.7739428756828746
+      },
+      "K3": {
+        "eval0": 1.2491109126389064,
+        "eval1": 1.5534263716133372,
+        "eval2": 1.9565150954896564
+      }
+    },
+    "natural_K0_K3": {
+      "K0": {
+        "eval0": 1.1028069003574186,
+        "eval1": 1.3027063319453949,
+        "eval2": 1.5996016312117776
+      },
+      "K1": {
+        "eval0": -0.0008992250083983411,
+        "eval1": 1.0505904215003778,
+        "eval2": 1.169474582102072
+      },
+      "K2": {
+        "eval0": 1.103015440719942,
+        "eval1": 1.2491109025196718,
+        "eval2": 1.3044853102612888
+      },
+      "K3": {
+        "eval0": 1.1694614195013935,
+        "eval1": 1.3415592010289679,
+        "eval2": 1.421890311083171
+      }
+    },
+    "mutation_g_omega_0_derrick_force_over_E2": -1.205905780425667,
+    "mutation_wrong_sign_vector_K0_eval0": -18.801607308321042,
+    "zero_mode_count_verified": 6
+  },
+  "part4_quantum_spectrum_radiation": {
+    "levels": {
+      "J_1over2": {
+        "J": 0.5,
+        "E_full": 26.983037665087494,
+        "E_no_toroidal": 27.15964085709893
+      },
+      "J_3over2": {
+        "J": 1.5,
+        "E_full": 27.908487716602203,
+        "E_no_toroidal": 28.791503676659385
+      },
+      "J_5over2": {
+        "J": 2.5,
+        "E_full": 29.450904469126723,
+        "E_no_toroidal": 31.511275042593482
+      }
+    },
+    "DeltaE_32_to_12_full": 0.9254500515147086,
+    "DeltaE_32_to_12_no_toroidal": 1.6318628195604568,
+    "DeltaE_52_to_32_full": 1.5424167525245203,
+    "sub_pion_threshold_with_toroidal": true,
+    "above_pion_threshold_without_toroidal": true,
+    "e_em": 0.1,
+    "alpha": 0.0007957747154594769,
+    "Gamma_M1_fpi": 5.9213645776407796e-05,
+    "Q_M1": 15628.99969053132,
+    "dalitz_5weyl_prefactor": 0.009287775167214298,
+    "dalitz_resolution_scan": [
+      {
+        "mu_res_over_omega": 0.1,
+        "I_KW": 2.801687185988091,
+        "Gamma_Dalitz_over_Gamma_M1": 0.026021440672322697
+      },
+      {
+        "mu_res_over_omega": 0.01,
+        "I_KW": 7.377307023643182,
+        "Gamma_Dalitz_over_Gamma_M1": 0.06851876897510877
+      },
+      {
+        "mu_res_over_omega": 0.001,
+        "I_KW": 11.98218022462944,
+        "Gamma_Dalitz_over_Gamma_M1": 0.11128779593939955
+      },
+      {
+        "mu_res_over_omega": 0.0001,
+        "I_KW": 16.587347440619034,
+        "Gamma_Dalitz_over_Gamma_M1": 0.15405955364893711
+      }
+    ],
+    "Gamma_GW_over_Gamma_M1_at_P267_scale": 2.474372598611293e-12,
+    "scope_note": "Leading collective-coordinate M1 + Kroll-Wada 5-Weyl Dalitz + quadrupole GW scaling. Because the 5 chiral Weyls are strictly massless, exclusive pair emission diverges logarithmically as s_min -> 0 and requires inclusive Bloch-Nordsieck / KLN dressing above detector resolution."
+  },
+  "elapsed_seconds": 3.298924958333373,
+  "status": "PASS"
+}

@@ -1,0 +1,39 @@
+{
+  "part1_symbolic": {
+    "sakharov_CR_wall": 3,
+    "sakharov_CR_preIR": 1,
+    "wedge_4form_max_err": 1.4210854715202004e-14,
+    "m2_BD_exact_formula": "m2*(3 - 4*dc)/(2*dc)"
+  },
+  "part2_3_tetrad_saddle_and_mutations": {
+    "max_flat_tadpole": 1.3877787807814455e-11,
+    "sym_antisym_cross_max": 8.881784726396844e-10,
+    "m2_eff_FP": 0.3119999996536565,
+    "hr_block_err": 3.5527134012447448e-09,
+    "diff_null_kernel_dim": 4,
+    "max_diff_vector_residual": 5.1178892795429245e-09,
+    "ru_diagonal_einstein": -0.5000000010755337,
+    "ru_relative_fierz_pauli": -0.333333336270349,
+    "torsion_diagonal_lorentz_zeros": 6,
+    "torsion_algebraic_massive_count": 6,
+    "torsion_min_massive_eval": 2.495999998171981,
+    "mutation_M1_ww_n_null": 0,
+    "mutation_M1_ww_ru_ir": -0.33333422111157746,
+    "mutation_M2_bd_mass_sq": 2.079999997691043,
+    "mutation_M2_healthy_spin2_residue": 2.2222222228375457,
+    "mutation_M2_bd_ghost_residue": -0.5555555950613504,
+    "mutation_M3_curved_tadpole": 0.05000000000837667
+  },
+  "part4_nonperturbative_remainder": {
+    "P267_mFP_over_Lambda_IR": 3.0,
+    "dc_loop_max_for_mBD_10x_Lambda_IR": 0.11440677966101694,
+    "graviton_loop_dc_estimate": 2.2500000000000003e-12,
+    "graviton_loop_mBD_over_Lambda_IR": 2449489.742779504,
+    "open_nonperturbative_items": [
+      "Composite path-integral measure Jacobian D chi_pm -> D E_pm (requires large-N_W saddle dominance or lattice proof)",
+      "Non-perturbative UV protection of Hassan-Rosen beta_n polynomial structure above Lambda_3"
+    ]
+  },
+  "elapsed_seconds": 0.19209729228168726,
+  "status": "PASS"
+}

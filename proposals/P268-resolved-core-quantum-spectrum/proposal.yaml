@@ -1,0 +1,122 @@
+id: P268
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: v0.183.0
+source_baseline: emergence@HEAD
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate Frontier 3 resolved-core quantum spectrum closure
+  directly upgrading P266 Attempt 0002's exact Adkins-Nappi benchmark parameters
+  f_pi=1, m_pi=1, m_V=sqrt(3), g_omega=15 and P267's e=0.1 five-Weyl sector).
+question: >-
+  Closing Frontier 3 of emergence (P266/P267): when the spatial toroidal massive
+  vector field omega_i is restored at O(Omega^2) on P266's exact Adkins-Nappi
+  B=1 soliton, is the full 3D hedgehog stable across all grand-spin multipoles
+  K=0..3, does Finkelstein-Rubinstein quantization yield a bound sub-threshold
+  quantum clock doublet, and what is the inclusive transition width Gamma(3/2 -> 1/2)
+  into P259/P267's photon, graviton, and five massless chiral Weyls?
+positive_objective: >-
+  Deliver (1) exact symbolic derivation of the convective baryon current,
+  toroidal vector ODE, F(r) backreaction, finite-Omega virial theorem, SU(2)
+  Wigner-D M1 matrix elements, and Kroll-Wada Dalitz integral; (2) full coupled
+  6-ODE non-rigid spinning BVP verifying Lambda_full = Lambda_pi + Lambda_toroidal
+  and Legendre dE/dJ = Omega; (3) full 3D grand-spin K=0..3 stability (natural
+  and magnetic parities plus non-local delta_w0 Schur complement) self-certified
+  by all six K=1 zero modes; and (4) quantized rotor levels plus inclusive M1,
+  quadrupole GW, and 5-Weyl Dalitz widths with exposing mutations.
+claims_proposed: []
+invariants:
+  - Clean-slate #252 track: no edits to P254-P267 immutable attempt files or registry claims.
+  - Exact parameter continuity with P266 Attempt 0002 (f_pi=1, m_pi=1, m_V=sqrt(3), g_omega=15) and P267 (e=0.1, five Weyls {1, 5, -7, -8, 9}).
+  - Separate non-perturbative collective-coordinate rotor quantization from radiative loop corrections and microscopic origin of (m_V, g_omega).
+  - State the logarithmic collinear IR divergence of exclusive massless 5-Weyl Dalitz pair emission explicitly.
+allowed_imports:
+  - Standard SU(2) Skyrme/Adkins-Nappi collective-coordinate quantization, Finkelstein-Rubinstein spin-isospin locking, linear Sturm-Liouville stability, and leading-order M1/E2/Kroll-Wada radiation formulas verified directly in the attempt.
+candidates:
+  - id: A_full_toroidal_3D_quantum_rotor_clock
+    description: >-
+      Full coupled 6-ODE Adkins-Nappi soliton with spatial toroidal vector
+      inertia, 3D grand-spin K=0..3 stability, Finkelstein-Rubinstein J=1/2,3/2
+      sub-threshold quantum clock doublet, and inclusive M1 + 5-Weyl Dalitz +
+      quadrupole GW decay budget.
+  - id: B_spherical_restricted_P266_control
+    description: >-
+      Exposing control omitting spatial toroidal omega_i (tor_flag=0): recovers
+      P266 Attempt 0002's Lambda_pi identically, leaving Delta E(3/2 -> 1/2) =
+      1.6319 f_pi > m_pi above the strong pion emission threshold.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact symbolic closure of convective baryon current, toroidal ODE, scaling virial, SU(2) M1 integral, and Dalitz integral.
+  - Converged 6-ODE coupled non-rigid BVP (|B-1| < 1e-7, virial < 1e-7, toroidal Gauss < 1e-6, Legendre dE/dJ = Omega < 1e-4).
+  - Full 3D grand-spin K=0..3 stability self-certified by six K=1 zero modes (|eval0| < 1.5e-3) and zero negative or sub-threshold excited modes.
+  - Exposing mutations confirming P266 recovery at tor_flag=0, Derrick collapse at g_omega=0, and negative K=0 mode under wrong-sign vector coupling.
+candidate_universe:
+  scope: >-
+    Frontier 3 resolved-core quantum spectrum, 3D stability, and inclusive
+    radiation of P264/P266's Adkins-Nappi soliton in P267's chiral U(1) EFT.
+  frozen_from:
+    - emergence/README.md (Open Microscopic UV Frontier 3)
+    - proposals/P266-stage4-compact-emitters-clocks/attempts/0002/verify_p266_v2.py
+    - memory/marvin/proposals/P267-conserved-eft.md
+  route_families:
+    - A_full_toroidal_3D_quantum_rotor_clock
+    - B_spherical_restricted_P266_control
+  append_only_expansions: []
+license_registry:
+  - id: L1_toroidal_inertia_and_nonrigid_6ode
+    proposition: >-
+      Exact convective baryon current B = (Omega x x) B^0(r) and coupled 6-ODE
+      non-rigid BVP add positive spatial toroidal inertia Lambda_toroidal =
+      0.701638 (+76.33% over P266's Lambda_pi = 0.919195), satisfy exact virial
+      (<= 1.17e-9) and Legendre dE/dJ = Omega (2.67e-5), and pull Delta E(3/2 -> 1/2)
+      below the pion threshold (1.6319 -> 0.9255 f_pi < m_pi).
+    status: earned
+    evidence: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/results.json
+    earned_by: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/derivation.md
+  - id: L2_3d_grand_spin_stability
+    proposition: >-
+      Full 3D grand-spin K=0..3 linearized stability (both natural-parity
+      2-channel plus non-local delta_w0 Schur complement and magnetic parity)
+      reproduces all six exact K=1 translation/rotation zero modes (|eval0| <
+      1e-3) and shows zero negative or sub-threshold modes (all excited modes
+      above m_pi^2 = 1.0).
+    status: earned
+    evidence: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/results.json
+    earned_by: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/derivation.md
+  - id: L3_inclusive_quantum_radiation_budget
+    proposition: >-
+      Quantized J=3/2 -> 1/2 transition has exact leading M1 photon width
+      Gamma_M1 = 5.921e-5 f_pi (Q = 1.563e4 at e=0.1), negligible quadrupole GW
+      branching (~2.47e-12 at f_pi/M_Pl = 1e-6), and exact Kroll-Wada 5-Weyl
+      Dalitz branching (110 alpha / (3 pi)) [ln(omega^2/s_min) - 11/6],
+      certifying mandatory KLN/Bloch-Nordsieck inclusive IR dressing.
+    status: earned
+    evidence: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/results.json
+    earned_by: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: toroidal-clock
+      positive_intent: Restore spatial toroidal vector inertia at O(Omega^2) and verify full coupled 6-ODE non-rigid equilibrium.
+      requires: []
+      pass_licenses: [L1_toroidal_inertia_and_nonrigid_6ode]
+      status: established
+    - id: stability-3d
+      positive_intent: Certify full 3D grand-spin K=0..3 stability including all transverse pion and non-local vector fluctuations.
+      requires: [L1_toroidal_inertia_and_nonrigid_6ode]
+      pass_licenses: [L2_3d_grand_spin_stability]
+      status: established
+    - id: quantum-radiation
+      positive_intent: Quantize the collective rotor and compute inclusive M1, GW, and 5-Weyl Dalitz widths.
+      requires: [L1_toroidal_inertia_and_nonrigid_6ode, L2_3d_grand_spin_stability]
+      pass_licenses: [L3_inclusive_quantum_radiation_budget]
+      status: established
+route_frontier:
+  active_obligation: null
+  considered: [A_full_toroidal_3D_quantum_rotor_clock, B_spherical_restricted_P266_control]
+  tried: [sympy-toroidal-closure, coupled-6ode-bvp, stretched-fv-grand-spin-K0-K3, su2-haar-m1-and-kroll-wada-dalitz]
+  failure_generated: [exclusive-massless-5weyl-dalitz-ir-log-requires-kln-dressing, J-5over2-above-pion-threshold]
+  remaining: [microscopic-derivation-of-mV-and-g_omega-from-wall-fermions, full-1loop-casimir-mass-shift]
+execution_state: complete
+objective_state: complete
