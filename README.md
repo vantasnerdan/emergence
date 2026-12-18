@@ -46,13 +46,28 @@ Private standalone repository for the clean-slate five-stage emergence research 
 
 ## Quickstart & Verification
 
+Use Python 3.11+ and [elan](https://lean-lang.org/install/) with `lake` on `PATH`.
+The first full run downloads the pinned Lean toolchain, Mathlib and its binary cache.
+Run from the repository root:
+
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -e .
 .venv/bin/python scripts/verify_all.py
 ```
 
-`scripts/verify_all.py` validates every proposal YAML manifest (`P254`–`P270`), checks frontmatter on every memory/synthesis document, and replays all 14 standalone Python symbolic/numerical verification oracles (`P254`, `P258`, `P259` Attempts `0001` & `0002`, `P261`, `P263`, `P264`, `P265`, `P266` Attempts `0001` & `0002`, `P267`, `P268`, `P269`, `P270`).
+`--quick` checks only YAML manifests and document frontmatter. Full verification
+also runs all historical Python oracles in temporary directories (including both
+attempts of P259 and P266), runs `scripts/verify_marvin_sympy.py` for P255, P256,
+P257, P260, P262, P265 and P267, checks coverage against the manifests, and builds
+the Lean package. Replay leaves the archived `results.json` files untouched.
+
+For just the proofs, run `cd formal && lake exe cache get && lake build`.
+[Emergence.lean](formal/Emergence.lean) imports five modules and checks transitive
+axiom dependencies against Lean's standard `propext`, `Classical.choice` and
+`Quot.sound`. The theorems concern the stated reduced models, not microscopic
+emergence. In particular the strict shear bound requires `k² + mV² > 0`; at
+the origin the denominator vanishes and the zero extension gives equality.
 
 ---
 
