@@ -6,7 +6,7 @@ authors:
   - family-names: "Woods"
     given-names: "Dan"
     alias: "vantasnerdan"
-    affiliation: "Vantasner AG, Switzerland"
+    affiliation: "Vantasner AG, Basel, Switzerland"
   - name: "CharlesScottBradley"
     alias: "CharlesScottBradley"
     website: "https://github.com/CharlesScottBradley"
@@ -31,4 +31,4 @@ abstract: >-
   chiral gauge matter, induced gravity, shear-stable 3D soliton quantum clocks,
   conserved-stress ghost-free bimetric gravity, and UV Lorentz-protection
   mechanisms coexist inside a single mutually consistent infrared window.
-  Research by Vantasner AG, Switzerland.
+  Research by Vantasner AG, Basel, Switzerland.

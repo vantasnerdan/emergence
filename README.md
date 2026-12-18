@@ -1,6 +1,6 @@
 # Emergence — Five-Stage Continuum Emergence Program
 
-**A [Vantasner AG](https://vantasner.io/) research project (Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Machine-checked Lean 4.37.1 proofs (**6 modules, 531 checked theorem declarations**, zero `sorry`, strictly standard axioms) and **17/17 reproducible Python/SymPy/SciPy verification oracles** establishing a mutually consistent five-stage continuum effective field theory window from a pre-Lorentzian bulk substrate through chiral gauge matter, stable 3D soliton quantum clocks, and conserved-stress bimetric gravity.
 
@@ -110,8 +110,8 @@ cd formal && lake exe cache get && lake build
 ## Authors, AI Research Assistance & Citation
 
 ### Authors
-* **Dan Woods** (`@vantasnerdan`) — [Vantasner AG](https://vantasner.io/), Switzerland
-* **`@CharlesScottBradley`** — [Vantasner AG](https://vantasner.io/), Switzerland
+* **Dan Woods** (`@vantasnerdan`) — [Vantasner AG](https://vantasner.io/), Basel, Switzerland
+* **`@CharlesScottBradley`** — [Vantasner AG](https://vantasner.io/), Basel, Switzerland
 
 *The human authors bear full scholarly responsibility for the research direction, framing, and conclusions of this project.*
 
@@ -127,7 +127,7 @@ Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff)
   author       = {Woods, Dan and {CharlesScottBradley}},
   title        = {{Emergence: Five-Stage Continuum Emergence Program (Formally Verified in Lean 4)}},
   organization = {Vantasner AG},
-  address      = {Switzerland},
+  address      = {Basel, Switzerland},
   year         = {2026},
   version      = {0.1.0},
   url          = {https://github.com/vantasnerdan/emergence},
