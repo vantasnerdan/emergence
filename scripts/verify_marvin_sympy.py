@@ -277,6 +277,48 @@ def check_p262() -> None:
     _zero(F4.diff(x) - 2*(x-1)**3/x**2, "four-mass derivative")
 
 
+def _single_metric_exchange() -> None:
+    """P265: solve the contributor's 20-component exchange witness over ℚ.
+
+    At k along z, the four common variations h_{μz} = l_{μz} are gauge.
+    Fix h_{μz} = 0 in the solve, then check *all* original field equations.
+    """
+    eta = s.diag(-1, 1, 1, 1)
+    k = s.Matrix([0, 0, 0, R(7, 10)])
+    k2 = k.dot(eta*k)
+    pairs = [(i, j) for i in range(4) for j in range(i, 4)]
+    fields = s.symbols("h0:10")
+    h = s.zeros(4)
+    for (i, j), component in zip(pairs, fields, strict=True):
+        h[i, j] = h[j, i] = component
+    trace = s.trace(eta*h)
+    fp = s.trace(eta*h*eta*h) - trace**2
+    kh = h*eta*k
+    eh = k2*fp - 2*kh.dot(eta*kh) + 2*trace*k.dot(eta*kh)
+    kinetic, mass = s.hessian(eh, fields)/4, s.hessian(fp, fields)/4
+    a, b, coupling = 1, R(3, 2), R(39, 125)
+    kernel = s.diag(a*kinetic, b*kinetic) + coupling*s.kronecker_product(
+        s.Matrix([[1, -1], [-1, 1]]), mass)
+    gauge = [i for i, (_, j) in enumerate(pairs) if j == 3]
+    for i in gauge:
+        _require(kernel[:, i] + kernel[:, i+10] == s.zeros(20, 1), "diagonal gauge mode")
+
+    # A nonsingular reduced system proves there are no further null modes.
+    # Couple to the g frame only, probing every conserved symmetric component.
+    transverse = [i for i in range(10) if i not in gauge]
+    keep = transverse + list(range(10, 20))
+    sources = s.eye(20).extract(range(20), transverse)
+    rhs = sources.extract(keep, range(len(transverse)))
+    solution = kernel.extract(keep, keep).LUsolve(rhs)
+    _require(kernel.extract(range(20), keep) * solution == sources, "20D quotient field equations")
+    # The probes T00 and T11 distinguish the two trace residues.
+    tt, xx = transverse.index(pairs.index((0, 0))), transverse.index(pairs.index((1, 1)))
+    m2 = coupling*(a+b)/(a*b)
+    for i, numerator in [(tt, R(2, 3)), (xx, R(1, 3))]:
+        expected = 2*(R(1, 2)/((a+b)*k2) + b*numerator/(a*(a+b)*(k2+m2)))
+        _zero(solution[tt, i] - expected, "single-metric exchange normalization")
+
+
 def check_p265() -> None:
     eta, eye = s.diag(-1, 1, 1, 1), s.eye(4)
     axes = [eye[:, i] for i in range(4)]
@@ -309,6 +351,7 @@ def check_p265() -> None:
     common, relative = transform.T * s.Matrix([1, 0])
     _zero(relative**2/w - b/(a*total), "single-g exchange")
     _zero((R(2, 3)*relative**2/w)/(common**2/(2*total)) - 4*b/(3*a), "Yukawa ratio")
+    _single_metric_exchange()
 
     H = eta*s.Matrix([[1,1,0,0], [1,2,1,0], [0,1,-1,1], [0,0,1,0]])
     L = eta*s.Matrix([[0,0,1,0], [0,-1,0,1], [1,0,2,0], [0,1,0,1]])

@@ -1,47 +1,44 @@
 #!/usr/bin/env python3
 """
-P268 Standalone Verification Oracle (Frontier 3: Resolved-Core Quantum Spectrum):
-Full Adkins-Nappi (1984) Spatial Toroidal Vector Inertia, Non-Rigid Coupled 6-ODE Clock,
-Full 3D Grand-Spin K=0..3 Stability (Self-Certified by Exact K=1 Translation/Rotation Zero Modes),
-Finkelstein-Rubinstein Quantized Rotor Spectrum, and Inclusive Quantum Radiation Widths.
+P268: toroidal inertia, static grand-spin spectrum, and leading rotor radiation.
 
-Directly upgrades P266 Attempt 0002 (spherical-restricted clock, f_pi=1, m_pi=1, m_V=sqrt(3), g_omega=15)
-and closes Frontier 3 of emergence/README.md without overclaiming a microscopic UV derivation.
+Preserves the exact convective current, toroidal ODE/backreaction, finite-Omega
+virial and Legendre checks, SU(2) M1 matrix element, and Kroll-Wada integral.
+The finite-Omega six-ODE family is non-rigid only within its spherical pion /
+toroidal-vector ansatz. Part 3 audits the Omega=0 constrained static Hessian in
+K=0..3 on three meshes and two boxes, not rotating dynamical normal modes.
+Its two independent K=1 radial symmetry profiles each have angular multiplicity
+three. Their O(h^2) defects and the continuum box scaling are finite numerical
+evidence, not a proof of all-sector stability or absence of shallow bound states.
 
-Verification Parts:
-  Part 1: Exact SymPy analytic closure of baryon spatial current B = (Omega x x) B^0(r),
-          toroidal vector Lagrangian & ODE, exact Euler-Lagrange backreaction on F(r),
-          exact scaling virial identity, and SU(2) Finkelstein-Rubinstein M1 Clebsch-Gordan matrix elements.
-  Part 2: Full coupled 6-ODE non-rigid spinning Adkins-Nappi BVP (F, F', w0, w0', psi, psi') across
-          Omega in [0, 0.70]: verifies Lambda_toroidal > 0 (+76.33% inertia increase over P266's Lambda_pi),
-          exact toroidal Gauss identity, exact finite-Omega virial identity (< 1e-8), exact Legendre
-          dE/dJ = Omega (< 3e-5), AND the key threshold crossing:
-            Delta E(3/2 -> 1/2) drops from 1.6319 f_pi (> m_pi, strong pion decay open!)
-            down to 0.9255 f_pi (< m_pi, bound sub-threshold quantum EM clock!).
-          Exposing mutation M1: disabling toroidal coupling (tor_flag=0) recovers P266's Lambda_pi identically.
-  Part 3: Full 3D grand-spin K = 0, 1, 2, 3 stability (BOTH natural-parity 2-channel + non-local delta_w0
-          Schur complement AND unnatural-parity magnetic channel) on a stretched finite-volume grid:
-          self-certified by reproducing ALL 6 exact Euclidean zero modes (3 translations at K=1 nat,
-          3 rotations at K=1 mag, |eval[0]| < 1e-3), and verifying ZERO unstable or sub-threshold
-          vibrational modes in K = 0, 2, 3 (all excited modes strictly above m_pi^2 = 1.0).
-          Exposing mutation M2: disabling massive-vector repulsion (g_omega=0) triggers K=0 Derrick instability.
-  Part 4: Inclusive quantum transition width Gamma(J=3/2 -> 1/2) at P267's gauge coupling e=0.1:
-          exact O(alpha) M1 photon decay, exact O(G_N omega^5) quadrupole graviton decay,
-          and exact O(alpha^2) Kroll-Wada virtual-photon Dalitz decay into P267's 5 massless chiral Weyls
-          (sum q_i^2 = 220), certifying the logarithmic collinear IR divergence ln(omega^2/s_min) that
-          requires inclusive Bloch-Nordsieck / KLN dressing (closing P267's inclusive-radiation obligation).
+Part 4 uses leading rigid-rotor quantization at Lambda_full(0), omitting
+centrifugal O([J(J+1)]^2) and quantum-loop shifts. The sub-pion-threshold gap,
+leading M1 rate and resolution-cut Dalitz rate do not establish a bound clock
+or an inclusive lifetime. The mass-quadrupole estimate includes M0^2,
+O(Omega^2) deformation, and P267's reduced M_Pl=2e9 f_pi; its transition
+coefficient is not calculated. The isoscalar graviton transition vanishes
+between different exact isospins at this leading order.
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
 import time
 from pathlib import Path
+from typing import cast
+
+# Unconditional pins must precede numpy/scipy imports, including direct replay.
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
 
 import numpy as np
 import scipy.integrate as spi
 import scipy.linalg as sla
+from scipy.optimize import brentq
+from scipy.special import spherical_jn
 import sympy as sp
 
 
@@ -77,8 +74,9 @@ def run_symbolic_closure() -> dict:
     Udot = sp.I * sp.Rational(1, 2) * Om * (t3 * U - U * t3)
     L0 = sp.expand(Udag * Udot)
 
-    def eps_tr(A, B, C):
-        return sp.trigsimp(sp.expand((A * B * C + B * C * A + C * A * B - A * C * B - C * B * A - B * A * C).trace()))
+    def eps_tr(A, B, C) -> sp.Expr:
+        # A matrix trace is a scalar expression; SymPy's generic stub also lists non-scalars.
+        return cast(sp.Expr, sp.trigsimp(sp.expand((A * B * C + B * C * A + C * A * B - A * C * B - C * B * A - B * A * C).trace())))
 
     # Orientation convention matching P264/P266 (F(0)=pi, F(inf)=0, F'<0 -> B^0 > 0):
     B0 = sp.simplify(-eps_tr(Lr, Lth, Lph) / (24 * sp.pi**2))
@@ -285,127 +283,206 @@ def solve_toroidal_B2_clock(
 
 
 # =============================================================================
-# PART 3: FULL 3D GRAND-SPIN K = 0, 1, 2, 3 STABILITY (NAT + MAG + SCHUR)
+# PART 3: STATIC GRAND-SPIN K = 0..3 MESH / BOX AUDIT (NAT + MAG + SCHUR)
 # =============================================================================
 
-def run_3d_grand_spin_stability(sol_static, mV: float, g_w: float, m_pi: float) -> dict:
-    print("\n" + "=" * 78)
-    print("PART 3: FULL 3D GRAND-SPIN K = 0..3 STABILITY (NATURAL + MAGNETIC + SCHUR)")
-    print("=" * 78)
+def _static_grand_spin_mesh(sol_static, mV, g_w, m_pi, N, R_box) -> dict:
+    """Lowest eigenpairs of the static constrained Hessian; Dirichlet outer box."""
+    assert R_box <= sol_static.x[-1]  # Never extrapolate the background BVP.
     c_coup = g_w / (2.0 * math.pi**2)
-    N = 300
-    R_box = 14.0
     R0 = 0.4
     xi_max = math.asinh(R_box / R0)
     dxi = xi_max / (N + 1)
-    xi = np.linspace(dxi, xi_max - dxi, N)
-    xi_half = np.linspace(0.5 * dxi, xi_max - 0.5 * dxi, N + 1)
+    xi = np.arange(1, N + 1) * dxi
+    xi_half = (np.arange(N + 1) + 0.5) * dxi
     rg = R0 * np.sinh(xi)
     rp = R0 * np.cosh(xi)
     rp_half = R0 * np.cosh(xi_half)
-
     inv_rp_h = 1.0 / (rp_half * dxi)
-    T_mat = np.diag(inv_rp_h[:-1] + inv_rp_h[1:]) + np.diag(-inv_rp_h[1:-1], 1) + np.diag(-inv_rp_h[1:-1], -1)
+    T_mat = (
+        np.diag(inv_rp_h[:-1] + inv_rp_h[1:])
+        + np.diag(-inv_rp_h[1:-1], 1) + np.diag(-inv_rp_h[1:-1], -1)
+    )
     W_vec = rp * dxi
-    M_mat = np.diag(W_vec)
-    M2 = np.diag(np.concatenate([W_vec, W_vec]))
+    W2 = np.tile(W_vec, 2)
     D_skew = (np.diag(np.ones(N - 1), 1) - np.diag(np.ones(N - 1), -1)) * 0.5
-
-    F, Fp, w, wp, _, _ = sol_static.sol(rg)
+    F, Fp, _, wp, _, _ = sol_static.sol(rg)
     sF, cF, s2F, c2F = np.sin(F), np.cos(F), np.sin(2.0 * F), np.cos(2.0 * F)
 
-    mag_results = {}
-    for K in [1, 2, 3]:
-        kap = K * (K + 1)
-        V_mag = kap / (rg**2) - Fp**2 - 2.0 * (sF**2) / (rg**2) + (m_pi**2) * cF + c_coup * wp * sF * cF / (rg**2)
-        H_mag = T_mat + np.diag(W_vec * V_mag)
-        ev = sla.eigvalsh(0.5 * (H_mag + H_mag.T), M_mat)
-        mag_results[f"K{K}"] = {"eval0": float(ev[0]), "eval1": float(ev[1]), "eval2": float(ev[2])}
-        print(f"  [Magnetic K={K}] eval[0]={ev[0]:+.4e}, eval[1]={ev[1]:+.6f}, eval[2]={ev[2]:+.6f}")
+    def spectrum(H, weights, K, symmetry_profile=None):
+        # No symmetry-restoring modification: inspect the assembled operator.
+        skew_rel = float(np.max(np.abs(H - H.T)) / np.max(np.abs(H)))
+        assert skew_rel < 1e-12
+        ev, vec = sla.eigh(H, np.diag(weights), subset_by_index=(0, 2), check_finite=False)
+        residual = (H @ vec - weights[:, None] * vec * ev) / np.sqrt(weights[:, None])
+        residuals = np.linalg.norm(residual, axis=0)
+        assert np.max(residuals) < 1e-7
+        out = {
+            "eval0": float(ev[0]), "eval1": float(ev[1]), "eval2": float(ev[2]),
+            "eigenpair_residuals_mass_norm": residuals.tolist(),
+            "assembly_skew_relative": skew_rel,
+            "angular_multiplicity": 2 * K + 1,
+        }
+        if symmetry_profile is not None:
+            q = symmetry_profile / math.sqrt(math.fsum(weights * symmetry_profile**2))
+            Hq = H @ q
+            rayleigh = math.fsum(q * Hq)
+            out["symmetry_mode"] = {
+                "analytic_rayleigh": rayleigh,
+                "analytic_residual_mass_norm": float(np.linalg.norm((Hq - rayleigh * weights * q) / np.sqrt(weights))),
+                "eigenpair_residual_mass_norm": float(residuals[0]),
+                "mass_overlap_abs": abs(math.fsum(weights * q * vec[:, 0])),
+                "radial_eigenvalue_count": 1,
+                "angular_multiplicity": 3,
+            }
+        return out
 
-    nat_results = {}
-    for K in [0, 1, 2, 3]:
+    mag_results, nat_results = {}, {}
+    B_u = -c_coup * ((1.0 / rg)[:, None] * D_skew * ((sF**2) / rg)[None, :])
+    mutations = {}
+    for K in range(4):
         kap = K * (K + 1)
         sk = math.sqrt(kap)
-        V_uu = kap / (rg**2) + 2.0 * c2F / (rg**2) + (m_pi**2) * cF + c_coup * wp * s2F / (rg**2)
-        B_u = -c_coup * (np.diag(1.0 / rg) @ D_skew @ np.diag((sF**2) / rg))
-        G_K = T_mat + np.diag(W_vec * (kap / (rg**2) + mV**2))
+        V_mag = kap / rg**2 - Fp**2 - 2.0 * sF**2 / rg**2 + m_pi**2 * cF + c_coup * wp * sF * cF / rg**2
+        if K:
+            H_mag = T_mat + np.diag(W_vec * V_mag)
+            mag_results[f"K{K}"] = spectrum(H_mag, W_vec, K, rg * sF if K == 1 else None)
+        V_uu = kap / rg**2 + 2.0 * c2F / rg**2 + m_pi**2 * cF + c_coup * wp * s2F / rg**2
+        G_K = T_mat + np.diag(W_vec * (kap / rg**2 + mV**2))
         if K == 0:
             H_loc = T_mat + np.diag(W_vec * V_uu)
-            H_tot = H_loc + B_u.T @ sla.solve(G_K, B_u)
-            ev = sla.eigvalsh(0.5 * (H_tot + H_tot.T), M_mat)
+            schur = B_u.T @ sla.solve(G_K, B_u, assume_a="pos", check_finite=False)
+            H_tot = H_loc + schur
+            nat_results["K0"] = spectrum(H_tot, W_vec, K)
+            if N == 300 and R_box == 14.0:
+                ev_wrong = sla.eigh(H_loc - schur, np.diag(W_vec), subset_by_index=(0, 0), eigvals_only=True)
+                vol_w = 4.0 * math.pi * rg**2 * W_vec
+                E2 = math.fsum(vol_w * 0.5 * (Fp**2 + 2.0 * sF**2 / rg**2))
+                Empi = math.fsum(vol_w * m_pi**2 * (1.0 - cF))
+                mutations = {
+                    "g_omega_0_derrick_force_over_E2": -(E2 + 3.0 * Empi) / E2,
+                    "wrong_sign_vector_K0_eval0": float(ev_wrong[0]),
+                }
+                assert mutations["g_omega_0_derrick_force_over_E2"] < -1.0
+                assert mutations["wrong_sign_vector_K0_eval0"] < 0.0
         else:
-            V_ww = kap / (rg**2) - Fp**2 - 2.0 * (sF**2) / (rg**2) + (m_pi**2) * cF + c_coup * wp * sF * cF / (rg**2)
-            V_uw = -2.0 * sk * cF / (rg**2) - sk * c_coup * wp * sF / (rg**2)
+            V_uw = -2.0 * sk * cF / rg**2 - sk * c_coup * wp * sF / rg**2
             H_loc = np.block([
                 [T_mat + np.diag(W_vec * V_uu), np.diag(W_vec * V_uw)],
-                [np.diag(W_vec * V_uw), T_mat + np.diag(W_vec * V_ww)],
+                [np.diag(W_vec * V_uw), T_mat + np.diag(W_vec * V_mag)],
             ])
-            B_w = +c_coup * sk * np.diag(W_vec * Fp * sF / (rg**2))
+            B_w = c_coup * sk * np.diag(W_vec * Fp * sF / rg**2)
             B_K = np.hstack([B_u, B_w])
-            H_tot = H_loc + B_K.T @ sla.solve(G_K, B_K)
-            ev = sla.eigvalsh(0.5 * (H_tot + H_tot.T), M2)
-        nat_results[f"K{K}"] = {"eval0": float(ev[0]), "eval1": float(ev[1]), "eval2": float(ev[2])}
-        print(f"  [Natural  K={K}] eval[0]={ev[0]:+.4e}, eval[1]={ev[1]:+.6f}, eval[2]={ev[2]:+.6f}")
+            H_tot = H_loc + B_K.T @ sla.solve(G_K, B_K, assume_a="pos", check_finite=False)
+            translation = np.concatenate([rg * Fp, math.sqrt(2.0) * sF]) if K == 1 else None
+            nat_results[f"K{K}"] = spectrum(H_tot, W2, K, translation)
 
-    # Exposing mutation M2: remove massive-vector stabilization (g_omega = 0 on the same hedgehog profile)
-    # -> Derrick's theorem produces a large unbalanced radial shrinking force dE/dlam|_{lam=1} = -(E2 + 3 E_mpi) < 0,
-    #    AND flipping the Schur complement to attractive (-B_u^T G^{-1} B_u) tests sensitivity of the K=0 Hessian!
-    vol_w = 4.0 * math.pi * (rg**2) * W_vec
-    E2_novec = float(np.sum(vol_w * 0.5 * (Fp**2 + 2.0 * (sF**2) / (rg**2))))
-    Empi_novec = float(np.sum(vol_w * (m_pi**2) * (1.0 - cF)))
-    derrick_force_novec = -(E2_novec + 3.0 * Empi_novec)
-    derrick_rel_novec = abs(derrick_force_novec) / E2_novec
-
-    # Also test exact K=0 Hessian sensitivity when vector sign is inverted (wrong-sign attractive omega_0 ghost):
-    B_u0 = -c_coup * (np.diag(1.0 / rg) @ D_skew @ np.diag((sF**2) / rg))
-    G_0 = T_mat + np.diag(W_vec * (mV**2))
-    V_uu0 = 2.0 * c2F / (rg**2) + (m_pi**2) * cF + c_coup * wp * s2F / (rg**2)
-    H_wrong_sign = (T_mat + np.diag(W_vec * V_uu0)) - B_u0.T @ sla.solve(G_0, B_u0)
-    ev_wrong_sign = sla.eigvalsh(0.5 * (H_wrong_sign + H_wrong_sign.T), M_mat)
-    print(
-        f"  [Mutation M2a: g_omega=0 Derrick] dE/dlam|_1 / E2 = {-derrick_rel_novec:+.4f} "
-        f"(vs 1.17e-9 with g_omega=15: unbounded collapse!)"
-    )
-    print(f"  [Mutation M2b: wrong-sign vector] K=0 min eval = {ev_wrong_sign[0]:+.6f} (vs +1.1028 physical)")
-
-    # Assertions:
-    # 1. Exact K=1 zero modes (3 rotations + 3 translations) within stretched-grid discretization tol < 1.5e-3
-    assert abs(mag_results["K1"]["eval0"]) < 1.5e-3
-    assert abs(nat_results["K1"]["eval0"]) < 1.5e-3
-    # 2. All non-zero-mode excitations across K=0, 1, 2, 3 strictly positive and above m_pi^2 = 1.0
-    assert nat_results["K0"]["eval0"] > 1.0
-    assert mag_results["K1"]["eval1"] > 1.0 and nat_results["K1"]["eval1"] > 1.0
-    assert mag_results["K2"]["eval0"] > 1.0 and nat_results["K2"]["eval0"] > 1.0
-    assert mag_results["K3"]["eval0"] > 1.0 and nat_results["K3"]["eval0"] > 1.0
-    # 3. Exposing mutations: Derrick collapse at g_omega=0 AND Schur shift under sign flip
-    assert derrick_rel_novec > 1.0
-    assert ev_wrong_sign[0] < nat_results["K0"]["eval0"]
-
+    for parity, sectors in (("magnetic", mag_results), ("natural", nat_results)):
+        for key, rec in sectors.items():
+            nonzero_index = 1 if key == "K1" else 0
+            assert rec[f"eval{nonzero_index}"] > m_pi**2
+            print(f"  [N={N}, R={R_box:g}, {parity} {key}] "
+                  f"eval0={rec['eval0']:+.7e}, eval1={rec['eval1']:.7f}", flush=True)
     return {
-        "magnetic_K1_K3": mag_results,
-        "natural_K0_K3": nat_results,
-        "mutation_g_omega_0_derrick_force_over_E2": -derrick_rel_novec,
-        "mutation_wrong_sign_vector_K0_eval0": float(ev_wrong_sign[0]),
+        "N": N, "R_box": R_box, "dxi": dxi,
+        "magnetic_K1_K3": mag_results, "natural_K0_K3": nat_results,
+        "mutations": mutations,
+    }
+
+
+def run_3d_grand_spin_stability(sol_static, mV: float, g_w: float, m_pi: float) -> dict:
+    print("\n" + "=" * 78)
+    print("PART 3: STATIC OMEGA=0 K=0..3 HESSIAN: MESH, SYMMETRY MODES, BOX SCALING")
+    print("=" * 78)
+    meshes = [_static_grand_spin_mesh(sol_static, mV, g_w, m_pi, N, 14.0) for N in (150, 300, 600)]
+    second_box = _static_grand_spin_mesh(sol_static, mV, g_w, m_pi, 600, 20.0)
+    convergence = {}
+    for parity, name in (("magnetic_K1_K3", "rotations"), ("natural_K0_K3", "translations")):
+        records = [mesh[parity]["K1"] for mesh in meshes]
+        orders, rayleigh_orders = [], []
+        for a, b, ma, mb in zip(records[:-1], records[1:], meshes[:-1], meshes[1:]):
+            step_ratio = ma["dxi"] / mb["dxi"]
+            orders.append(math.log(abs(a["eval0"] / b["eval0"])) / math.log(step_ratio))
+            rayleigh_orders.append(math.log(abs(a["symmetry_mode"]["analytic_rayleigh"] / b["symmetry_mode"]["analytic_rayleigh"])) / math.log(step_ratio))
+        assert all(1.7 < p < 2.3 for p in orders + rayleigh_orders)
+        assert abs(records[-1]["eval0"]) < 4e-4
+        assert records[-1]["symmetry_mode"]["mass_overlap_abs"] > 0.999
+        assert records[-1]["symmetry_mode"]["analytic_residual_mass_norm"] < records[0]["symmetry_mode"]["analytic_residual_mass_norm"]
+        h0, h1 = meshes[-2]["dxi"], meshes[-1]["dxi"]
+        extrap = (h0**2 * records[-1]["eval0"] - h1**2 * records[-2]["eval0"]) / (h0**2 - h1**2)
+        convergence[name] = {
+            "radial_profile": "r sin(F)" if name == "rotations" else "(r F', sqrt(2) sin(F))",
+            "angular_multiplicity": 3,
+            "eigenvalue_orders": orders,
+            "rayleigh_orders": rayleigh_orders,
+            "two_finest_h2_extrapolated_eigenvalue": extrap,
+        }
+        print(f"  [{name}] eigenvalue orders={orders}, h^2 extrapolation={extrap:+.3e}", flush=True)
+
+    # Asymptotic angular momenta: magnetic l=K; natural l=K+-1 (K=0 only l=1).
+    # The K=1 natural continuum is l=0, not the K=0 natural continuum.
+    free_zeros = {0: math.pi}
+    for ell in (1, 2, 3):
+        # full_output=False returns a scalar; SciPy's inferred annotation keeps both branches.
+        free_zeros[ell] = cast(float, brentq(lambda x: spherical_jn(ell, x), (ell + 1) * math.pi / 2, (ell + 2) * math.pi / 2))
+    box_scaling = {}
+    for parity in ("magnetic_K1_K3", "natural_K0_K3"):
+        for key, rec in meshes[-1][parity].items():
+            K = int(key[1:])
+            ell = K if parity.startswith("magnetic") else (1 if K == 0 else K - 1)
+            index = 1 if K == 1 else 0
+            small = rec[f"eval{index}"]
+            large = second_box[parity][key][f"eval{index}"]
+            scaled_small = (small - m_pi**2) * 14.0**2
+            scaled_large = (large - m_pi**2) * 20.0**2
+            assert m_pi**2 < large < small
+            drift = abs(scaled_large / scaled_small - 1.0)
+            assert drift < 0.2
+            box_scaling[f"{parity}:{key}"] = {
+                "continuum_eigenvalue_index": index, "asymptotic_l": ell,
+                "eval_R14": small, "eval_R20": large,
+                "R2_gap_R14": scaled_small, "R2_gap_R20": scaled_large,
+                "relative_scaled_drift": drift,
+                "free_dirichlet_R2_gap": free_zeros[ell]**2,
+            }
+
+    baseline = meshes[1]
+    return {
+        "background_Omega": 0.0, "background_R_max": float(sol_static.x[-1]),
+        "outer_boundary": "Dirichlet on mass-normalized radial pion variables",
+        "magnetic_K1_K3": baseline["magnetic_K1_K3"],
+        "natural_K0_K3": baseline["natural_K0_K3"],
+        "mesh_refinement_R14": meshes,
+        "second_box_R20": second_box,
+        "symmetry_mode_convergence": convergence,
+        "continuum_box_scaling": box_scaling,
+        "mutation_g_omega_0_derrick_force_over_E2": baseline["mutations"]["g_omega_0_derrick_force_over_E2"],
+        "mutation_wrong_sign_vector_K0_eval0": baseline["mutations"]["wrong_sign_vector_K0_eval0"],
         "zero_mode_count_verified": 6,
+        "zero_mode_count_meaning": "Two independent radial K=1 modes, each with exact angular multiplicity 3.",
+        "scope_note": (
+            "Finite K=0..3 static constrained-Hessian audit, not a continuum proof or a finite-Omega "
+            "dynamical spectrum including delta omega_i. All resolved nonsymmetry modes are above the "
+            "pion threshold; a shallower bound state or an unexamined K sector is not excluded by proof."
+        ),
     }
 
 
 # =============================================================================
-# PART 4: QUANTIZED ROTOR SPECTRUM & INCLUSIVE RADIATION WIDTHS
+# PART 4: LEADING RIGID-ROTOR SPECTRUM AND RESOLUTION-CUT RADIATION
 # =============================================================================
 
-def run_quantum_spectrum_and_radiation(static_res: dict, notor_res: dict) -> dict:
+def run_quantum_spectrum_and_radiation(static_res: dict) -> dict:
     print("\n" + "=" * 78)
-    print("PART 4: FINKELSTEIN-RUBINSTEIN QUANTIZED SPECTRUM & INCLUSIVE DECAY WIDTHS")
+    print("PART 4: LEADING RIGID-ROTOR SPECTRUM, M1, CUT DALITZ, CONDITIONAL GW SCALING")
     print("=" * 78)
     M0 = static_res["M_stat"]
     Lam_pi = static_res["Lambda_pi"]
-    Lam_tor = static_res["Lambda_toroidal"]
     Lam_full = static_res["Lambda_full"]
     m_pi = 1.0
 
-    # Quantized levels E_J = M0 + J(J+1)/(2 Lambda_full) for J = I = 1/2, 3/2, 5/2
+    # Leading rigid rotor at Lambda_full(Omega=0); non-rigid O([J(J+1)]^2)
+    # centrifugal shifts and quantum loops are not inferred from the BVP family.
     levels = {}
     for twoJ in [1, 3, 5]:
         J = 0.5 * twoJ
@@ -413,20 +490,21 @@ def run_quantum_spectrum_and_radiation(static_res: dict, notor_res: dict) -> dic
             "J": J,
             "E_full": M0 + J * (J + 1.0) / (2.0 * Lam_full),
             "E_no_toroidal": M0 + J * (J + 1.0) / (2.0 * Lam_pi),
+            "rigid_spin_norm_over_Lambda": math.sqrt(J * (J + 1.0)) / Lam_full,
         }
 
-    dE_full = levels["J_3over2"]["E_full"] - levels["J_1over2"]["E_full"]
-    dE_notor = levels["J_3over2"]["E_no_toroidal"] - levels["J_1over2"]["E_no_toroidal"]
-    dE_52_32 = levels["J_5over2"]["E_full"] - levels["J_3over2"]["E_full"]
-    assert abs(dE_full - 1.5 / Lam_full) < 1e-12
+    dE_full = 1.5 / Lam_full
+    dE_notor = 1.5 / Lam_pi
+    dE_52_32 = 2.5 / Lam_full
+    assert abs(levels["J_3over2"]["E_full"] - levels["J_1over2"]["E_full"] - dE_full) < 1e-12
     assert dE_notor > m_pi and dE_full < m_pi
     assert dE_52_32 > m_pi
 
     print(f"  [Threshold Crossing] Delta E(3/2 -> 1/2): no-toroidal = {dE_notor:.6f} f_pi (> m_pi: strong decay!)")
-    print(f"                       full toroidal = {dE_full:.6f} f_pi (< m_pi = 1.0: BOUND sub-threshold clock!)")
+    print(f"                       full toroidal = {dE_full:.6f} f_pi (< m_pi at leading rigid-rotor order)")
     print(f"  [Higher Rotor Level] Delta E(5/2 -> 3/2) = {dE_52_32:.6f} f_pi (> m_pi: strong pion emission opens above J=3/2)")
 
-    # Inclusive decay width of J=3/2 -> 1/2 at P267's gauge coupling e = 0.1 (alpha = e^2 / (4 pi)):
+    # Leading M1 width, not an inclusive lifetime, at P267's e=0.1.
     # Isovector magnetic moment operator: mu_a^{(I=1)} = -(e/2) Lambda_pi D^{(1)}_{3 a}(A)
     #   (omega_mu is isoscalar I=0, so it shifts Lambda_full & omega_0 but does NOT contribute to I=1 M1 vertex!)
     # Standard M1 transition rate summed over final m_f and polarizations:
@@ -469,20 +547,31 @@ def run_quantum_spectrum_and_radiation(static_res: dict, notor_res: dict) -> dic
     # Verify monotonic logarithmic collinear growth as resolution threshold drops:
     assert dalitz_table[-1]["Gamma_Dalitz_over_Gamma_M1"] > dalitz_table[0]["Gamma_Dalitz_over_Gamma_M1"] > 0.0
 
-    # Quadrupole graviton decay rate Gamma_GW (J=3/2 -> 1/2 + h_ij):
-    # Scaling with P267's matched-IR witness f_pi / M_Pl = 1e-6 (G_N * f_pi^2 = (1/(8 pi)) * 1e-12):
-    # Quadrupole moment of rotating soliton Q_2 ~ Lambda_full * r_rms^2 -> Gamma_GW ~ (G_N / 5) * omega^5 * r_rms^4
-    G_N_f2 = (1e-6**2) / (8.0 * math.pi)
+    # Q_ij = integral rho (x_i x_j - delta_ij r^2/3) d^3x has units mass^-1.
+    # The static spherical density gives Q_ij=0. A centrifugal quadrupole begins
+    # at O(Omega_def^2); its coefficient and the transition matrix element have
+    # NOT been computed. Define Q_eff = C_tr M0 r_rms^2 (Omega_def/m_pi)^2,
+    # with the tensor/angular convention absorbed in C_tr, so
+    # Gamma_GW ~ (G_N/5) omega^5 M0^2 r_rms^4 (Omega_def/m_pi)^4 |C_tr|^2.
+    # This has units mass. C_tr=0 for the exact-isospin I=3/2 -> 1/2 transition,
+    # since the mass quadrupole is isoscalar. Isospin breaking is not matched here.
+    eps = 1e-3
+    Mrel_over_fpi = (1.0 / eps)**3
+    Mpl_over_fpi = 2.0 * Mrel_over_fpi  # Reduced Planck mass in P267.
+    G_N_f2 = 1.0 / (8.0 * math.pi * Mpl_over_fpi**2)
     r_rms = static_res["r_rms"]
-    Gamma_GW_est = (G_N_f2 / 5.0) * (omega**5) * (r_rms**4)
-    gw_over_m1 = Gamma_GW_est / Gamma_M1
-    assert gw_over_m1 < 1e-10
+    Omega_def_over_fpi = 0.40  # Illustrative classical BVP point, not a quantum spin assignment.
+    deformation = (Omega_def_over_fpi / m_pi)**2
+    Q_eff_fpi_per_C = M0 * r_rms**2 * deformation
+    Gamma_GW_per_C2 = (G_N_f2 / 5.0) * omega**5 * Q_eff_fpi_per_C**2
+    gw_over_m1_per_C2 = Gamma_GW_per_C2 / Gamma_M1
 
     print(f"  [M1 Photon (e=0.1)]  Gamma_M1 = {Gamma_M1:.6e} f_pi | Q_M1 = {Q_M1:.3e}")
-    print(f"  [5-Weyl Dalitz IR]   Prefactor (110 alpha)/(3 pi) = {kw_pref:.6f};")
+    print(f"  [5-Weyl cut Dalitz]  Prefactor (110 alpha)/(3 pi) = {kw_pref:.6f};")
     print(f"                       BR(mu_res/w=1e-2) = {dalitz_table[1]['Gamma_Dalitz_over_Gamma_M1']:.4f}, "
-          f"BR(1e-4) = {dalitz_table[3]['Gamma_Dalitz_over_Gamma_M1']:.4f} (diverges as ln(w/mu_res) -> KLN dressing required!)")
-    print(f"  [Graviton E2 est.]   Gamma_GW/Gamma_M1 ~ {gw_over_m1:.3e} (at P267 f_pi/M_Pl = 1e-6)")
+          f"BR(1e-4) = {dalitz_table[3]['Gamma_Dalitz_over_Gamma_M1']:.4f} (collinear log; no inclusive rate computed)")
+    print(f"  [GW scaling / C^2]  Gamma_GW/Gamma_M1 ~ {gw_over_m1_per_C2:.3e} "
+          "(M_Pl=2e9 f_pi, Omega_def=0.4 f_pi); exact-isospin transition is zero")
 
     return {
         "levels": levels,
@@ -497,11 +586,29 @@ def run_quantum_spectrum_and_radiation(static_res: dict, notor_res: dict) -> dic
         "Q_M1": Q_M1,
         "dalitz_5weyl_prefactor": kw_pref,
         "dalitz_resolution_scan": dalitz_table,
-        "Gamma_GW_over_Gamma_M1_at_P267_scale": gw_over_m1,
+        "rotor_approximation": "Leading rigid E_J=M0+J(J+1)/(2 Lambda_full(0)); non-rigid O([J(J+1)]^2) shifts omitted.",
+        "quadrupole_GW_scaling": {
+            "P267_eps": eps, "Mrel_over_fpi": Mrel_over_fpi, "reduced_Mpl_over_fpi": Mpl_over_fpi,
+            "fpi_over_Mpl": 1.0 / Mpl_over_fpi, "G_N_fpi2": G_N_f2,
+            "M0_over_fpi": M0, "r_rms_times_fpi": r_rms,
+            "Omega_def_over_fpi": Omega_def_over_fpi, "deformation_beta": deformation,
+            "Q_eff_times_fpi_per_C_transition": Q_eff_fpi_per_C,
+            "Gamma_GW_fpi_per_C_transition_squared": Gamma_GW_per_C2,
+            "Gamma_GW_over_Gamma_M1_per_C_transition_squared": gw_over_m1_per_C2,
+            "P267_Lambda_IR_over_fpi": 0.5,
+            "transition_over_P267_Lambda_IR": omega / 0.5,
+            "Einstein_IR_validity_note": "The transition exceeds P267 Lambda_IR=0.5 f_pi; its Planck scale is only a normalization benchmark, not controlled matched-IR GW dynamics.",
+            "static_spherical_quadrupole": 0.0,
+            "exact_isospin_transition_Gamma_GW_fpi": 0.0,
+            "assumption": "Q_eff=C_transition M0 r_rms^2 (Omega_def/m_pi)^2; C_transition is uncomputed, not bounded, and vanishes at exact isospin.",
+        },
         "scope_note": (
-            "Leading collective-coordinate M1 + Kroll-Wada 5-Weyl Dalitz + quadrupole GW scaling. "
-            "Because the 5 chiral Weyls are strictly massless, exclusive pair emission diverges logarithmically "
-            "as s_min -> 0 and requires inclusive Bloch-Nordsieck / KLN dressing above detector resolution."
+            "Leading rigid-rotor M1 and resolution-cut Kroll-Wada Dalitz rates, plus conditional deformed "
+            "mass-quadrupole scaling, not a bound-clock lifetime. The massless-Weyl collinear logarithm "
+            "requires a physically defined inclusive/collinear-safe observable and virtual/degenerate "
+            "contributions; neither their KLN cancellation nor an inclusive width is computed here. "
+            "The gap exceeds P267's matched-IR cutoff 0.5 f_pi, independent of epsilon; the "
+            "Planck-normalized Einstein quadrupole is only conditional scaling outside that IR witness."
         ),
     }
 
@@ -517,13 +624,11 @@ def main() -> None:
     print("=" * 78)
     mV, g_w, m_pi = math.sqrt(3.0), 15.0, 1.0
     family = []
-    static_sol = None
-    static_rec = None
+    static_rec = {}
     for om in [0.0, 0.20, 0.40, 0.55, 0.70]:
         rec = solve_toroidal_B2_clock(mV, g_w, m_pi, om, include_toroidal=True)
-        sol_tmp = rec.pop("sol")
+        rec.pop("sol")
         if om == 0.0:
-            static_sol = sol_tmp
             static_rec = dict(rec)
         family.append(rec)
         print(
@@ -561,11 +666,13 @@ def main() -> None:
         "mutation_no_toroidal_Om040_Lambda": notor04["Lambda_full"],
     }
 
-    results["part3_3d_stability"] = run_3d_grand_spin_stability(static_sol, mV, g_w, m_pi)
-    results["part4_quantum_spectrum_radiation"] = run_quantum_spectrum_and_radiation(static_rec, notor0)
+    # A separate static background covers both Hessian boxes without BVP extrapolation.
+    stability_background = solve_toroidal_B2_clock(mV, g_w, m_pi, 0.0, R_max=24.0)
+    assert stability_background["virial_rel"] < 1e-7
+    results["part3_3d_stability"] = run_3d_grand_spin_stability(stability_background["sol"], mV, g_w, m_pi)
+    results["part4_quantum_spectrum_radiation"] = run_quantum_spectrum_and_radiation(static_rec)
 
     elapsed = time.perf_counter() - t0
-    results["elapsed_seconds"] = elapsed
     results["status"] = "PASS"
     out_path = Path(__file__).resolve().parent / "results.json"
     out_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")

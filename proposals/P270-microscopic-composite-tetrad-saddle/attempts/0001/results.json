@@ -2,38 +2,61 @@
   "part1_symbolic": {
     "sakharov_CR_wall": 3,
     "sakharov_CR_preIR": 1,
-    "wedge_4form_max_err": 1.4210854715202004e-14,
+    "wedge_4form_max_err": 7.993605777301127e-15,
     "m2_BD_exact_formula": "m2*(3 - 4*dc)/(2*dc)"
   },
   "part2_3_tetrad_saddle_and_mutations": {
     "max_flat_tadpole": 1.3877787807814455e-11,
     "sym_antisym_cross_max": 8.881784726396844e-10,
-    "m2_eff_FP": 0.3119999996536565,
-    "hr_block_err": 3.5527134012447448e-09,
+    "m2_eff_FP": 0.312,
+    "hr_block_err": 3.3307245850267013e-09,
     "diff_null_kernel_dim": 4,
-    "max_diff_vector_residual": 5.1178892795429245e-09,
-    "ru_diagonal_einstein": -0.5000000010755337,
-    "ru_relative_fierz_pauli": -0.333333336270349,
-    "torsion_diagonal_lorentz_zeros": 6,
-    "torsion_algebraic_massive_count": 6,
-    "torsion_min_massive_eval": 2.495999998171981,
-    "mutation_M1_ww_n_null": 0,
-    "mutation_M1_ww_ru_ir": -0.33333422111157746,
-    "mutation_M2_bd_mass_sq": 2.079999997691043,
-    "mutation_M2_healthy_spin2_residue": 2.2222222228375457,
-    "mutation_M2_bd_ghost_residue": -0.5555555950613504,
-    "mutation_M3_curved_tadpole": 0.05000000000837667
+    "max_diff_vector_residual": 5.1178892762273886e-09,
+    "ru_diagonal_einstein": -0.500000001087883,
+    "ru_relative_fierz_pauli": -0.33333333630107653,
+    "lorentz_V_eigenvalues": [
+      -2.4959999983940273,
+      -2.495999998394027,
+      -2.495999998171983,
+      1.6789603184123153e-09,
+      1.6789609224307262e-09,
+      1.7900605169773068e-09,
+      1.7900609047419061e-09,
+      1.901005560605449e-09,
+      2.234150086567707e-09,
+      2.4960000033080396,
+      2.496000003752128,
+      2.496000003752129
+    ],
+    "lorentz_block_max_error": 3.978635643164807e-09,
+    "relative_rotation_negative": 3,
+    "diagonal_lorentz_zero": 6,
+    "relative_boost_positive": 3,
+    "mutation_M1_fixed_reference_eps": 0.001,
+    "mutation_M1_n_null": 0,
+    "mutation_M1_min_abs_eval": 1.2249899090279587e-06,
+    "mutation_M1_ru_ir": -0.3333342211115804,
+    "mutation_M2_c_trace": 0.75,
+    "mutation_M2_bd_mass_sq": 2.0799999999999996,
+    "mutation_M2_healthy_spin2_residue": 2.2222222228368875,
+    "mutation_M2_bd_ghost_residue": -0.5555555950610018,
+    "mutation_M3_max_flat_tadpole": 0.05000000000837667
   },
   "part4_nonperturbative_remainder": {
+    "P267_eps": 0.001,
+    "P267_Mrel_over_f": 999999999.9999999,
+    "P267_reduced_MPl_over_f": 1999999999.9999998,
+    "P267_mFP_over_MPl": 7.500000000000001e-10,
     "P267_mFP_over_Lambda_IR": 3.0,
-    "dc_loop_max_for_mBD_10x_Lambda_IR": 0.11440677966101694,
-    "graviton_loop_dc_estimate": 2.2500000000000003e-12,
-    "graviton_loop_mBD_over_Lambda_IR": 2449489.742779504,
-    "open_nonperturbative_items": [
-      "Composite path-integral measure Jacobian D chi_pm -> D E_pm (requires large-N_W saddle dominance or lattice proof)",
-      "Non-perturbative UV protection of Hassan-Rosen beta_n polynomial structure above Lambda_3"
+    "P267_Lambda_3_over_Lambda_IR": 2620.7413942088956,
+    "positive_dc_max_for_mBD_10x_Lambda_IR": 0.11440677966101694,
+    "assumed_positive_dc": 5.625000000000002e-19,
+    "formal_mBD_over_Lambda_IR": 4898979485.566356,
+    "open_microscopic_inputs": [
+      "Composite measure D chi_pm -> D E_pm, saddle dominance and origin of local Lorentz symmetry",
+      "Induction and matching of the supplied Einstein-Hilbert kinetic terms",
+      "Nonlinear symmetric-vielbein branch and radiative protection of the potential above Lambda_3"
     ]
   },
-  "elapsed_seconds": 0.19209729228168726,
   "status": "PASS"
 }

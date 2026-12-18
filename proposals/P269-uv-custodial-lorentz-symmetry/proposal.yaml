@@ -3,58 +3,67 @@ schema_version: 2
 status: active
 campaign_type: discovery
 target_kind: mechanism_selection
-base_release: v0.183.0
+base_release: 'emergence@f47b42ec8fc568de89e239f7b7ede005c9b86c98'
 source_baseline: emergence@HEAD
 canonical_issue: "252"
 comparators_blinded_until: >-
-  Not applicable (clean-slate Frontier 2 UV custodial Lorentz protection
-  theorem directly addressing P267's Collins adverse control Delta_c = 8.44343e-7
+  Not applicable (clean-slate Frontier 2 conditional one-loop custodial and RG
+  analysis addressing P267's Collins adverse control Delta_c = 8.44343e-7
   at g_Y = 0.01 and observational benchmark |Delta c / c| <= 1e-15).
 question: >-
-  Closing Frontier 2 of emergence (P267): why does a generic preferred-frame UV
+  Addressing Frontier 2 of emergence (P267): why does a generic preferred-frame UV
   substrate fail the |Delta c / c| <= 1e-15 bound via Collins-type radiative
   shifts, and what exact UV custodial symmetry or IR conformal fixed-point
   conditions suppress marginal dimension-4 kinetic speed shifts below 1e-15?
 positive_objective: >-
-  Establish a sharp conditional symmetry and RG protection theorem separating
-  failed generic preferred-frame models from two quantitatively certified UV
-  mechanisms: (A) Groot Nibbelink-Pospelov custodial N=1 supersymmetry with
-  superfield spatial cutoff (exact pointwise cancellation at m_soft=0 and exact
-  O((m_soft/Lambda)^2 ln(Lambda/m)) decoupling crossing 1e-15 below
-  m_soft/Lambda ~ 7e-6), and (B) strongly interacting conformal / Banks-Zaks IR
-  fixed points with positive LV anomalous dimension gamma_* > 0 (power-law
-  suppression erasing both Collins and O(1) UV anisotropy plus P267 bare photon
-  mixing, contrasted against the stalled logarithmic flow of P267's weak 5-Weyl
-  U(1) sector).
+  Establish exact cancellation of the specified one-loop supersymmetric kernels
+  and explicit conditional RG sufficient conditions, without claiming a realized
+  microscopic UV completion or all-orders protection. Evaluate (A) matched
+  quadratic-superfield Wess-Zumino regulation, its soft scalar mass breaking and
+  two-leg cutoff derivatives for Gaussian and rational cutoffs, and (B) an
+  assumed positive-anomalous-dimension fixed-point template. Contrast both with
+  a consistently charge-weighted six-speed, five-Weyl-plus-photon weak U(1)
+  control. Use the full Collins coefficient gY^2*(1+2*I_f)/(6*pi^2).
 claims_proposed: []
 invariants:
   - Clean-slate #252 track: no edits to P254-P267 immutable attempt files or registry claims.
   - Never claim a generic non-supersymmetric weak-coupling preferred-frame lattice evades Collins's O(Lambda^0) radiative shift.
   - Distinguish exact superfield Kahler regulators from non-SUSY component cutoffs explicitly via exposing mutation M1b.
   - Separate conditional UV symmetry/conformal requirements from claiming that the current bare P267 5-Weyl wall EFT already realizes them.
+  - Distinguish quadratic mass and soft-term regulation required by the tested kernels from a Kahler-only regulator with unmodified local masses.
+  - Keep all five unequal-charge fermion speeds and the photon speed in the weak RG control.
+  - Treat gamma_star and eta_A as independent assumed model parameters, not microscopic CFT outputs.
 allowed_imports:
-  - Standard 4D Euclidean 1-loop Feynman integration, N=1 Wess-Zumino superfield perturbation theory, and 1-loop/Banks-Zaks RG equations verified directly in the attempt.
+  - Standard 4D Euclidean one-loop Feynman integration and N=1 Wess-Zumino superfield perturbation theory with explicitly matched quadratic regulation.
+  - Collins et al. gr-qc/0403053v4 Eq. (A.2) and linearization of Anber-Donoghue arXiv:1110.0132 Eq. (1), including Dirac-to-Weyl loop counting.
+  - An explicitly assumed phenomenological fixed-point ODE, not a derived Banks-Zaks theory or microscopic CFT.
 candidates:
   - id: A_custodial_N1_susy_superfield_cutoff
     description: >-
-      Groot Nibbelink-Pospelov custodial N=1 Wess-Zumino multiplet with
-      superfield Kahler spatial regulator: exact pointwise zero at m_soft=0 and
-      quadratic decoupling below 1e-15 for m_soft/Lambda <= 5e-6.
+      Custodial N=1 Wess-Zumino one-loop kernels with matched quadratic Kahler,
+      mass and soft-term spatial regulation: exact pointwise zero at m_soft=0.
+      Gaussian and rational samples at m_f/Lambda=1e-4 and gY=0.01 give
+      Delta_c below 1e-15 at m_soft/Lambda=5e-6, above it at 1e-5.
   - id: B_interacting_conformal_ir_fixed_point
     description: >-
-      Chadha-Nielsen / Bednik-Pujolas-Sibiryakov strongly interacting IR fixed
-      point (gamma_* >= 0.5): power-law suppression below 1e-15 and erasure of
-      P267 bare-vs-induced photon mixing Z_A/(Z_A+Z_F).
+      Assumed phenomenological IR fixed-point trajectory with independently
+      specified gamma_star and photon eta_A. The gamma_star=0.5 trajectory
+      suppresses the Collins datum below 1e-15 after 18.09733 decades;
+      assumed eta_A=1 suppresses the matching-step bare photon weight below
+      1e-15 after 16 decades. No microscopic CFT is constructed.
   - id: C_weak_nonsusy_preferred_frame_control
     description: >-
       Exposing adverse baseline (P267's weak 5-Weyl U(1) + generic preferred-frame
-      regulators): fails 1e-15 by ~8.9 orders of magnitude across 19 decades.
+      regulators): all five fermion-photon mismatches remain 1.77e-7 to
+      5.51e-7 after 19 decades for the stated common initial fermion offset,
+      photon offset zero and e_UV=0.1. The fermion speeds do not remain common.
 uniqueness_evidence: null
 selection_criteria:
-  - Exact multi-regulator replay of Collins obstruction (Gaussian 1/2, exponential 1/4, rational 1/3) and P267 benchmark 8.44343e-7.
-  - Exact symbolic proof of K_F + K_Q + K_T == (q^2/2)/((p+^2+m^2)(p-^2+m^2)) and pointwise vanishing for arbitrary f(|p|/Lambda).
-  - Exact soft-SUSY quadrature plus exposing mutations M1a (decoupled superpartner) and M1b (non-SUSY component cutoff).
-  - Exact RK45 + analytical RG comparison between stalled weak 5-Weyl U(1) flow (Control M2) and power-law conformal fixed points.
+  - Exact Collins regulator integrals (Gaussian 1/2, exponential 1/4, rational 1/3), retaining the universal term; P267 Gaussian benchmark 8.44343e-7.
+  - Exact symbolic proof of the equal-mass kernel identity and pointwise vanishing for admissible smooth cutoff functions.
+  - Explicit two-leg Leibniz prefactor and stable soft-breaking quadrature for Gaussian and rational cutoffs, including the M1b trilinear mass contribution.
+  - Charge-weighted five-Weyl-plus-photon ODE versus analytic matrix flow with explicit UV data, domain and IR running sign.
+  - Analytic exposure and numerical ODE for an assumed conformal template, separating exact-fixed-point crossing times from trajectory crossing times.
 candidate_universe:
   scope: >-
     Frontier 2 conditional UV custodial symmetry and RG mechanisms protecting
@@ -62,7 +71,7 @@ candidate_universe:
   frozen_from:
     - emergence/README.md (Open Microscopic UV Frontier 2)
     - memory/marvin/proposals/P267-conserved-eft.md
-    - proposals/P267-conserved-eft/attempts/0001/verify_p267.py
+    - scripts/verify_marvin_sympy.py
   route_families:
     - A_custodial_N1_susy_superfield_cutoff
     - B_interacting_conformal_ir_fixed_point
@@ -71,29 +80,35 @@ candidate_universe:
 license_registry:
   - id: L1_collins_multi_regulator_obstruction
     proposition: >-
-      Preferred-frame spatial cutoffs (Gaussian, exponential, rational) all
-      produce UV-cutoff-independent marginal speed shifts Delta_c = (4.22-8.44)e-7
-      at g_Y = 0.01, and P267's weak 5-Weyl U(1) RG flow (b0 = 440/3) retains
-      99.46% of the shift even over 19 decades.
+      Collins's full coefficient gives leading marginal speed shifts
+      Delta_c = (6.33-8.44)e-7 for the three cutoffs at gY=0.01.
+      For the explicit weak five-Weyl control, b0=440/3 and fermion/photon
+      coefficients 16/3 and 4/3 per Weyl give species-dependent retained
+      mismatches 0.652356, 0.474058, 0.339327, 0.272547, 0.209965 after 19
+      decades from the stated UV data, all far above 1e-15.
     status: earned
     evidence: proposals/P269-uv-custodial-lorentz-symmetry/attempts/0001/results.json
     earned_by: proposals/P269-uv-custodial-lorentz-symmetry/attempts/0001/derivation.md
   - id: L2_custodial_susy_superfield_cancellation
     proposition: >-
-      In N=1 Wess-Zumino theory regulated by a superfield Kahler spatial cutoff,
-      K_F + K_Q + K_T == (q^2/2)/((p+^2+m^2)(p-^2+m^2)) cancels the Collins shift
-      pointwise identically at m_soft=0 and decouples softly to Delta_c = 1.97e-17
-      at m_soft/Lambda = 1e-6; breaking either superpartner degeneracy (M1a) or
-      superfield F-term regulation (M1b) restores O(1) Collins shifts.
+      For the specified matched quadratic-superfield one-loop Wess-Zumino
+      kernels, K_F+K_Q+K_T=(q^2/2)/(D_plus*D_minus) cancels the speed shift
+      pointwise at equal masses. Explicit Gaussian/rational two-leg
+      derivatives give Delta_c=1.967733e-17/1.924577e-17 at m_soft/Lambda=1e-6,
+      m_f/Lambda=1e-4 and gY=0.01. M1a restores about 99.53% of Collins;
+      M1b restores 75%/70%, including its calculated trilinear mass term.
     status: earned
     evidence: proposals/P269-uv-custodial-lorentz-symmetry/attempts/0001/results.json
     earned_by: proposals/P269-uv-custodial-lorentz-symmetry/attempts/0001/derivation.md
   - id: L3_conformal_ir_power_law_emergence
     proposition: >-
-      An interacting conformal / Banks-Zaks IR fixed point with gamma_* >= 0.5
-      drives Collins shifts below 1e-15 within 17.9 decades (and gamma_* = 1.0
-      drives O(1) UV anisotropy to 1.76e-20 in 19 decades) while erasing P267's
-      bare-vs-induced photon kinetic mixing Z_A/(Z_A+Z_F) to 1e-16 for eta_A = 1.
+      Conditional on the assumed fixed-point ODE with g_UV=0.8 and
+      gamma_star=0.5, the Collins datum crosses 1e-15 after 18.09733
+      trajectory decades (17.85304 at the exact fixed point). For
+      gamma_star=1, initial mismatch 0.1 becomes 1.75505e-20 after 19 decades.
+      A separate assumed photon scaling eta_A=1 and ZA=ZF_UV=1 yields a
+      bare photon weight about 1e-16 after 16 decades. These assumptions
+      are not derived microscopic CFT data or an embedding into P267.
     status: earned
     evidence: proposals/P269-uv-custodial-lorentz-symmetry/attempts/0001/results.json
     earned_by: proposals/P269-uv-custodial-lorentz-symmetry/attempts/0001/derivation.md
@@ -105,20 +120,20 @@ obligation_graph:
       pass_licenses: [L1_collins_multi_regulator_obstruction]
       status: established
     - id: custodial-susy
-      positive_intent: Prove exact N=1 superfield cancellation and soft-breaking quadratic decoupling with exposing mutations.
+      positive_intent: Prove the specified one-loop kernel cancellation and compute soft-breaking suppression with explicit two-regulator Leibniz derivatives and exposing mutations.
       requires: [L1_collins_multi_regulator_obstruction]
       pass_licenses: [L2_custodial_susy_superfield_cancellation]
       status: established
     - id: conformal-rg
-      positive_intent: Certify interacting IR fixed-point power-law Lorentz emergence and dual-kinetic erasure.
+      positive_intent: Compute suppression and transient crossing times conditional on assumed fixed-point and independent photon-scaling equations, without claiming microscopic realization.
       requires: [L1_collins_multi_regulator_obstruction]
       pass_licenses: [L3_conformal_ir_power_law_emergence]
       status: established
 route_frontier:
   active_obligation: null
   considered: [A_custodial_N1_susy_superfield_cutoff, B_interacting_conformal_ir_fixed_point, C_weak_nonsusy_preferred_frame_control]
-  tried: [multi-regulator-collins-audit, exact-wz-superfield-1loop-cancellation, soft-susy-quadrature-and-mutations, rk45-weak-vs-conformal-rg]
-  failure_generated: [weak-P267-5weyl-u1-stalls-at-99.46-percent, non-susy-component-cutoff-restores-75-percent-collins]
+  tried: [full-collins-coefficient-audit, exact-wz-superfield-1loop-cancellation, two-regulator-leibniz-soft-quadrature, six-speed-charge-weighted-rg, assumed-fixed-point-exposure]
+  failure_generated: [weak-five-weyl-mismatches-remain-21-to-65-percent, rational-gaussian-shortcut-fails, component-cutoff-restores-75-and-70-percent-collins]
   remaining: [embed-N1-susy-or-conformal-window-into-microscopic-4plus1D-wall-substrate]
 execution_state: complete
 objective_state: complete

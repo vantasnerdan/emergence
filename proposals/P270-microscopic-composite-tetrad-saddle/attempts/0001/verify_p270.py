@@ -1,41 +1,19 @@
 #!/usr/bin/env python3
 """
-P270 Standalone Verification Oracle (Frontier 1: Microscopic-Origin Composite Tetrad Saddle):
-Reference-Free 4D Two-Reservoir Akama-Diakonov-Wetterich Composite Tetrad Model E_+ / E_-
-with Polynomial Wedge-Product Hassan-Rosen Interaction, Exact 20D+12D Torsion Decoupling,
-Weinberg-Witten Fixed-Reference Audit, and Exact Non-Perturbative Remainder Bounds.
+P270: conditional flat saddle for a two-reservoir composite tetrad ansatz.
 
-Pushes Frontier 1 (microscopic-origin, P262/P265) to the furthest accepted theoretical boundary
-WITHOUT overclaiming a non-perturbative quantum-gravity proof:
-
-  Part 1: Exact SymPy symbolic verification of:
-          - 1-loop Sakharov induced Einstein-Hilbert weights M_+^2, M_-^2 > 0 on P261's anomaly-free
-            5-Weyl reservoirs {1, 5, -7, -8, 9} (C_R = +3 > 0).
-          - Exact algebraic equivalence between the reference-free 4-form wedge-product determinant
-            (1/24) eps_{abcd} eps^{mnrs} E_+^{4-n} E_-^n and det(E_+) e_n(E_+^{-1} E_-).
-          - Exact radiative Boulware-Deser ghost-mass formula m_BD^2(delta_c) when quantum loops
-            detune c_trace = 1 + delta_c away from the Fierz-Pauli point.
-  Part 2: Full 20D symmetric (h_+, h_-) + 12D antisymmetric (a_+, a_-) numerical expansion of the
-          EXACT 4D reference-free wedge-product potential around a proportional flat saddle:
-          - Flat-saddle tadpoles (< 1e-10), exact sym-antisym decoupling (< 1e-7), exact HR block.
-          - Exact 4-fold diagonal diffeomorphism null kernel (dim ker = 4, verified explicitly on
-            all 4 gauge vectors k_mu xi_nu + k_nu xi_mu).
-          - Exact single-metric exchange decomposition matching P262/P265:
-            diagonal massless Einstein r_u = -1/2 (-0.500000, exact 1.0000 GR light deflection) +
-            relative healthy massive Fierz-Pauli r_u = -1/3 (-0.333333, zero BD ghost).
-          - Exact Deser-van Nieuwenhuizen antisymmetric local-Lorentz / torsion audit:
-            6 diagonal Lorentz zero modes + 6 purely algebraic massive relative torsion modes
-            (zero propagating torsion ghost; symmetric-tetrad condition enforced dynamically).
-  Part 3: Three Exposing Mutation Controls:
-          - M1 (Weinberg-Witten Fixed-Reference Mutation): adding eps = 1e-4 fixed-eta mass term
-            lifts all 4 null modes and snaps r_u discontinuously from -1/2 to -1/3 (vDVZ collapse!).
-          - M2 (Boulware-Deser Detuning Mutation): c_trace = 1.25 activates a negative-residue ghost
-            pole at k^2 = -m_BD^2 with residue R_0 < 0.
-          - M3 (Curved-Saddle Detuning Mutation): b0 + 0.1 induces nonzero linear tadpoles.
-  Part 4: Explicit Non-Perturbative Remainder Audit:
-          - Quantifies the two genuinely open non-perturbative requirements: (i) large-N saddle
-            dominance (1/N_W Jacobian fluctuations for D chi_pm -> D E_pm) and (ii) radiative
-            protection bound |delta_c_loop| << (m_FP / Lambda_IR)^2 so m_BD >> Lambda_IR.
+1. Check the P261/P267 heat-kernel reference counts, sample the polynomial
+   wedge identity and derive the linear trace-detuning pole with SymPy.
+2. Supply positive second-order Einstein-Hilbert kinetic terms as EFT inputs.
+   Check the 20D symmetric block (four diagonal diffeomorphisms, exchange
+   ratios -1/2 and -1/3) and the signed 12D local-Lorentz Hessian of V
+   (relative rotations, diagonal gauge modes, relative boosts). These are
+   tetrad variables, not independent Palatini torsion.
+3. Mutate the flat model: fixed-reference FP term eps = 1e-3, trace coefficient
+   c_trace = 0.75 (c_trace > 1 is tachyonic), and beta_0 shifted by +0.1.
+4. Apply the pole formula to a positive detuning scenario at P267 eps = 1e-3.
+   Neither loop matching nor the composite measure, kinetic terms, nonlinear
+   branch equivalence or UV completion is derived by this calculation.
 """
 
 from __future__ import annotations
@@ -43,8 +21,13 @@ from __future__ import annotations
 import itertools
 import json
 import math
+import os
 import time
 from pathlib import Path
+
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
 
 import numpy as np
 import sympy as sp
@@ -171,7 +154,7 @@ def hassan_rosen_tetrad_potential(Ep: np.ndarray, Em: np.ndarray, betas: list[fl
     return det_p * (betas[0] * e0 + betas[1] * e1 + betas[2] * e2 + betas[3] * e3 + betas[4] * e4)
 
 
-def extract_hr_tadpoles_and_hessian(cp: float, cm: float, betas: list[float]):
+def _flat_potential(cp: float, cm: float, betas: list[float]):
     def eval_V(vec20_sym: np.ndarray, vec12_anti: np.ndarray) -> float:
         hp = sym_vec_to_mat(vec20_sym[:10])
         hm = sym_vec_to_mat(vec20_sym[10:])
@@ -181,9 +164,11 @@ def extract_hr_tadpoles_and_hessian(cp: float, cm: float, betas: list[float]):
         Em = cm * (np.eye(4) + 0.5 * (ETA @ hm) + (ETA @ am))
         return hassan_rosen_tetrad_potential(Ep, Em, betas)
 
-    z20 = np.zeros(20)
+    return eval_V
+
+
+def _tadpoles(eval_V) -> np.ndarray:
     z12 = np.zeros(12)
-    eps = 5e-4
     eps_g = 1e-5
 
     grad20 = np.zeros(20)
@@ -191,7 +176,14 @@ def extract_hr_tadpoles_and_hessian(cp: float, cm: float, betas: list[float]):
         e = np.zeros(20)
         e[i] = eps_g
         grad20[i] = (eval_V(e, z12) - eval_V(-e, z12)) / (2.0 * eps_g)
+    return grad20
 
+
+def extract_hr_tadpoles_and_hessian(cp: float, cm: float, betas: list[float]):
+    eval_V = _flat_potential(cp, cm, betas)
+    z20 = np.zeros(20)
+    z12 = np.zeros(12)
+    eps = 5e-4
     H20 = np.zeros((20, 20))
     V0 = eval_V(z20, z12)
     for i in range(20):
@@ -231,26 +223,25 @@ def extract_hr_tadpoles_and_hessian(cp: float, cm: float, betas: list[float]):
             v = (eval_V(ei, ej) - eval_V(ei, -ej) - eval_V(-ei, ej) + eval_V(-ei, -ej)) / (4.0 * eps * eps)
             cross_max = max(cross_max, abs(v))
 
-    return grad20, H20, H12, cross_max
+    return _tadpoles(eval_V), H20, H12, cross_max
 
 
 # =============================================================================
-# PART 1: SYMPY CLOSURE (SAKHAROV INDUCTION, 4-FORM IDENTITY, BD GHOST MASS)
+# PART 1: REFERENCE COUNTS, 4-FORM IDENTITY, LINEAR TRACE POLE
 # =============================================================================
 
 def run_symbolic_part() -> dict:
     print("=" * 78)
-    print("PART 1: SYMPY CLOSURE (SAKHAROV M_pm^2 > 0, 4-FORM IDENTITY, BD GHOST MASS)")
+    print("PART 1: HEAT-KERNEL COUNTS, WEDGE IDENTITY AND LINEAR TRACE POLE")
     print("=" * 78)
-    # 1.1 P261 Sakharov heat-kernel coefficient C_R = N_0 + N_W - 4 N_1 for each anomaly-free 5-Weyl reservoir
-    #     Minimal chiral wall reservoir: N_0 = 2 (complex Higgs/kink), N_W = 5 (charges {1,5,-7,-8,9}), N_1 = 1 (U(1))
-    #     Wait: P261 exact formula C_R = N_0 + N_W - 4 N_1 = 2 + 5 - 4 = +3 > 0 (and P267 pre-IR N_0=4, N_W=5, N_1=2 -> +1 > 0)!
+    # 1.1 Free minimal heat-kernel reference C_R = N_0 + N_W - 4 N_1.
+    # This sign check does not integrate out chi_pm or fix the EH weights.
     C_R_wall = 2 + 5 - 4 * 1
     C_R_preIR = 4 + 5 - 4 * 2
     assert C_R_wall == 3 and C_R_preIR == 1
-    print(f"  [1.1] Sakharov induced Einstein-Hilbert sign: C_R(P261 wall) = +{C_R_wall} > 0, C_R(P267 pre-IR) = +{C_R_preIR} > 0")
+    print(f"  [1.1] Heat-kernel counts: C_R(P261 wall) = +{C_R_wall}, C_R(P267 pre-IR) = +{C_R_preIR}")
 
-    # 1.2 Exact equivalence of direct polynomial 4-form W_n(E_+, E_-) and det(E_+) e_n(E_+^{-1} E_-) on random generic 4x4 tetrads!
+    # 1.2 Compare the two expressions for [t^n] det(E_+ + t E_-) on one seeded pair.
     rng = np.random.default_rng(270)
     Ep_rand = np.eye(4) + 0.25 * rng.standard_normal((4, 4))
     Em_rand = 1.1 * np.eye(4) + 0.25 * rng.standard_normal((4, 4))
@@ -261,18 +252,12 @@ def run_symbolic_part() -> dict:
         w_esym = hassan_rosen_tetrad_potential(Ep_rand, Em_rand, betas_unit)
         max_4form_err = max(max_4form_err, abs(w_direct - w_esym))
     assert max_4form_err < 1e-12
-    print(f"  [1.2] Exact 4-form polynomial identity W_n(E_+, E_-) == det(E_+) e_n(E_+^-1 E_-) verified (max err = {max_4form_err:.2e})")
+    print(f"  [1.2] Sampled wedge identity, max error = {max_4form_err:.2e}")
 
-    # 1.3 Exact symbolic Boulware-Deser scalar pole mass when loops detune c_trace = 1 + dc away from FP:
-    #     For linearized massive spin-2 with mass term (m^2/2)(h_{mn} h^{mn} - c_t h^2),
-    #     the spin-0 trace propagator denominator for conserved sources is proportional to:
-    #       D_0(s) = -2*(c_t - 1)*s + (4*c_t - 1)*m^2  (wait: check exact sign from 10x10 inversion!)
-    #     Let's derive the EXACT spin-0 pole location symbolically on the 4D scalar subspace (h_00, h_ii) at k = (0, 0, 0, q)!
+    # 1.3 Factor the diagonal 4x4 block at k = (0, 0, 0, q), then continue
+    # to s = -q^2. This diagnoses linear non-FP detuning, not a nonlinear
+    # Boulware-Deser constraint analysis.
     q, m2, ct = sp.symbols("q m2 c_t", real=True, positive=True)
-    # Use conserved static-like or space-like momentum k = (0, 0, 0, q) (s = k^2 = q^2) and evaluate exact trace-trace
-    # inverse on the 2D subspace of spatial/time traces T = diag(T0, T1, T1, 0) (k . T = 0 identically!):
-    # On diagonal h = diag(h0, h1, h2, h3) with k = (0, 0, 0, q):
-    #   L_EH = 0.5 * q^2 * [ -2 h0 h1 - 2 h0 h2 + 2 h1 h2 ]? Let's compute exact 4x4 diagonal block of K_EH + m2 M_FP(c_t)!
     eta_s = sp.diag(-1, 1, 1, 1)
     k_s = sp.Matrix([0, 0, 0, q])
     ku = eta_s * k_s
@@ -293,21 +278,22 @@ def run_symbolic_part() -> dict:
     Q_tot = sp.expand(Q_eh + Q_fp)
     M4 = sp.hessian(Q_tot, h_vars)
     det_M4 = sp.factor(M4.det())
-    # Exact determinant of the 4x4 diagonal block factors into (k^2 + m^2) * [BD scalar factor]!
-    # Solve det_M4 == 0 for q^2 (where physical pole s = -q^2 = m_BD^2):
+    # The spin-2 root is double in this block; FP tuning removes the scalar root.
     s_sym = sp.Symbol("s")
     det_s = sp.factor(det_M4.subs(q**2, -s_sym))
     bd_roots = sp.solve(det_s, s_sym)
-    # Find the non-m2 root (the Boulware-Deser ghost mass squared m_BD^2):
+    assert sp.simplify(det_s.subs(ct, 1) + 3 * m2**2 * (m2 - s_sym)**2) == 0
+    assert sp.simplify(det_s.subs(s_sym, m2)) == 0
     bd_pole = [sp.simplify(rt) for rt in bd_roots if sp.simplify(rt - m2) != 0]
     assert len(bd_pole) == 1
     m2_BD_exact = sp.simplify(bd_pole[0])
-    # Check small detuning c_t = 1 - dc (dc > 0 gives timelike positive-m^2 BD ghost; dc < 0 gives tachyonic BD ghost!):
+    # For c_t = 1 - dc the extra scalar is timelike only for 0 < dc < 3/4.
     dc = sp.Symbol("dc", positive=True)
     m2_BD_dc = sp.simplify(m2_BD_exact.subs(ct, 1 - dc))
     # Exact formula: m_BD^2(c_t = 1 - dc) = m^2 * (3 - 4*dc) / (2*dc) -> 3 m^2 / (2 dc)!
     assert sp.simplify(m2_BD_dc - m2 * (3 - 4 * dc) / (2 * dc)) == 0
-    print(f"  [1.3] Exact BD ghost pole mass squared: m_BD^2(c_t = 1 - dc) = {m2_BD_dc} (~ 3 m_FP^2 / (2 dc); c_t > 1 is tachyonic!)")
+    assert sp.simplify(m2_BD_exact.subs(ct, 1 + dc) + m2 * (3 + 4 * dc) / (2 * dc)) == 0
+    print(f"  [1.3] Linear scalar m_BD^2(c_t = 1 - dc) = {m2_BD_dc}; c_t > 1 is tachyonic")
 
     return {
         "sakharov_CR_wall": C_R_wall,
@@ -318,12 +304,12 @@ def run_symbolic_part() -> dict:
 
 
 # =============================================================================
-# PART 2 & 3: EXACT 20D+12D TETRAD SADDLE, TORSION DECOUPLING & MUTATIONS
+# PART 2 & 3: FLAT 20D+12D TETRAD SADDLE AND MUTATIONS
 # =============================================================================
 
 def run_tetrad_saddle_and_mutations() -> dict:
     print("\n" + "=" * 78)
-    print("PART 2 & 3: 20D+12D COMPOSITE TETRAD SADDLE, TORSION AUDIT & MUTATIONS")
+    print("PART 2 & 3: FLAT 20D+12D TETRAD SADDLE AND MUTATIONS")
     print("=" * 78)
     cp, cm = 1.0, 1.2
     b1, b2, b3 = 1.0, -0.2, 0.0
@@ -336,24 +322,27 @@ def run_tetrad_saddle_and_mutations() -> dict:
     assert max_tadpole < 1e-9 and cross_max < 1e-7
     print(f"  [2.1] Flat-saddle tadpole = {max_tadpole:.3e} | sym-antisym cross Hessian = {cross_max:.3e}")
 
-    # Verify exact HR FP block structure
+    # The analytic quadratic potential fixes the normalization independently
+    # of the finite-difference Hessian. m2_eff is before kinetic normalization.
+    B = cp * cm * (cp**2 * b1 + 2.0 * cp * cm * b2 + cm**2 * b3)
     M_fp_unit = build_fp_mass_matrix_10(c_trace=1.0)
-    m2_eff = float(H20_mass[7, 7])
+    m2_eff = B / 2.0
     expected_H20 = m2_eff * np.block([[M_fp_unit, -M_fp_unit], [-M_fp_unit, M_fp_unit]])
     hr_block_err = float(np.max(np.abs(H20_mass - expected_H20)))
     assert m2_eff > 0.0 and hr_block_err < 1e-7
-    print(f"  [2.2] Relative FP mass m^2_eff = {m2_eff:.6f} > 0 | max |H20 - exact_FP_block| = {hr_block_err:.3e}")
+    print(f"  [2.2] FP block coefficient = {m2_eff:.6f} | max |H20 - analytic_FP_block| = {hr_block_err:.3e}")
 
-    # Exact 20x20 kinetic + mass operator with Sakharov-induced weights a = M_+^2 = 1.0, b = M_-^2 = 1.5
+    # Supply two positive EH weights in local saddle units (not the P267 hierarchy).
     a_kin, b_kin = 1.0, 1.5
     k_vec = np.array([0.0, 0.0, 0.0, 0.7])
-    k2 = float((ETA @ k_vec) @ k_vec)
     K10 = build_eh_matrix_10(k_vec)
-    K20_tot = np.block([[a_kin * K10, np.zeros((10, 10))], [np.zeros((10, 10)), b_kin * K10]]) + H20_mass
+    weights = np.diag([a_kin, b_kin])
+    K20_tot = np.kron(weights, K10) + H20_mass
 
-    evals20 = np.sort(np.abs(np.linalg.eigvalsh(K20_tot)))
-    n_null = int(np.sum(evals20 < 1e-7))
-    assert n_null == 4 and evals20[4] > 0.1
+    evals20, vectors20 = np.linalg.eigh(K20_tot)
+    support = np.abs(evals20) >= 1e-7
+    n_null = int(np.count_nonzero(~support))
+    assert n_null == 4 and np.min(np.abs(evals20[support])) > 0.1
 
     # Explicitly check all 4 diagonal diffeomorphism gauge vectors (k_mu xi_nu + k_nu xi_mu) lie in ker(K20_tot)
     max_diff_res = 0.0
@@ -367,7 +356,7 @@ def run_tetrad_saddle_and_mutations() -> dict:
     assert max_diff_res < 1e-7
     print(f"  [2.3] Diagonal Diff(M) null kernel dim = {n_null} | max ||K20 * v_diff|| = {max_diff_res:.3e}")
 
-    # Extract exact r_u exchange ratio on single-metric source T_+ = T (T_- = 0) across diagonal vs relative channels:
+    # Project the two exchange channels separately, not their single-metric sum.
     # Conserved sources for k = (0, 0, 0, q): T_A = diag(1, 0, 0, 0) (dust), T_B = diag(0, 1, 0, 0) (transverse pressure)
     # Note: for T_1 = diag(1, 0, 0, 0), T_2 = diag(0, 1, 0, 0):
     #   T_1^{mn} T_{2 mn} = 0, Tr(T_1) Tr(T_2) = (-1)(+1) = -1!
@@ -380,7 +369,8 @@ def run_tetrad_saddle_and_mutations() -> dict:
     j2 = sym_mat_to_source_vec(T2)
 
     # Pseudoinverse on 16D quotient orthogonal to the 4 diagonal diff zero modes:
-    K20_pinv = np.linalg.pinv(K20_tot, rcond=1e-9)
+    basis = vectors20[:, support]
+    K20_pinv = (basis / evals20[support]) @ basis.T
 
     def extract_ru(K_inv_mat: np.ndarray, w_plus: float, w_minus: float) -> float:
         J1 = np.concatenate([w_plus * j1, w_minus * j1])
@@ -390,7 +380,7 @@ def run_tetrad_saddle_and_mutations() -> dict:
         return -A12 / (A11 + A12)
 
     # Diagonal channel source: T_+ / a = T_- / b -> proportional to (a, b) so it decouples completely from relative mode!
-    # Wait: check exact decoupling! h_r = h_+ - h_-, h_c = (a h_+ + b h_-)/(a + b).
+    # h_r = h_+ - h_-, h_c = (a h_+ + b h_-)/(a + b).
     # Coupling j_+ h_+ + j_- h_- = (j_+ + j_-) h_c + ((b j_+ - a j_-)/(a + b)) h_r!
     # So pure diagonal channel has b j_+ - a j_- = 0 -> (w_+, w_-) = (a, b)!
     # Pure relative channel has j_+ + j_- = 0 -> (w_+, w_-) = (1, -1)!
@@ -398,38 +388,36 @@ def run_tetrad_saddle_and_mutations() -> dict:
     ru_rel = extract_ru(K20_pinv, 1.0, -1.0)
     assert abs(ru_diag - (-0.5)) < 1e-7
     assert abs(ru_rel - (-1.0 / 3.0)) < 1e-7
-    print(f"  [2.4] Exact exchange ratios: diagonal r_u = {ru_diag:+.8f} (-1/2 Einstein!), relative r_u = {ru_rel:+.8f} (-1/3 healthy FP!)")
+    print(f"  [2.4] Exchange ratios: diagonal r_u = {ru_diag:+.8f}, relative r_u = {ru_rel:+.8f}")
 
-    # Deser-van Nieuwenhuizen 12x12 antisymmetric local-Lorentz / torsion audit:
-    evals12 = np.sort(np.abs(np.linalg.eigvalsh(H12_anti)))
-    n_lorentz_zero = int(np.sum(evals12 < 1e-8))
-    n_torsion_alg = int(np.sum(evals12 > 1e-2))
-    assert n_lorentz_zero == 6 and n_torsion_alg == 6
+    # The signed eigenvalues alone would not detect interchanged boost and
+    # rotation subspaces. Check the full block in the a_{mu nu} basis as well.
+    # For V (not -V), tr((eta a)^2) = 2(sum a_0i^2 - sum a_ij^2).
+    evals12 = np.linalg.eigvalsh(H12_anti)
+    np.testing.assert_allclose(evals12, [-2.496] * 3 + [0.0] * 6 + [2.496] * 3, atol=1e-8, rtol=0)
+    lorentz_block = np.diag([2.0 * B if i == 0 else -2.0 * B for i, _ in ANTISYM_PAIRS])
+    expected_H12 = np.block([[lorentz_block, -lorentz_block], [-lorentz_block, lorentz_block]])
+    lorentz_err = float(np.max(np.abs(H12_anti - expected_H12)))
+    assert lorentz_err < 1e-8
     print(
-        f"  [2.5] Deser-van Nieuwenhuizen 12D torsion audit: {n_lorentz_zero} diagonal Lorentz zero modes "
-        f"+ {n_torsion_alg} algebraic massive torsion modes (min massive = {evals12[6]:.4f}, zero torsion ghost!)"
+        f"  [2.5] Local Lorentz Hessian of V: 3 relative rotations ({evals12[0]:+.4f}), "
+        f"6 diagonal gauge zeros, 3 relative boosts ({evals12[-1]:+.4f}); block error = {lorentz_err:.3e}"
     )
 
-    # --- EXPOSING MUTATIONS ---
-    # M1: Weinberg-Witten Fixed-Reference Mutation (add tiny fixed-eta mass term eps = 1e-3 to both tetrads)
-    # Note: longitudinal h_33 has M_fp[3,3] = 0 (FP tuning), so it is lifted at O(eps^2 / k^2) ~ 1.5e-6 >> 1e-8!
-    eps_ww = 1e-3
-    K20_ww = K20_tot + eps_ww * np.block([[M_fp_unit, np.zeros((10, 10))], [np.zeros((10, 10)), M_fp_unit]])
-    min_eval_ww = float(np.min(np.abs(np.linalg.eigvalsh(K20_ww))))
-    n_null_ww = int(np.sum(np.abs(np.linalg.eigvalsh(K20_ww)) < 1e-8))
-    # Evaluate IR limit k = (0, 0, 0, 1e-4) -> snaps discontinuously from -1/2 to -1/3 (vDVZ discontinuity!)
+    # M1: A fixed-reference FP term breaks the common gauge symmetry.
+    # FP tuning lifts longitudinal h_33 only at order eps_ref^2 / k^2.
+    eps_ref = 1e-3
+    fixed_term = eps_ref * np.kron(np.eye(2), M_fp_unit)
+    fixed_evals = np.abs(np.linalg.eigvalsh(K20_tot + fixed_term))
+    min_eval_ref = float(np.min(fixed_evals))
+    n_null_ref = int(np.count_nonzero(fixed_evals < 1e-8))
     k_ir = np.array([0.0, 0.0, 0.0, 1e-4])
-    K10_ir = build_eh_matrix_10(k_ir)
-    K20_ww_ir = (
-        np.block([[a_kin * K10_ir, np.zeros((10, 10))], [np.zeros((10, 10)), b_kin * K10_ir]])
-        + H20_mass
-        + eps_ww * np.block([[M_fp_unit, np.zeros((10, 10))], [np.zeros((10, 10)), M_fp_unit]])
-    )
-    ru_ww_ir = extract_ru(np.linalg.inv(K20_ww_ir), a_kin, b_kin)
-    assert n_null_ww == 0 and min_eval_ww > 1e-7 and abs(ru_ww_ir - (-1.0 / 3.0)) < 1e-3
-    print(f"  [Mutation M1: WW fixed-eta eps=1e-3] n_null = {n_null_ww} (min |ev|={min_eval_ww:.2e}), IR r_u = {ru_ww_ir:+.6f} (snaps -1/2 -> -1/3 vDVZ!)")
+    K20_ref_ir = np.kron(weights, build_eh_matrix_10(k_ir)) + H20_mass + fixed_term
+    ru_ref_ir = extract_ru(np.linalg.inv(K20_ref_ir), a_kin, b_kin)
+    assert n_null_ref == 0 and min_eval_ref > 1e-7 and abs(ru_ref_ir + 1.0 / 3.0) < 1e-3
+    print(f"  [M1: fixed-eta eps={eps_ref:g}] n_null = {n_null_ref} (min |ev|={min_eval_ref:.2e}), IR r_u = {ru_ref_ir:+.6f}")
 
-    # M2: Boulware-Deser Ghost Detuning Mutation (c_trace = 0.75, i.e. 1 - dc with dc = 0.25 -> timelike BD ghost at m_BD^2 = 4 m_rel^2!)
+    # M2: c_trace = 0.75 gives a timelike linear scalar at m_BD^2 = 4 m_rel^2.
     c_det = 0.75
     dc_det = 1.0 - c_det
     m2_rel = m2_eff * (1.0 / a_kin + 1.0 / b_kin)
@@ -454,11 +442,16 @@ def run_tetrad_saddle_and_mutations() -> dict:
         f"BD ghost at m_BD^2={m2_bd_pred:.4f} has R_BD = {R_bd_num:+.4f} < 0 (GHOST EXPOSED!)"
     )
 
-    # M3: Curved-Saddle Detuning Mutation (b0 + 0.1)
-    grad_curved, _, _, _ = extract_hr_tadpoles_and_hessian(cp, cm, [b0 + 0.1, b1, b2, b3, b4])
-    max_tad_curved = float(np.max(np.abs(grad_curved)))
-    assert max_tad_curved > 0.04
-    print(f"  [Mutation M3: curved saddle b0+0.1] max |tadpole| = {max_tad_curved:.5f} != 0 (breaks flat vacuum)")
+    # M3: beta_0 multiplies det(E_+). Its gradient changes only the h_+
+    # trace; a nonzero tadpole does not construct a curved solution.
+    detuned = [b0 + 0.1, b1, b2, b3, b4]
+    grad_detuned = _tadpoles(_flat_potential(cp, cm, detuned))
+    expected_shift = np.zeros(20)
+    expected_shift[:4] = 0.05 * cp**4 * np.diag(ETA)
+    np.testing.assert_allclose(grad_detuned - grad20, expected_shift, atol=1e-9, rtol=0)
+    max_tad_detuned = float(np.max(np.abs(grad_detuned)))
+    assert max_tad_detuned > 0.04
+    print(f"  [M3: beta_0+0.1] max |tadpole| = {max_tad_detuned:.5f} (not stationary at this flat point)")
 
     return {
         "max_flat_tadpole": max_tadpole,
@@ -469,50 +462,67 @@ def run_tetrad_saddle_and_mutations() -> dict:
         "max_diff_vector_residual": max_diff_res,
         "ru_diagonal_einstein": ru_diag,
         "ru_relative_fierz_pauli": ru_rel,
-        "torsion_diagonal_lorentz_zeros": n_lorentz_zero,
-        "torsion_algebraic_massive_count": n_torsion_alg,
-        "torsion_min_massive_eval": float(evals12[6]),
-        "mutation_M1_ww_n_null": n_null_ww,
-        "mutation_M1_ww_ru_ir": ru_ww_ir,
+        "lorentz_V_eigenvalues": evals12.tolist(),
+        "lorentz_block_max_error": lorentz_err,
+        "relative_rotation_negative": int(np.count_nonzero(evals12 < -1e-8)),
+        "diagonal_lorentz_zero": int(np.count_nonzero(np.abs(evals12) <= 1e-8)),
+        "relative_boost_positive": int(np.count_nonzero(evals12 > 1e-8)),
+        "mutation_M1_fixed_reference_eps": eps_ref,
+        "mutation_M1_n_null": n_null_ref,
+        "mutation_M1_min_abs_eval": min_eval_ref,
+        "mutation_M1_ru_ir": ru_ref_ir,
+        "mutation_M2_c_trace": c_det,
         "mutation_M2_bd_mass_sq": m2_bd_pred,
         "mutation_M2_healthy_spin2_residue": R_spin2_num,
         "mutation_M2_bd_ghost_residue": R_bd_num,
-        "mutation_M3_curved_tadpole": max_tad_curved,
+        "mutation_M3_max_flat_tadpole": max_tad_detuned,
     }
 
 
 # =============================================================================
-# PART 4: EXPLICIT NON-PERTURBATIVE REMAINDER AUDIT (HONEST BOUNDARY LEDGER)
+# PART 4: P267 SCALE COMPARISON, NOT A LOOP CALCULATION
 # =============================================================================
 
 def run_nonperturbative_remainder_audit() -> dict:
     print("\n" + "=" * 78)
-    print("PART 4: NON-PERTURBATIVE REMAINDER AUDIT (JACOBIAN & RADIATIVE BD BOUND)")
+    print("PART 4: P267 POSITIVE DETUNING SCENARIO AND OPEN MICROSCOPIC INPUTS")
     print("=" * 78)
-    # 1. P267 matched-IR scale witness: Lambda_IR = 5e-7, m_FP = 1.5e-6 (so m_FP / Lambda_IR = 3.0)
-    #    Condition m_BD >= 10 * Lambda_IR using exact m_BD^2 = m_FP^2 * (3 - 4 dc) / (2 dc):
-    #      (3 - 4 dc) / (2 dc) >= (10 / 3)^2 = 100/9 -> dc <= 3 / (200/9 + 4) = 27 / 236
-    mFP_over_LIR = 3.0
-    dc_max_10x = 3.0 / (2.0 * (10.0 / mFP_over_LIR) ** 2 + 4.0)
-    dc_grav_loop = (1.5e-6) ** 2
-    mBD_over_mFP_grav = math.sqrt((3.0 - 4.0 * dc_grav_loop) / (2.0 * dc_grav_loop))
-    mBD_over_LIR_grav = mBD_over_mFP_grav * mFP_over_LIR
-    assert mBD_over_LIR_grav > 1e5
+    # P267: f = eps^2 Delta. Express all masses in f units, not Delta units.
+    eps = 1e-3
+    Mrel_over_f = eps**-3
+    MPl_over_f = 2.0 * Mrel_over_f  # reduced Planck mass
+    mFP_over_f, LIR_over_f = 1.5, 0.5
+    mFP_over_LIR = mFP_over_f / LIR_over_f
+    mFP_over_MPl = mFP_over_f / MPl_over_f
+    L3_over_LIR = (mFP_over_f**2 * Mrel_over_f) ** (1.0 / 3.0) / LIR_over_f
+    assert math.isclose(mFP_over_MPl, 7.5e-10, rel_tol=1e-14)
 
-    print(f"  [4.1] Radiative BD safety bound (m_BD >= 10 Lambda_IR at P267 m_FP/Lambda_IR=3): |dc_loop| <= {dc_max_10x:.4f}")
-    print(f"  [4.2] Graviton-loop estimate dc ~ (m_FP/M_Pl)^2 = {dc_grav_loop:.2e} -> m_BD/Lambda_IR = {mBD_over_LIR_grav:.2e} >> 1 (safe in EFT)")
-    print("  [4.3] Open non-perturbative remainder explicitly isolated:")
-    print("        (a) Functional measure Jacobian D chi_pm -> D E_pm requires large-N_W saddle control (O(1/N_W), not N_W=5).")
-    print("        (b) Non-perturbative UV completion of the polynomial beta_n wedge potential above Lambda_3 remains open.")
+    # Only for dc = 1 - c_trace > 0. Carry dc directly: 1 - dc rounds to
+    # one for this illustrative estimate, erasing the pole in binary64.
+    dc_max_10x = 3.0 / (2.0 * (10.0 / mFP_over_LIR) ** 2 + 4.0)
+    dc_grav_loop = mFP_over_MPl**2
+    mBD_over_LIR_grav = mFP_over_LIR * math.sqrt(1.5 / dc_grav_loop - 2.0)
+    assert math.isclose(dc_max_10x, 27.0 / 236.0)
+    assert 0.0 < dc_grav_loop < dc_max_10x and mBD_over_LIR_grav > L3_over_LIR
+
+    print(f"  [4.1] P267 m_FP/M_Pl = {mFP_over_MPl:.3e}; m_BD >= 10 Lambda_IR requires 0 < dc <= {dc_max_10x:.6f}")
+    print(f"  [4.2] Assuming dc = {dc_grav_loop:.3e}: formal m_BD/Lambda_IR = {mBD_over_LIR_grav:.6e}, beyond Lambda_3")
+    print("  [4.3] Composite measure, EH induction, nonlinear branches and UV protection remain open.")
 
     return {
+        "P267_eps": eps,
+        "P267_Mrel_over_f": Mrel_over_f,
+        "P267_reduced_MPl_over_f": MPl_over_f,
+        "P267_mFP_over_MPl": mFP_over_MPl,
         "P267_mFP_over_Lambda_IR": mFP_over_LIR,
-        "dc_loop_max_for_mBD_10x_Lambda_IR": dc_max_10x,
-        "graviton_loop_dc_estimate": dc_grav_loop,
-        "graviton_loop_mBD_over_Lambda_IR": mBD_over_LIR_grav,
-        "open_nonperturbative_items": [
-            "Composite path-integral measure Jacobian D chi_pm -> D E_pm (requires large-N_W saddle dominance or lattice proof)",
-            "Non-perturbative UV protection of Hassan-Rosen beta_n polynomial structure above Lambda_3",
+        "P267_Lambda_3_over_Lambda_IR": L3_over_LIR,
+        "positive_dc_max_for_mBD_10x_Lambda_IR": dc_max_10x,
+        "assumed_positive_dc": dc_grav_loop,
+        "formal_mBD_over_Lambda_IR": mBD_over_LIR_grav,
+        "open_microscopic_inputs": [
+            "Composite measure D chi_pm -> D E_pm, saddle dominance and origin of local Lorentz symmetry",
+            "Induction and matching of the supplied Einstein-Hilbert kinetic terms",
+            "Nonlinear symmetric-vielbein branch and radiative protection of the potential above Lambda_3",
         ],
     }
 
@@ -523,10 +533,9 @@ def main() -> None:
         "part1_symbolic": run_symbolic_part(),
         "part2_3_tetrad_saddle_and_mutations": run_tetrad_saddle_and_mutations(),
         "part4_nonperturbative_remainder": run_nonperturbative_remainder_audit(),
+        "status": "PASS",
     }
     elapsed = time.perf_counter() - t0
-    results["elapsed_seconds"] = elapsed
-    results["status"] = "PASS"
     out_path = Path(__file__).resolve().parent / "results.json"
     out_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(f"\nALL P270 ATTEMPT 0001 CHECKS PASSED in {elapsed:.3f} s -> {out_path}")
