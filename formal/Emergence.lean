@@ -5,6 +5,7 @@ public import Emergence.BimetricEmbedding
 public import Emergence.Stage3ShearAndNJL
 public import Emergence.Stage45StressAnomalySpeed
 public import Emergence.WeightedTreeThermal
+public import Emergence.UVFrontiers
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -13,6 +14,7 @@ import all Emergence.BimetricEmbedding
 import all Emergence.Stage3ShearAndNJL
 import all Emergence.Stage45StressAnomalySpeed
 import all Emergence.WeightedTreeThermal
+import all Emergence.UVFrontiers
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -41,3 +43,4 @@ run_cmd do
 #print axioms Emergence.Stage3ShearAndNJL.integrated_shear
 #print axioms Emergence.Stage45StressAnomalySpeed.projectedSources
 #print axioms Emergence.WeightedTreeThermal.detailedBalance_iff_pairing
+#print axioms Emergence.UVFrontiers.Detuning.dust_exchange

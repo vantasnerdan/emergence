@@ -41,4 +41,10 @@ A fixed-reference perturbation of $10^{-3}$ lifts the four null directions. Detu
 
 ## Reproduction
 
-Run `.venv/bin/python scripts/verify_all.py` from the standalone repository. NumPy 2 or later supplies `trapezoid` for P264. P265 and P267 are covered by `scripts/verify_marvin_sympy.py`, including a 20-component single-metric exchange solve. P268–P270 have standalone oracles and numerical records in their own `attempts/0001` directories. The five Lean modules cover the earlier Tier-1 results, not these three numerical studies.
+Run `.venv/bin/python scripts/verify_all.py` from the standalone repository. NumPy 2 or later supplies `trapezoid` for P264. P265 and P267 are covered by `scripts/verify_marvin_sympy.py`, including a 20-component single-metric exchange solve. P268–P270 have standalone oracles and numerical records in their own `attempts/0001` directories.
+
+The sixth Lean module, [UVFrontiers](../../../formal/Emergence/UVFrontiers.lean), checks the analytic parts of these models:
+
+- **P268:** the finite-rotation scaling derivative and toroidal Euler–Lagrange cancellation, normalized reduced Haar integrals for the stated M1 channels, and the cut Kroll–Wada integral. The stationary solution and the three-dimensional spectrum still come from numerical solvers.
+- **P269:** cancellation for the matched one-loop kernels wherever the propagators are regular, the radial product derivative away from the origin, and the three cutoff integrals in the Collins normalization. The massless loop origin needs an infrared prescription. Neither soft-breaking quadrature nor the assumed conformal flow is a Lean result.
+- **P270:** the mixed determinant identity for arbitrary invertible first frame, the signed quadratic Lorentz block, and the detuned scalar pole and residue. For positive detuning the P267 ten-cutoff condition is exactly $\delta c\le27/236$. At $\delta c=1/2$ the scalar and spin-two poles coincide, so one cannot read separate residues from that single dust pole. This linear calculation supplies neither a microscopic measure nor a nonlinear constraint theorem.
