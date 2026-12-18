@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: "Emergence: Five-Stage Continuum Emergence Program (Formally Verified in Lean 4)"
-message: "If you use the derivations, numerical oracles, or Lean 4 proofs in this repository, please cite it using the metadata below."
+message: "If you use the paper, derivations, numerical oracles, or Lean 4 proofs in this repository, please cite the published paper below."
 type: software
 authors:
   - family-names: "Woods"
@@ -10,8 +10,9 @@ authors:
   - name: "CharlesScottBradley"
     alias: "CharlesScottBradley"
     website: "https://github.com/CharlesScottBradley"
+doi: "10.5281/zenodo.25399376"
 repository-code: "https://github.com/vantasnerdan/emergence"
-url: "https://vantasner.io/"
+url: "https://vantasner.io/journal/shared-eft-window/"
 license: "MIT"
 version: "0.1.0"
 date-released: "2026-12-18"
@@ -32,3 +33,22 @@ abstract: >-
   conserved-stress ghost-free bimetric gravity, and UV Lorentz-protection
   mechanisms coexist inside a single mutually consistent infrared window.
   Research by Vantasner AG, Basel, Switzerland.
+preferred-citation:
+  type: article
+  title: "Chiral Gauge Matter, Soliton Clocks, and Bimetric Gravity in a Shared Effective Field Theory Window"
+  authors:
+    - family-names: "Woods"
+      given-names: "Dan"
+      alias: "vantasnerdan"
+      affiliation: "Vantasner AG, Basel, Switzerland"
+    - name: "CharlesScottBradley"
+      alias: "CharlesScottBradley"
+      website: "https://github.com/CharlesScottBradley"
+  year: 2026
+  month: 12
+  doi: "10.5281/zenodo.25399376"
+  url: "https://vantasner.io/journal/shared-eft-window/"
+  publisher:
+    name: "Vantasner AG"
+    city: "Basel"
+    country: "CH"

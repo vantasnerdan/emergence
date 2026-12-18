@@ -1,6 +1,6 @@
 # Emergence — Five-Stage Continuum Emergence Program
 
-**A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399376.svg)](https://doi.org/10.5281/zenodo.25399376) [![Paper](https://img.shields.io/badge/Paper-Vantasner%20Journal-2b5c8f.svg)](https://vantasner.io/journal/shared-eft-window/)
 
 Machine-checked Lean 4.37.1 proofs (**6 modules, 531 checked theorem declarations**, zero `sorry`, strictly standard axioms) and **17/17 reproducible Python/SymPy/SciPy verification oracles** establishing a mutually consistent five-stage continuum effective field theory window from a pre-Lorentzian bulk substrate through chiral gauge matter, stable 3D soliton quantum clocks, and conserved-stress bimetric gravity.
 
@@ -79,11 +79,13 @@ This repository demonstrates—through **machine-checked Lean 4 proofs** and **r
 
 ---
 
-## Manuscript (arXiv-Ready LaTeX)
+## Manuscript (Published & arXiv-Ready LaTeX)
 
-The standalone paper — ***Chiral Gauge Matter, Soliton Clocks, and Bimetric Gravity in a Shared Effective Field Theory Window*** — is located in [`paper/`](paper/):
+The standalone paper — ***Chiral Gauge Matter, Soliton Clocks, and Bimetric Gravity in a Shared Effective Field Theory Window*** — is published online and archived with a permanent DOI:
 
-* **Source & bibliography:** [`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib), [`paper/Makefile`](paper/Makefile)
+* **Vantasner Journal:** [https://vantasner.io/journal/shared-eft-window/](https://vantasner.io/journal/shared-eft-window/)
+* **Zenodo Archive (PDF & DOI):** [https://zenodo.org/records/25399376](https://zenodo.org/records/25399376) (`doi:10.5281/zenodo.25399376`)
+* **LaTeX source & bibliography:** [`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib), [`paper/Makefile`](paper/Makefile)
 * **Build PDF (16 letter pages, zero warnings) or arXiv tarball:**
   ```bash
   cd paper && make pdf           # builds paper/main.pdf
@@ -136,15 +138,15 @@ cd formal && lake exe cache get && lake build
 Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff).
 
 ```bibtex
-@software{woods_emergence_2026,
+@article{woods_shared_eft_window_2026,
   author       = {Woods, Dan and {CharlesScottBradley}},
-  title        = {{Emergence: Five-Stage Continuum Emergence Program (Formally Verified in Lean 4)}},
-  organization = {Vantasner AG},
+  title        = {{Chiral Gauge Matter, Soliton Clocks, and Bimetric Gravity in a Shared Effective Field Theory Window}},
+  publisher    = {Vantasner AG},
   address      = {Basel, Switzerland},
   year         = {2026},
-  version      = {0.1.0},
-  url          = {https://github.com/vantasnerdan/emergence},
-  license      = {MIT}
+  doi          = {10.5281/zenodo.25399376},
+  url          = {https://vantasner.io/journal/shared-eft-window/},
+  note         = {Zenodo: \url{https://zenodo.org/records/25399376}; Code \& Lean 4 proofs: \url{https://github.com/vantasnerdan/emergence}}
 }
 ```
 
