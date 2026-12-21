@@ -13,7 +13,7 @@ Zero-shift condition: V(-x**2,r_i**2)=A(r_i)+x B(r_i), x=L/N>0.
 Actual quadratic target metric: projector + minor block + amplitudes;
 its rank is eight, not ten, with positive coefficients on a smooth stratum.
 All gates below are exact symbolic equalities/ranks; no floating tolerance.
-Run: python -B ldgs_adm.py [--mutate wedge|fp|canonical|kinetic|det|shift]
+Run: python -B ldgs_adm.py [--mutate wedge|fp|canonical|kinetic|det|shift|polynomial-shift]
 Each mutation deliberately breaks a load-bearing gate and must exit nonzero.
 """
 from argparse import ArgumentParser
@@ -308,13 +308,65 @@ def shift_and_engineered_metric(mutation):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('--mutate', choices=['wedge', 'fp', 'canonical', 'kinetic', 'det', 'shift'])
+    parser.add_argument('--mutate', choices=['wedge', 'fp', 'canonical', 'kinetic', 'det', 'shift', 'polynomial-shift'])
     args = parser.parse_args()
     start = perf_counter()
-    for check in (diagonal, quadratic, canonical, target_metric, determinant, shift_and_engineered_metric):
+    for check in (diagonal, quadratic, canonical, target_metric, determinant, shift_and_engineered_metric, polynomial_shift):
         check(args.mutate)
     print('PASS: exact scoped audit; Python', platform.python_version(), 'SymPy', s.__version__)
     print('wall_seconds =', round(perf_counter()-start, 3))
+
+
+def polynomial_shift(mutation):
+    """Generic polynomial, all three shifts: independent principal minors and Hessian."""
+    N, L, t = s.symbols('N L t', positive=True)
+    r = s.symbols('r1:4', positive=True)
+    v = s.symbols('v1:4', real=True)
+    c = s.symbols('c0:5')
+    x = [z**2 for z in r]
+    Q = s.Matrix([L]+[-r[i]*v[i] for i in range(3)])
+    M = s.diag(0, *x)-Q*Q.T/N**2
+    P = s.prod(1+t*z for z in x)
+    shift_terms = sum(x[i]*v[i]**2*s.prod(1+t*x[j] for j in range(3) if j != i)
+                      for i in range(3))
+    lemma = s.expand(P-t*(L**2*P+shift_terms)/N**2)
+    # Direct principal minors do not use the rank-one formula being tested.
+    direct = []
+    for degree in range(5):
+        minors = [M.extract(index, index).det(method='domain-ge')
+                  for index in combinations(range(4), degree)]
+        direct.append(s.factor(sum(minors)))
+        equal(direct[-1], lemma.coeff(t, degree), 'rank-one determinant coefficient')
+    A = sum(c[n]*elementary(x, n) for n in range(4))
+    B = sum(c[n]*elementary(x, n-1) for n in range(1, 5))
+    d = [x[i]*sum(c[n]*elementary([x[j] for j in range(3) if j != i], n-1)
+                  for n in range(1, 4)) for i in range(3)]
+    density = N*A-(L**2*B+sum(d[i]*v[i]**2 for i in range(3)))/N
+    if mutation == 'polynomial-shift':
+        density += 2*d[0]*v[0]**2/N  # reverse the first shift contribution
+    direct_density = N*sum(c[n]*direct[n] for n in range(5))
+    equal(direct_density, density, 'polynomial nonzero-shift density')
+    reject(direct_density, density+2*d[0]*v[0]**2/N, 'wrong polynomial shift sign')
+    # Independent four-variable Hessian with arbitrary coefficients d_i and B.
+    b, d1, d2, d3, a = s.symbols('B d1 d2 d3 A')
+    auxiliary = N*a-(L**2*b+d1*v[0]**2+d2*v[1]**2+d3*v[2]**2)/N
+    H = s.hessian(auxiliary, (N, *v))
+    equal(H.det(method='domain-ge'), 16*L**2*b*d1*d2*d3/N**6,
+          'full polynomial auxiliary Hessian determinant')
+    sample = {N: 2, L: 3, b: 1, d1: 1, d2: 4, d3: 9,
+              v[0]: s.Rational(1, 3), v[1]: s.Rational(1, 2), v[2]: s.Rational(1, 4)}
+    equal(H.subs(sample).rank(), 4, 'regular polynomial shift rank')
+    equal(H.subs({d1: 0, d2: 0, d3: 0}).rank(), 1, 'c4-only singular shift branch')
+    R, P1, P2, P3 = s.symbols('R P1 P2 P3')
+    full = auxiliary+N*R+sum(P*v_i for P, v_i in zip((P1, P2, P3), v))
+    solved = {v_i: N*P/(2*d_i) for v_i, P, d_i in zip(v, (P1, P2, P3), (d1, d2, d3))}
+    equal(s.Matrix([s.diff(full, v_i).subs(solved) for v_i in v]), s.zeros(3, 1),
+          'affine EH shift equations')
+    reduced = full.subs(solved)
+    equal(reduced, N*(a+R+P1**2/(4*d1)+P2**2/(4*d2)+P3**2/(4*d3))-L**2*b/N,
+          'polynomial shift elimination')
+    equal(s.diff(reduced, N, 2), -2*L**2*b/N**3, 'reduced relative lapse curvature')
+    print('polynomial shift: all principal minors; full detH = 16 L^2 B d1 d2 d3/N^6; ranks 4/1')
 
 
 if __name__ == '__main__':
