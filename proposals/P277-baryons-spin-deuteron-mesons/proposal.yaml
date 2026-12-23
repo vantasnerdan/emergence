@@ -78,7 +78,8 @@ license_registry:
   - id: L3_deuteron_gpu_and_su3_mesons
     proposition: >-
       3D GPU relaxation of the B=2 rational-map torus confirms strict binding
-      (E_2 < 2 E_1) and positive laboratory quadrupole Q_d = -(1/2) Q_zz^body > 0,
+      (E_2 < 2 E_1) and positive laboratory quadrupole Q_d = -(1/5) Q_zz^body > 0
+      (exact axial J=M=1, K=0 Braaten-Carson projection),
       and SU(3) stereoma Wilson-line zero modes yield the (pi, K, eta) octet obeying
       exact Gell-Mann-Okubo mass relations.
     status: earned

@@ -20,7 +20,8 @@ Machine-checked algebraic and trigonometric invariants for OpenWave Matrix Rows 
    and negative neutron mean-square charge radius `<r_n^2> < 0` whenever the isovector pion cloud
    is broader than the isoscalar baryon core (`<r_I0^2> < <r_I1^2>`).
 3. Exact Braaten-Carson laboratory deuteron quadrupole sign flip:
-   oblate body torus (`Q_zz^body < 0`) implies positive laboratory quadrupole `Q_d = -(1/2) Q_zz^body > 0`.
+   for an axial `J = M = 1, K = 0` rotor (`<P_2(cos theta)> = -1/5`), an oblate body torus
+   (`Q_zz^body < 0`) implies positive laboratory quadrupole `Q_d = -(1/5) Q_zz^body > 0`.
 4. Exact Gell-Mann-Okubo SU(3) pseudoscalar meson identity:
    `4 m_K^2 = 3 m_eta8^2 + m_pi^2` for GMOR masses `m_pi^2 = 2 B0 mh`, `m_K^2 = B0 (mh + ms)`,
    `m_eta8^2 = (2/3) B0 (mh + 2 ms)`.
@@ -47,10 +48,11 @@ theorem neutron_negative_charge_radius {r2_I0 r2_I1 : ℝ}
   constructor <;> linarith
 
 /-- Exact Braaten-Carson laboratory deuteron electric quadrupole sign flip:
+for the axial `J = M = 1, K = 0` deuteron rotor (`<P_2(cos theta)> = -1/5`),
 an oblate `B = 2` torus (`Q_zz_body < 0`) produces a strictly positive
-laboratory quadrupole `Q_d = -(1/2) * Q_zz_body > 0`. -/
+laboratory quadrupole `Q_d = -(1/5) * Q_zz_body > 0`. -/
 theorem deuteron_positive_lab_quadrupole {Q_zz_body : ℝ} (hoblate : Q_zz_body < 0) :
-    0 < -(1 / 2 : ℝ) * Q_zz_body := by
+    0 < -(1 / 5 : ℝ) * Q_zz_body := by
   linarith
 
 /-- Exact Gell-Mann-Okubo SU(3) pseudoscalar meson mass-squared identity from

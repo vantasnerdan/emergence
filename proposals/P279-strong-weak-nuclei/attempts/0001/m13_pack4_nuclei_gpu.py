@@ -14,12 +14,16 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 import time
 from pathlib import Path
 
 import cupy as cp
 
-# Reuse exact P272 3D grid operators from m13_pack2_deuteron_split_gpu.py!
+# Reuse exact P272 3D grid operators from P277 (works both standalone in repo and when staged alongside Pack 2):
+_PACK2_DIR = Path(__file__).resolve().parents[3] / "P277-baryons-spin-deuteron-mesons" / "attempts" / "0001"
+if _PACK2_DIR.exists() and str(_PACK2_DIR) not in sys.path:
+    sys.path.insert(0, str(_PACK2_DIR))
 from m13_pack2_deuteron_split_gpu import build_p272_3d_ops
 
 
