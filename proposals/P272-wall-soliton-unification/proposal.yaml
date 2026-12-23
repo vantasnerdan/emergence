@@ -1,0 +1,133 @@
+id: P272
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@e627fb68cca78b54fb0bf9f22cd6f3396c600804'
+source_baseline: 'emergence@e627fb68cca78b54fb0bf9f22cd6f3396c600804'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate Track B v0.2.0 unification linking Stage-2
+  finite-thickness two-reservoir stereoma wall to Stage-3 Adkins-Nappi matter,
+  vectorlike EM, Kaplan Dirac masses, and widened Sakharov induced gravity).
+question: >-
+  Can a single Stage-2 finite-thickness two-reservoir stereoma slab
+  y in [-d/2, +d/2] with warped dielectric Z(y) = cosh^4(y/w) (exact 5D
+  electromagnetic dual of P259) simultaneously derive the Stage-3 Adkins-Nappi
+  chiral-vector sector (f_pi, m_V, g_omega), weak 4D electromagnetism from one
+  strong 5D gauge coupling g_5, the neutral WZW pi-omega-gamma transition portal,
+  anomaly-free vectorlike massive Dirac leptons, and a widened positive Sakharov
+  induced-gravity weight C_R >> 1?
+positive_objective: >-
+  Construct and verify the exact 5D-to-4D reduction on the finite-thickness
+  two-reservoir stereoma y in [-d/2, +d/2] with U(2) = SU(2) x U(1)_B bulk gauge
+  fields and two-face Kaplan Dirac fermions, verifying exact Poschl-Teller
+  duality (m_V -> sqrt(3)/w), exact finite-d integrals I_0(b) and I_EM(b), zero
+  kinetic mixing via Tr(T^3 T^0) = 0, exact 5D Chern-Simons derivation of
+  -g_omega omega_mu B^mu and the neutral WZW portal, exponential lepton mass
+  hierarchies from O(1) bulk masses, widened C_R = 10..14, and Lean 4 formal
+  proofs of all algebraic and calculus invariants.
+claims_proposed: []
+invariants:
+  - Clean-slate #252 Track B feature branch; main and v0.1.0 (e627fb6) untouched.
+  - Exact Lie-algebra separation between Neumann T^3 U(1)_EM and Dirichlet T^0 U(1)_B (Tr(T^3 T^0) = 0, zero kinetic mixing at all finite d).
+  - Exact finite-slab integrals I_0(b) = 2w(tanh b - tanh^3 b / 3) and I_EM(b) = w(3b/4 + sinh(2b)/2 + sinh(4b)/16).
+  - Explicit separation between gauged-T^3 charged pions (minimal isovector current + anomalous WZW pi^0-omega-gamma vertex) and strictly neutral singlet-pion portals (e.g. P271 neutral channel), plus transverse-rotor selection rule for time-dependent pi^3.
+  - Compensated cancellation-free two-face Kaplan Dirac eigenvalue solver and exact vectorlike anomaly cancellation.
+allowed_imports:
+  - Standard 5D holographic/deconstructed chiral-vector gauge reduction (Son-Stephanov / Sakai-Sugimoto), 5D Chern-Simons Stora-Zumino anomaly inflow, Kaplan two-face domain-wall fermions, and Sakharov one-loop heat-kernel coefficients.
+candidates:
+  - id: A_dual_stereoma_u2_unification
+    description: >-
+      Finite-thickness two-reservoir stereoma slab y in [-d/2, +d/2] with
+      Z(y) = cosh^4(y/w), bulk U(2) = SU(2) x U(1)_B (Neumann T^3 EM, Dirichlet
+      T^0 omega_mu, axial A_5 Wilson line U(x)), 5D Chern-Simons term, and
+      two-face Kaplan Dirac fermions.
+  - id: B_single_generator_mixed_control
+    description: >-
+      Exposing control placing photon and omega_mu in the same gauge generator
+      at finite d: produces O(0.31) kinetic mixing and breaks tower orthogonality.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact SymPy + Lean 4.37.1 verification of Poschl-Teller duality, finite-d integrals, U(2) Cartan traces, universal CS portal ratio, vectorlike anomaly cancellation, Sakharov positivity, and Kaplan hierarchy monotonicity.
+  - Second-order O(h^2) mesh convergence (N=400, 800, 1600) of Dirichlet omega_mu and Neumann photon towers with machine-precision orthogonality and even-mode KK gap > sqrt(3)/w.
+  - Simultaneous benchmark demonstrating strong core matter (m_V/f_pi = 8.41) and weak 4D EM (1/alpha_EM = 137.036 at d/w = 4.288, or e_4 = 0.1 at d/w = 5.448) from a single 5D coupling g_5.
+  - "Compensated two-face Kaplan solver matching physical m_e / m_mu / m_tau = 1 / 206.768 / 3477.228 from O(1) bulk mass ratios 1 / 2.20 / 4.19."
+candidate_universe:
+  scope: >-
+    Stage-2 to Stage-3/4 microscopic unification of wall gauge/fermion matter,
+    Adkins-Nappi chiral-vector soliton parameters, vectorlike EM, and induced
+    gravity weight; full non-perturbative QCD confinement and gravity measure
+    remain in P273/P274.
+  frozen_from:
+    - proposals/P259-smooth-wall-gauge-inflow/proposal.yaml
+    - proposals/P262-composite-wall-mediator/proposal.yaml
+    - proposals/P264-stage3-nonlinear-condensed-matter/proposal.yaml
+    - proposals/P268-resolved-core-quantum-spectrum/proposal.yaml
+  route_families:
+    - A_dual_stereoma_u2_unification
+    - B_single_generator_mixed_control
+  append_only_expansions: []
+license_registry:
+  - id: L1_dual_stereoma_kk_and_unified_coupling
+    proposition: >-
+      On the finite-thickness two-reservoir stereoma Z(y) = cosh^4(y/w),
+      y in [-bw, bw], exact Poschl-Teller duality gives asymptotic core vector
+      mass m_1 -> sqrt(3)/w with eigenmode sech^3(y/w), exact finite-slab pion
+      norm I_0(b) = 2w(tanh b - tanh^3 b / 3), and exact EM norm
+      I_EM(b) = w(3b/4 + sinh(2b)/2 + sinh(4b)/16). Separating Neumann T^3 EM
+      from Dirichlet T^0 omega_mu enforces zero kinetic mixing (Tr(T^3 T^0) = 0),
+      an even photon KK gap > sqrt(3)/w (with odd tunneling mode at ~2 e_4 f_pi),
+      and simultaneous strong core (m_V/f_pi = 8.41) + weak EM (1/alpha = 137.04
+      at d/w = 4.288; e_4 = 0.1 at d/w = 5.448) from one 5D coupling g_5.
+    status: earned
+    evidence: proposals/P272-wall-soliton-unification/attempts/0001/results.json
+    earned_by: proposals/P272-wall-soliton-unification/attempts/0001/derivation.md
+  - id: L2_cs_baryon_and_wzw_portal
+    proposition: >-
+      With Dirichlet boundary condition psi_1(+-d/2) = 0 removing boundary
+      anomaly terms, the 5D Chern-Simons term with Tr(T^3 T^0 T^3) = 1/4
+      derives both -g_omega omega_mu B^mu and the Bianchi-conserved neutral
+      WZW transition operator (eta_dimless / 2) pi^3 F_{mu nu} W_tilde^{mu nu}
+      with exact ratio eta_dimless = e_4 g_omega / (4 pi^2), while Tr(T^3) = 0
+      keeps the static B=1 hedgehog electrically neutral.
+    status: earned
+    evidence: proposals/P272-wall-soliton-unification/attempts/0001/results.json
+    earned_by: proposals/P272-wall-soliton-unification/attempts/0001/derivation.md
+  - id: L3_kaplan_leptons_sakharov_and_atg_height
+    proposition: >-
+      Two-face Kaplan Dirac fermions on [-d/2, d/2] cancel linear and cubic
+      anomalies identically for arbitrary integer charges, reproduce exact
+      m_e : m_mu : m_tau = 1 : 206.768 : 3477.228 from O(1) bulk mass ratios
+      (M_tau d = 3.00, M_mu d = 6.60, M_e d = 12.57), widen the Sakharov
+      induced-gravity weight to C_R = +10 (conformal) / +14 (minimal) for
+      3 leptons + 1 color-triplet quark doublet, and identify -log(m_i/(2 M_i))
+      with the stereoma interval length M_i d (ATG geometric-height bridge).
+    status: earned
+    evidence: proposals/P272-wall-soliton-unification/attempts/0001/results.json
+    earned_by: proposals/P272-wall-soliton-unification/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: dual-stereoma-reduction
+      positive_intent: Derive exact finite-thickness dual-stereoma KK towers, zero kinetic mixing, and single-coupling EM/strong hierarchy.
+      requires: []
+      pass_licenses: [L1_dual_stereoma_kk_and_unified_coupling]
+      status: established
+    - id: cs-wzw-portal
+      positive_intent: Derive Adkins-Nappi g_omega and neutral WZW transition portal from 5D Chern-Simons without kinetic mixing.
+      requires: [L1_dual_stereoma_kk_and_unified_coupling]
+      pass_licenses: [L2_cs_baryon_and_wzw_portal]
+      status: established
+    - id: kaplan-leptons-sakharov
+      positive_intent: Derive vectorlike anomaly-free massive Dirac leptons, widened Sakharov C_R, and ATG height-length bridge.
+      requires: [L1_dual_stereoma_kk_and_unified_coupling]
+      pass_licenses: [L3_kaplan_leptons_sakharov_and_atg_height]
+      status: established
+route_frontier:
+  active_obligation: p273-wall-uv-lorentz-and-p274-induced-gravity
+  considered: [A_dual_stereoma_u2_unification, B_single_generator_mixed_control]
+  tried: [dual-poschl-teller-sl, finite-d-neumann-dirichlet-towers, 5d-cs-reduction, compensated-kaplan-bvp, lean4-stereoma-unification]
+  failure_generated: [single-generator-bc-mixing-resolved-by-u2-cartan-orthogonality, odd-neumann-tunneling-mode-identified-at-2-e4-fpi]
+  remaining: [dynamical-5d-stabilization-of-b-equals-d-over-2w, full-su2-pion-gauging-vs-singlet-portal-phenomenology, non-abelian-color-origin-of-Nc]
+execution_state: complete
+objective_state: complete
