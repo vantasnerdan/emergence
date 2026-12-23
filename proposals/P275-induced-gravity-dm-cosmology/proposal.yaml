@@ -1,0 +1,112 @@
+id: P275
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@9ea106a'
+source_baseline: 'emergence@9ea106a'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Pack 3 of OpenWave M13 31-row matrix clearance on unified
+  mainline: Rows 19, 26, 27, 28 built on P272 + P274 attempt 0002).
+question: >-
+  Do the unified P272 + P274 induced-tetrad bimetric sectors yield: (1) Newton
+  1/r^2 and GEM gravitomagnetic forces from induced G_N, (2) exact null-geodesic
+  light deflection, Shapiro delay, and Cassini-safe PPN gamma, (3) a stable
+  shadow-stereoma topological dark-matter soliton clearing Bullet-Cluster
+  self-interaction bounds, and (4) zero-bare-Lambda Hassan-Rosen cosmic
+  self-acceleration satisfying the Higuchi bound?
+positive_objective: >-
+  Verify all four Pack 3 OpenWave matrix rows (Rows 19, 26, 27, 28) on the
+  corrected P274 attempt 0002 induced bimetric action (chi = b/a = 6.80e-6 at
+  Lambda_-/Lambda_+ = 1/420) via SymPy, numerical null-geodesic ODE integration,
+  shadow-face soliton BVP scaling, exact HR self-accelerating FLRW integration,
+  exposing mutation controls, and machine-checked Lean 4.37.1 proofs.
+claims_proposed: []
+invariants:
+  - Uses corrected P274 attempt 0002 visible-face mixing chi = b/a = c^2 M_f^2 / M_g^2.
+  - Zero bare cosmological constant (beta_0 = beta_4 = 0) in Row 28 self-acceleration; sharp w(z) & Higuchi falsifiers named explicitly.
+  - Exposing mutations (vDVZ pure massive limit chi -> oo, Higuchi-violating branch, double-metric coupling) must fail closed.
+allowed_imports:
+  - Linearized GEM / PPN null-geodesic optics, Hassan-Rosen self-accelerating FLRW cosmology (von Strauss et al. 2012, Akrami et al. 2013), and mirror/shadow topological soliton dark matter.
+candidates:
+  - id: A_unified_induced_bimetric_pack3
+    description: >-
+      Unified P272+P274 induced bimetric gravity with chi=6.80e-6 (Lambda_-/Lambda_+=1/420),
+      shadow-face B_-=1 dark soliton, and zero-bare-Lambda HR self-acceleration.
+  - id: B_vdvz_and_higuchi_violating_controls
+    description: >-
+      Exposing controls: pure massive Fierz-Pauli limit (gamma=1/2, 25% light-bending deficit)
+      and Higuchi-violating bimetric branch (m_FP^2 < 2 H^2).
+uniqueness_evidence: null
+selection_criteria:
+  - Numerical null-geodesic light deflection matches 4GM/b within 1e-5 relative error; exact Cassini |gamma - 1| = 4.535e-6 < 2.3e-5; vDVZ mutation gives 25% deficit.
+  - Shadow-face B_-=1 soliton has Q_EM = 0, exact topological stability, and Bullet-Cluster safe sigma/m < 1 cm^2/g for f_{pi,-} >= 0.5 GeV.
+  - Zero-bare-Lambda HR FLRW branch yields positive de Sitter root c_dS, exact Higuchi stability m_FP^2 > 2 H_dS^2, c_GW = c, and late-time acceleration w_eff -> -1.
+  - Lean 4.37.1 theorems compile with zero sorry and strictly standard axioms.
+candidate_universe:
+  scope: >-
+    Pack 3 matrix clearance (Rows 19, 26, 27, 28) on unified P272+P274 mainline;
+    relic abundance thermal history and nonlinear Vainshtein N-body halo clustering
+    remain follow-up numerical extensions.
+  frozen_from:
+    - proposals/P272-wall-soliton-unification/proposal.yaml
+    - proposals/P274-induced-tetrad-gravity/proposal.yaml
+  route_families:
+    - A_unified_induced_bimetric_pack3
+    - B_vdvz_and_higuchi_violating_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_induced_newton_gem_and_local_metric
+    proposition: >-
+      Induced G_N = (8 pi M_Pl^2)^(-1) with chi = 6.80e-6 yields exact 1/r^2 Newton
+      force, GEM gravitomagnetic Lorentz factor 4, numerical null-geodesic light
+      deflection matching 4GM/b to 4.5e-6, Shapiro delay, and Cassini-safe
+      gamma - 1 = -4.535e-6 (vs -0.50 in vDVZ mutation).
+    status: earned
+    evidence: proposals/P275-induced-gravity-dm-cosmology/attempts/0001/results.json
+    earned_by: proposals/P275-induced-gravity-dm-cosmology/attempts/0001/derivation.md
+  - id: L2_shadow_stereoma_dark_matter
+    proposition: >-
+      The opposite-face (f-metric) SU(2)_- Wilson-line B_-=1 soliton is topologically
+      stable, carries Q_EM = 0 identically on the visible wall, gravitates via the
+      massless common graviton, and achieves Bullet-Cluster-safe self-interaction
+      sigma/m = 9.26e-6 cm^2/g < 1 cm^2/g at f_{pi,-} = 1 GeV (M_DM = 13.72 GeV,
+      Bullet threshold f_{pi,-} > 21.0 MeV).
+    status: earned
+    evidence: proposals/P275-induced-gravity-dm-cosmology/attempts/0001/results.json
+    earned_by: proposals/P275-induced-gravity-dm-cosmology/attempts/0001/derivation.md
+  - id: L3_zero_bare_lambda_self_acceleration
+    proposition: >-
+      With beta_0 = beta_4 = 0 (zero bare cosmological constant), Hassan-Rosen
+      bimetric FLRW admits a Higuchi-stable (m_FP^2 > 2 H_dS^2), c_GW = c
+      self-accelerating de Sitter attractor transitioning smoothly from matter
+      domination (z=10) to w_eff -> -1, with falsifiable phantom w_eff(z) < -1.
+    status: earned
+    evidence: proposals/P275-induced-gravity-dm-cosmology/attempts/0001/results.json
+    earned_by: proposals/P275-induced-gravity-dm-cosmology/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: newton-gem-lensing
+      positive_intent: Verify induced Newton 1/r^2, GEM factor 4, numerical light bending 4GM/b, Shapiro delay, and Cassini |gamma - 1| < 2.3e-5.
+      requires: []
+      pass_licenses: [L1_induced_newton_gem_and_local_metric]
+      status: established
+    - id: shadow-dm-soliton
+      positive_intent: Derive shadow-stereoma B_-=1 neutral topological soliton mass, radius, and Bullet-Cluster self-interaction bound.
+      requires: [L1_induced_newton_gem_and_local_metric]
+      pass_licenses: [L2_shadow_stereoma_dark_matter]
+      status: established
+    - id: hr-self-acceleration
+      positive_intent: Derive zero-bare-Lambda HR self-accelerating FLRW cosmology, Higuchi stability, and w(z) falsifier.
+      requires: [L1_induced_newton_gem_and_local_metric]
+      pass_licenses: [L3_zero_bare_lambda_self_acceleration]
+      status: established
+route_frontier:
+  active_obligation: openwave-pack3-submission
+  considered: [A_unified_induced_bimetric_pack3, B_vdvz_and_higuchi_violating_controls]
+  tried: [null-geodesic-rk4, gem-lense-thirring, shadow-soliton-bvp-scaling, hr-flrw-self-accel, lean4-pack3]
+  failure_generated: [vdvz-light-bending-deficit, higuchi-ghost-branch]
+  remaining: [thermal-relic-freezeout-abundance, full-nbody-vainshtein-halos]
+execution_state: complete
+objective_state: complete
