@@ -7,6 +7,7 @@ public import Emergence.Stage45StressAnomalySpeed
 public import Emergence.WeightedTreeThermal
 public import Emergence.UVFrontiers
 public import Emergence.NonrigidClock
+public import Emergence.StereomaUnification
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -17,6 +18,7 @@ import all Emergence.Stage45StressAnomalySpeed
 import all Emergence.WeightedTreeThermal
 import all Emergence.UVFrontiers
 import all Emergence.NonrigidClock
+import all Emergence.StereomaUnification
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -47,3 +49,6 @@ run_cmd do
 #print axioms Emergence.WeightedTreeThermal.detailedBalance_iff_pairing
 #print axioms Emergence.UVFrontiers.Detuning.dust_exchange
 #print axioms Emergence.NonrigidClock.below_pion
+#print axioms Emergence.StereomaUnification.dual_ground_eigenmode
+#print axioms Emergence.StereomaUnification.u2_cartan_traces
+#print axioms Emergence.StereomaUnification.kaplan_mass_strict_anti
