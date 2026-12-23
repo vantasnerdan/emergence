@@ -1,0 +1,34 @@
+{
+  "proposal": "P274",
+  "attempt": "0002",
+  "cofactor_and_lorentz": {
+    "cofactor_identity_verified": true,
+    "so13_metric_invariance_order1_and_2": true,
+    "H6_det_exact": "-64*c**6*(beta1 + 2*beta2*c + beta3*c**2)**6"
+  },
+  "mixing_and_adm_3p1": {
+    "CR_plus_conformal": 10,
+    "CR_plus_minimal": 14,
+    "CR_minus_mirror": 12,
+    "Lambda_minus_over_Lambda_plus": 0.002380952380952381,
+    "chi_conformal_exact_b_over_a": 6.802721088435375e-06,
+    "chi_minimal_exact_b_over_a": 4.859086491739554e-06,
+    "p266_sufficient_los_proxy": 8.625e-06,
+    "cassini_bound": 2.946e-05,
+    "mutation_inverted_ratio_350_chi": 147000.0,
+    "decoupled_delta_betas_derived": [
+      "c_plus",
+      "0",
+      "0",
+      "0",
+      "c_minus"
+    ],
+    "adm_3p1_hessian_diag_at_unit": [
+      1.0,
+      -1.0,
+      -1.0,
+      -1.0
+    ],
+    "adm_3p1_hessian_det_at_unit": -1.0
+  }
+}

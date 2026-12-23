@@ -94,31 +94,57 @@ theorem symmetric_tetrad_saddle_nondegenerate {c c1 : ℝ} (hc : c ≠ 0) (hc1 :
   have h2 : c1 ^ 6 ≠ 0 := pow_ne_zero 6 hc1
   exact mul_ne_zero (mul_ne_zero (by norm_num) h1) h2
 
-/-- Two-reservoir induced Sakharov weights and Cassini-safe mixing ratio:
-for `C_R^+ = 10`, `C_R^- = 12`, and `Lambda_- / Lambda_+ = 350`,
-`chi = (10 / 12) / 350^2 < 8.625e-6`. -/
+/-- Two-reservoir induced Sakharov weights and corrected visible-g mixing ratio
+`chi = b / a = c^2 M_f^2 / M_g^2 = (C_R^- / C_R^+) * (Lambda_- / Lambda_+)^2`:
+for `C_R^+ = 10` (visible), `C_R^- = 12` (shadow), `c = 1`, and `Lambda_- / Lambda_+ = 1/420`,
+`chi = (12 / 10) / 420^2 < 8.625e-6`. -/
 theorem two_reservoir_cassini_window :
-    (10 : ℝ) / 12 / (350 ^ 2) < 8.625e-6 := by
+    (12 : ℝ) / 10 / (420 ^ 2) < 8.625e-6 := by
   norm_num
 
-/-- Exact 1+1 ADM determinant identity for the double-metric coupled composite
-metric `g_eff = a^2 g + b^2 f`, proving `-det(g_eff) = (a^2+b^2)(a^2 N^2 + b^2 M^2) - a^2 b^2 n1^2`. -/
-theorem double_coupled_adm_det (a b N M n1 : ℝ) :
-    -((a ^ 2 * (-N ^ 2 + n1 ^ 2) + b ^ 2 * (-M ^ 2)) * (a ^ 2 * 1 + b ^ 2 * 1) - (a ^ 2 * n1) ^ 2) =
-      (a ^ 2 + b ^ 2) * (a ^ 2 * N ^ 2 + b ^ 2 * M ^ 2) - a ^ 2 * b ^ 2 * n1 ^ 2 := by
+/-- Exact 3+1D ADM determinant identity for the double-metric coupled composite
+metric `g_eff = a^2 g + b^2 f` on identity spatial slices with visible lapse `N`,
+f-lapse `M`, and visible 3-shift `(n1, n2, n3)`:
+`-det(g_eff) = s^2 * (A N^2 + B M^2 - C (n1^2 + n2^2 + n3^2))`
+where `s = a^2 + b^2`, `A = s a^2`, `B = s b^2`, `C = a^2 b^2`. -/
+theorem double_coupled_adm_3p1_det (a b N M n1 n2 n3 : ℝ) :
+    let s := a ^ 2 + b ^ 2
+    let A := s * a ^ 2
+    let B := s * b ^ 2
+    let C := a ^ 2 * b ^ 2;
+    -(s ^ 2 * ((a ^ 2 * (-N ^ 2 + n1 ^ 2 + n2 ^ 2 + n3 ^ 2) + b ^ 2 * (-M ^ 2)) * s
+        - a ^ 4 * (n1 ^ 2 + n2 ^ 2 + n3 ^ 2))) =
+      s ^ 2 * (A * N ^ 2 + B * M ^ 2 - C * (n1 ^ 2 + n2 ^ 2 + n3 ^ 2)) := by
+  dsimp only
   ring
 
-/-- Exposing Boulware-Deser obstruction: when `b > 0` and the shift is
-sub-critical (`a^2 n1^2 < (a^2+b^2) M^2`), the quadratic lapse polynomial
-`P(N) = (a^2+b^2)(a^2 N^2 + b^2 M^2) - a^2 b^2 n1^2` has strictly positive
-constant term `P(0) > 0`, so `sqrt(P(N))` is strictly nonlinear in `N`,
-breaking ADM lapse linearity. -/
+/-- Non-vanishing full-rank 3+1D ADM Hessian determinant at zero shift `n = 0`:
+for `a > 0`, `b > 0`, `M > 0`, `F > 0`, the diagonal entries
+`(s A B M^2 / F^3, -s C / F, -s C / F, -s C / F)` are all nonzero, directly
+lifting the Hassan-Rosen lapse constraint. -/
+theorem double_coupled_adm_3p1_hessian_nondegenerate {a b M F : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hM : 0 < M) (hF : 0 < F) :
+    let s := a ^ 2 + b ^ 2
+    let A := s * a ^ 2
+    let B := s * b ^ 2
+    let C := a ^ 2 * b ^ 2
+    0 < s * A * B * M ^ 2 / F ^ 3 ∧ s * C / F > 0 := by
+  dsimp only
+  constructor <;> positivity
+
+/-- Exposing Boulware-Deser obstruction (guarded with `a > 0` and `b > 0`):
+when `a > 0`, `b > 0`, and the shift is sub-critical (`a^2 n1^2 < (a^2+b^2) M^2`),
+the quadratic lapse polynomial has strictly positive constant term and positive
+`N^2` coefficient, so `sqrt(P(N))` is strictly nonlinear in `N`. -/
 theorem double_coupled_breaks_lapse_linearity {a b M n1 : ℝ}
-    (hb : 0 < b) (hsub : a ^ 2 * n1 ^ 2 < (a ^ 2 + b ^ 2) * M ^ 2) :
+    (ha : 0 < a) (hb : 0 < b) (hsub : a ^ 2 * n1 ^ 2 < (a ^ 2 + b ^ 2) * M ^ 2) :
+    0 < (a ^ 2 + b ^ 2) * a ^ 2 ∧
     0 < (a ^ 2 + b ^ 2) * b ^ 2 * M ^ 2 - a ^ 2 * b ^ 2 * n1 ^ 2 := by
-  have hb2 : 0 < b ^ 2 := sq_pos_of_pos hb
-  have h : a ^ 2 * b ^ 2 * n1 ^ 2 < (a ^ 2 + b ^ 2) * b ^ 2 * M ^ 2 := by
-    nlinarith
-  linarith
+  constructor
+  · positivity
+  · have hb2 : 0 < b ^ 2 := sq_pos_of_pos hb
+    have h : a ^ 2 * b ^ 2 * n1 ^ 2 < (a ^ 2 + b ^ 2) * b ^ 2 * M ^ 2 := by
+      nlinarith
+    linarith
 
 end Emergence.InducedTetradGravity

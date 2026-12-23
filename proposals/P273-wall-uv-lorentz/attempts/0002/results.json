@@ -1,0 +1,93 @@
+{
+  "proposal": "P273",
+  "attempt": "0002",
+  "superspace_and_control": {
+    "superfield_component_profile_identity": "phi_n(y) = psi_n(y) = u_n(y) inside each 4D N=1 chiral multiplet H_n",
+    "opposite_chirality_u1_sech2": "5/8",
+    "opposite_chirality_v1_sech2": "5/6"
+  },
+  "compatible_adjoint_kk": {
+    "p_conv": 2.005632175352489,
+    "coarse": {
+      "N": 300,
+      "L_half": 12.0,
+      "evals_Hminus": [
+        4.176230728728924e-14,
+        5.975057375256014,
+        9.960344055034103,
+        11.976542158722598
+      ],
+      "evals_Hplus": [
+        5.975057375255917,
+        9.960344055034078,
+        11.976542158722541
+      ],
+      "analytic_Hminus": [
+        0.0,
+        6.0,
+        10.0,
+        12.0
+      ],
+      "zero_mode_eval": 4.176230728728924e-14,
+      "max_analytic_err": 0.039655944965897305,
+      "max_exact_adjoint_splitting": 9.769962616701378e-14,
+      "yukawa_overlaps_rel_to_y000": [
+        1.0,
+        0.5893200155933259,
+        0.29795974617314014,
+        0.09080811669773367
+      ]
+    },
+    "fine": {
+      "N": 600,
+      "L_half": 12.0,
+      "evals_Hminus": [
+        -1.4529427979390605e-13,
+        5.993769210590626,
+        9.990124641782256,
+        11.994259651617156
+      ],
+      "evals_Hplus": [
+        5.9937692105904175,
+        9.990124641782057,
+        11.994259651617313
+      ],
+      "analytic_Hminus": [
+        0.0,
+        6.0,
+        10.0,
+        12.0
+      ],
+      "zero_mode_eval": -1.4529427979390605e-13,
+      "max_analytic_err": 0.009875358217744434,
+      "max_exact_adjoint_splitting": 2.0872192862952943e-13,
+      "yukawa_overlaps_rel_to_y000": [
+        1.0,
+        0.5885058338400234,
+        0.2959248972806903,
+        0.08777077264244948
+      ]
+    }
+  },
+  "physical_slab_benchmark": {
+    "d_over_w_p272": 5.0209,
+    "M_mess_w": 2.8,
+    "M_mess_d": 14.05852,
+    "m_soft_over_Lambda": 7.842641086868645e-07,
+    "kk_masses_over_Lambda": [
+      0.0001,
+      0.244821755785523,
+      0.31607158432516924,
+      0.3463272968106493
+    ],
+    "derived_kk_couplings": [
+      0.01,
+      0.005885058338400234,
+      0.0029592489728069034,
+      0.0008777077264244948
+    ],
+    "dc_gaussian_tot": 1.232284129721898e-17,
+    "dc_rational_tot": 1.2016548515145434e-17
+  },
+  "mutation_opposite_chirality_5_8_vs_5_6": 2.274448375483653e-07
+}
