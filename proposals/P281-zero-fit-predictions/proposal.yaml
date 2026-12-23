@@ -1,0 +1,102 @@
+id: P281
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@2a563ea'
+source_baseline: 'emergence@2a563ea'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Target B: genuine zero-fit and overconstrained 1-parameter numerical
+  predictions in both the Target A hadronic soliton sector and the topological magnetized
+  T^2/Z_2 three-generation flavor sector, without backward PDG parameter inversion).
+question: >-
+  Without fitting extra parameters backward from PDG tables, what genuine zero-fit and
+  overconstrained 1-parameter physical predictions emerge from (1) Target A's single-metric
+  stereoma hadronic action (including kappa-independent scaling laws and consistent 5D U(2) CS
+  omega + toroidal inertia), and (2) topological magnetized T^2/Z_2 three-generation Jacobi-theta
+  overlaps with coprime fluxes (M_L, M_R, M_H) = (4, 5, -9) and a single fixed Higgs mode?
+positive_objective: >-
+  Deliver non-circular, falsifiable predictions across both sectors: (B1) exact kappa-independent
+  pion-only tests (m_rho r_I0 = 1.2217, g_A^2 (mu_p+mu_n)/(mu_p-mu_n) = 0.06985 vs PDG 0.3041)
+  plus zero-fit Target A 5D U(2) CS B=1 BVP with exact toroidal omega inertia (M_cl, r_p, <r_n^2>,
+  Delta - N, and mu_p/mu_n); and (B2) magnetized T^2/Z_2 coprime (4, 5, -9) single-Higgs-mode k=4
+  overconstrained 1-parameter (T*=1.24297 -> m_tau/m_mu=19.12, Koide Q=0.6795, hierarchical mixing)
+  and zero-continuous-parameter algebraic modulus (tau = i*sqrt(3/2) -> m_tau/m_e=3489.1, +0.34% vs PDG)
+  predictions, verified against exact negative discriminators and Lean 4.37.1 proofs.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS, deterministic BVP and 2D theta quadrature verified for grid convergence (Ng = 32, 48, 64).
+  - Zero backward PDG inversion in Target B1; Target B2 explicitly separates discrete flux/Higgs-mode selection from 1-parameter overconstrained and 0-parameter algebraic checks.
+  - Exposing controls (Marvin's three magnetized-T^2 negative discriminators: (3,-3,0), (3,3,-6) single-k degeneracy, (3,3,-6) free 6-comp Higgs iso; plus g_omega=0 pion-only control) are explicitly verified.
+allowed_imports:
+  - Adkins-Nappi-Witten 1983/1984 soliton quantization & toroidal omega inertia, 5D U(2) Chern-Simons reduction (P280), Cremades-Ibanez-Marchesano magnetized T^2 / T^2/Z_2 Jacobi-theta zero modes.
+candidates:
+  - id: A_zero_fit_hadron_and_overconstrained_t2z2_flavor
+    description: >-
+      Joint Target B1 (Target A single-metric kappa-independent & 5D CS toroidal-inertia B=1
+      zero-fit hadron predictions) and Target B2 (coprime T^2/Z_2 (4, 5, -9) single-Higgs-mode
+      k=4 Jacobi-theta flavor predictions).
+  - id: B_underconstrained_or_degenerate_controls
+    description: >-
+      Exposing controls: magnetized T^2 (3,-3,0) identity, (3,3,-6) single-k degeneracy,
+      (3,3,-6) free 6-component Higgs underconstrained isomorphism, and g_omega=0 pion-only control.
+uniqueness_evidence: null
+selection_criteria:
+  - Target B1 kappa-independent pion-only tests match ANW 1983 (E_dim=72.91, g_A(5.45)=0.609) and yield exact g_A^2 (mu_p+mu_n)/(mu_p-mu_n) = 0.06985 and m_rho r_I0 = 1.2217.
+  - Target B1 consistent 5D CS B=1 BVP with exact toroidal omega inertia (zero fitted params beyond N_c=3 and f_pi, m_pi, m_rho) improves r_p, <r_n^2>, Delta-N, and mu_p/mu_n dramatically over the g_omega=0 control.
+  - Target B2 verifies all three Marvin negative discriminators ((3,-3,0), (3,3,-6) single-k, (3,3,-6) free Higgs rank 6).
+  - Target B2 (4,5,-9) Z_2-even k=4 converges to 8 digits across Ng=32/48/64 and yields overconstrained 1-parameter (m_tau/m_mu = 19.115, Koide Q = 0.6795) and 0-parameter algebraic tau=i*sqrt(3/2) (m_tau/m_e = 3489.1, +0.34% vs PDG) predictions plus hierarchical mixing.
+  - Machine-checked Lean 4.37.1 theorems in formal/Emergence/ZeroFitPredictions.lean with zero sorry.
+candidate_universe:
+  scope: >-
+    Genuine non-circular numerical predictions in Target B1 (hadron/soliton) and Target B2
+    (magnetized T^2/Z_2 flavor). Discrete topological flux/Higgs-mode selection in B2 and
+    pion-only vs full-5D-instanton truncation limits in B1 are stated explicitly.
+  frozen_from:
+    - proposals/P280-single-metric-stereoma/proposal.yaml
+    - proposals/P268-resolved-core-quantum-spectrum/proposal.yaml
+  route_families:
+    - A_zero_fit_hadron_and_overconstrained_t2z2_flavor
+    - B_underconstrained_or_degenerate_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_hadron_kappa_independent_and_5d_cs_toroidal_predictions
+    proposition: >-
+      Target A's single-metric stereoma yields exact kappa-independent pion-only scaling tests
+      (m_rho r_I0 = 1.2217, g_A^2 (mu_p+mu_n)/(mu_p-mu_n) = 0.06985) and consistent zero-fit
+      5D U(2) CS + toroidal omega-inertia B=1 predictions (M_cl, r_p, <r_n^2>, Delta-N, mu_p/mu_n)
+      from N_c=3 and (f_pi, m_pi, m_rho) alone.
+    status: earned
+    evidence: proposals/P281-zero-fit-predictions/attempts/0001/results.json
+    earned_by: proposals/P281-zero-fit-predictions/attempts/0001/derivation.md
+  - id: L2_magnetized_t2z2_overconstrained_flavor_predictions
+    proposition: >-
+      On T^2/Z_2 with coprime fluxes (4, 5, -9) (3 even L x 3 even R) and a single fixed Higgs
+      mode k=4, calibrating 1 real parameter T* = 1.24297 (Re tau = 0) to m_mu/m_e predicts
+      m_tau/m_mu = 19.115 (+13.7% vs PDG), Koide Q = 0.6795, and hierarchical mixing (0.26, 0.08, 0.02);
+      at zero-parameter tau = i*sqrt(3/2), m_tau/m_e = 3489.1 (+0.34% vs PDG), verified against
+      all three negative T^2 discriminators.
+    status: earned
+    evidence: proposals/P281-zero-fit-predictions/attempts/0001/results.json
+    earned_by: proposals/P281-zero-fit-predictions/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: hadron-zero-fit-predictions
+      positive_intent: Verify kappa-independent Skyrme invariants and consistent 5D CS + toroidal-inertia B=1 zero-fit predictions.
+      requires: []
+      pass_licenses: [L1_hadron_kappa_independent_and_5d_cs_toroidal_predictions]
+      status: established
+    - id: t2z2-overconstrained-flavor
+      positive_intent: Verify negative T^2 discriminators and overconstrained coprime (4,5,-9) Z_2-even flavor & mixing predictions.
+      requires: [L1_hadron_kappa_independent_and_5d_cs_toroidal_predictions]
+      pass_licenses: [L2_magnetized_t2z2_overconstrained_flavor_predictions]
+      status: established
+route_frontier:
+  active_obligation: target-b-zero-fit-predictions
+  considered: [A_zero_fit_hadron_and_overconstrained_t2z2_flavor, B_underconstrained_or_degenerate_controls]
+  tried: [kappa-independent-gA-mu-test, consistent-5d-cs-toroidal-bvp, t2-negative-discriminators, t2z2-459-1param-and-0param, lean4-zero-fit]
+  failure_generated: [pion-only-gA-deficit, t2-336-single-k-degeneracy, t2-336-free-higgs-iso]
+  remaining: [dynamical-higgs-mode-selection-mechanism, full-5d-instanton-tower-restoration]
+execution_state: complete
+objective_state: complete

@@ -1,0 +1,104 @@
+{
+  "proposal": "P280",
+  "title": "Target A: Single-Metric Warped Stereoma Unification (Zero Supplied Dielectric Z)",
+  "route_a1_5d_cosh_slab": {
+    "R5_exact": "-(20 - 12/cosh(y/w)**2)/w**2",
+    "bulk_nec_null_5d_cosh": "-3/(w**2*cosh(y/w)**2)",
+    "bulk_nec_violated_in_5d_einstein": true,
+    "slab_spectrum_table": [
+      {
+        "b": 1.5,
+        "t": 0.9051482536448664,
+        "lam1": 2.5984133893480976,
+        "lam2": 8.619499076516473,
+        "m_a1_over_m_rho": 1.8213226604614765,
+        "ksrf_sum_ratio_to_1_over_3fpi2": 0.999966281001592,
+        "ksrf2_value": 1.5033093952719825,
+        "I_Sk": 1.131645883463586
+      },
+      {
+        "b": 2.0,
+        "t": 0.9640275800758169,
+        "lam1": 2.2145115347499886,
+        "lam2": 6.982006241481203,
+        "m_a1_over_m_rho": 1.7756245581031702,
+        "ksrf_sum_ratio_to_1_over_3fpi2": 0.9999762889837938,
+        "ksrf2_value": 1.5008938577802113,
+        "I_Sk": 1.248485646090736
+      },
+      {
+        "b": 3.0,
+        "t": 0.9950547536867305,
+        "lam1": 2.0293910082276376,
+        "lam2": 6.142904184568923,
+        "m_a1_over_m_rho": 1.7398187414705213,
+        "ksrf_sum_ratio_to_1_over_3fpi2": 0.9999826417582264,
+        "ksrf2_value": 1.5000567457349612,
+        "I_Sk": 1.3205235376439286
+      },
+      {
+        "b": 5.0,
+        "t": 0.9999092042625951,
+        "lam1": 2.000543945128907,
+        "lam2": 6.002711017659848,
+        "m_a1_over_m_rho": 1.7322065247603937,
+        "ksrf_sum_ratio_to_1_over_3fpi2": 0.9999887721712508,
+        "ksrf2_value": 1.5000168497940336,
+        "I_Sk": 1.3330777359340906
+      }
+    ],
+    "pi_va_dtn_checks": [
+      {
+        "x": 0.5,
+        "dtn_b5": 0.626292585054981,
+        "closed_inf": 0.6260201656260738,
+        "rel_diff": 0.0004351607885263065
+      },
+      {
+        "x": 2.0,
+        "dtn_b5": 0.19719709028379218,
+        "closed_inf": 0.19688061531458895,
+        "rel_diff": 0.0016074460591132547
+      },
+      {
+        "x": 8.0,
+        "dtn_b5": 0.008043309846538319,
+        "closed_inf": 0.00799846823048726,
+        "rel_diff": 0.005606275446608574
+      }
+    ],
+    "joint_window_single_g5_b_required": 383.8359266128498,
+    "joint_window_bulk_eh_b_max": 43.63075602328725,
+    "induced_gravity_resolution_b_phys": 2.0,
+    "positive_face_em_kinetic_delta_inv_e2": 10.848157270977088,
+    "derived_kappa_inf": 0.014205260053981546,
+    "derived_e_Sk_inf": 7.26617807941476,
+    "derived_kappa4_inf": 0.018940346738642064,
+    "derived_g_omega_5d_cs_inf": 8.719413695297714,
+    "control_flat_slab_b2_lam1": 0.6168502750680849,
+    "warped_slab_b2_lam1": 2.2145115347499886
+  },
+  "route_a2_6d_ads6_soliton": {
+    "einstein_R_over_g": [
+      -5,
+      -5,
+      -5
+    ],
+    "exact_bulk_nec_satisfied": true,
+    "gauge_support": "5D antipodal diameter probe across smooth cap (distinct from 6D bulk theta-independent YM)",
+    "v_max_exact": 1.83954699020294,
+    "invariant_integral_Beta_2_5_1_2_over_5": 0.735818796081176,
+    "mu_eigenvalues_first_4": [
+      0.5508189584491939,
+      1.5323469953810096,
+      3.041395081227249,
+      5.049896999423932
+    ],
+    "m_a1_over_m_rho": 1.6679157922837031,
+    "m_rhop_over_m_rho": 2.3498058451644646,
+    "ksrf_sum_ratio_to_1_over_3fpi2": 0.9999955899501137,
+    "ksrf2_value": 1.501942245585736,
+    "I_Sk_v": 2.6289762882671104,
+    "e_Sk_over_m_rho_f_pi": 0.8664864594615146
+  }
+}

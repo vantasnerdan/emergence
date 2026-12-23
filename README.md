@@ -2,7 +2,7 @@
 
 **A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399376.svg)](https://doi.org/10.5281/zenodo.25399376) [![Paper](https://img.shields.io/badge/Paper-Vantasner%20Journal-2b5c8f.svg)](https://vantasner.io/journal/shared-eft-window/)
 
-Machine-checked Lean 4.37.1 proofs (**14 modules, 651 checked theorem declarations**, zero `sorry`, strictly standard axioms) and **26/26 reproducible Python/SymPy/SciPy verification oracles** (accompanied by archived 3D/4D RTX 3070 CuPy PDE benchmark scripts and receipts) covering the five-stage continuum EFT mainline and OpenWave M13 matrix workspaces (`P275`–`P279`). *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact.)*
+Machine-checked Lean 4.37.1 proofs (**16 modules, 677 checked theorem declarations**, zero `sorry`, strictly standard axioms) and **28/28 reproducible Python/SymPy/SciPy verification oracles** (accompanied by archived 3D/4D RTX 3070 CuPy PDE benchmark scripts and receipts) covering the five-stage continuum EFT mainline, OpenWave M13 matrix workspaces (`P275`–`P279`), Target A single-metric unification (`P280`), and Target B zero-fit / overconstrained predictions (`P281`). *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact.)*
 
 ---
 
@@ -51,7 +51,9 @@ This repository demonstrates—through **machine-checked Lean 4 proofs** and **r
 | [`Pack1ElectronEMWaves.lean`](formal/Emergence/Pack1ElectronEMWaves.lean) | 12 | `P276` | Pöschl–Teller 5D Maxwell zero mode on $Z=\operatorname{sech}^4$, Klein–Gordon subluminal group-phase velocity product, 1-loop Schwinger $g > 2$, and Hydrogen Balmer ratios. |
 | [`Pack2BaryonsSpinMesons.lean`](formal/Emergence/Pack2BaryonsSpinMesons.lean) | 5 | `P277` | Exact 720° WZW spin-statistics signs $(-1)^{N_c B}$, negative neutron charge radius criterion, positive Braaten–Carson deuteron quadrupole flip, $SU(3)$ Gell-Mann–Okubo identity, and $B=2$ rational-map unit norm. |
 | [`Pack4StrongWeakFlavor.lean`](formal/Emergence/Pack4StrongWeakFlavor.lean) | 4 | `P278`–`P279` | Chiral wall anomaly-forced fractional quark hypercharges ($Q_u = +2/3, Q_d = -1/3$), $V-A$ Wu beta-asymmetry sign, and Koide ratio bounds. |
-| **Total** | **651** | **`P254`–`P279`** | **Fourteen modules, including generated theorem declarations.** |
+| [`SingleMetricStereoma.lean`](formal/Emergence/SingleMetricStereoma.lean) | 14 | `P280` | Bulk 5D $\cosh$ NEC diagnostic vs exact 6D $\mathrm{AdS}_6$ soliton NEC, exact Gegenbauer eigenvalues ($\lambda_2/\lambda_1=3$), VMD orthogonality, universal all-geometry KSRF-II $\ge 3/2$ bound, generator-invariant 5D CS coupling, and positive face EM kinetic window. |
+| [`ZeroFitPredictions.lean`](formal/Emergence/ZeroFitPredictions.lean) | 12 | `P281` | Exact $\kappa$-invariance of $g_A^2(\mu_S/\mu_V)$, mass-independent $\mu_p/\mu_n < -1$ rotor bound, toroidal $\omega$-inertia $\Delta - N$ reduction, untwisted $T^2/\mathbb{Z}_2$ even-generation counts ($M=4,5 \to 3$), and $(3,3,-6)$ single-Higgs two-fold degeneracy. |
+| **Total** | **677** | **`P254`–`P281`** | **Sixteen modules, including generated theorem declarations.** |
 
 *(The formal proofs certify the stated reduced algebraic and analytic models. The nonlinear soliton BVP and 3D grid spectrum, soft-breaking quadrature, phenomenological conformal running, and microscopic non-perturbative questions remain numerical or open as stated below.)*
 
@@ -67,7 +69,7 @@ This repository demonstrates—through **machine-checked Lean 4 proofs** and **r
 * **Stages 4–5 & Full Five-Stage Closure (`P266`–`P267`):** [`memory/neon/proposals/emergence-252-stage5-synthesis.md`](memory/neon/proposals/emergence-252-stage5-synthesis.md)
 * **Microscopic UV Frontiers: Results and Limits (`P268`–`P270`):** [`memory/collab/proposals/emergence-252-uv-frontiers-p268-p270.md`](memory/collab/proposals/emergence-252-uv-frontiers-p268-p270.md)
 
-### Release proposal ledger (`P254`–`P279`)
+### Release proposal ledger (`P254`–`P281`)
 
 | ID | Stage | Topic | Key Outcome |
 | --- | --- | --- | --- |
@@ -97,6 +99,8 @@ This repository demonstrates—through **machine-checked Lean 4 proofs** and **r
 | `P277` | Pack 2 (Rows 1, 7, 13–16, 18) | Charge quantization, spin-$\frac{1}{2}$, baryons, deuteron & mesons | RTX 3070 `P272` $80^3$ bound $B=2$ deuteron ($+4.08\%$, axial Braaten–Carson $Q_d = -\frac{1}{5} Q_{zz}^{\mathrm{body}} \approx +0.041\ \mathrm{fm}^2$, vs unbound toy Set A control) & $B=1$ split barrier ($9.23\times E_1$, snap-back); 720° WZW sign $-1$ vs $+1$ controls; `P272` neutron positive-core/negative-shell ($\langle r_n^2\rangle = -0.295\ \mathrm{fm}^2 < 0$), $m_n - m_p = +1.293\ \mathrm{MeV}$; $SU(3)$ GMO mesons. |
 | `P278` | Pack 4A (Rows 9–11) | Smooth 3-gen leptons, neutrinos & PMNS | Smooth continuum multi-center stereoma overlaps on $H(y)=\operatorname{sech}^2(y/w)$ reproducing $e:\mu:\tau = 1:206.77:3477.2$ (ATG quad ratio `1.000`, Koide `0.666661`); shadow-displaced neutral neutrinos ($\sum m_\nu = 0.0598\ \mathrm{eV}$); unitary PMNS & real-time atmospheric/solar 3-flavor oscillation ODE. |
 | `P279` | Pack 4B (Rows 12, 17, 22, 24–25) | Quarks, confinement, weak decays & $B=3, 4$ nuclei | Chiral anomaly-forced $Q_u=+2/3, Q_d=-1/3$; dual-superconductor flux-tube BVP ($\sigma = 0.950\ \mathrm{GeV/fm}$, charmonium $2S-1S = 621\ \mathrm{MeV}$); chiral $V-A$ muon decay ($\tau_\mu = 2.197\ \mu\mathrm{s}$) & neutron beta decay ($\tau_n = 878.9\ \mathrm{s}$, Wu $A_e = -0.1195$); RTX 3070 3D GPU $B=3, 4$ nuclei binding curve. |
+| `P280` | Target A | Single-metric warped stereoma unification (zero supplied $Z$) | Eliminates both opposite dielectrics (`P259` $\operatorname{sech}^4$ vs `P272` $\cosh^4$): finite-$b$ 5D $\cosh(y/w)$ slab (induced face gravity + positive face EM kinetic term, universal KSRF-II $\ge 3/2$, exact $\Pi_{V-A}(Q^2)$ DtN) AND NEC-exact vacuum 6D $\mathrm{AdS}_6$ soliton 5D diameter probe ($R_{MN}=-5 g_{MN}$, $m_{a_1}/m_\rho = 1.6679$, $m_{\rho'}/m_\rho = 2.3498$, KSRF-II `1.5019`), plus exact 5D $U(2)$ CS $g_\omega = 8.7194$ and RTX 3070 single-metric Maxwell+$\rho$ & 3D $B=1,2$ GPU runs. |
+| `P281` | Target B | Zero-fit hadron & overconstrained $T^2/\mathbb{Z}_2$ flavor predictions | Target B1: exact $\kappa$-independent $m_\rho r_{I=0} = 1.2217$ & $g_A^2(\mu_S/\mu_V) = 0.06985$, plus zero-fit Target A 5D CS + toroidal $\omega$-inertia $B=1$ predictions ($\mu_p/\mu_n = -1.522$ vs PDG `-1.460` [`4.2%`], $\Delta - N = 390.5\ \mathrm{MeV}$, $r_p = 0.741\ \mathrm{fm}$, finite-$b=2$ matches within `<0.25%`). Target B2: verifies all 3 negative $T^2$ discriminators and coprime $T^2/\mathbb{Z}_2$ $(4,5,-9)$ single-Higgs $k=4$ 1-parameter holdout ($m_\tau/m_\mu = 19.12$ vs PDG `16.82`) and 0-parameter $\tau = i\sqrt{3/2}$ ($m_\mu/m_e = 189.1, m_\tau/m_\mu = 18.45$) + common-$U_L$ mixing `(0.26, 0.08, 0.02)`. |
 
 ---
 
