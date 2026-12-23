@@ -172,8 +172,9 @@ theorem u2_cartan_traces :
   simp [T0, T3, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two]
   norm_num
 
-/-- Universal 5D Chern-Simons ratio between the Adkins-Nappi coupling `g_w` and
-the dimensionless neutral WZW portal `eta_dimless` multiplying `pi^3 F W_tilde / 2`. -/
+/-- Single-overlap linear-approximation arithmetic identity from Attempt 0001
+(superseded for the nonlinear 5D CS baryon overlap by `cs_nonlinear_to_linear_ratio`
+and `conditional_wzw_portal_ratio`). -/
 theorem universal_wzw_portal_ratio (Nc e4 g5 ov : ℝ) :
     let g_w := (Nc / 2) * g5 * ov
     let eta_dimless := (Nc / (8 * Real.pi ^ 2)) * e4 * g5 * ov
@@ -265,5 +266,74 @@ theorem kaplan_finite_interval_bc (M k d : ℝ) :
   · simp
   · simp only [sub_zero]
     constructor <;> intro h <;> linarith
+
+/-- Exact Darboux/SUSY partner odd ground eigenmode for the periodic even-sector
+Schrödinger operator `Q Q^dag = -d_u^2 + 4 - 6 sech^2(u)`:
+`g(u) = sinh(u) / cosh(u)^2 = sech(u) tanh(u)` has exact full-line eigenvalue `3`,
+so finite-interval Dirichlet restriction forces `m_1^per * w > sqrt 3` for every finite `b`. -/
+theorem darboux_partner_odd_eigenmode (u : ℝ) :
+    let g : ℝ → ℝ := fun t => Real.sinh t / Real.cosh t ^ 2;
+    -(deriv (deriv g) u) + (4 - 6 / Real.cosh u ^ 2) * g u = 3 * g u := by
+  have hc : ∀ t : ℝ, Real.cosh t ≠ 0 := fun t => ne_of_gt (Real.cosh_pos t)
+  have hg1 : ∀ t : ℝ, HasDerivAt (fun x => Real.sinh x / Real.cosh x ^ 2)
+      (2 / Real.cosh t ^ 3 - 1 / Real.cosh t) t := by
+    intro t
+    have h1 : HasDerivAt (fun x => Real.sinh x / Real.cosh x ^ 2)
+        ((Real.cosh t * Real.cosh t ^ 2 - Real.sinh t * (2 * Real.cosh t ^ 1 * Real.sinh t)) /
+          (Real.cosh t ^ 2) ^ 2) t :=
+      (Real.hasDerivAt_sinh t).div ((Real.hasDerivAt_cosh t).pow 2) (pow_ne_zero 2 (hc t))
+    refine h1.congr_deriv ?_
+    have hcs : Real.sinh t ^ 2 = Real.cosh t ^ 2 - 1 := by
+      linarith [Real.cosh_sq_sub_sinh_sq t]
+    have hct : Real.cosh t ≠ 0 := hc t
+    field_simp [hct]
+    nlinarith [hcs]
+  have hderiv1 : deriv (fun x => Real.sinh x / Real.cosh x ^ 2) =
+      fun t => 2 / Real.cosh t ^ 3 - 1 / Real.cosh t := by
+    funext t; exact (hg1 t).deriv
+  have hg2 : HasDerivAt (fun t => 2 / Real.cosh t ^ 3 - 1 / Real.cosh t)
+      ((-6 * Real.sinh u / Real.cosh u ^ 4) + Real.sinh u / Real.cosh u ^ 2) u := by
+    have ha : HasDerivAt (fun t => (2 : ℝ) / Real.cosh t ^ 3)
+        ((0 * Real.cosh u ^ 3 - 2 * (3 * Real.cosh u ^ 2 * Real.sinh u)) / (Real.cosh u ^ 3) ^ 2) u :=
+      (hasDerivAt_const u (2 : ℝ)).div ((Real.hasDerivAt_cosh u).pow 3) (pow_ne_zero 3 (hc u))
+    have hb : HasDerivAt (fun t => (1 : ℝ) / Real.cosh t)
+        ((0 * Real.cosh u - 1 * Real.sinh u) / Real.cosh u ^ 2) u :=
+      (hasDerivAt_const u (1 : ℝ)).div (Real.hasDerivAt_cosh u) (hc u)
+    refine (ha.sub hb).congr_deriv ?_
+    have hcu : Real.cosh u ≠ 0 := hc u
+    field_simp [hcu]
+    ring
+  dsimp only
+  rw [hderiv1, hg2.deriv]
+  have hcu : Real.cosh u ≠ 0 := hc u
+  field_simp [hcu]
+  ring
+
+/-- Exact common-scale ceiling for constant-mass localized Kaplan modes on `[0, d]`:
+for `z = kappa * d > 0`, `m * d = z / sinh z < 1`, so every localized mode satisfies `m < 1/d`. -/
+theorem kaplan_localized_ceiling (z : ℝ) (hz : 0 < z) :
+    z / Real.sinh z < 1 := by
+  have hsh_pos : 0 < Real.sinh z := Real.sinh_pos_iff.mpr hz
+  rw [div_lt_one hsh_pos]
+  have hmono : StrictMonoOn (fun t => Real.sinh t - t) (Set.Ici 0) := by
+    apply strictMonoOn_of_deriv_pos (convex_Ici 0)
+    · exact (Real.continuous_sinh.sub continuous_id).continuousOn
+    · intro x hx
+      rw [interior_Ici] at hx
+      have hd : HasDerivAt (fun t => Real.sinh t - t) (Real.cosh x - 1) x :=
+        (Real.hasDerivAt_sinh x).sub (hasDerivAt_id x)
+      rw [hd.deriv]
+      have hexp : 1 < Real.exp x := Real.one_lt_exp_iff.mpr hx
+      have hexp_pos : 0 < Real.exp x := Real.exp_pos x
+      rw [Real.cosh_eq]
+      have hsq : 0 < (Real.exp x - 1) ^ 2 := sq_pos_of_pos (by linarith)
+      have hmul : Real.exp x * Real.exp (-x) = 1 := by
+        rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+      nlinarith
+  have h0 : (0 : ℝ) ∈ Set.Ici (0 : ℝ) := le_refl (0 : ℝ)
+  have hz' : z ∈ Set.Ici (0 : ℝ) := le_of_lt hz
+  have hlt := hmono h0 hz' hz
+  simp only [Real.sinh_zero, sub_self] at hlt
+  linarith
 
 end Emergence.StereomaUnification

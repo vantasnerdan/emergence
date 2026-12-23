@@ -124,7 +124,20 @@
       "dE_rigid_over_m_pi": 3.314080172159381
     }
   },
-  "kaplan_finite_interval_leptons": {
+  "common_scale_hadronic_slab_electron": {
+    "f_pi_MeV": 92.4,
+    "d_times_fpi": 1.0435389928431023,
+    "inv_d_MeV": 88.5448465593585,
+    "localized_ceiling_MeV": 88.5448465593585,
+    "electron_mass_MeV": 0.51099895,
+    "m_e_times_d": 0.005771074995961934,
+    "z_e": 7.917064745628335,
+    "M_e_times_d": 7.917066849015338,
+    "M_e_MeV": 701.0154693462471,
+    "M_e_over_mV": 0.9021102858201263,
+    "mu_tau_require_higher_scale_or_separate_mechanism": true
+  },
+  "kaplan_dimensionless_ratio_example": {
     "e": {
       "Md": 12.57428972228884,
       "m_exact": 8.700992978470585e-05,

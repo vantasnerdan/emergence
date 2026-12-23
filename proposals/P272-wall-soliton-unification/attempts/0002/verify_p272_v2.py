@@ -361,7 +361,24 @@ def main() -> int:
     assert abs(an_pure["B_tot"] - 1.0) < 1e-4 and an_pure["derrick_rel_err"] < 5e-4
     assert abs(an_full["B_tot"] - 1.0) < 1e-4 and an_full["derrick_rel_err"] < 5e-4
 
-    # Finite-interval Kaplan lepton matched benchmark (inputs: m_e:m_mu:m_tau)
+    # Common-scale dimensional analysis on the hadronic stereoma slab (entry_643):
+    # d * f_pi = (d/w) * (m1_D * w) / (mV / f_pi) => 1/d = f_pi / (d * f_pi) = 88.55 MeV at f_pi = 92.4 MeV.
+    # For constant-mass localized Kaplan modes (z = kappa*d > 0), m*d = z / sinh(z) < 1,
+    # so the physical electron (0.511 MeV < 88.55 MeV) sits naturally on this SAME slab with M_e ~ 700 MeV ~ O(m_V),
+    # while mu (105.66 MeV) and tau (1776.86 MeV) exceed 1/d and require a separate higher scale or mechanism.
+    f_pi_MeV = 92.4
+    d_times_fpi = bm_phys["d_over_w"] * bm_phys["m1_D"] / bm_phys["mV_over_fpi"]
+    inv_d_MeV = f_pi_MeV / d_times_fpi
+    me_target_MeV = 0.51099895
+    me_times_d = me_target_MeV / inv_d_MeV
+    assert me_times_d < 1.0
+    z_e_common = brentq(lambda z: z / math.sinh(z) - me_times_d, 1e-6, 40.0)
+    Me_d_common = z_e_common / math.tanh(z_e_common)
+    Me_common_MeV = Me_d_common * inv_d_MeV
+    k_e_common = solve_kaplan_finite_interval(Me_d_common, 1.0)
+    assert abs(k_e_common["m_exact"] * inv_d_MeV - me_target_MeV) < 1e-8
+
+    # Separate dimensionless hierarchy-ratio example (solving m*d at d=1, NOT at the 1/d=88.55 MeV hadronic scale):
     Md_tau = 3.0
     k_tau = solve_kaplan_finite_interval(Md_tau, 1.0)
     Md_mu = brentq(lambda M: solve_kaplan_finite_interval(M, 1.0)["m_exact"] - k_tau["m_exact"] / (3477.228 / 206.768283), 3.1, 15.0)
@@ -379,6 +396,10 @@ def main() -> int:
         f"b_phys={bm_phys['b']:.4f} (d/w={bm_phys['d_over_w']:.4f}), "
         f"g_w_nonlin={bm_phys['g_omega_nonlin_Nc3']:.4f}, ratio={bm_phys['nonlin_over_lin']:.5f} (inf={2961/2560:.5f}), "
         f"kappa4_wall={kappa4_wall:.5f} (e_S={1.0/math.sqrt(kappa4_wall):.3f})"
+    )
+    print(
+        f"[PASS] Common-scale slab: d*f_pi={d_times_fpi:.5f}, 1/d={inv_d_MeV:.3f} MeV; "
+        f"physical electron (0.511 MeV) matched on SAME slab at z_e={z_e_common:.4f}, M_e*d={Me_d_common:.4f}, M_e={Me_common_MeV:.1f} MeV (~{Me_common_MeV/(8.41*f_pi_MeV):.2f} m_V)"
     )
     print(
         f"[PASS] Pure AN B=1 at wall point: B={an_pure['B_tot']:.6f}, derrick={an_pure['derrick_rel_err']:.2e}, "
@@ -404,7 +425,20 @@ def main() -> int:
             "pure_adkins_nappi": an_pure,
             "full_adkins_nappi_plus_induced_E4": an_full,
         },
-        "kaplan_finite_interval_leptons": {"e": k_e, "mu": k_mu, "tau": k_tau},
+        "common_scale_hadronic_slab_electron": {
+            "f_pi_MeV": f_pi_MeV,
+            "d_times_fpi": d_times_fpi,
+            "inv_d_MeV": inv_d_MeV,
+            "localized_ceiling_MeV": inv_d_MeV,
+            "electron_mass_MeV": me_target_MeV,
+            "m_e_times_d": me_times_d,
+            "z_e": z_e_common,
+            "M_e_times_d": Me_d_common,
+            "M_e_MeV": Me_common_MeV,
+            "M_e_over_mV": Me_common_MeV / (8.41 * f_pi_MeV),
+            "mu_tau_require_higher_scale_or_separate_mechanism": True,
+        },
+        "kaplan_dimensionless_ratio_example": {"e": k_e, "mu": k_mu, "tau": k_tau},
         "sakharov_CR": {"conformal_2ND_minus_8": CR_conf, "minimal_4scalars_plus_2ND_minus_8": CR_min},
     }
     out_path = Path(__file__).resolve().parent / "results.json"

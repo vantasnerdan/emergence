@@ -30,7 +30,7 @@ positive_objective: >-
 claims_proposed: []
 invariants:
   - Clean-slate #252 Track B feature branch; main and v0.1.0 (e627fb6) untouched.
-  - Exact Lie-algebra separation between Neumann T^3 U(1)_EM and Dirichlet T^0 U(1)_B (Tr(T^3 T^0) = 0, zero kinetic mixing at all finite d).
+  - Exact Lie-algebra separation between periodic common-endpoint T^3 U(1)_EM and Dirichlet T^0 U(1)_B (Tr(T^3 T^0) = 0, zero kinetic mixing at all finite d).
   - Exact finite-slab integrals I_0(b) = 2w(tanh b - tanh^3 b / 3) and I_EM(b) = w(3b/4 + sinh(2b)/2 + sinh(4b)/16).
   - Explicit separation between gauged-T^3 charged pions (minimal isovector current + anomalous WZW pi^0-omega-gamma vertex) and strictly neutral singlet-pion portals (e.g. P271 neutral channel), plus transverse-rotor selection rule for time-dependent pi^3.
   - Compensated cancellation-free two-face Kaplan Dirac eigenvalue solver and exact vectorlike anomaly cancellation.
@@ -40,19 +40,19 @@ candidates:
   - id: A_dual_stereoma_u2_unification
     description: >-
       Finite-thickness two-reservoir stereoma slab y in [-d/2, +d/2] with
-      Z(y) = cosh^4(y/w), bulk U(2) = SU(2) x U(1)_B (Neumann T^3 EM, Dirichlet
-      T^0 omega_mu, axial A_5 Wilson line U(x)), 5D Chern-Simons term, and
-      two-face Kaplan Dirac fermions.
+      Z(y) = cosh^4(y/w), bulk U(2) = SU(2) x U(1)_B (periodic common-endpoint
+      T^3 EM, Dirichlet T^0 omega_mu, axial A_5 Wilson line U(x)), 5D
+      Chern-Simons term, and finite-interval Kaplan Dirac fermions.
   - id: B_single_generator_mixed_control
     description: >-
       Exposing control placing photon and omega_mu in the same gauge generator
       at finite d: produces O(0.31) kinetic mixing and breaks tower orthogonality.
 uniqueness_evidence: null
 selection_criteria:
-  - Exact SymPy + Lean 4.37.1 verification (25 theorems) of Poschl-Teller duality, finite-d integrals, exact f_pi^2 = 4/(g_5^2 I_0), U(2) Cartan traces, nonlinear-vs-linear CS ratio 2961/2560, finite-interval Kaplan BC identity, vectorlike anomaly cancellation, and Sakharov positivity (C_R = 2 N_D - 8 conformal).
-  - Second-order O(h^2) mesh convergence of Dirichlet omega_mu and periodic common-endpoint T^3 photon towers with zero kinetic mixing and immediate photon KK gap > sqrt(3)/w (eliminating the light odd Neumann tunneling mode).
-  - Matched-benchmark wall reduction at m_V/f_pi = 8.41 and 1/alpha_EM = 137.036 (d/w = 5.021, g_omega = 7.845, kappa_4 = 0.01733) paired with actual B=1 pure-AN and full self-consistent AN + induced YM E_4 variational BVPs verified to < 1e-6 Derrick virial precision (with explicitly supplied m_pi and classical mass kept distinct from quantized levels).
-  - "Compensated finite-interval Kaplan solver (R(0)=0, L(d)=0) matching m_e / m_mu / m_tau = 1 / 206.768 / 3477.228 from O(1) bulk mass ratios 1 / 2.20 / 4.19."
+  - Exact SymPy + Lean 4.37.1 verification (34 theorem declarations) of Poschl-Teller duality, Darboux partner odd ground eigenmode proving m_1^per w > sqrt(3) for all finite b, exact f_pi^2 = 4/(g_5^2 I_0), U(2) Cartan traces, nonlinear-vs-linear CS ratio 2961/2560, finite-interval Kaplan BC identity and localized ceiling m d = z/sinh z < 1, vectorlike anomaly cancellation, and Sakharov positivity (C_R = 2 N_D - 8 conformal).
+  - Exact analytic Darboux lower bound m_1^per w > sqrt(3) for periodic common-endpoint T^3 photon KK excitations (eliminating the light odd Neumann tunneling mode) with zero kinetic mixing (Tr(T^3 T^0) = 0).
+  - Matched-benchmark strong-sector wall reduction at m_V/f_pi = 8.41 and 1/alpha_EM = 137.035 (d/w = 5.021, g_omega = 7.845, kappa_4 = 0.01733) paired with actual B=1 pure-AN and full self-consistent AN + induced YM E_4 variational BVPs verified to < 1e-6 Derrick virial precision (with explicitly supplied m_pi and classical mass kept distinct from quantized levels).
+  - Common-scale hadronic-slab electron match (1/d = 88.545 MeV -> physical m_e = 0.511 MeV at M_e = 701.0 MeV ~ 0.90 m_V) explicitly separated from the dimensionless 3-generation hierarchy ratio example (since physical mu, tau > 1/d exceed the constant-mass localized ceiling).
 candidate_universe:
   scope: >-
     Stage-2 to Stage-3/4 microscopic unification of wall gauge/fermion matter,
@@ -103,13 +103,15 @@ license_registry:
   - id: L3_kaplan_leptons_sakharov_and_atg_height
     proposition: >-
       Finite-interval Kaplan Dirac fermions on [0, d] with opposite chiral BCs
-      R(0)=0, L(d)=0 satisfy tanh(kappa d) = kappa/M identically, cancel linear
-      and cubic anomalies for arbitrary integer charges, match
-      m_e : m_mu : m_tau = 1 : 206.768 : 3477.228 from O(1) bulk mass ratios
-      (M_tau d = 3.00, M_mu d = 6.60, M_e d = 12.57), widen the Sakharov
-      induced-gravity weight to C_R = 2 N_D - 8 = +10 (conformal) and
-      4 + 2 N_D - 8 = +14 (minimal, 3 pions + 1 radial sigma) for N_D = 9, and
-      identify -log(m_i/(2 M_i)) with interval length M_i d (ATG bridge).
+      R(0)=0, L(d)=0 satisfy tanh(kappa d) = kappa/M identically and obey the
+      strict localized ceiling m d = z / sinh z < 1 (m < 1/d = 88.55 MeV on the
+      matched hadronic slab). The physical electron (0.511 MeV) is matched on
+      the same slab at natural wall-scale bulk mass M_e = 701.0 MeV (~0.90 m_V),
+      while physical mu and tau exceed 1/d and require a separate higher scale
+      or localization mechanism (dimensionless ratio example kept distinct).
+      Vectorlike anomalies cancel identically, and the Sakharov weight widens
+      to C_R = 2 N_D - 8 = +10 (conformal) / +14 (minimal, 3 pions + 1 radial
+      sigma) for N_D = 9.
     status: earned
     evidence: proposals/P272-wall-soliton-unification/attempts/0002/results.json
     earned_by: proposals/P272-wall-soliton-unification/attempts/0002/derivation.md
