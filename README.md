@@ -2,7 +2,7 @@
 
 **A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399376.svg)](https://doi.org/10.5281/zenodo.25399376) [![Paper](https://img.shields.io/badge/Paper-Vantasner%20Journal-2b5c8f.svg)](https://vantasner.io/journal/shared-eft-window/)
 
-Machine-checked Lean 4.37.1 proofs (**6 modules, 531 checked theorem declarations**, zero `sorry`, strictly standard axioms) and **17/17 reproducible Python/SymPy/SciPy verification oracles** establishing a mutually consistent five-stage continuum effective field theory window from a pre-Lorentzian bulk substrate through chiral gauge matter, stable 3D soliton quantum clocks, and conserved-stress bimetric gravity.
+This research branch extends the `v0.1.0` five-stage continuum effective field theory with [P271: the nonrigid rotating clock](proposals/P271-nonrigid-rotating-clock/attempts/0001/derivation.md). It separates the classical rotating solution, the spin-Casimir energy comparison and the signal seen by a Maxwell probe. None of these alone establishes a bound quantum transition.
 
 ---
 
@@ -12,8 +12,8 @@ Building a coherent path from a pre-Lorentzian bulk substrate to 4D chiral gauge
 
 This repository demonstrates—through **machine-checked Lean 4 proofs** and **reproducible symbolic and numerical verification**—that all five stages coexist inside a single, mutually consistent infrared effective field theory (EFT) window:
 
-* **Chiral gauge matter and induced gravity on one dynamical interface (`P254`–`P263`):** A smooth finite-thickness wall traps a minimal anomaly-free 5-Weyl chiral spectrum (`{1, 5, -7, -8, 9}`), a gapped 4D $U(1)$ gauge boson with exact Stora–Zumino anomaly descent, and a strictly positive 1-loop Sakharov Einstein–Hilbert weight ($C_R > 0$) with Ward-protected photon/fermion speed equality.
-* **Stable 3D localized matter and a bound sub-threshold quantum clock (`P264`, `P266`, `P268`):** A ghost-free two-derivative Adkins–Nappi massive-vector $B=1$ soliton defeats Derrick and volume-preserving shear universally ($d^2 H/dt^2 > 2 E_2$) and passes static 3D grand-spin $K=0..3$ stability. Restoring spatial toroidal vector inertia (`+76.33%`) pulls the quantized $J=3/2 \to 1/2$ transition below the pion threshold (`0.9255 f_pi < m_pi`), turning the soliton into a bound electromagnetic quantum clock.
+* **Chiral gauge matter and induced gravity on one dynamical interface (`P254`–`P263`):** A smooth finite-thickness wall traps a minimal anomaly-free 5-Weyl chiral spectrum (`{1, 5, -7, -8, 9}`) and a massless 4D $U(1)$ photon separated from its massive excitations by a gap. The free-field one-loop Sakharov weight is positive ($C_R>0$).
+* **Localized matter and a candidate clock (`P264`, `P266`, `P268`, `P271`):** The massive-vector $B=1$ soliton has static numerical stability evidence in grand-spin sectors $K=0..3$. Restoring spatial toroidal vector inertia (`+76.33%`) lowers the leading rigid-rotor gap to $0.9255 f_\pi<m_\pi$. [P271](proposals/P271-nonrigid-rotating-clock/attempts/0001/branch.md) allows independent charged and longitudinal pion deformations at finite rotation.
 * **Conserved-stress gravity and ghost-free bimetric closure (`P265`–`P267`, `P270`):** Enforcing exact transverse spherical stress conservation ($\hat T_{ij} = \frac{3}{2}\hat p P_{ij}$) makes the Newtonian and spatial potentials match identically ($F_\Psi \equiv F_\Phi$). Single-metric Hassan–Rosen `2+5` closure reproduces GR 1PN ($\gamma = \beta = 1$) in the exterior matched-body window free of Boulware–Deser ghosts, and a square-root-free polynomial 4-form composite tetrad formulation realizes the flat quadratic saddle without a fixed background metric.
 * **Explicit UV protection mechanisms and sharp open targets (`P269`–`P270`):** Establishes exact $\mathcal{N}=1$ superfield cancellation and fixed-point scaling conditions for suppressing radiative preferred-frame speed shifts below $10^{-15}$, while cleanly isolating the three remaining microscopic and non-perturbative questions below.
 
@@ -27,9 +27,9 @@ This repository demonstrates—through **machine-checked Lean 4 proofs** and **r
 
 ---
 
-## Formal Verification in Lean 4 (6 Modules, 531 Checked Theorems)
+## Formal Verification in Lean 4
 
-[formal/Emergence.lean](formal/Emergence.lean) imports all six proof modules and runs an automated transitive axiom audit ensuring every declaration depends exclusively on Lean's standard `[propext, Classical.choice, Quot.sound]` (zero `sorry`, zero custom axioms, zero warnings under Lean `4.37.1`):
+[formal/Emergence.lean](formal/Emergence.lean) imports the proof modules and audits transitive dependencies against Lean's standard `[propext, Classical.choice, Quot.sound]` under Lean `4.37.1`:
 
 | Module | Declarations | Proposals | Formalized Theorems & Scope |
 | --- | ---: | --- | --- |
@@ -39,13 +39,14 @@ This repository demonstrates—through **machine-checked Lean 4 proofs** and **r
 | [`Stage45StressAnomalySpeed.lean`](formal/Emergence/Stage45StressAnomalySpeed.lean) | 51 | `P259`, `P261`, `P266`, `P267` | Unbounded minimality of the 5-Weyl chiral anomaly-free spectrum over `List ℤ`, Stora–Zumino descent ratio 3, Sakharov heat-kernel $a_1$, transverse conserved spherical stress & $F_\Psi \equiv F_\Phi$, matched-speed and quality bounds. |
 | [`BimetricEmbedding.lean`](formal/Emergence/BimetricEmbedding.lean) | 133 | `P265` | 24D rank-10 embedding determinant, flat ambient Lorentz/Gauss obstruction, Hassan–Rosen proportional-vacuum tadpoles, exact Higuchi gap, healthy branch domain, lapse-linearity failure under double coupling and cubic locking. |
 | [`UVFrontiers.lean`](formal/Emergence/UVFrontiers.lean) | 255 | `P268`–`P270` | Finite-rotation scaling derivative & toroidal backreaction, Euler–Haar Wigner M1 transition sum, cut Kroll–Wada Dalitz integral; 3-kernel $\mathcal{N}=1$ WZ cancellation, four-axis two-leg Leibniz radial operator, three improper Collins Eq. A.2 integrals; literal double-$\epsilon$ 4-form identity for all $P \in \mathrm{GL}_4(\mathbb{R})$, signed 12D local-Lorentz Hessian, exact detuned Boulware–Deser pole, dust residues, and `P267` bound $\delta c \le 27/236$. |
-| **Total** | **531** | **`P254`–`P270`** | **6/6 modules verified under Lean 4.37.1 (`[propext, Classical.choice, Quot.sound]`).** |
+| [`NonrigidClock.lean`](formal/Emergence/NonrigidClock.lean) | 15 | `P271` | Fixed-charge Legendre completion, two-shape comparison and conditional gap bound without assuming attainment. |
+| **Total** | **546** | **`P254`–`P271`** | **Seven modules, including generated theorem declarations.** |
 
 *(The formal proofs certify the stated reduced algebraic and analytic models. The nonlinear soliton BVP and 3D grid spectrum, soft-breaking quadrature, phenomenological conformal running, and microscopic non-perturbative questions remain numerical or open as stated below.)*
 
 ---
 
-## Complete Five-Stage & UV-Frontier Research Index (`P254`–`P270`)
+## Five-Stage & UV-Frontier Research Index
 
 ### Synthesis Reports
 * **Stage 1–3 Foundations (`P254`–`P256`):** [`memory/neon/proposals/emergence-252-synthesis.md`](memory/neon/proposals/emergence-252-synthesis.md)
@@ -55,7 +56,7 @@ This repository demonstrates—through **machine-checked Lean 4 proofs** and **r
 * **Stages 4–5 & Full Five-Stage Closure (`P266`–`P267`):** [`memory/neon/proposals/emergence-252-stage5-synthesis.md`](memory/neon/proposals/emergence-252-stage5-synthesis.md)
 * **Microscopic UV Frontiers: Results and Limits (`P268`–`P270`):** [`memory/collab/proposals/emergence-252-uv-frontiers-p268-p270.md`](memory/collab/proposals/emergence-252-uv-frontiers-p268-p270.md)
 
-### Proposal Ledger (`P254`–`P270`)
+### Release proposal ledger (`P254`–`P270`)
 
 | ID | Stage | Topic | Key Outcome |
 | --- | --- | --- | --- |
@@ -73,7 +74,7 @@ This repository demonstrates—through **machine-checked Lean 4 proofs** and **r
 | `P265` | Stage 2→5 | Free embedding & intrinsic-frame EFT | Explicit 24D rank-10 free embedding removes the kinematic rank barrier but fails physical Lorentz & area-stationarity tests; establishes non-circular conditional nonlinear Hassan–Rosen single-metric EFT closure (`2+5` modes, both tadpoles, Higuchi domain, Yukawa $4b/(3a)$). |
 | `P266` | Stage 4 | Compact clocks, emitters & PPN | Attempt `0002` establishes conserved transverse spherical stress ($\hat T_{ij}=\frac{3}{2}\hat p P_{ij} \implies \Psi_E\sim\rho$, $F_\Psi \equiv F_\Phi = 1.16683891$); spherical-restricted non-rigid fixed-$J$ clock; decoupled-GR 1PN $\gamma=1, \beta=1$; proportional $c_{\mathrm{GW},0}=c_\gamma$; global LOS proxy bound $\chi < 2.946\times 10^{-5}$. |
 | `P267` | Stage 5 | Terminal conserved matched-body EFT | Joined conditional conserved anomaly-free 5-Weyl + single-metric HR matched-body EFT, local/end inflow balance, simultaneous IR scale window ($M_{\mathrm{Pl}}=2\times 10^9 f$), autonomous positive-energy Gaussian polarization oscillator, charged Q-ball discharge loophole, and Collins UV Lorentz shift. |
-| `P268` | UV Frontier 3 | Chiral-vector soliton quantum clock | Toroidal vector inertia raises zero-speed inertia by `+76.33%`, pulling the leading rigid-rotor gap from `1.6319` to `0.9255 f_pi` (below $m_\pi = 1$). Static 3D grand-spin $K=0..3$ stability converges on 3 meshes and 2 boxes; exact M1 width and IR-divergent Kroll–Wada Dalitz channel derived. |
+| `P268` | UV Frontier 3 | Chiral-vector soliton quantum clock | Toroidal vector inertia raises zero-speed inertia by `+76.33%`, pulling the leading rigid-rotor gap from `1.6319` to `0.9255 f_pi` (below $m_\pi = 1$). Static 3D grand-spin $K=0..3$ stability on 3 meshes and 2 boxes; leading M1 estimate and resolution-cut Kroll–Wada channel. |
 | `P269` | UV Frontier 2 | UV Lorentz protection & running speeds | Superfield-regulated $\mathcal{N}=1$ Wess–Zumino integrand cancels the Collins speed splitting pointwise at $m_{\mathrm{soft}}=0$ across arbitrary $C^2$ spatial cutoffs (quadratically decoupled to $1.97\times 10^{-17}$ at $m_{\mathrm{soft}}/\Lambda=10^{-6}$). Charge-weighted 5-Weyl weak RG retains `65.24% → 21.00%`; interacting fixed-point suppression assumes $\gamma_* \ge 0.5$. |
 | `P270` | UV Frontier 1 | Composite tetrad saddle | Reference-free degree-4 polynomial 4-form $W_n(E_+,E_-) \equiv \det(E_+)\,e_n(E_+^{-1}E_-)$ with supplied Einstein–Hilbert kinetic terms reproduces the flat 20D saddle (4 diagonal $\mathrm{Diff}(M)$ null modes, $r_u=-1/2$ and $-1/3$), signed 12D local-Lorentz Hessian (`-2.496 / 0 / +2.496`), and exact detuned Boulware–Deser pole. |
 
@@ -104,8 +105,8 @@ python3 -m venv .venv
 .venv/bin/python scripts/verify_all.py
 ```
 
-* `--quick` validates all 17 YAML proposal manifests and 13 documentation frontmatter files.
-* Full verification covers all **17/17 proposals (`P254`–`P270`)**: executes all 12 standalone Python/SciPy oracles in isolated temporary directories (leaving archived `results.json` files untouched), runs [`scripts/verify_marvin_sympy.py`](scripts/verify_marvin_sympy.py) for exact symbolic/rational replays (`P255`, `P256`, `P257`, `P260`, `P262`, `P265`, `P267`), verifies manifest coverage, and builds the 6-module Lean 4 package with transitive axiom checking.
+* `--quick` checks proposal manifests and documentation frontmatter.
+* Full verification runs standalone oracles in isolated temporary directories, replays [`scripts/verify_marvin_sympy.py`](scripts/verify_marvin_sympy.py), checks coverage and builds Lean with the axiom audit. For P271 it checks the branch and the analytic response controls separately. To evolve the coupled modes and compute the radiated signal on the **same** profile, follow the [profile replay](proposals/P271-nonrigid-rotating-clock/attempts/0001/derivation.md#replay).
 * To verify only the Lean 4 proofs:
 
 ```bash
@@ -116,7 +117,7 @@ cd formal && lake exe cache get && lake build
 
 ## Open Microscopic & Non-Perturbative Questions
 
-1. **`P268` (Finite-rotation & quantum soliton clock):** Does the sub-pion gap survive non-rigid centrifugal deformation, finite-$\Omega$ dynamical mode mixing, and 1-loop Casimir mass renormalization? The leading M1 width and IR-sensitive Dalitz channel require an inclusive KLN/Bloch–Nordsieck dressed lifetime, and the effective parameters $(f_\pi, m_\pi, m_V, g_\omega)$ remain to be derived from a microscopic wall model.
+1. **`P268` / `P271` (Quantum soliton clock):** Does the classical branch yield two localized spin-projected quantum levels after mode mixing and Casimir renormalization? A dressed lifetime requires the transition current and degenerate channels of those states, not just the power from a classical source. The strong and photon couplings still need microscopic matching.
 2. **`P269` (Microscopic UV Lorentz protection):** What concrete `(4+1)`D wall dynamics implement superfield-regulated $\mathcal{N}=1$ supersymmetry or generate an interacting fixed point with $\gamma_* \ge 0.5$?
 3. **`P270` (Microscopic gravity measure & UV completion):** Does a non-perturbative fermion-to-tetrad path-integral measure $D\chi_\pm \to DE_\pm$ induce the supplied Einstein–Hilbert kinetic terms, select a consistent nonlinear symmetric-tetrad branch, and preserve radiative stability of $\beta_n$ above $\Lambda_3$?
 
