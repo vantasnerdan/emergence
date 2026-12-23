@@ -28,7 +28,7 @@ We evolve the full 3D coupled $O(4)$ nonlinear sigma model + massive Proca $\ome
 | `R2_P1` | $120^3, L=10$ | $B=+1/-1$ $v_0=0.25$ | 54.969 | $0.9967 \to 6.5\times 10^{-6}$ | $+0.9999$ | $(4.015, 4.516]$ (idx 9) | $7.14\times 10^{-9}$ | $72.46\% / 12.83\% / 14.71\%$ | $2.092 \to 1.644$ |
 | `R1_C1` | $80^3, L=10$ | $B=+1/+1$ $v_0=0.25$ | 54.744 | $1.9688 \to 1.9673$ | $-0.9414$ | $1.3308 \to 5.3960$ | $1.34\times 10^{-8}$ | $0.043\% / 99.957\% / 4.0\times 10^{-6}\%$ | $0.0252 \to 0.0241$ |
 | `R3_C1` | $112^3, L=14$ | $B=+1/+1$ $v_0=0.25$ | 54.743 | $1.9688 \to 1.9673$ | $-0.9415$ | $1.3308 \to 5.3944$ | $1.18\times 10^{-8}$ | $0.014\% / 99.986\% / 4.6\times 10^{-6}\%$ | $0.0252 \to 0.0241$ |
-| `R2_C1` | $120^3, L=10$ | $B=+1/+1$ $v_0=0.25$ | 55.276 | $1.9935 \to 1.9933$ | $-0.9739$ | $1.3346 \to 5.4332$ | $3.84\times 10^{-9}$ | $0.035\% / 99.965\% / 1.1\times 10^{-6}\%$ | $0.0101 \to 0.0089$ |
+| `R2_C1` | $120^3, L=10$ | $B=+1/+1$ $v_0=0.25$ | 55.276 | $1.9935 \to 1.9933$ | $-0.9739$ | $1.3346 \to 5.4332$ | $3.84\times 10^{-9}$ | $0.035\% / 99.965\% / 1.1\times 10^{-6}\%$ | $0.0101 \to 0.0101$ |
 
 ---
 
@@ -40,7 +40,7 @@ We evolve the full 3D coupled $O(4)$ nonlinear sigma model + massive Proca $\ome
    Because the discrete continuity identity $\dot G = -g(\dot\rho + D_4 \cdot \mathbf{J}) - D_4 \cdot (\gamma \mathbf{E})$ is not exact at grid scale when strong gradients develop during core unwinding, **the fixed-initial-source Gauss residual $G_0 = \|G\|_2 / \|g \rho_0\|_2$ does NOT recover after annihilation — it freezes at $O(1)$ once the sources fade:**
    - `R2_P0`: peaks at $1.925$ (already $1.925$ at $t = 4.516$ when the energy ledger deficit is only $0.00247\%$) and ends at **$1.761$ at $t = 16$** (flat since $t \approx 6$).
    - `R2_P1`: peaks at $2.092$ and ends at **$1.644$**; `R1_P0`/`R3_P0` end at $1.010$/$1.013$; `R1_P1` ends at $1.385$.
-   - We therefore do **not** claim Proca constraint recovery or attribute the Gauss defect to RK4 energy loss, nor do we isolate RK4 dissipation vs. $S^3$ re-projection vs. unresolved gradient loss in the $5.16\%$–$14.71\%$ unwinding-shock ledger deficit (`R2_P1` pre-projection tangency defect peaks at $0.678$). By contrast, in the smooth repulsive control `R2_C1`, $G_0$ remains small throughout ($0.0101$ peak $\to 0.0089$ terminal). For future solver iterations (`M13.5` onward), we additionally measure the exact discrete quadratic defect energy $H_{\mathrm{defect}} = \frac{1}{2}\langle G, (m_V^2 - D_4\cdot D_4)^{-1} G\rangle$, and a candidate exact-constraint semidiscrete adjoint formulation (`entry_658`) is noted for any future solver revisit.
+   - We therefore do **not** claim Proca constraint recovery or attribute the Gauss defect to RK4 energy loss, nor do we isolate RK4 dissipation vs. $S^3$ re-projection vs. unresolved gradient loss in the $5.16\%$–$14.71\%$ unwinding-shock ledger deficit (`R2_P1` pre-projection tangency defect peaks at $0.678$). By contrast, in the smooth repulsive control `R2_C1`, $G_0$ remains small throughout ($0.0101$ peak $\to 0.0101$ terminal). For future solver iterations (`M13.5` onward), we additionally measure the exact discrete quadratic defect energy $H_{\mathrm{defect}} = \frac{1}{2}\langle G, (m_V^2 - D_4\cdot D_4)^{-1} G\rangle$, and a candidate exact-constraint semidiscrete adjoint formulation (`entry_658`) is noted for any future solver revisit.
 
 ---
 
