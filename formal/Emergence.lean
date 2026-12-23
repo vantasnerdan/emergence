@@ -12,6 +12,8 @@ public import Emergence.WallUVLorentz
 public import Emergence.InducedTetradGravity
 public import Emergence.Pack3GravityDMCosmo
 public import Emergence.Pack1ElectronEMWaves
+public import Emergence.Pack2BaryonsSpinMesons
+public import Emergence.Pack4StrongWeakFlavor
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -27,6 +29,8 @@ import all Emergence.WallUVLorentz
 import all Emergence.InducedTetradGravity
 import all Emergence.Pack3GravityDMCosmo
 import all Emergence.Pack1ElectronEMWaves
+import all Emergence.Pack2BaryonsSpinMesons
+import all Emergence.Pack4StrongWeakFlavor
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -70,3 +74,7 @@ run_cmd do
 #print axioms Emergence.Pack3GravityDMCosmo.hr_self_accel_higuchi_stable
 #print axioms Emergence.Pack1ElectronEMWaves.sech2_first_deriv
 #print axioms Emergence.Pack1ElectronEMWaves.klein_gordon_subluminal_and_product
+#print axioms Emergence.Pack2BaryonsSpinMesons.wzw_spin_statistics_signs
+#print axioms Emergence.Pack2BaryonsSpinMesons.su3_gell_mann_okubo_exact
+#print axioms Emergence.Pack4StrongWeakFlavor.anomaly_forces_fractional_quark_hypercharges
+#print axioms Emergence.Pack4StrongWeakFlavor.wu_beta_asymmetry_negative_for_gt_one

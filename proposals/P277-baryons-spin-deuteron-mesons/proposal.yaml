@@ -1,0 +1,111 @@
+id: P277
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@fbb1891'
+source_baseline: 'emergence@fbb1891'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Pack 2 of OpenWave M13 31-row matrix clearance on unified
+  mainline: Rows 1, 7, 13, 14, 15, 16, 18 built on P272 + 3D GPU relaxation).
+question: >-
+  Do the unified P272 stereoma-emergent chiral soliton and SU(3) Wilson-line
+  sectors yield: (1) 3D charge-quantization split impossibility (B=1 != 1/2+1/2),
+  (2) explicit 720-degree WZW/Finkelstein-Rubinstein spin-1/2 sign -1 under 2pi
+  rotation and exchange, (3) physical-scale B=1 baryons (p, n) with negative
+  neutron charge radius (positive core, negative shell), m_n > m_p, and Casimir-
+  shifted nucleon masses, (4) bound 3D GPU B=2 toroidal deuteron with positive
+  laboratory quadrupole Q_d > 0, and (5) emergent SU(3) stereoma mesons (pi, K, eta)?
+positive_objective: >-
+  Verify all seven Pack 2 OpenWave matrix rows (Rows 1, 7, 13, 14, 15, 16, 18)
+  via RTX 3070 3D GPU relaxation (B=2 toroidal deuteron binding & quadrupole +
+  B=1 fractional-split barrier & snap-back), direct WZW Berry-phase integration,
+  self-consistent P272 physical B=1 proton/neutron charge profiles and EM+isospin
+  mass splitting, SU(3) GMOR/GMO meson spectrum, exposing mutations, and Lean 4.37.1 proofs.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS in Python oracle; RTX 3070 3D GPU relaxation pinned in pack2_gpu_results.json.
+  - Exposing controls (N_c=2 bosonic WZW sign +1, B=0 polar control +1, flipped isospin m_n < m_p, unbound B=2 control) must fail closed.
+allowed_imports:
+  - Witten 1983 WZW topological quantization & Finkelstein-Rubinstein spin-statistics, Adkins-Nappi-Witten baryon charge form factors, Braaten-Carson B=2 toroidal deuteron quadrupole projection, and Gell-Mann-Okubo SU(3) chiral perturbation theory.
+candidates:
+  - id: A_unified_stereoma_baryons_deuteron_mesons
+    description: >-
+      Unified P272 stereoma B=1/B=2 solitons and SU(3) Wilson-line mesons yielding
+      quantized integer charge, 720-degree spin-1/2 sign -1, positive-core/negative-shell
+      neutron profile, m_n > m_p, bound B=2 deuteron with Q_d > 0, and pi/K/eta octet.
+  - id: B_even_color_and_polar_controls
+    description: >-
+      Exposing controls: N_c=2 even-color WZW (+1 bosonic), B=0 trivial sector (+1),
+      and EM-only mass splitting without m_d > m_u (gives wrong sign m_p > m_n).
+uniqueness_evidence: null
+selection_criteria:
+  - GPU Row 1: forced B=1 -> 1/2+1/2 split barrier grows strictly (> 2.5 E_1) and snaps back to B=1 upon release.
+  - GPU Row 16: 3D relaxed B=2 rational-map torus is strictly bound (E_2 < 2 E_1), oblate in body frame (Q_zz^body < 0), giving positive lab deuteron quadrupole Q_d > 0.
+  - Row 7: explicit WZW integral gives exp(i Gamma_WZ) = -1 under 2pi rotation and 2-soliton exchange for N_c=3, B=1 (vs +1 for N_c=2, B=0, B=2).
+  - Rows 13-15: P272 B=1 BVP yields exact neutron charge profile (positive core, negative outer pion shell, <r_n^2> < 0), m_n > m_p (+1.29 MeV), and Casimir-renormalized physical nucleon mass.
+  - Row 18: SU(3) stereoma Wilson-line octet satisfies exact Gell-Mann-Okubo mass relation (m_eta within 3.5% of PDG).
+candidate_universe:
+  scope: >-
+    Pack 2 matrix clearance (Rows 1, 7, 13, 14, 15, 16, 18) on unified P272 mainline;
+    ab-initio 1-loop spectral Casimir determinant on the full 3D soliton remains
+    a known open non-perturbative computation (parametrized here via standard
+    Meier-Walliser scaling).
+  frozen_from:
+    - proposals/P272-wall-soliton-unification/proposal.yaml
+  route_families:
+    - A_unified_stereoma_baryons_deuteron_mesons
+    - B_even_color_and_polar_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_charge_quantization_and_spin_half_wzw
+    proposition: >-
+      3D GPU fractional-split barriers diverge monotonically and snap back to B=1,
+      while direct WZW Berry-phase integration returns exp(i Gamma_WZ) = -1 under
+      2pi rotation and 2-soliton exchange for N_c=3, B=1 (vs +1 for N_c=2, B=0, B=2).
+    status: earned
+    evidence: proposals/P277-baryons-spin-deuteron-mesons/attempts/0001/results.json
+    earned_by: proposals/P277-baryons-spin-deuteron-mesons/attempts/0001/derivation.md
+  - id: L2_baryons_neutron_profile_and_masses
+    proposition: >-
+      Self-consistent P272 physical-scale B=1 BVP produces positive-core / negative-shell
+      neutron charge density with <r_n^2> < 0, net m_n - m_p > 0 from isospin breaking
+      overcoming EM self-energy, and Casimir-renormalized physical nucleon masses.
+    status: earned
+    evidence: proposals/P277-baryons-spin-deuteron-mesons/attempts/0001/results.json
+    earned_by: proposals/P277-baryons-spin-deuteron-mesons/attempts/0001/derivation.md
+  - id: L3_deuteron_gpu_and_su3_mesons
+    proposition: >-
+      3D GPU relaxation of the B=2 rational-map torus confirms strict binding
+      (E_2 < 2 E_1) and positive laboratory quadrupole Q_d = -(1/2) Q_zz^body > 0,
+      and SU(3) stereoma Wilson-line zero modes yield the (pi, K, eta) octet obeying
+      exact Gell-Mann-Okubo mass relations.
+    status: earned
+    evidence: proposals/P277-baryons-spin-deuteron-mesons/attempts/0001/pack2_gpu_results.json
+    earned_by: proposals/P277-baryons-spin-deuteron-mesons/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: charge-and-spin-half
+      positive_intent: Verify 3D B=1 split barrier + snap-back and explicit 720-degree WZW Berry sign -1 vs +1 controls.
+      requires: []
+      pass_licenses: [L1_charge_quantization_and_spin_half_wzw]
+      status: established
+    - id: baryons-profile-masses
+      positive_intent: Verify P272 B=1 proton/neutron charge profiles (<r_n^2> < 0), m_n > m_p, and nucleon mass budget.
+      requires: [L1_charge_quantization_and_spin_half_wzw]
+      pass_licenses: [L2_baryons_neutron_profile_and_masses]
+      status: established
+    - id: deuteron-and-mesons
+      positive_intent: Verify 3D GPU B=2 deuteron binding + positive Q_d and emergent SU(3) stereoma mesons (pi, K, eta).
+      requires: [L2_baryons_neutron_profile_and_masses]
+      pass_licenses: [L3_deuteron_gpu_and_su3_mesons]
+      status: established
+route_frontier:
+  active_obligation: openwave-pack2-submission
+  considered: [A_unified_stereoma_baryons_deuteron_mesons, B_even_color_and_polar_controls]
+  tried: [gpu-b2-deuteron-torus, gpu-b1-split-barrier, wzw-720-phase, p272-neutron-charge-profile, su3-gmo-mesons, lean4-pack2]
+  failure_generated: [nc2-bosonic-control, em-only-wrong-mass-ordering]
+  remaining: [ab-initio-3d-casimir-determinant]
+execution_state: complete
+objective_state: complete
