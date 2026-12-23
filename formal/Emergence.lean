@@ -6,6 +6,7 @@ public import Emergence.Stage3ShearAndNJL
 public import Emergence.Stage45StressAnomalySpeed
 public import Emergence.WeightedTreeThermal
 public import Emergence.UVFrontiers
+public import Emergence.InducedTetradGravity
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -15,6 +16,7 @@ import all Emergence.Stage3ShearAndNJL
 import all Emergence.Stage45StressAnomalySpeed
 import all Emergence.WeightedTreeThermal
 import all Emergence.UVFrontiers
+import all Emergence.InducedTetradGravity
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -44,3 +46,6 @@ run_cmd do
 #print axioms Emergence.Stage45StressAnomalySpeed.projectedSources
 #print axioms Emergence.WeightedTreeThermal.detailedBalance_iff_pairing
 #print axioms Emergence.UVFrontiers.Detuning.dust_exchange
+#print axioms Emergence.InducedTetradGravity.so13_first_order_invariance
+#print axioms Emergence.InducedTetradGravity.so13_second_order_invariance
+#print axioms Emergence.InducedTetradGravity.double_coupled_breaks_lapse_linearity
