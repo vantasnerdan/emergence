@@ -10,11 +10,11 @@ P280 Verification Oracle — Target A: Single-Metric Warped Stereoma Unification
        pi*x / cosh(pi*sqrt(x - 1/4)) at large b.
      - Exact joint EM/gravity window diagnostic (single-g5 bulk-EH conflict b~386 vs 43.6, resolved
        by Emergence two-face induced gravity P274 + positive visible-face EM kinetic term Delta(1/e^2)>0).
-  2. Route A2 (NEC-EXACT vacuum 6D Einstein AdS_6 soliton cigar):
+  2. Route A2 (NEC-EXACT vacuum 6D Einstein AdS_6 soliton cigar, 5D antipodal diameter probe):
      - Exact SymPy Ricci check R_{MN} = -5 g_{MN} => R_{MN} k^M k^N = 0 for ALL null k^M!
-     - Exact compactified coordinate v(u) = int_0^u (1+s^2)^{-4/5} ds in (-v_max, v_max) spectrum:
-       m_{a1}/m_rho = 1.4850, m_{rho'}/m_rho = 2.0249, e_Sk/(m_rho/f_pi) = 0.8749, and the IDENTICAL
-       universal KSRF sum rule 1/(3 f_pi^2) (KSRF-II = 1.5409 >= 3/2)!
+     - Exact compactified coordinate v(u) = int_0^u (1+s^2)^{-9/10} ds in (-v_max, v_max) spectrum:
+       m_{a1}/m_rho = 1.6679, m_{rho'}/m_rho = 2.3498, e_Sk/(m_rho/f_pi) = 0.8665, and the IDENTICAL
+       universal KSRF sum rule 1/(3 f_pi^2) (KSRF-II = 1.5019 >= 3/2)!
   3. Exact generator-invariant 5D U(2) Chern-Simons coupling g_omega = (sqrt(3)/5) N_c / sqrt(kappa)
      and induced Skyrme kappa4 = 1/e_Sk^2 = 4 / (3 (m_rho/f_pi)^2).
   4. Exposing controls: flat unwarped slab a(y)=1, bulk NEC sign, single-g5 bulk-EH conflict.
@@ -153,10 +153,14 @@ def verify_route_a1_5d_cosh_slab() -> dict:
     w_GeV_inv = math.sqrt(2.0) / (m_rho_MeV * 1e-3)
     b_bulk_eh_max = math.log(2.0 * M_Pl_red_GeV * w_GeV_inv)  # ~ 43.6
     assert b_single_g5_no_bdy > 350.0 and b_bulk_eh_max < 50.0
-    # Emergence resolution at modest b = 2.0: induced two-face gravity (P274) + positive visible-face EM kinetic term:
+    # Emergence resolution at modest b = 2.0: induced two-face gravity (P274) + required positive face EM kinetic input
+    # using finite-slab kappa_2 = lam1(2) * tanh(2) / (2 (m_rho/f_pi)^2) = 0.015163:
     b_phys = 2.0
-    delta_inv_e2 = (1.0 / e4_sq) - 2.0 * b_phys * kappa_inf
-    assert delta_inv_e2 > 10.0  # strictly positive!
+    lam1_b2 = slab_table[1]["lam1"]
+    t_b2 = slab_table[1]["t"]
+    kappa_b2 = lam1_b2 * t_b2 / (2.0 * r_mr_fp**2)
+    delta_inv_e2 = (1.0 / e4_sq) - 2.0 * b_phys * kappa_b2
+    assert delta_inv_e2 > 10.0  # strictly positive matching input (~10.8443)!
 
     # Zero-fit derived hadronic constants at PDG m_rho/f_pi:
     e_Sk_inf = (math.sqrt(3.0) / 2.0) * r_mr_fp
@@ -256,7 +260,8 @@ def verify_route_a2_nec_exact_6d_ads6_soliton() -> dict:
     r_a1 = math.sqrt(float(ev[1] / ev[0]))
     r_rhop = math.sqrt(float(ev[2] / ev[0]))
     r_a1_coarse = math.sqrt(float(ev_coarse[1] / ev_coarse[0]))
-    assert abs(r_a1 - r_a1_coarse) < 1e-3
+    r_rhop_coarse = math.sqrt(float(ev_coarse[2] / ev_coarse[0]))
+    assert abs(r_a1 - r_a1_coarse) < 1e-4 and abs(r_rhop - r_rhop_coarse) < 1e-4
 
     # Universal KSRF sum rule & Skyrme constant on 6D AdS_6 soliton:
     f_pi_sq = 2.0 / v_max

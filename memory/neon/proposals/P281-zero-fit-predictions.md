@@ -27,6 +27,6 @@ Delivers genuine non-circular numerical predictions (zero backward PDG inversion
 2. **Target B2 (Magnetized $T^2/\mathbb{Z}_2$ Three-Generation Flavor):**
    - Explicitly verifies all three negative $T^2$ discriminators: $(+3,-3,0) \to I_3$, $(+3,+3,-6)$ single-$k$ two-fold degeneracy, and $(+3,+3,-6)$ free 6-component Higgs rank-6 underconstrained isomorphism.
    - On the coprime $\mathbb{Z}_2$-even sector $(M_L, M_R, M_H) = (4, 5, -9)$ with a single fixed Higgs mode $k=4$:
-     - 1-parameter overconstrained calibration ($T^* = 1.24297155$ at $\operatorname{Re}\tau = 0$ fixed only to $m_\mu/m_e$) predicts $m_\tau/m_\mu = 19.115$ (`+13.7%` vs PDG), Koide $Q = 0.6795$ (`+1.9%`), and hierarchical cross-sector mixing.
-     - 0-continuous-parameter algebraic modulus $\tau = i\sqrt{3/2}$ (8-digit converged across $N_g = 32, 48, 64$) predicts $m_\mu/m_e = 189.14$, $m_\tau/m_\mu = 18.45$, $m_\tau/m_e = 3489.1$ (`+0.34%` vs PDG `3477.2`), and Koide $Q = 0.6751$ (`+1.27%`).
+     - 1-parameter overconstrained calibration ($T^* = 1.24297155$ at $\operatorname{Re}\tau = 0$ fixed only to $m_\mu/m_e$) predicts $m_\tau/m_\mu = 19.115$ (`+13.7%` vs PDG), derived Koide $Q = 0.6795$, and an **inverted-ordering** common-$U_L$ $(k=0, k=4)$ overlap ($|V_{13}| = 0.966, |V_{22}| = 0.963, |V_{31}| = 0.997$, not near-diagonal CKM).
+     - 0-continuous-parameter algebraic modulus $\tau = i\sqrt{3/2}$ (8-digit converged across $N_g = 32, 48, 64$) predicts independent ratios $m_\mu/m_e = 189.14$ (`-8.5%`) and $m_\tau/m_\mu = 18.45$ (`+9.7%`, multiplicative product `3489.1`, derived Koide $Q = 0.6751$).
 3. **Formalization:** Machine-checked Lean 4.37.1 theorems in `formal/Emergence/ZeroFitPredictions.lean`.

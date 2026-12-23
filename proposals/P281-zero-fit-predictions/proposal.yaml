@@ -21,8 +21,8 @@ positive_objective: >-
   pion-only tests (m_rho r_I0 = 1.2217, g_A^2 (mu_p+mu_n)/(mu_p-mu_n) = 0.06985 vs PDG 0.3041)
   plus zero-fit Target A 5D U(2) CS B=1 BVP with exact toroidal omega inertia (M_cl, r_p, <r_n^2>,
   Delta - N, and mu_p/mu_n); and (B2) magnetized T^2/Z_2 coprime (4, 5, -9) single-Higgs-mode k=4
-  overconstrained 1-parameter (T*=1.24297 -> m_tau/m_mu=19.12, Koide Q=0.6795, hierarchical mixing)
-  and zero-continuous-parameter algebraic modulus (tau = i*sqrt(3/2) -> m_tau/m_e=3489.1, +0.34% vs PDG)
+  overconstrained 1-parameter (T*=1.24297 -> m_tau/m_mu=19.12, derived Koide Q=0.6795, inverted-ordering k=0 vs k=4 overlap)
+  and zero-continuous-parameter algebraic modulus (tau = i*sqrt(3/2) -> m_mu/m_e=189.14, m_tau/m_mu=18.45)
   predictions, verified against exact negative discriminators and Lean 4.37.1 proofs.
 claims_proposed: []
 invariants:
@@ -46,7 +46,7 @@ selection_criteria:
   - Target B1 kappa-independent pion-only tests match ANW 1983 (E_dim=72.91, g_A(5.45)=0.609) and yield exact g_A^2 (mu_p+mu_n)/(mu_p-mu_n) = 0.06985 and m_rho r_I0 = 1.2217.
   - Target B1 consistent 5D CS B=1 BVP with exact toroidal omega inertia (zero fitted params beyond N_c=3 and f_pi, m_pi, m_rho) improves r_p, <r_n^2>, Delta-N, and mu_p/mu_n dramatically over the g_omega=0 control.
   - Target B2 verifies all three Marvin negative discriminators ((3,-3,0), (3,3,-6) single-k, (3,3,-6) free Higgs rank 6).
-  - Target B2 (4,5,-9) Z_2-even k=4 converges to 8 digits across Ng=32/48/64 and yields overconstrained 1-parameter (m_tau/m_mu = 19.115, Koide Q = 0.6795) and 0-parameter algebraic tau=i*sqrt(3/2) (m_tau/m_e = 3489.1, +0.34% vs PDG) predictions plus hierarchical mixing.
+  - Target B2 (4,5,-9) Z_2-even k=4 converges to 8 digits across Ng=32/48/64 and yields overconstrained 1-parameter (m_tau/m_mu = 19.115, derived Koide Q = 0.6795) and 0-parameter algebraic tau=i*sqrt(3/2) (m_mu/m_e = 189.14, m_tau/m_mu = 18.45) ratios plus inverted-ordering (k=0, k=4) overlap.
   - Machine-checked Lean 4.37.1 theorems in formal/Emergence/ZeroFitPredictions.lean with zero sorry.
 candidate_universe:
   scope: >-
@@ -74,8 +74,8 @@ license_registry:
     proposition: >-
       On T^2/Z_2 with coprime fluxes (4, 5, -9) (3 even L x 3 even R) and a single fixed Higgs
       mode k=4, calibrating 1 real parameter T* = 1.24297 (Re tau = 0) to m_mu/m_e predicts
-      m_tau/m_mu = 19.115 (+13.7% vs PDG), Koide Q = 0.6795, and hierarchical mixing (0.26, 0.08, 0.02);
-      at zero-parameter tau = i*sqrt(3/2), m_tau/m_e = 3489.1 (+0.34% vs PDG), verified against
+      m_tau/m_mu = 19.115 (+13.7% vs PDG), derived Koide Q = 0.6795, and inverted-ordering k=0 vs k=4 overlap (|V_13|=0.966, |V_31|=0.997);
+      at zero-parameter tau = i*sqrt(3/2), m_mu/m_e = 189.14 and m_tau/m_mu = 18.45, verified against
       all three negative T^2 discriminators.
     status: earned
     evidence: proposals/P281-zero-fit-predictions/attempts/0001/results.json
