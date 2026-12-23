@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "method": "direct_compute_rhs_difference_at_Ew0_w0_0",
+  "rel_err_by_N": {
+    "12": 0.020945909805271844,
+    "24": 0.0015459230850499394,
+    "48": 0.00010104182762768852
+  },
+  "order_24_48": 3.9354439972323103,
+  "drop_mutation_rel_err": 0.9998989581723723,
+  "flip_mutation_rel_err": 1.9998989581723723
+}
