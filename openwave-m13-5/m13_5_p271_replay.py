@@ -58,15 +58,22 @@ def verify_and_summarize(data: dict) -> dict:
         assert abs(ser[0]["t"]) <= 1e-12 and abs(ser[-1]["t"] - T) <= 1e-9
 
         H0 = ser[0]["H_tot"]
-        Q0 = ser[0]["Q_tot"]
+        Q0 = ser[0]["Q_pi"] + ser[0]["Q_tor"]
         B0 = ser[0]["B_tot"]
         assert abs(H0 - s_emb["H0"]) <= 1e-12
         assert abs(Q0 - s_emb["Q0"]) <= 1e-12
         assert abs(B0 - s_emb["B0"]) <= 1e-12
 
+        # Verify Q = Q_pi + Q_tor and R_routh = H_tot - Omega_ref * Q_tot on every sample (entry_682)
+        for x in ser:
+            q_rec = x["Q_pi"] + x["Q_tor"]
+            r_rec = x["H_tot"] - Om_ref * q_rec
+            assert abs(q_rec - x["Q_tot"]) <= 1e-12, f"{label}: Q_tot != Q_pi + Q_tor at t={x['t']}"
+            assert abs(r_rec - x["R_routh"]) <= 1e-12, f"{label}: R_routh != H - Om*Q at t={x['t']}"
+
         max_ledg = max(abs(x["H_tot"] + x["E_abs"] - H0) / abs(H0) for x in ser)
         final_ledg = abs(ser[-1]["H_tot"] + ser[-1]["E_abs"] - H0) / abs(H0)
-        max_q_rel = max(abs(x["Q_tot"] - Q0) / max(abs(Q0), 1e-12) for x in ser)
+        max_q_rel = max(abs((x["Q_pi"] + x["Q_tor"]) - Q0) / max(abs(Q0), 1e-12) for x in ser)
         max_b_rel = max(abs(x["B_tot"] - B0) / max(abs(B0), 1e-12) for x in ser)
         max_shape = max(x["shape_l2"] for x in ser)
         max_m2 = max(x["m2_quad_norm"] for x in ser)
@@ -83,9 +90,11 @@ def verify_and_summarize(data: dict) -> dict:
         assert abs(max_hd - s_emb["max_H_defect"]) <= 1e-12, f"{label}: max_H_defect mismatch"
         assert abs(final_hd - s_emb["final_H_defect"]) <= 1e-12, f"{label}: final_H_defect mismatch"
 
-        # Recompute unwrapped phase directly from wrapped atan2 phase
+        # Recompute unwrapped phase and phase_err directly from wrapped atan2 phase
         ph_prev = ser[0]["phase"]
         ph_unw = [ph_prev]
+        ph_errs = [ph_prev]
+        assert abs(ser[0]["phase_err"] - ph_prev) <= 1e-12
         for x in ser[1:]:
             dph = x["phase"] - ph_prev
             if dph > math.pi:
@@ -94,12 +103,23 @@ def verify_and_summarize(data: dict) -> dict:
                 dph += 2.0 * math.pi
             ph_unw.append(ph_unw[-1] + dph)
             ph_prev = x["phase"]
+            pe = ph_unw[-1] + Om_ref * x["t"]
+            ph_errs.append(pe)
             assert abs(ph_unw[-1] - x["phase_unwrapped"]) <= 1e-9, f"{label}: phase_unwrapped mismatch"
+            assert abs(pe - x["phase_err"]) <= 1e-9, f"{label}: phase_err mismatch"
 
         ts = np.array([x["t"] for x in ser], dtype=np.float64)
         phs = np.array(ph_unw, dtype=np.float64)
         om_fit = -float(np.polyfit(ts, phs, 1)[0])
         assert abs(om_fit - s_emb["Omega_fit"]) <= 1e-12, f"{label}: Omega_fit mismatch"
+
+        # Cauchy-Schwarz phase-aligned overlap lower bound |C|/A >= 1 - shape_l2 / sqrt(Q_pi(0)/Om_ref)
+        A_norm = ser[0]["Q_pi"] / Om_ref
+        min_overlap_lb = 1.0 - max_shape / math.sqrt(A_norm)
+        turns_observed = -ph_unw[-1] / (2.0 * math.pi)
+
+        R0_rec = H0 - Om_ref * Q0
+        R_end_rec = ser[-1]["H_tot"] - Om_ref * (ser[-1]["Q_pi"] + ser[-1]["Q_tor"])
 
         recomputed[label] = {
             "label": label,
@@ -115,13 +135,15 @@ def verify_and_summarize(data: dict) -> dict:
             "Q0": Q0,
             "Q0_pi": ser[0]["Q_pi"],
             "Q0_tor": ser[0]["Q_tor"],
-            "R0": ser[0]["R_routh"],
-            "R_end": ser[-1]["R_routh"],
+            "R0": R0_rec,
+            "R_end": R_end_rec,
             "B0": B0,
             "Omega_ref": Om_ref,
             "Omega_fit": om_fit,
             "Omega_rel_err": abs(om_fit - Om_ref) / Om_ref,
-            "max_phase_err": max(abs(ph_unw[i] + Om_ref * ser[i]["t"]) for i in range(len(ser))),
+            "turns_observed": turns_observed,
+            "min_overlap_cauchy_schwarz_lb": min_overlap_lb,
+            "max_phase_err": max(abs(pe) for pe in ph_errs),
             "max_shape_l2": max_shape,
             "final_shape_l2": ser[-1]["shape_l2"],
             "m2_quad_t0": ser[0]["m2_quad_norm"],
@@ -191,8 +213,8 @@ def verify_and_summarize(data: dict) -> dict:
             "dQ_rel_signed_128": dq1,
             "dQ_rel_signed_160": dq2,
             "dQ_abs_ratio": abs(dq1) / max(abs(dq2), 1e-30),
-            "phase_err_128": s1["phase_err"],
-            "phase_err_160": s2["phase_err"],
+            "phase_err_128": s1["phase_unwrapped"] + Om_ref * s1["t"],
+            "phase_err_160": s2["phase_unwrapped"] + Om_ref * s2["t"],
             "shape_l2_128": s1["shape_l2"],
             "shape_l2_160": s2["shape_l2"],
             "shape_ratio": s1["shape_l2"] / max(s2["shape_l2"], 1e-30),
@@ -226,7 +248,7 @@ def make_figure(data: dict, summary: dict, out_png: Path) -> None:
         ("L16_N128_tor_rev", "Control: reversed $\\mathbf{w}_{\\mathrm{tor}}$", "#7f7f7f", ":"),
     ):
         ser = runs[k]["series"]
-        ax.plot([x["t"] for x in ser], [x["phase_err"] for x in ser], label=lbl, color=col, ls=ls, lw=1.8)
+        ax.plot([x["t"] for x in ser], [x["phase_unwrapped"] + Om_ref * x["t"] for x in ser], label=lbl, color=col, ls=ls, lw=1.8)
     ax.set_xlabel("Time $t$")
     ax.set_ylabel("Phase drift $\\phi(t) + \\Omega_{\\mathrm{ref}} t$ (rad)")
     ax.set_title("(a) Phase Tracking vs. Stationary Frequency $\\Omega_{\\mathrm{ref}}$")
@@ -291,6 +313,8 @@ def run_mutations(data: dict) -> None:
         "delete_tor_rev": lambda d: d["runs"].pop("L16_N128_tor_rev"),
         "corrupt_Omega_fit": lambda d: d["runs"]["L16_N160_per"]["summary"].__setitem__("Omega_fit", 0.935047),
         "corrupt_final_H_defect": lambda d: d["runs"]["L16_N160_per"]["summary"].__setitem__("final_H_defect", 0.0),
+        "corrupt_cached_R_routh": lambda d: d["runs"]["L16_N128_shear005"]["series"][0].__setitem__("R_routh", 26.0),
+        "corrupt_cached_phase_err": lambda d: d["runs"]["L16_N160_per"]["series"][-1].__setitem__("phase_err", 0.0),
     }
     for name, fn in muts.items():
         d_copy = copy.deepcopy(data)
