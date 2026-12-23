@@ -44,34 +44,56 @@ theorem cassini_gamma_cleared :
   dsimp only
   norm_num
 
-/-- Exact zero-bare-Lambda (`beta_0 = beta_4 = 0`, `beta_1 > 0`) Hassan-Rosen
-self-accelerating de Sitter identity and Higuchi stability:
-whenever `3 * alpha2 * c^4 = 1` with `alpha2 > 0`, `c > 0`, `m2 > 0`, `b1 > 0`,
-`m_FP^2 / (2 H_dS^2) = (1 + 3 c^2) / 2`, which strictly exceeds `1` whenever `alpha2 < 3`. -/
-theorem hr_self_accel_higuchi_stable {alpha2 c m2 b1 : ℝ}
-    (ha : 0 < alpha2) (hc : 0 < c) (hm : 0 < m2) (hb : 0 < b1)
-    (hvac : 3 * alpha2 * c ^ 4 = 1) (hsmall : alpha2 < 3) :
-    let H_dS_sq := m2 * b1 * c
-    let m_FP_sq := m2 * (1 + 1 / (alpha2 * c ^ 2)) * (b1 * c)
-    m_FP_sq = H_dS_sq * (1 + 3 * c ^ 2) ∧ 2 * H_dS_sq < m_FP_sq := by
+/-- Exact zero-bare-Lambda (`beta_0 = beta_3 = beta_4 = 0`, `beta_1 > 0`,
+`r = beta_2 / beta_1 = (3 eps - 1) / (3 (1 - eps))`) Hassan-Rosen self-accelerating
+de Sitter identity at the shared `c_dS = 1` vacuum (`chi_dS = eps`):
+`H_dS^2 = 2 B / (3 (1 - eps))`, `m_FP^2 / (2 H_dS^2) = (1 + 1/eps)(1 + 3 eps)/4 > 1`
+for all `0 < eps < 1`. -/
+theorem hr_self_accel_higuchi_stable {eps B : ℝ}
+    (he : 0 < eps) (he1 : eps < 1) (hB : 0 < B) :
+    let r := (3 * eps - 1) / (3 * (1 - eps))
+    let Bg1 := 3 * B * (1 + r)
+    let Bf1 := (B / eps) * (1 + 3 * r)
+    let H_dS_sq := Bg1 / 3
+    let m_FP_sq := B * (1 + 1 / eps) * (1 + 2 * r)
+    Bg1 = Bf1 ∧
+    m_FP_sq / (2 * H_dS_sq) = (1 + 1 / eps) * (1 + 3 * eps) / 4 ∧
+    2 * H_dS_sq < m_FP_sq := by
   dsimp only
-  have hinv : 1 / (alpha2 * c ^ 2) = 3 * c ^ 2 := by
-    have hden : alpha2 * c ^ 2 ≠ 0 := by positivity
-    field_simp [hden]
-    nlinarith [hvac]
-  have heq : m2 * (1 + 1 / (alpha2 * c ^ 2)) * (b1 * c) = m2 * b1 * c * (1 + 3 * c ^ 2) := by
-    rw [hinv]
+  have h1me : 1 - eps ≠ 0 := ne_of_gt (by linarith)
+  have he_ne : eps ≠ 0 := ne_of_gt he
+  have hB_ne : B ≠ 0 := ne_of_gt hB
+  have hH_eq : 3 * B * (1 + (3 * eps - 1) / (3 * (1 - eps))) / 3 = 2 * B / (3 * (1 - eps)) := by
+    field_simp [h1me]
     ring
-  refine ⟨heq, ?_⟩
-  have hc4 : (1 / 9 : ℝ) < c ^ 4 := by
-    have h1 : 3 * alpha2 < 9 := by linarith
-    have h2 : 9 * (1 / 9 : ℝ) = 1 := by norm_num
-    nlinarith [hvac, sq_nonneg (c ^ 2)]
-  have hc2_gt : (1 / 3 : ℝ) < c ^ 2 := by
-    nlinarith [sq_nonneg (c ^ 2 - 1 / 3), hc4]
-  have hH : 0 < m2 * b1 * c := by positivity
-  rw [heq]
-  nlinarith
+  have hH_pos : 0 < 3 * B * (1 + (3 * eps - 1) / (3 * (1 - eps))) / 3 := by
+    rw [hH_eq]
+    have : 0 < 1 - eps := by linarith
+    positivity
+  have hvac : 3 * B * (1 + (3 * eps - 1) / (3 * (1 - eps))) =
+      B / eps * (1 + 3 * ((3 * eps - 1) / (3 * (1 - eps)))) := by
+    field_simp [h1me, he_ne]
+    ring
+  have hrat : B * (1 + 1 / eps) * (1 + 2 * ((3 * eps - 1) / (3 * (1 - eps)))) /
+      (2 * (3 * B * (1 + (3 * eps - 1) / (3 * (1 - eps))) / 3)) =
+      (1 + 1 / eps) * (1 + 3 * eps) / 4 := by
+    rw [hH_eq]
+    have hden : 2 * (2 * B / (3 * (1 - eps))) ≠ 0 := by
+      have : 0 < 1 - eps := by linarith
+      positivity
+    field_simp [h1me, he_ne, hB_ne]
+    ring
+  refine ⟨hvac, hrat, ?_⟩
+  have hgt1 : (1 : ℝ) < (1 + 1 / eps) * (1 + 3 * eps) / 4 := by
+    have h1 : (1 + 1 / eps) * (1 + 3 * eps) = 4 + 3 * eps + 1 / eps := by
+      field_simp [he_ne]
+      ring
+    rw [h1]
+    have hpos : 0 < 3 * eps + 1 / eps := by positivity
+    linarith
+  have h2H : 0 < 2 * (3 * B * (1 + (3 * eps - 1) / (3 * (1 - eps))) / 3) := by linarith
+  rw [← hrat] at hgt1
+  exact (one_lt_div h2H).mp hgt1
 
 /-- Exact effective dark-energy equation of state `w_eff = -1 - (B_f - B_g)/(3 B_f + B_g)`
 lies strictly in `(-4/3, -1)` whenever `0 < B_g < B_f` (matter-dominated to accelerating transition). -/

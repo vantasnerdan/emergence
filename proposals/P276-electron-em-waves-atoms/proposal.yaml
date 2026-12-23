@@ -1,0 +1,109 @@
+id: P276
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@c601eb0'
+source_baseline: 'emergence@c601eb0'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Pack 1 of OpenWave M13 31-row matrix clearance on unified
+  mainline: Rows 2, 5, 6, 20, 23, 29, 30, 31 built on P259 + P261 + P272).
+question: >-
+  Do the unified P259/P261/P272 stereoma wall and chiral-soliton sectors yield:
+  (1) a common-anchor electron with independent second-observable predictions,
+  (2) intrinsic magnetic moment g=2 (+ Schwinger alpha/2pi) with Larmor response
+  and field-carried spin J=hbar/2, (3) 4D 1/r Coulomb potential + short-distance
+  r~w running crossover, (4) real-time 5D slab Maxwell transverse waves at c and
+  3D chiral pion Klein-Gordon dispersion, and (5) discrete Hydrogen atomic levels
+  in the emergent wall Coulomb potential?
+positive_objective: >-
+  Verify all eight Pack 1 OpenWave matrix rows (Rows 2, 5, 6, 20, 23, 29, 30, 31)
+  via RTX 3070 real-time PDE runs (5D Maxwell on Z=sech^4 and 3D nonlinear S^3
+  Klein-Gordon dispersion), SymPy + SciPy Gordon/Belinfante/KK-Green's-function/
+  Dirac-Coulomb eigenvalue computations, exposing mutations, and Lean 4.37.1 proofs.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS in Python oracle; RTX 3070 CuPy float64 PDE runs pinned in pack1_gpu_results.json.
+  - Exposing mutations (Z=1 uniform 5D bulk wave leakage, g=1 Larmor failure, non-Coulomb 1/r^2 atomic collapse) must fail closed.
+allowed_imports:
+  - Poschl-Teller 5D gauge localization (P259), Gordon magnetic-dipole decomposition & Schwinger 1-loop a_e, Belinfante-Rosenfeld symmetric spin density, and Dirac-Coulomb bound-state quantization.
+candidates:
+  - id: A_unified_stereoma_electron_em_waves
+    description: >-
+      Unified P259/P261/P272 stereoma wall yielding trapped 4D Maxwell waves at c,
+      3D chiral pion Klein-Gordon dispersion, 1/r Coulomb + r~w running crossover,
+      Dirac wall electron (g=2 + alpha/2pi, J=hbar/2), and Hydrogen bound states.
+  - id: B_bulk_leakage_and_g1_controls
+    description: >-
+      Exposing controls: uniform 5D bulk Z=1 (wave leaks out of wall), classical g=1
+      magnetic moment (50% Larmor frequency miss), and wrong-power potential.
+uniqueness_evidence: null
+selection_criteria:
+  - GPU Row 29: 5D wall zero-mode photon v_g = c within 0.5%, wall energy retention > 99%, linear superposition err < 1e-12, KK1 dispersive v_g matches k/sqrt(k^2+3), Z=1 bulk leaks strongly.
+  - GPU Row 30: 3D nonlinear S^3 pion dispersion matches omega^2 = k^2 + m_pi^2 to < 0.3% across 5 wavenumbers.
+  - Rows 2, 5, 6: P272 hadronic anchor f_pi = 92.4 MeV yields m_e = 0.511 MeV AND m_V = 777.1 MeV (0.23% from PDG rho); Gordon g = 2 + Schwinger a_e = 0.0011614; Larmor precession exact; Belinfante J_z = 0.5000 hbar across 3 wavepacket widths.
+  - Rows 20, 23, 31: 5D KK spectral Coulomb exponent -1.0000 for r >> w, short-distance r~w running crossover + 1-loop RG, and radial Dirac-Coulomb Hydrogen levels (1s, 2s, 2p1/2, 2p3/2, 3s) + O(w^2/a_0^2) wall-width shift.
+candidate_universe:
+  scope: >-
+    Pack 1 matrix clearance (Rows 2, 5, 6, 20, 23, 29, 30, 31) on unified
+    P259+P261+P272 mainline; full 2-loop QED radiative Lamb shift remains follow-up.
+  frozen_from:
+    - proposals/P259-smooth-wall-gauge-inflow/proposal.yaml
+    - proposals/P261-unified-wall-coexistence/proposal.yaml
+    - proposals/P272-wall-soliton-unification/proposal.yaml
+  route_families:
+    - A_unified_stereoma_electron_em_waves
+    - B_bulk_leakage_and_g1_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_maxwell_and_klein_gordon_gpu
+    proposition: >-
+      Real-time GPU evolution confirms nondispersive wall-trapped 4D Maxwell waves
+      at c = 1 (vs Z=1 bulk leakage), dispersive KK1 mode at m_1 = sqrt(3)/w, and
+      3D nonlinear S^3 pion Klein-Gordon dispersion omega^2 = k^2 + m_pi^2.
+    status: earned
+    evidence: proposals/P276-electron-em-waves-atoms/attempts/0001/pack1_gpu_results.json
+    earned_by: proposals/P276-electron-em-waves-atoms/attempts/0001/derivation.md
+  - id: L2_electron_g2_spin_and_coulomb_running
+    proposition: >-
+      The P272 wall electron (0.511 MeV on the f_pi=92.4 MeV hadronic slab predicting
+      m_V=777.1 MeV) carries tree-level g=2 (+ Schwinger alpha/2pi = 0.0011614),
+      exact Larmor precession, width-independent Belinfante spin J_z = hbar/2,
+      emergent 1/r wall Coulomb potential, and r~w short-distance running crossover.
+    status: earned
+    evidence: proposals/P276-electron-em-waves-atoms/attempts/0001/results.json
+    earned_by: proposals/P276-electron-em-waves-atoms/attempts/0001/derivation.md
+  - id: L3_emergent_hydrogen_orbitals
+    proposition: >-
+      Radial Dirac-Coulomb quantization in the emergent wall 1/r + KK potential
+      recovers exact discrete Hydrogen energy levels (1s, 2s, 2p1/2, 2p3/2, 3s),
+      fine-structure splitting, and sub-10^-10 eV finite-wall-width shifts.
+    status: earned
+    evidence: proposals/P276-electron-em-waves-atoms/attempts/0001/results.json
+    earned_by: proposals/P276-electron-em-waves-atoms/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: waves-gpu
+      positive_intent: Verify real-time 5D slab Maxwell waves at c and 3D S^3 pion Klein-Gordon dispersion on GPU.
+      requires: []
+      pass_licenses: [L1_maxwell_and_klein_gordon_gpu]
+      status: established
+    - id: electron-em-coulomb
+      positive_intent: Verify electron common-anchor observables, g=2 + Schwinger + Larmor, J=hbar/2, 1/r Coulomb, and r~w running coupling.
+      requires: [L1_maxwell_and_klein_gordon_gpu]
+      pass_licenses: [L2_electron_g2_spin_and_coulomb_running]
+      status: established
+    - id: hydrogen-orbitals
+      positive_intent: Verify discrete Hydrogen Dirac-Coulomb spectrum and finite-wall-width shift in emergent wall potential.
+      requires: [L2_electron_g2_spin_and_coulomb_running]
+      pass_licenses: [L3_emergent_hydrogen_orbitals]
+      status: established
+route_frontier:
+  active_obligation: openwave-pack1-submission
+  considered: [A_unified_stereoma_electron_em_waves, B_bulk_leakage_and_g1_controls]
+  tried: [gpu-5d-maxwell, gpu-3d-klein-gordon, gordon-schwinger-larmor, belinfante-spin, kk-coulomb-running, dirac-hydrogen-spectrum, lean4-pack1]
+  failure_generated: [uniform-5d-bulk-leakage, classical-g1-larmor-miss]
+  remaining: [two-loop-qed-lamb-shift]
+execution_state: complete
+objective_state: complete

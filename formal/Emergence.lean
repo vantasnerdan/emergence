@@ -11,6 +11,7 @@ public import Emergence.StereomaUnification
 public import Emergence.WallUVLorentz
 public import Emergence.InducedTetradGravity
 public import Emergence.Pack3GravityDMCosmo
+public import Emergence.Pack1ElectronEMWaves
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -25,6 +26,7 @@ import all Emergence.StereomaUnification
 import all Emergence.WallUVLorentz
 import all Emergence.InducedTetradGravity
 import all Emergence.Pack3GravityDMCosmo
+import all Emergence.Pack1ElectronEMWaves
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -66,3 +68,5 @@ run_cmd do
 #print axioms Emergence.InducedTetradGravity.double_coupled_breaks_lapse_linearity
 #print axioms Emergence.Pack3GravityDMCosmo.cassini_gamma_cleared
 #print axioms Emergence.Pack3GravityDMCosmo.hr_self_accel_higuchi_stable
+#print axioms Emergence.Pack1ElectronEMWaves.sech2_first_deriv
+#print axioms Emergence.Pack1ElectronEMWaves.klein_gordon_subluminal_and_product
