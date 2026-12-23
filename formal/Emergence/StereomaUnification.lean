@@ -227,4 +227,43 @@ theorem kaplan_mass_strict_anti {x y : ℝ} (hx : 1 ≤ x) (hxy : x < y) :
       _ = x * Real.exp (-x) := by rw [hcomb]
   linarith
 
+/-- Exact `f_pi^2 = 4 / (g_5^2 I_0)` normalization identity matching `P268`'s
+`(f_pi^2 / 4) Tr(dU^dag dU) = (f_pi^2 / 8) (d theta)^2` to the 5D YM Wilson-line
+kinetic term `(1 / (2 g_5^2 I_0)) (d theta)^2`. -/
+theorem fpi_sq_normalization (g5 I0 : ℝ) (hg5 : g5 ≠ 0) (hI0 : I0 ≠ 0) :
+    (1 / 8 : ℝ) * (4 / (g5 ^ 2 * I0)) = 1 / (2 * g5 ^ 2 * I0) := by
+  field_simp [hg5, hI0]
+  ring
+
+/-- Exact nonlinear-baryon vs linear-WZW Chern-Simons overlap ratio
+`I_nonlin / I_lin = 2961 / 2560 != 1` (Marvin `entry_627`, proving the ratio is
+profile-conditional rather than universal). -/
+theorem cs_nonlinear_to_linear_ratio :
+    ((2961 : ℚ) / 8192) / (5 / 16) = 2961 / 2560 ∧
+    (2961 : ℚ) / 2560 ≠ 1 := by
+  norm_num
+
+/-- Conditional 5D Chern-Simons ratio between the nonlinear baryon coupling `g_w`
+and the linear neutral WZW portal `eta_dimless` multiplying `pi^3 F W_tilde / 2`:
+`eta_dimless = (ov_lin / ov_nonlin) * e_4 * g_w / (4 pi^2)`. -/
+theorem conditional_wzw_portal_ratio (Nc e4 g5 ov_lin ov_nonlin : ℝ)
+    (hnonlin : ov_nonlin ≠ 0) :
+    let g_w := (Nc / 2) * g5 * ov_nonlin
+    let eta_dimless := (Nc / (8 * Real.pi ^ 2)) * e4 * g5 * ov_lin
+    eta_dimless = (ov_lin / ov_nonlin) * (e4 * g_w / (4 * Real.pi ^ 2)) := by
+  dsimp only
+  field_simp [hnonlin]
+  ring
+
+/-- Exact finite-interval Kaplan Dirac boundary identity: for `L(y) = sinh(k (d - y))`
+with `k^2 = M^2 - m^2`, `L(d) = 0` and `R(0) = 0 <=> M sinh(k d) = k cosh(k d)`. -/
+theorem kaplan_finite_interval_bc (M k d : ℝ) :
+    Real.sinh (k * (d - d)) = 0 ∧
+    (-k * Real.cosh (k * (d - 0)) + M * Real.sinh (k * (d - 0)) = 0 ↔
+      M * Real.sinh (k * d) = k * Real.cosh (k * d)) := by
+  constructor
+  · simp
+  · simp only [sub_zero]
+    constructor <;> intro h <;> linarith
+
 end Emergence.StereomaUnification

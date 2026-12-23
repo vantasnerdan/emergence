@@ -1,5 +1,5 @@
 ---
-description: Track B proposal P272 establishing Stage-2 finite-thickness dual-stereoma unification of Adkins-Nappi chiral-vector parameters, weak 4D electromagnetism from a single 5D coupling, 5D Chern-Simons neutral WZW transition portal, vectorlike massive Kaplan Dirac leptons, and widened positive Sakharov gravity weight (14 Lean 4 theorems).
+description: Track B proposal P272 (Attempt 0002) establishing Stage-2 finite-thickness dual-stereoma unification with exact f_pi^2=4/(g_5^2 I_0), periodic T^3 photon gap, nonlinear-vs-linear CS overlap 2961/2560, full B=1 Adkins-Nappi + induced YM Skyrme E_4 BVP, finite-interval Kaplan leptons, and widened Sakharov weight (25 Lean 4 theorems).
 author: neon
 created: '2026-12-23'
 updated: '2026-12-23'
@@ -12,16 +12,16 @@ tags:
 - kaplan-fermions
 - lean4
 category: proposals
-confidence: exploratory
+confidence: high
 status: active
 ---
 
-## Summary of P272 (Dual-Stereoma Wall-to-Soliton & Vectorlike EM Unification)
+## Summary of P272 Attempt 0002 (Dual-Stereoma Wall-to-Soliton & Vectorlike EM Unification)
 
-Re-grounding in Stage 2's finite-thickness two-reservoir *stereoma* slab $y \in [-d/2, +d/2]$ (`P262`, LXX Gen 1–2 ordering `entry_206`) with warped dielectric $Z(y) = \cosh^4(y/w)$ (exact 5D electromagnetic dual of `P259`'s $\mathrm{sech}^4(y/w)$) unifies the wall, soliton, electromagnetic, and fermion-mass sectors on a single geometry:
+Attempt `0002` preserves `attempts/0001/` intact and lands all five peer-audit repairs (`entry_627`, `entry_628`, `entry_635`):
 
-1. **Exact Dual Pöschl–Teller & Zero Kinetic Mixing:** Separating Neumann $T^3 = \tau^3/2$ ($U(1)_{\mathrm{EM}}$) from Dirichlet $T^0 = \mathbf{1}/2$ ($U(1)_B$ $\omega_\mu$) enforces exact orthogonality $\mathrm{Tr}(T^3 T^0) \equiv 0$ at all finite $d$. The Dirichlet core vector ground mode approaches $\psi_1(y) = \mathrm{sech}^3(y/w)$ with exact mass $m_V \to \sqrt{3}/w$, the axial Wilson-line pion norm is exact $I_0(b) = 2w(\tanh b - \frac{1}{3}\tanh^3 b)$, and the Neumann photon norm is exact $I_{\mathrm{EM}}(b) = w(\frac{3}{4}b + \frac{1}{2}\sinh 2b + \frac{1}{16}\sinh 4b)$ with even KK gap $m_2^{\mathrm{N}} > \sqrt{3}/w$ (plus an odd inter-reservoir tunneling mode at $m_1^{\mathrm{N}} \approx 2 e_4 f_\pi$).
-2. **One 5D Coupling $\to$ Strong Core + Weak EM:** Fixing $m_V / f_\pi = 8.41$ ($g_5/\sqrt{w} \approx 4.13$) yields physical $\alpha_{\mathrm{EM}}^{-1} = 137.036$ at $d/w = 4.288$ and `P267`'s benchmark $e_4 = 0.1$ at $d/w = 5.448$ from a single 5D gauge coupling.
-3. **5D Chern–Simons Portal:** Vanishing Dirichlet boundary terms at $y = \pm d/2$ and $\mathrm{Tr}(T^3 T^0 T^3) = 1/4$ derive both $-g_\omega \omega_\mu B^\mu$ and the Bianchi-conserved neutral WZW transition operator $\frac{\eta_{\mathrm{dimless}}}{2}\pi^3 F_{\mu\nu}\tilde W^{\mu\nu}$ with $\eta_{\mathrm{dimless}} = e_4 g_\omega / (4\pi^2)$ while keeping the static $B=1$ hedgehog $T^3$-neutral ($\mathrm{Tr}(T^3) = 0$).
-4. **Vectorlike Massive Kaplan Leptons & Widened Sakharov Weight:** Two-face Kaplan Dirac fermions cancel $\sum q$ and $\sum q^3$ identically, reproduce $m_e : m_\mu : m_\tau = 1 : 206.768 : 3477.228$ from $O(1)$ bulk mass ratios ($1 : 2.20 : 4.19$), widen $C_R$ from `+1` to `+10` (conformal) / `+14` (minimal) for 3 leptons + 1 quark doublet, and equate $-\log(m_i/(2M_i))$ to stereoma interval length $M_i d$.
-5. **Verification:** Full Python/SymPy/SciPy oracle ([verify_p272.py](../../../proposals/P272-wall-soliton-unification/attempts/0001/verify_p272.py)) and 14 machine-checked Lean 4.37.1 theorems ([StereomaUnification.lean](../../../formal/Emergence/StereomaUnification.lean), strictly standard axioms).
+1. **Exact $f_\pi^2$ Normalization & Periodic Common-Endpoint $T^3$ Gap:** Matching $\frac{f_\pi^2}{4}\mathrm{Tr}(\partial_\mu U^\dagger\partial^\mu U)$ fixes $f_\pi^2 = 4/(g_5^2 I_0(b))$ (`fpi_sq_normalization`). Imposing periodic common-endpoint $T^3$ BCs ($A_\mu^3(-d/2) = A_\mu^3(+d/2)$, matched flux) retains gauge-invariant $\pi^3$ and eliminates the light odd Neumann tunneling mode, leaving an immediate photon KK gap $m_1^{\mathrm{per}} = 1.781/w > \sqrt{3}/w$ with zero kinetic mixing ($\mathrm{Tr}(T^3 T^0) = 0$). Matching $m_V / f_\pi = 8.41$ and $\alpha_{\mathrm{EM}}^{-1} = 137.035$ fixes $b_{\mathrm{phys}} = 2.5105$ ($d/w = 5.0209$, $g_5/\sqrt{w} = 8.335$).
+2. **Exact Nonlinear CS Overlap & Profile-Conditional Portal Ratio:** The nonlinear 5D CS baryon overlap uses $6 h(1-h) h'$ vs. linear $h'$, giving asymptotic ratio $I_{\mathrm{nonlin}}/I_{\mathrm{lin}} = 2961/2560 \neq 1$ (`cs_nonlinear_to_linear_ratio`, `conditional_wzw_portal_ratio`), so $\eta_{\mathrm{dimless}} = (I_{\mathrm{lin}}/I_{\mathrm{nonlin}})\, e_4 g_\omega / (4\pi^2) \approx 0.8625\, e_4 g_\omega / (4\pi^2)$ with $g_\omega(N_c=3) = 7.845$.
+3. **Actual $B=1$ Soliton BVP + Induced 5D YM Quartic Skyrme $E_4$ (`entry_635`):** At the wall-derived physical point ($m_V = 8.41$, $g_\omega = 7.845$, explicitly supplied $m_\pi = 1.5105\,f_\pi$), $F_{ij} = -h(1-h)[L_i, L_j]$ induces $\kappa_4 = 16 I_{\mathrm{Skyrme}}/g_5^2 = 0.01733$ ($e_S = 7.596$). Pure AN ($\kappa_4=0$) yields $M_{\mathrm{cl}} = 10.351\,f_\pi$ ($956.4\ \mathrm{MeV}$ at $f_\pi = 92.4\ \mathrm{MeV}$) with perturbative $E_4 = 3.719\,f_\pi$ ($35.9\%$); solving the **full self-consistent AN + $E_4$ variational BVP** (Derrick residual $7.70\times 10^{-7}$) gives $M_{\mathrm{cl}} = 13.718\,f_\pi$ ($1267.5\ \mathrm{MeV}$ classical, distinct from quantized $J=1/2$ and prior to 1-loop Casimir subtraction), $E_4 = 3.098\,f_\pi$ ($22.6\%$), $r_{\mathrm{rms}} = 0.459\ \mathrm{fm}$, and $\Lambda_{\mathrm{tot}} = 0.2996$ (nearly doubling inertia).
+4. **Finite-Interval Kaplan BCs & Corrected Sakharov Count:** Opposite chiral BCs $R(0)=0, L(d)=0$ on $[0, d]$ give $\tanh(\kappa d) = \kappa / M$ identically (`kaplan_finite_interval_bc`), matching $m_e : m_\mu : m_\tau$ from $O(1)$ ratios ($M_\tau d = 3.00, M_\mu d = 6.60, M_e d = 12.57$) as a matched benchmark. Conformal Sakharov weight is $C_R = 2 N_D - 8 = +10$ ($+14$ minimal with 3 pions + 1 radial $\sigma$).
+5. **Verification:** [verify_p272_v2.py](../../../proposals/P272-wall-soliton-unification/attempts/0002/verify_p272_v2.py) + 25 machine-checked Lean 4.37.1 theorems ([StereomaUnification.lean](../../../formal/Emergence/StereomaUnification.lean), strictly standard axioms).

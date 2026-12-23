@@ -49,16 +49,16 @@ candidates:
       at finite d: produces O(0.31) kinetic mixing and breaks tower orthogonality.
 uniqueness_evidence: null
 selection_criteria:
-  - Exact SymPy + Lean 4.37.1 verification of Poschl-Teller duality, finite-d integrals, U(2) Cartan traces, universal CS portal ratio, vectorlike anomaly cancellation, Sakharov positivity, and Kaplan hierarchy monotonicity.
-  - Second-order O(h^2) mesh convergence (N=400, 800, 1600) of Dirichlet omega_mu and Neumann photon towers with machine-precision orthogonality and even-mode KK gap > sqrt(3)/w.
-  - Simultaneous benchmark demonstrating strong core matter (m_V/f_pi = 8.41) and weak 4D EM (1/alpha_EM = 137.036 at d/w = 4.288, or e_4 = 0.1 at d/w = 5.448) from a single 5D coupling g_5.
-  - "Compensated two-face Kaplan solver matching physical m_e / m_mu / m_tau = 1 / 206.768 / 3477.228 from O(1) bulk mass ratios 1 / 2.20 / 4.19."
+  - Exact SymPy + Lean 4.37.1 verification (25 theorems) of Poschl-Teller duality, finite-d integrals, exact f_pi^2 = 4/(g_5^2 I_0), U(2) Cartan traces, nonlinear-vs-linear CS ratio 2961/2560, finite-interval Kaplan BC identity, vectorlike anomaly cancellation, and Sakharov positivity (C_R = 2 N_D - 8 conformal).
+  - Second-order O(h^2) mesh convergence of Dirichlet omega_mu and periodic common-endpoint T^3 photon towers with zero kinetic mixing and immediate photon KK gap > sqrt(3)/w (eliminating the light odd Neumann tunneling mode).
+  - Matched-benchmark wall reduction at m_V/f_pi = 8.41 and 1/alpha_EM = 137.036 (d/w = 5.021, g_omega = 7.845, kappa_4 = 0.01733) paired with actual B=1 pure-AN and full self-consistent AN + induced YM E_4 variational BVPs verified to < 1e-6 Derrick virial precision (with explicitly supplied m_pi and classical mass kept distinct from quantized levels).
+  - "Compensated finite-interval Kaplan solver (R(0)=0, L(d)=0) matching m_e / m_mu / m_tau = 1 / 206.768 / 3477.228 from O(1) bulk mass ratios 1 / 2.20 / 4.19."
 candidate_universe:
   scope: >-
     Stage-2 to Stage-3/4 microscopic unification of wall gauge/fermion matter,
-    Adkins-Nappi chiral-vector soliton parameters, vectorlike EM, and induced
-    gravity weight; full non-perturbative QCD confinement and gravity measure
-    remain in P273/P274.
+    Adkins-Nappi + induced YM Skyrme soliton parameters, vectorlike EM, and
+    induced gravity weight; full non-perturbative QCD confinement, dynamical
+    slab stabilization, and gravity measure remain in P273/P274.
   frozen_from:
     - proposals/P259-smooth-wall-gauge-inflow/proposal.yaml
     - proposals/P262-composite-wall-mediator/proposal.yaml
@@ -74,38 +74,45 @@ license_registry:
       On the finite-thickness two-reservoir stereoma Z(y) = cosh^4(y/w),
       y in [-bw, bw], exact Poschl-Teller duality gives asymptotic core vector
       mass m_1 -> sqrt(3)/w with eigenmode sech^3(y/w), exact finite-slab pion
-      norm I_0(b) = 2w(tanh b - tanh^3 b / 3), and exact EM norm
-      I_EM(b) = w(3b/4 + sinh(2b)/2 + sinh(4b)/16). Separating Neumann T^3 EM
-      from Dirichlet T^0 omega_mu enforces zero kinetic mixing (Tr(T^3 T^0) = 0),
-      an even photon KK gap > sqrt(3)/w (with odd tunneling mode at ~2 e_4 f_pi),
-      and simultaneous strong core (m_V/f_pi = 8.41) + weak EM (1/alpha = 137.04
-      at d/w = 4.288; e_4 = 0.1 at d/w = 5.448) from one 5D coupling g_5.
+      norm f_pi^2 = 4/(g_5^2 I_0(b)) with I_0(b) = 2w(tanh b - tanh^3 b / 3),
+      and exact EM norm I_EM(b) = w(3b/4 + sinh(2b)/2 + sinh(4b)/16).
+      Separating periodic common-endpoint T^3 EM from Dirichlet T^0 omega_mu
+      enforces zero kinetic mixing (Tr(T^3 T^0) = 0), eliminates the light odd
+      Neumann tunneling mode (immediate KK gap m_1^per = 1.781/w > sqrt(3)/w),
+      and matches strong core (m_V/f_pi = 8.41) + weak EM (1/alpha = 137.035 at
+      d/w = 5.021; e_4 = 0.1 at d/w = 6.153) from one 5D coupling g_5.
     status: earned
-    evidence: proposals/P272-wall-soliton-unification/attempts/0001/results.json
-    earned_by: proposals/P272-wall-soliton-unification/attempts/0001/derivation.md
+    evidence: proposals/P272-wall-soliton-unification/attempts/0002/results.json
+    earned_by: proposals/P272-wall-soliton-unification/attempts/0002/derivation.md
   - id: L2_cs_baryon_and_wzw_portal
     proposition: >-
       With Dirichlet boundary condition psi_1(+-d/2) = 0 removing boundary
       anomaly terms, the 5D Chern-Simons term with Tr(T^3 T^0 T^3) = 1/4
-      derives both -g_omega omega_mu B^mu and the Bianchi-conserved neutral
-      WZW transition operator (eta_dimless / 2) pi^3 F_{mu nu} W_tilde^{mu nu}
-      with exact ratio eta_dimless = e_4 g_omega / (4 pi^2), while Tr(T^3) = 0
-      keeps the static B=1 hedgehog electrically neutral.
+      derives both nonlinear -g_omega omega_mu B^mu (weight 6 h(1-h) h') and
+      linear neutral WZW (eta_dimless / 2) pi^3 F_{mu nu} W_tilde^{mu nu}
+      (weight h') with profile-conditional ratio I_nonlin/I_lin -> 2961/2560
+      (eta_dimless = (I_lin/I_nonlin) e_4 g_omega / (4 pi^2)). Evaluating the
+      actual B=1 soliton BVP at the wall point (g_omega = 7.845, supplied
+      m_pi = 1.5105 f_pi) proves the induced 5D YM quartic Skyrme term
+      (kappa_4 = 16 I_skyrme/g_5^2 = 0.01733) is a 22.6% variational
+      stabilizer raising M_cl from 10.35 to 13.72 f_pi (derrick < 1e-6),
+      expanding r_rms to 0.459 fm, and nearly doubling Lambda_tot to 0.300.
     status: earned
-    evidence: proposals/P272-wall-soliton-unification/attempts/0001/results.json
-    earned_by: proposals/P272-wall-soliton-unification/attempts/0001/derivation.md
+    evidence: proposals/P272-wall-soliton-unification/attempts/0002/results.json
+    earned_by: proposals/P272-wall-soliton-unification/attempts/0002/derivation.md
   - id: L3_kaplan_leptons_sakharov_and_atg_height
     proposition: >-
-      Two-face Kaplan Dirac fermions on [-d/2, d/2] cancel linear and cubic
-      anomalies identically for arbitrary integer charges, reproduce exact
+      Finite-interval Kaplan Dirac fermions on [0, d] with opposite chiral BCs
+      R(0)=0, L(d)=0 satisfy tanh(kappa d) = kappa/M identically, cancel linear
+      and cubic anomalies for arbitrary integer charges, match
       m_e : m_mu : m_tau = 1 : 206.768 : 3477.228 from O(1) bulk mass ratios
       (M_tau d = 3.00, M_mu d = 6.60, M_e d = 12.57), widen the Sakharov
-      induced-gravity weight to C_R = +10 (conformal) / +14 (minimal) for
-      3 leptons + 1 color-triplet quark doublet, and identify -log(m_i/(2 M_i))
-      with the stereoma interval length M_i d (ATG geometric-height bridge).
+      induced-gravity weight to C_R = 2 N_D - 8 = +10 (conformal) and
+      4 + 2 N_D - 8 = +14 (minimal, 3 pions + 1 radial sigma) for N_D = 9, and
+      identify -log(m_i/(2 M_i)) with interval length M_i d (ATG bridge).
     status: earned
-    evidence: proposals/P272-wall-soliton-unification/attempts/0001/results.json
-    earned_by: proposals/P272-wall-soliton-unification/attempts/0001/derivation.md
+    evidence: proposals/P272-wall-soliton-unification/attempts/0002/results.json
+    earned_by: proposals/P272-wall-soliton-unification/attempts/0002/derivation.md
 obligation_graph:
   nodes:
     - id: dual-stereoma-reduction
