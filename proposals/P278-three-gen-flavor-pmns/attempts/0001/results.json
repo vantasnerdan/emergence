@@ -1,0 +1,60 @@
+{
+  "proposal": "P278",
+  "pack": "Pack 4A (Rows 9, 10, 11)",
+  "row_11_leptons": {
+    "mu_slope_w_inv2": 2.0,
+    "smooth_ode_max_residual": 1.4528332639485164e-05,
+    "separations_over_w": {
+      "e": 4.03831419881065,
+      "mu": 2.3758754276063647,
+      "tau": 0.0
+    },
+    "masses_MeV": {
+      "e": 0.5109989499999996,
+      "mu": 105.6583755,
+      "tau": 1776.86
+    },
+    "ratios_to_m_e": {
+      "e": 1.0,
+      "mu": 206.7682829876658,
+      "tau": 3477.2282800189732
+    },
+    "koide_Q": 0.6666605114773855,
+    "atg_quadratic_wire_cost_consistency": 1.0,
+    "mutation_coincident_centers_ratio": 1.0
+  },
+  "rows_9_10_neutrinos_pmns": {
+    "Q_EM_neutrinos": 0,
+    "shadow_face_separation_s_nu3_over_w": 6.970029565018847,
+    "masses_eV": [
+      0.001,
+      0.008671793355471519,
+      0.05015974481593781
+    ],
+    "sum_mnu_eV": 0.05983153817140933,
+    "dm21_sq_eV2": 7.42e-05,
+    "dm31_sq_eV2": 0.002515,
+    "pmns_unitarity_err": 1.1102230246251565e-16,
+    "J_cp_jarlskog": -0.009658249732246688,
+    "sin2_theta12": 0.30318947658083767,
+    "sin2_theta23": 0.5713144668527558,
+    "sin2_theta13": 0.022052201998907645,
+    "atmospheric_oscillation": {
+      "L_over_E_km_per_GeV": 492.9789159465119,
+      "P_e": 0.053187252675053275,
+      "P_mu": 0.015317384727740196,
+      "P_tau": 0.9314953625971973,
+      "prob_sum": 0.9999999999999908,
+      "ode_vs_exact_max_err": 1.176836406102666e-14
+    },
+    "solar_oscillation": {
+      "L_over_E_km_per_GeV": 16709.46056072072,
+      "P_e": 0.16472589579690358,
+      "P_mu": 0.4165993090268548,
+      "P_tau": 0.418674795176167,
+      "prob_sum": 0.9999999999999254,
+      "ode_vs_exact_max_err": 1.9474977186462183e-12
+    },
+    "mutation_degenerate_P_mu": 1.0
+  }
+}

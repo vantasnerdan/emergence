@@ -1,0 +1,112 @@
+id: P279
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@fbb1891'
+source_baseline: 'emergence@fbb1891'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Pack 4B of OpenWave M13 31-row matrix clearance on unified
+  mainline: Rows 12, 22, 24, 25, 17 — anomaly-fixed fractional quark charges,
+  dual-superconductor Cornell confinement ~1 GeV/fm, chiral V-A weak decays
+  (muon + neutron beta decay), and 3D GPU B=3,4 nuclear binding curve).
+question: >-
+  Do the unified P272 stereoma chiral wall and bulk gauge sectors yield:
+  (1) anomaly-forced fractional quark charges (+2/3, -1/3), (2) a linear Cornell
+  confinement potential (~0.9-1.0 GeV/fm) from the stereoma-scale chromoelectric
+  flux tube, (3) maximally parity-violating V-A weak muon decay (tau_mu = 2.20 us,
+  Michel rho = 3/4) and neutron beta decay (tau_n ~ 878 s, Wu asymmetry A_e = -0.118),
+  and (4) bound 3D GPU B=3 tetrahedral and B=4 cubic alpha-particle nuclei?
+positive_objective: >-
+  Verify all five Pack 4B OpenWave matrix rows (Rows 12, 22, 24, 25, 17) via:
+  SymPy + Lean 4 anomaly-forced fractional quark charge proof, radial dual-Abelian
+  Higgs chromoelectric flux-tube BVP giving Cornell string tension ~0.9-1.0 GeV/fm
+  + charmonium J/psi & psi(2S) spectrum, exact V-A 3-body Michel muon decay &
+  Fermi-Coulomb neutron beta-decay integrations, RTX 3070 3D GPU B=3,4 nuclear
+  relaxation on unified P272 AN+E4, exposing controls, and Lean 4.37.1 proofs.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS in Python oracle; RTX 3070 3D GPU B=3,4 nuclear binding curve pinned in pack4_nuclei_gpu_results.json.
+  - Exposing mutations (unconfined sigma=0 failing linear Regge rise; parity-conserving vector-only g_A=0 failing Wu asymmetry A_e=0 and tau_n by 5.8x) must fail closed.
+allowed_imports:
+  - Anomaly cancellation for SU(3)_c x SU(2)_L x U(1)_Y chiral zero modes, Nielsen-Olesen dual-superconductor chromoelectric flux tube & Cornell charmonium potential, Fermi/V-A Michel muon decay & Wilkinson neutron beta-decay Fermi function, and Battye-Sutcliffe B=3,4 rational-map nuclear solitons.
+candidates:
+  - id: A_unified_stereoma_strong_weak_nuclei
+    description: >-
+      Unified P272 stereoma wall + bulk SU(3)_c flux-tube confinement, chiral
+      SU(2)_L V-A weak decays (muon & neutron beta), and 3D GPU B=1..4 nuclei.
+  - id: B_unconfined_and_parity_conserving_controls
+    description: >-
+      Exposing controls: sigma=0 unconfined potential and g_A=0 vector-only
+      parity-conserving beta decay (A_e = 0, tau_n off by 5.8x).
+uniqueness_evidence: null
+selection_criteria:
+  - Anomaly cancellation uniquely fixes Q_u = +2/3, Q_d = -1/3 from Q_e = -1, Q_nu = 0 (SymPy + Lean 4).
+  - Dual-Abelian Higgs flux-tube BVP anchored at P272 m_V = 777.1 MeV yields Cornell string tension sigma ~ 0.90-1.05 GeV/fm and matches J/psi - psi(2S) splitting.
+  - Exact V-A muon decay yields Michel rho = 3/4, tau_mu = 2.197 us (< 0.2% PDG), and 2/3 neutral neutrino energy fraction; neutron beta decay yields tau_n ~ 878 s and Wu asymmetry A_e = -0.118 (vs g_A=0 mutation A_e = 0).
+  - 3D GPU P272 relaxation of B=3 (tetrahedral) and B=4 (cubic alpha particle) confirms monotonic binding-energy-per-nucleon increase peaking at B=4!
+candidate_universe:
+  scope: >-
+    Pack 4B matrix clearance (Rows 12, 22, 24, 25, 17) on unified P272 mainline;
+    full lattice QCD dynamical gluon confinement and halo-nuclei lifetimes (He-6, Li-11)
+    remain follow-up numerical extensions.
+  frozen_from:
+    - proposals/P272-wall-soliton-unification/proposal.yaml
+    - proposals/P277-baryons-spin-deuteron-mesons/proposal.yaml
+  route_families:
+    - A_unified_stereoma_strong_weak_nuclei
+    - B_unconfined_and_parity_conserving_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_anomaly_quarks_and_cornell_confinement
+    proposition: >-
+      Chiral wall SU(3)_c x SU(2)_L x U(1)_Y anomaly cancellation uniquely forces
+      fractional quark charges Q_u = +2/3, Q_d = -1/3; the stereoma-scale dual-Abelian
+      Higgs flux tube yields Cornell string tension sigma ~ 0.93 GeV/fm and reproduces
+      the charmonium 2S-1S splitting (vs unconfined sigma=0 failure).
+    status: earned
+    evidence: proposals/P279-strong-weak-nuclei/attempts/0001/results.json
+    earned_by: proposals/P279-strong-weak-nuclei/attempts/0001/derivation.md
+  - id: L2_chiral_va_muon_and_beta_decay
+    proposition: >-
+      Left-handed chiral wall localization automatically yields maximally parity-violating
+      V-A weak currents: exact 3-body muon decay reproduces tau_mu = 2.197 us and Michel
+      rho = 3/4, and Fermi-Coulomb neutron beta decay yields tau_n = 878 s and Wu
+      asymmetry A_e = -0.118 (vs g_A=0 parity-conserving control A_e = 0).
+    status: earned
+    evidence: proposals/P279-strong-weak-nuclei/attempts/0001/results.json
+    earned_by: proposals/P279-strong-weak-nuclei/attempts/0001/derivation.md
+  - id: L3_gpu_multi_nucleon_b3_b4_binding
+    proposition: >-
+      Unconstrained 3D GPU relaxation of B=3 (tetrahedral) and B=4 (cubic alpha particle)
+      solitons on the unified P272 AN+E4 action confirms increasing binding energy per
+      nucleon from B=2 through B=4.
+    status: earned
+    evidence: proposals/P279-strong-weak-nuclei/attempts/0001/pack4_nuclei_gpu_results.json
+    earned_by: proposals/P279-strong-weak-nuclei/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: quarks-and-confinement
+      positive_intent: Prove anomaly-forced fractional quark charges and solve stereoma flux-tube Cornell confinement & charmonium spectrum.
+      requires: []
+      pass_licenses: [L1_anomaly_quarks_and_cornell_confinement]
+      status: established
+    - id: chiral-weak-decays
+      positive_intent: Verify V-A chiral muon decay and parity-violating neutron beta decay with Fermi-Coulomb phase space.
+      requires: [L1_anomaly_quarks_and_cornell_confinement]
+      pass_licenses: [L2_chiral_va_muon_and_beta_decay]
+      status: established
+    - id: multi-nucleon-b3-b4
+      positive_intent: Relax 3D GPU B=3 and B=4 P272 nuclear solitons and verify B=1..4 binding curve.
+      requires: [L1_anomaly_quarks_and_cornell_confinement]
+      pass_licenses: [L3_gpu_multi_nucleon_b3_b4_binding]
+      status: established
+route_frontier:
+  active_obligation: openwave-pack4b-submission
+  considered: [A_unified_stereoma_strong_weak_nuclei, B_unconfined_and_parity_conserving_controls]
+  tried: [anomaly-fractional-quarks, flux-tube-bvp-cornell, va-muon-michel, fermi-coulomb-beta-decay, gpu-b3-b4-nuclei, lean4-pack4]
+  failure_generated: [unconfined-sigma0-control, vector-only-ga0-control]
+  remaining: [halo-nuclei-he6-li11-lifetimes]
+execution_state: complete
+objective_state: complete

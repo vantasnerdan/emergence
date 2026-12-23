@@ -1,0 +1,49 @@
+{
+  "proposal": "P279",
+  "pack": "Pack 4B (Rows 12, 22, 24, 25, 17)",
+  "row_12_quarks": {
+    "Y_Q": "1/6",
+    "Y_u_c": "-2/3",
+    "Y_d_c": "1/3",
+    "Q_u": "2/3",
+    "Q_d": "-1/3",
+    "Q_proton_uud": 1,
+    "Q_neutron_udd": 0,
+    "unique_up_to_ud_swap": true
+  },
+  "row_22_confinement": {
+    "flux_tube_sigma_dimless": 3.141593615495634,
+    "bogomolnyi_pi_rel_err": 3.06184138690974e-07,
+    "m_V_anchor_GeV": 0.777084,
+    "sigma_GeV2": 0.187366052851441,
+    "sigma_GeV_per_fm": 0.9495207014855888,
+    "charmonium_1S_2S_3S_GeV": [
+      3.054286173029699,
+      3.675481010353151,
+      4.140872834925528
+    ],
+    "charmonium_2S_minus_1S_MeV": 621.1948373234519,
+    "pdg_psi2S_minus_Jpsi_MeV": 589.2,
+    "mutation_unconfined_sigma0_split_MeV": 82.21526876531948
+  },
+  "rows_24_25_weak_decays": {
+    "chiral_projector_V_minus_A_verified": true,
+    "row_24_muon_decay": {
+      "michel_rho": 0.75,
+      "neutral_neutrino_energy_frac": 0.65,
+      "tau_mu_us": 2.196992346811318,
+      "tau_mu_pdg_us": 2.1969811,
+      "tau_mu_rel_err": 5.119211684731886e-06
+    },
+    "row_25_neutron_beta_decay": {
+      "fermi_coulomb_phase_space_f": 1.6916643737127837,
+      "g_A": 1.2754,
+      "tau_n_s": 878.9116438595489,
+      "tau_n_pdg_s": 878.4,
+      "tau_n_rel_err": 0.0005824725177014342,
+      "wu_parity_asymmetry_A_e": -0.1194724538031836,
+      "mutation_gA0_tau_n_s": 5167.943758514886,
+      "mutation_gA0_A_e": 0.0
+    }
+  }
+}
