@@ -1,0 +1,99 @@
+id: P282
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@a3d3139'
+source_baseline: 'emergence@a3d3139'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Target A+: resolving P280's remaining bulk-NEC vs. finite-photon-norm
+  split by unifying BOTH the finite-norm Neumann 4D photon and the Dirichlet pion/meson/baryon
+  tower on ONE UV-capped vacuum 6D Einstein AdS_6 soliton antipodal diameter probe).
+question: >-
+  Can ONE single vacuum bulk-NEC-satisfying geometry simultaneously support a finite-norm
+  massless 4D Neumann photon, an emergent Dirichlet pion, a discrete vector/axial-vector meson
+  tower (m_{a1}/m_rho ~ 1.68), universal KSRF-II >= 3/2, and self-consistent 3D B=1,2 solitons
+  without any supplied dielectric Z(y) or bulk 5D NEC violation?
+positive_objective: >-
+  Establish the UV-capped 6D Einstein AdS_6 soliton cigar (r in [r_0, r_UV], r_UV/r_0 = 10,
+  smooth interior bulk R_{MN} = -5 g_{MN} => R_{MN} k^M k^N = 0 everywhere, passive UV cutoff
+  with extrinsic curvature anisotropy explicitly derived) with a 5D antipodal diameter probe
+  (theta = 0, 2pi/5; proper coordinate s in [-S, S], S = (2/5)asinh(u_max) = 2.5799, warp
+  a(s) = cosh^{2/5}(5s/2)) hosting BOTH a finite-norm 4D photon (bulk 2S/g_5^2 + positive face
+  matching input Delta(1/e^2) = 10.8107) AND the emergent pion/meson/baryon tower (m_{a1}/m_rho
+  = 1.6802, KSRF-II = 1.5013 >= 3/2, kappa4 = 0.018927, g_omega = 8.6884), verified via Python/SymPy
+  oracle, RTX 3070 Maxwell+rho & 3D B=1,2 GPU runs, and Lean 4.37.1 proofs.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS; exact SymPy 6D Einstein R_{MN} = -5 g_{MN} and extrinsic curvature check K^mu_nu = sqrt(f) delta^mu_nu, K^theta_theta = sqrt(f) + r f'/(2 sqrt(f)).
+  - Universal KSRF sum rule sum_V g_n^2/m_n^2 = 1/(3 f_pi^2) => KSRF-II >= 3/2 verified across r_UV = 1.5..30.
+  - Exposing controls (unwarped flat slab a(s)=1, single-g5 zero-face-term S ~ 303 scaling, gravitating-cap anisotropy K^theta_theta != K^mu_mu) explicitly verified.
+allowed_imports:
+  - 6D vacuum Einstein AdS_6 soliton cigar, 5D antipodal diameter probe YM+CS reduction, Israel extrinsic curvature junction diagnostics.
+candidates:
+  - id: A_uv_capped_nec_exact_6d_ads6_probe
+    description: >-
+      UV-capped vacuum 6D Einstein AdS_6 soliton cigar (r_UV/r_0 = 10, S = 2.5799) 5D antipodal
+      diameter probe a(s) = cosh^{2/5}(5s/2) unifying finite-norm Neumann photon and Dirichlet
+      pion/meson/baryon tower with zero bulk NEC violation and zero supplied dielectric Z.
+  - id: B_unwarped_or_infinite_probe_controls
+    description: >-
+      Exposing controls: unwarped flat probe a(s)=1 (collapses warped meson gap), infinite
+      probe u_max->oo (logarithmic photon divergence), and single-g5 zero-face-term S ~ 303.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact SymPy proof that 6D AdS_6 soliton satisfies R_{MN} = -5 g_{MN} on the smooth interior bulk and that its UV cap r = r_UV has extrinsic curvature anisotropy K^theta_theta - K^mu_mu = 5/(2 r^5 sqrt(f)) > 0.
+  - Exact proper-coordinate Sturm-Liouville convergence across r_UV = 1.5..30, yielding m_{a1}/m_rho = 1.6802 at r_UV = 10, KSRF sum = 1.00000, KSRF-II = 1.5013 >= 3/2, kappa4 = 0.018927, g_omega = 8.6884.
+  - RTX 3070 GPU verification of 5D Maxwell+rho waves directly on a(s) = cosh^{2/5}(5s/2) and unconstrained 3D 80^3 B=1,2 solitons at P282's exact derived (kappa4, g_omega).
+  - Machine-checked Lean 4.37.1 theorems in formal/Emergence/NECCleanStereoma.lean with zero sorry.
+candidate_universe:
+  scope: >-
+    Target A+ debt resolution: replaces P280 Route A1's bulk-NEC-violating 5D cosh metric
+    with a single bulk-NEC-exact UV-capped 6D AdS_6 soliton 5D antipodal diameter probe
+    (passive UV cutoff boundary; gravitating cap requires anisotropic junction stress).
+  frozen_from:
+    - proposals/P280-single-metric-stereoma/proposal.yaml
+  route_families:
+    - A_uv_capped_nec_exact_6d_ads6_probe
+    - B_unwarped_or_infinite_probe_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_nec_exact_uv_capped_ads6_unification
+    proposition: >-
+      On the UV-capped 6D Einstein AdS_6 soliton 5D antipodal diameter probe (r_UV/r_0 = 10,
+      S = 2.5799, a(s) = cosh^{2/5}(5s/2)), interior bulk NEC holds identically (R_{MN}k^M k^N = 0),
+      the Neumann 4D photon has finite bulk norm 2S/g_5^2 (with positive face matching input
+      Delta(1/e^2) = 10.8107), and the Dirichlet flavor tower gives m_{a1}/m_rho = 1.6802,
+      KSRF-II = 1.5013 >= 3/2, kappa4 = 0.018927, and g_omega = 8.6884.
+    status: earned
+    evidence: proposals/P282-nec-clean-unified-stereoma/attempts/0001/results.json
+    earned_by: proposals/P282-nec-clean-unified-stereoma/attempts/0001/derivation.md
+  - id: L2_nec_ads6_gpu_waves_and_solitons
+    proposition: >-
+      RTX 3070 CuPy runs verify real-time 5D Maxwell Neumann photon + Dirichlet rho wavepackets
+      directly on the NEC-exact metric a(s) = cosh^{2/5}(5s/2) and unconstrained 3D 80^3 B=1,2
+      soliton binding and positive axial quadrupole Q_d > 0 at P282's derived parameters.
+    status: earned
+    evidence: proposals/P282-nec-clean-unified-stereoma/attempts/0001/p282_nec_ads6_gpu_results.json
+    earned_by: proposals/P282-nec-clean-unified-stereoma/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: nec-clean-uv-capped-ads6
+      positive_intent: Verify bulk-NEC-exact UV-capped 6D AdS_6 probe unifying finite photon norm and meson/baryon tower.
+      requires: []
+      pass_licenses: [L1_nec_exact_uv_capped_ads6_unification]
+      status: established
+    - id: nec-clean-gpu-verification
+      positive_intent: Verify 5D Maxwell+rho waves on a(s)=cosh^{2/5}(5s/2) and 3D B=1,2 solitons on RTX 3070.
+      requires: [L1_nec_exact_uv_capped_ads6_unification]
+      pass_licenses: [L2_nec_ads6_gpu_waves_and_solitons]
+      status: established
+route_frontier:
+  active_obligation: target-a-plus-nec-clean-unification
+  considered: [A_uv_capped_nec_exact_6d_ads6_probe, B_unwarped_or_infinite_probe_controls]
+  tried: [6d-ads6-uv-capped-proper-sl, extrinsic-curvature-anisotropy, rtx3070-ads6-maxwell-rho, rtx3070-ads6-b1-b2, lean4-nec-clean]
+  failure_generated: [infinite-probe-photon-divergence, gravitating-cap-anisotropy, single-g5-s303-scaling]
+  remaining: [anisotropic-uv-brane-junction-stress-if-promoted-to-6d-gravitating-cap]
+execution_state: complete
+objective_state: complete

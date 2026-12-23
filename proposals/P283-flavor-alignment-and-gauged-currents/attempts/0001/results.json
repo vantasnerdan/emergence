@@ -1,0 +1,82 @@
+{
+  "proposal": "P283",
+  "title": "Target B+: Full Gauged Baryon Currents & Near-Diagonal T^2/Z_2 Flavor Alignment",
+  "full_gauged_baryon_currents": {
+    "toroidal_wrong_radius_diff_meas": 0.00044252865806588843,
+    "toroidal_wrong_radius_diff_exact": 0.000442528658071854,
+    "toroidal_wrong_radius_rel_err": 1.3480599040864223e-11,
+    "Lam_pi_e4": 0.2820569798222057,
+    "Lam_tor": 0.07124040787536817,
+    "Lam_tot": 0.35329738769757385,
+    "Lam_muV_minimally_gauged": 0.40531072486292774,
+    "r_p_full_fm": 0.6960577523843074,
+    "r2_n_full_fm2": -0.24761086920864933,
+    "r2_n_trunc_fm2": -0.3108910218174479,
+    "g_A_pcac_full": 0.8209252906520714,
+    "g_A_noether_box_rel_diff": 6.976580883027208e-08,
+    "g_A_breakdown": {
+      "E2": 0.455593551760973,
+      "E4": 0.15065553919047478,
+      "omega": 0.21459309475740723
+    },
+    "entry801_identity_lhs": 0.12325374504072208,
+    "entry801_identity_rhs": 0.1232537450404532,
+    "entry801_identity_rel_err": 2.181533215786413e-12,
+    "mu_p_over_mu_n_conventional": -1.525459253443382,
+    "mu_p_over_mu_n_minimally_gauged": -1.4430881636903938,
+    "pdg_mu_p_over_mu_n": -1.4599,
+    "minimally_gauged_rel_err_vs_pdg": 0.011515745126108735
+  },
+  "aligned_t2z2_flavor": {
+    "exact_3gen_bundle_count_M4_to_M8": 16,
+    "shared_Q_bundle": [
+      5,
+      0.0,
+      0.0,
+      1
+    ],
+    "sector_1_bundle_and_k": [
+      6,
+      0.0,
+      0.5,
+      -1,
+      4
+    ],
+    "sector_2_bundle_and_k": [
+      7,
+      0.0,
+      0.5,
+      -1,
+      4
+    ],
+    "tau_benchmark_imag": 1.35,
+    "sector_1_mass_ratios": [
+      168.23297268989495,
+      17.41017637959594
+    ],
+    "sector_2_mass_ratios": [
+      226.78294130934316,
+      20.4043871340675
+    ],
+    "V_abs_mass_ordered": [
+      [
+        0.9988180050217161,
+        0.04860317763030419,
+        0.0005691824620493918
+      ],
+      [
+        0.047993373877821405,
+        0.9880050936747347,
+        0.1467738768875493
+      ],
+      [
+        0.00769603198158888,
+        0.14657307391541924,
+        0.9891699070911545
+      ]
+    ],
+    "single_higgs_J_CP_at_Re_0": -2.3187193674577475e-20,
+    "single_higgs_J_CP_at_Re_025": 7.602120701607346e-20,
+    "V_abs_invariance_Re_0_vs_025": 1.6680489432069345e-07
+  }
+}

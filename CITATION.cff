@@ -14,7 +14,7 @@ doi: "10.5281/zenodo.25399376"
 repository-code: "https://github.com/vantasnerdan/emergence"
 url: "https://vantasner.io/journal/shared-eft-window/"
 license: "MIT"
-version: "0.2.0"
+version: "0.2.1"
 date-released: "2026-12-23"
 keywords:
   - effective-field-theory
@@ -27,15 +27,15 @@ keywords:
   - mathematical-physics
 abstract: >-
   A five-stage continuum effective field theory program demonstrating—with
-  677 machine-checked Lean 4.37.1 theorem declarations across 16 modules and
-  28/28 reproducible Python/SymPy/SciPy verification oracles—how anomaly-free
+  686 machine-checked Lean 4.37.1 theorem declarations across 18 modules and
+  30/30 reproducible Python/SymPy/SciPy verification oracles—how anomaly-free
   chiral gauge matter, induced gravity, shear-stable 3D soliton quantum clocks,
   conserved-stress ghost-free bimetric gravity, UV Lorentz-protection,
-  single-metric stereoma unification (P280), and zero-fit/overconstrained
-  hadron and flavor predictions (P281) coexist inside a single mutually
-  consistent infrared window. (The published paper of record at
-  doi:10.5281/zenodo.25399376 corresponds to tag v0.1.0, proposals P254-P270.)
-  Research by Vantasner AG, Basel, Switzerland.
+  bulk-NEC-exact UV-capped 6D AdS_6 stereoma unification (P280, P282), and
+  zero-fit minimally gauged hadron / aligned T^2/Z_2 flavor predictions
+  (P281, P283) coexist inside a single mutually consistent infrared window.
+  (The published paper of record at doi:10.5281/zenodo.25399376 corresponds to
+  tag v0.1.0, proposals P254-P270.) Research by Vantasner AG, Basel, Switzerland.
 preferred-citation:
   type: article
   title: "Chiral Gauge Matter, Soliton Clocks, and Bimetric Gravity in a Shared Effective Field Theory Window"
