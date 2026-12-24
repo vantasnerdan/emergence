@@ -1,0 +1,114 @@
+{
+  "verdict": "INCONCLUSIVE \u2014 NUMERICS",
+  "classifications": {
+    "R1_A_headon": {
+      "classification": "INVALID_NUMERICS",
+      "reason": "admissibility(amb=0,eta=4.9546,pn=1.31e-05,pt=1.56e-03)",
+      "metrics": {
+        "max_amb": 0,
+        "max_eta": 4.9545783067106255,
+        "max_ledger": 0.0037275263245456934
+      }
+    },
+    "R2_A_headon": {
+      "classification": "INVALID_NUMERICS",
+      "reason": "admissibility(amb=0,eta=3.6184,pn=5.06e-06,pt=8.92e-04)",
+      "metrics": {
+        "max_amb": 0,
+        "max_eta": 3.6184490739961723,
+        "max_ledger": 0.0013867990935961829
+      }
+    },
+    "R3_A_headon": {
+      "classification": "INVALID_NUMERICS",
+      "reason": "admissibility(amb=0,eta=5.0465,pn=1.33e-05,pt=1.66e-03)",
+      "metrics": {
+        "max_amb": 0,
+        "max_eta": 5.0464550798173935,
+        "max_ledger": 0.004751444670127404
+      }
+    },
+    "R1_C_rebound": {
+      "classification": "RETAINED_OR_RESEPARATED",
+      "g5_pass": true,
+      "metrics": {
+        "max_ledger": 1.206120479746282e-07,
+        "max_gauss_core": 0.011159706078836958,
+        "max_eta": 0.08532180610637667,
+        "charge_bal_err": 0.000718263091413986,
+        "d0_meas": 1.1999922904814366,
+        "d_min": 0.5361652048926349,
+        "d_late_mean": 2.1264123305298104,
+        "outward_dur": 4.3,
+        "E_abs_frac": 0.0006802357424003572,
+        "clearance_ok": true,
+        "g5_pass": true
+      }
+    },
+    "R2_C_rebound": {
+      "classification": "RETAINED_OR_RESEPARATED",
+      "g5_pass": true,
+      "metrics": {
+        "max_ledger": 7.248283342621866e-09,
+        "max_gauss_core": 0.0022980786613982663,
+        "max_eta": 0.08113029417754232,
+        "charge_bal_err": 2.7998706764288745e-05,
+        "d0_meas": 1.199988984525588,
+        "d_min": 0.5384337693702086,
+        "d_late_mean": 2.147220371530187,
+        "outward_dur": 4.3,
+        "E_abs_frac": 0.0005155781983563168,
+        "clearance_ok": true,
+        "g5_pass": true
+      }
+    },
+    "R3_C_rebound": {
+      "classification": "RETAINED_OR_RESEPARATED",
+      "g5_pass": true,
+      "metrics": {
+        "max_ledger": 1.1619657949667145e-07,
+        "max_gauss_core": 0.011104001521382596,
+        "max_eta": 0.0853218061064455,
+        "charge_bal_err": 0.0007222334868812731,
+        "d0_meas": 1.1999923093789926,
+        "d_min": 0.5363290391992623,
+        "d_late_mean": 2.1258604801455636,
+        "outward_dur": 4.3,
+        "E_abs_frac": 0.00044261800053867304,
+        "clearance_ok": true,
+        "g5_pass": true
+      }
+    }
+  },
+  "gentle": {
+    "R1_A_gentle": {
+      "classification": "INVALID_NUMERICS",
+      "reason": "admissibility(amb=0,eta=3.4176,pn=6.33e-06,pt=7.04e-04)",
+      "metrics": {
+        "max_amb": 0,
+        "max_eta": 3.417620140585202,
+        "max_ledger": 0.0013633979352008746
+      }
+    },
+    "R2_A_gentle": {
+      "classification": "INVALID_NUMERICS",
+      "reason": "admissibility(amb=0,eta=3.5809,pn=3.04e-06,pt=3.23e-04)",
+      "metrics": {
+        "max_amb": 0,
+        "max_eta": 3.5808520685784626,
+        "max_ledger": 0.0007916924868016506
+      }
+    },
+    "G6_A_gentle": {
+      "classification": "INVALID_NUMERICS",
+      "reason": "admissibility(amb=0,eta=3.3560,pn=6.47e-12,pt=3.65e-10)",
+      "metrics": {
+        "max_amb": 0,
+        "max_eta": 3.355984584776056,
+        "max_ledger": 0.0001675257731752878
+      }
+    }
+  },
+  "unit_ok": true,
+  "dt_ok": true
+}
