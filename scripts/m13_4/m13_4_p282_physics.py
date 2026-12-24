@@ -15,7 +15,7 @@ Key features:
     S2 ([1.30, 1.60], R2=1.45) with exact semidiscrete commutator shell fluxes (W2, W4, Ww)
     integrated inside RK4, separate projection-work booking, and outward/inward/unsigned-E4 fluxes
   - Fixed half-space baryon-current transfer F_mid across z=0 vs periodic seam F_seam
-  - 26-point fixed-shell quadrature sampler (R1=1.15, R2=1.45) + Hann-windowed time-FFT
+  - 26-point fixed-shell quadrature sampler (R1=1.15, R2=1.45) + Tukey-windowed time-FFT
     Parseval cross-power mode identification (pion w >= m_pi + Proca w >= m_V)
   - Admissible-cut half-box degrees (None if cut fails min_cut phi_0 > 0, never 0),
     two-lump peak finder for C_rebound, resolution diagnostics (worst neighbor angle,
@@ -373,9 +373,10 @@ def build_shell_masks(X_np: np.ndarray, Y_np: np.ndarray, Z_np: np.ndarray, L: f
     # Combine: near z=0 use r_mid, near |z|=L/2 use r_seam
     psi_L = np.where(np.abs(Z_np) < 0.25 * L, r_mid, r_seam)
     dpsi_dz = d1(np, psi_L, 2, h)
-    # Partition -dpsi_dz cleanly into midplane (|z| < L/4, positive) and seam (|z| >= L/4, negative)
+    # Partition -dpsi_dz cleanly into midplane (|z| < L/4) and seam (|z| >= L/4)
+    # so w_mid + w_seam == -dpsi_dz identically (both counted positive out of the left half z in (-L/2, 0))
     w_mid = np.where(np.abs(Z_np) < 0.25 * L, -dpsi_dz, 0.0)
-    w_seam = np.where(np.abs(Z_np) >= 0.25 * L, +dpsi_dz, 0.0)
+    w_seam = np.where(np.abs(Z_np) >= 0.25 * L, -dpsi_dz, 0.0)
 
     return {
         "chi1": xp.asarray(chi1), "chi2": xp.asarray(chi2),
@@ -847,45 +848,47 @@ def local_lap4_grad_density(Phi_np: np.ndarray, h: float) -> np.ndarray:
     return dens
 
 
-def trilinear_sample_periodic(field: np.ndarray, pts_xyz: np.ndarray, L: float) -> np.ndarray:
-    """Periodic trilinear interpolation of field (..., N, N, N) at points pts_xyz (M, 3)."""
+def trilinear_sample_periodic(field, pts_xyz: np.ndarray, L: float, xp=np) -> np.ndarray:
+    """Periodic trilinear interpolation of field (..., N, N, N) at points pts_xyz (M, 3); returns numpy array."""
     N = field.shape[-1]
     h = L / N
-    # Cell centers at -L/2 + (i + 0.5)*h -> fractional index u = (x + L/2)/h - 0.5
     u = (pts_xyz + 0.5 * L) / h - 0.5
     i0 = np.floor(u).astype(np.int64)
     f = u - i0
     i0 %= N
     i1 = (i0 + 1) % N
-    fx, fy, fz = f[:, 0], f[:, 1], f[:, 2]
-    out = np.zeros(field.shape[:-3] + (len(pts_xyz),), dtype=np.float64)
-    for ox, wx in ((i0[:, 0], 1.0 - fx), (i1[:, 0], fx)):
-        for oy, wy in ((i0[:, 1], 1.0 - fy), (i1[:, 1], fy)):
-            for oz, wz in ((i0[:, 2], 1.0 - fz), (i1[:, 2], fz)):
+    fx, fy, fz = xp.asarray(f[:, 0]), xp.asarray(f[:, 1]), xp.asarray(f[:, 2])
+    i0x, i0y, i0z = xp.asarray(i0[:, 0]), xp.asarray(i0[:, 1]), xp.asarray(i0[:, 2])
+    i1x, i1y, i1z = xp.asarray(i1[:, 0]), xp.asarray(i1[:, 1]), xp.asarray(i1[:, 2])
+    out = xp.zeros(field.shape[:-3] + (len(pts_xyz),), dtype=xp.float64)
+    for ox, wx in ((i0x, 1.0 - fx), (i1x, fx)):
+        for oy, wy in ((i0y, 1.0 - fy), (i1y, fy)):
+            for oz, wz in ((i0z, 1.0 - fz), (i1z, fz)):
                 out += field[..., ox, oy, oz] * (wx * wy * wz)
-    return out
+    return xp.asnumpy(out) if xp is not np else out
 
 
 def sample_fixed_shell_quadrature(
-    Phi_np: np.ndarray, V_np: np.ndarray, w0_np: np.ndarray, w_np: np.ndarray, Ew_np: np.ndarray,
-    L: float, R_shell: float, h: float,
+    Phi, V, w0, w, Ew,
+    L: float, R_shell: float, h: float, xp=np, Px=None, Py=None, Pz=None, Bw=None,
 ) -> dict[str, np.ndarray]:
     """Sample pion (v_pi, dr_pi) and Proca (Ew, Bw, w0, w) on 26-point Lebedev sphere at R_shell."""
     pts = R_shell * LEBEDEV26_DIRS  # (26, 3)
-    Px, Py, Pz = grad4_vec(np, Phi_np, h)
-    # Radial derivative of pion components (1, 2, 3)
-    pi_v = trilinear_sample_periodic(V_np[1:4], pts, L)  # (3, 26)
-    px_s = trilinear_sample_periodic(Px[1:4], pts, L)
-    py_s = trilinear_sample_periodic(Py[1:4], pts, L)
-    pz_s = trilinear_sample_periodic(Pz[1:4], pts, L)
+    if Px is None or Py is None or Pz is None:
+        Px, Py, Pz = grad4_vec(xp, Phi, h)
+    pi_v = trilinear_sample_periodic(V[1:4], pts, L, xp=xp)  # (3, 26)
+    px_s = trilinear_sample_periodic(Px[1:4], pts, L, xp=xp)
+    py_s = trilinear_sample_periodic(Py[1:4], pts, L, xp=xp)
+    pz_s = trilinear_sample_periodic(Pz[1:4], pts, L, xp=xp)
     nx, ny, nz = LEBEDEV26_DIRS[:, 0], LEBEDEV26_DIRS[:, 1], LEBEDEV26_DIRS[:, 2]
     dr_pi = px_s * nx[None] + py_s * ny[None] + pz_s * nz[None]  # (3, 26)
 
-    Bw = curl4(np, w_np, h)
-    ew_s = trilinear_sample_periodic(Ew_np, pts, L)  # (3, 26)
-    bw_s = trilinear_sample_periodic(Bw, pts, L)
-    w0_s = trilinear_sample_periodic(w0_np, pts, L)  # (26,)
-    w_s = trilinear_sample_periodic(w_np, pts, L)    # (3, 26)
+    if Bw is None:
+        Bw = curl4(xp, w, h)
+    ew_s = trilinear_sample_periodic(Ew, pts, L, xp=xp)  # (3, 26)
+    bw_s = trilinear_sample_periodic(Bw, pts, L, xp=xp)
+    w0_s = trilinear_sample_periodic(w0, pts, L, xp=xp)  # (26,)
+    w_s = trilinear_sample_periodic(w, pts, L, xp=xp)    # (3, 26)
     return {"v_pi": pi_v, "dr_pi": dr_pi, "Ew": ew_s, "Bw": bw_s, "w0": w0_s, "w": w_s}
 
 
@@ -1210,6 +1213,11 @@ def run_unit_tests() -> dict[str, Any]:
     shell_ledger_rel = abs(dE_dt + W_comm) / abs(W_comm)
     assert shell_ledger_rel < 1e-8, f"Shell ledger failed: {shell_ledger_rel}"
 
+    # 1b. Exact slab derivative partition: w_mid + w_seam == -D_4 psi_L identically
+    sh_part = build_shell_masks(X, Y, Z, L, h, np)
+    slab_part_err = float(np.max(np.abs((sh_part["w_mid"] + sh_part["w_seam"]) - (-d1(np, sh_part["psi_L"], 2, h)))))
+    assert slab_part_err < 1e-14, f"Slab partition mismatch: {slab_part_err}"
+
     # 2. Direct compute_rhs O(h^4) magnetic force F_B periodic-action variation + drop/flip mutations
     c_inv = 1.0 / TWO_PI2
     fb_errs: dict[str, float] = {}
@@ -1355,6 +1363,7 @@ def run_unit_tests() -> dict[str, Any]:
 
     return {
         "shell_ledger_rel_err": shell_ledger_rel,
+        "slab_partition_err": slab_part_err,
         "fb_err_by_N": fb_errs, "fb_order": fb_order,
         "fb_drop_err": fb_drop, "fb_flip_err": fb_flip,
         "eta_free_1p5": eta_free, "eta_stabilized": eta_stab,

@@ -34,6 +34,7 @@ from m13_4_p282_physics import (
     R2_DET,
     analyze_parseval_cross_power,
     build_shell_masks,
+    curl4,
     evaluate_m13_4_observables,
     grad4_vec,
     init_m13_4_arm_numpy,
@@ -122,16 +123,17 @@ def run_single_arm(
         "R2": {k: [] for k in ("v_pi", "dr_pi", "Ew", "Bw", "w0", "w")},
     }
 
-    def record_spec(t_now: float, Phi_n: np.ndarray, P_n: np.ndarray, w0_n: np.ndarray, w_n: np.ndarray, Ew_n: np.ndarray):
-        Px, Py, Pz = grad4_vec(np, Phi_n, h)
-        V_n = solve_M_tangent(np, Phi_n, Px, Py, Pz, P_n, K4_P282)[0]
+    def record_spec_xp(t_now: float, Phi_x, P_x, w0_x, w_x, Ew_x):
+        Px_x, Py_x, Pz_x = grad4_vec(xp, Phi_x, h)
+        V_x = solve_M_tangent(xp, Phi_x, Px_x, Py_x, Pz_x, P_x, K4_P282)[0]
+        Bw_x = curl4(xp, w_x, h)
         spec_times.append(t_now)
         for tag, R_sh in (("R1", R1_DET), ("R2", R2_DET)):
-            q = sample_fixed_shell_quadrature(Phi_n, V_n, w0_n, w_n, Ew_n, L, R_sh, h)
+            q = sample_fixed_shell_quadrature(Phi_x, V_x, w0_x, w_x, Ew_x, L, R_sh, h, xp=xp, Px=Px_x, Py=Py_x, Pz=Pz_x, Bw=Bw_x)
             for k in q:
                 q_buf[tag][k].append(q[k])
 
-    record_spec(0.0, st["Phi"], st["P"], st["w0"], st["w"], st["Ew"])
+    record_spec_xp(0.0, Phi, P, w0, w, Ew)
 
     # Step loop tracking running extrema between samples
     win_k4v2 = obs0["k4_v2_max"]
@@ -163,11 +165,11 @@ def run_single_arm(
         need_spec = (step % spec_step_stride == 0) or (step == n_steps)
         need_obs = step in sample_steps
         need_cap = step in capture_steps
-        if need_spec or need_obs or need_cap:
+        t_now = step * dt
+        if need_spec:
+            record_spec_xp(t_now, Phi, P, w0, w, Ew)
+        if need_obs or need_cap:
             Phi_np = to_np(Phi); P_np = to_np(P); w0_np = to_np(w0); w_np = to_np(w); Ew_np = to_np(Ew)
-            t_now = step * dt
-            if need_spec:
-                record_spec(t_now, Phi_np, P_np, w0_np, w_np, Ew_np)
             if need_cap:
                 captured_fields[capture_steps[step]] = Phi_np.copy()
             if need_obs:
