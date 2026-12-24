@@ -62,9 +62,75 @@ TWO_PI2 = 2.0 * (math.pi**2)
 # Spatial finite-difference operators (periodic 4th-order D_4 & compact Delta_4)
 # ---------------------------------------------------------------------------
 
+_D4_KERNEL_CACHE = None
+_D4_KERNEL_SRC = r"""
+extern "C" __global__
+void d4_axis_f64(const double* __restrict__ f, double* __restrict__ out,
+                 int N0, int N1, int N2, int N3, int ax, double inv12h) {
+    long long idx = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    long long tot = (long long)N0 * N1 * N2 * N3;
+    if (idx >= tot) return;
+    int i3 = (int)(idx % N3);
+    long long t = idx / N3;
+    int i2 = (int)(t % N2);
+    t /= N2;
+    int i1 = (int)(t % N1);
+    int i0 = (int)(t / N1);
+    long long s0 = (long long)N1 * N2 * N3;
+    long long s1 = (long long)N2 * N3;
+    long long s2 = N3;
+    int n = (ax == 0) ? N0 : ((ax == 1) ? N1 : N2);
+    int i = (ax == 0) ? i0 : ((ax == 1) ? i1 : i2);
+    long long st = (ax == 0) ? s0 : ((ax == 1) ? s1 : s2);
+    long long base = idx - (long long)i * st;
+    int ip2 = (i + 2 >= n) ? (i + 2 - n) : (i + 2);
+    int ip1 = (i + 1 >= n) ? (i + 1 - n) : (i + 1);
+    int im1 = (i - 1 < 0)  ? (i - 1 + n) : (i - 1);
+    int im2 = (i - 2 < 0)  ? (i - 2 + n) : (i - 2);
+    out[idx] = (-f[base + (long long)ip2 * st] + 8.0 * f[base + (long long)ip1 * st]
+                - 8.0 * f[base + (long long)im1 * st] + f[base + (long long)im2 * st]) * inv12h;
+}
+"""
+
+
 def d4_axis(xp, f, ax: int, h: float):
+    global _D4_KERNEL_CACHE
+    inv12h = 1.0 / (12.0 * h)
+    if xp is not np and ax in (0, 1, 2) and f.ndim == 4 and f.dtype == np.float64 and f.flags.c_contiguous:
+        if _D4_KERNEL_CACHE is None:
+            _D4_KERNEL_CACHE = xp.RawKernel(_D4_KERNEL_SRC, "d4_axis_f64")
+        out = xp.empty_like(f)
+        tot = int(f.size)
+        blk = 256
+        grd = (tot + blk - 1) // blk
+        _D4_KERNEL_CACHE((grd,), (blk,), (f, out, int(f.shape[0]), int(f.shape[1]), int(f.shape[2]), int(f.shape[3]), int(ax), float(inv12h)))
+        return out
+    if ax == 0:
+        out = xp.empty_like(f)
+        out[2:-2] = (-f[4:] + 8.0 * f[3:-1] - 8.0 * f[1:-3] + f[:-4]) * inv12h
+        out[0] = (-f[2] + 8.0 * f[1] - 8.0 * f[-1] + f[-2]) * inv12h
+        out[1] = (-f[3] + 8.0 * f[2] - 8.0 * f[0] + f[-1]) * inv12h
+        out[-2] = (-f[0] + 8.0 * f[-1] - 8.0 * f[-3] + f[-4]) * inv12h
+        out[-1] = (-f[1] + 8.0 * f[0] - 8.0 * f[-2] + f[-3]) * inv12h
+        return out
+    if ax == 1:
+        out = xp.empty_like(f)
+        out[:, 2:-2] = (-f[:, 4:] + 8.0 * f[:, 3:-1] - 8.0 * f[:, 1:-3] + f[:, :-4]) * inv12h
+        out[:, 0] = (-f[:, 2] + 8.0 * f[:, 1] - 8.0 * f[:, -1] + f[:, -2]) * inv12h
+        out[:, 1] = (-f[:, 3] + 8.0 * f[:, 2] - 8.0 * f[:, 0] + f[:, -1]) * inv12h
+        out[:, -2] = (-f[:, 0] + 8.0 * f[:, -1] - 8.0 * f[:, -3] + f[:, -4]) * inv12h
+        out[:, -1] = (-f[:, 1] + 8.0 * f[:, 0] - 8.0 * f[:, -2] + f[:, -3]) * inv12h
+        return out
+    if ax == 2:
+        out = xp.empty_like(f)
+        out[:, :, 2:-2] = (-f[:, :, 4:] + 8.0 * f[:, :, 3:-1] - 8.0 * f[:, :, 1:-3] + f[:, :, :-4]) * inv12h
+        out[:, :, 0] = (-f[:, :, 2] + 8.0 * f[:, :, 1] - 8.0 * f[:, :, -1] + f[:, :, -2]) * inv12h
+        out[:, :, 1] = (-f[:, :, 3] + 8.0 * f[:, :, 2] - 8.0 * f[:, :, 0] + f[:, :, -1]) * inv12h
+        out[:, :, -2] = (-f[:, :, 0] + 8.0 * f[:, :, -1] - 8.0 * f[:, :, -3] + f[:, :, -4]) * inv12h
+        out[:, :, -1] = (-f[:, :, 1] + 8.0 * f[:, :, 0] - 8.0 * f[:, :, -2] + f[:, :, -3]) * inv12h
+        return out
     return (-xp.roll(f, -2, axis=ax) + 8.0 * xp.roll(f, -1, axis=ax)
-            - 8.0 * xp.roll(f, 1, axis=ax) + xp.roll(f, 2, axis=ax)) / (12.0 * h)
+            - 8.0 * xp.roll(f, 1, axis=ax) + xp.roll(f, 2, axis=ax)) * inv12h
 
 
 def lap4_1d(xp, f, ax: int, h: float):
@@ -81,11 +147,11 @@ def lap4_3d(xp, f, h: float, axes=(1, 2, 3)):
 
 def curl4_3d(xp, A, h: float):
     """A shape (3, Nx, Ny, Nz, ...) -> A[c] has spatial axes (0, 1, 2) for (x, y, z)."""
-    return xp.stack([
-        d4_axis(xp, A[2], 1, h) - d4_axis(xp, A[1], 2, h),
-        d4_axis(xp, A[0], 2, h) - d4_axis(xp, A[2], 0, h),
-        d4_axis(xp, A[1], 0, h) - d4_axis(xp, A[0], 1, h),
-    ], axis=0)
+    out = xp.empty_like(A)
+    out[0] = d4_axis(xp, A[2], 1, h) - d4_axis(xp, A[1], 2, h)
+    out[1] = d4_axis(xp, A[0], 2, h) - d4_axis(xp, A[2], 0, h)
+    out[2] = d4_axis(xp, A[1], 0, h) - d4_axis(xp, A[0], 1, h)
+    return out
 
 
 def div4_3d(xp, V, h: float):
@@ -158,50 +224,58 @@ def build_dirichlet_s_grid(N_s: int, warped: bool = True) -> dict[str, Any]:
 # Part A1: Full (3+1)+1D 5D+face U(1) Maxwell Dipole Solver (RK4 + P_int Gauss)
 # ---------------------------------------------------------------------------
 
-def a1_rhs(xp, A, As, E, Es, g_src, pol_axis: int, t: float, h: float, ds: float, a2_mid, mu, inv_mu):
-    """Exact semidiscrete Hamilton equations for 5D+face U(1) Maxwell in A_0=0 gauge."""
-    # B_s = grad_h A_s - D_s^+ A  shape (3, Nx, Ny, Nz, Ns)
-    dA_ds = (A[..., 1:] - A[..., :-1]) / ds
-    Bs = xp.stack([
-        d4_axis(xp, As, 0, h) - dA_ds[0],
-        d4_axis(xp, As, 1, h) - dA_ds[1],
-        d4_axis(xp, As, 2, h) - dA_ds[2],
-    ], axis=0)
-    # curl(curl A) along spatial axes (1,2,3)
-    ccA = curl4_3d(xp, curl4_3d(xp, A, h), h)
-    # D_s^-(a^2 B_s) with zero exterior flux
-    a2Bs = a2_mid[None, None, None, None, :] * Bs
-    dE = ccA.copy()
-    # Add (kappa * ds / mu) * D_s^-(a^2 B_s) = (kappa / mu) * (a2Bs_{n+1/2} - a2Bs_{n-1/2})
-    dE[..., :-1] += (KAPPA_5D * inv_mu[None, None, None, None, :-1]) * a2Bs
-    dE[..., 1:] -= (KAPPA_5D * inv_mu[None, None, None, None, 1:]) * a2Bs
-    # Visible-face current -delta_{n,Ns} J / mu_{Ns}
+def _a1_rhs_E(xp, A, As, E, g_src, pol_axis: int, t: float, h: float, ds: float, a2_mid, inv_mu):
+    """Low-peak-memory semidiscrete Hamilton RHS for (dE/dt, dEs/dt, dP_int/dt, dW/dt)."""
+    B = curl4_3d(xp, A, h)
+    dE = curl4_3d(xp, B, h)
+    del B
+    dEs = xp.zeros_like(As)
+    inv_ds = 1.0 / ds
+    c_left = KAPPA_5D * inv_mu[None, None, None, :-1]
+    c_right = KAPPA_5D * inv_mu[None, None, None, 1:]
+    a2_b = a2_mid[None, None, None, :]
+    for c in range(3):
+        bs_c = d4_axis(xp, As, c, h)
+        bs_c -= (A[c, ..., 1:] - A[c, ..., :-1]) * inv_ds
+        dEs -= d4_axis(xp, bs_c, c, h)
+        bs_c *= a2_b
+        dE[c, ..., :-1] += c_left * bs_c
+        dE[c, ..., 1:] -= c_right * bs_c
+        del bs_c
     fp_t = float(fp_env(np.array([t]))[0])
     dP_int = fp_t * g_src
     if fp_t != 0.0:
         dE[pol_axis, ..., -1] -= dP_int * inv_mu[-1]
-    dEs = -(d4_axis(xp, Bs[0], 0, h) + d4_axis(xp, Bs[1], 1, h) + d4_axis(xp, Bs[2], 2, h))
-    # Work rate: -sum h^3 J . E_{Ns}
     dW = -float(xp.sum(dP_int * E[pol_axis, ..., -1]) * (h**3)) if fp_t != 0.0 else 0.0
+    return dE, dEs, dP_int, dW
+
+
+def a1_rhs(xp, A, As, E, Es, g_src, pol_axis: int, t: float, h: float, ds: float, a2_mid, mu, inv_mu):
+    """Exact semidiscrete Hamilton equations for 5D+face U(1) Maxwell in A_0=0 gauge."""
+    dE, dEs, dP_int, dW = _a1_rhs_E(xp, A, As, E, g_src, pol_axis, t, h, ds, a2_mid, inv_mu)
     return -E, -Es, dE, dEs, dP_int, dW
 
 
 def a1_energy_and_gauss(xp, A, As, E, Es, P_int, pol_axis: int, h: float, ds: float, a2_mid, mu):
     dV = h**3
     curlA = curl4_3d(xp, A, h)
-    dA_ds = (A[..., 1:] - A[..., :-1]) / ds
-    Bs = xp.stack([
-        d4_axis(xp, As, 0, h) - dA_ds[0],
-        d4_axis(xp, As, 1, h) - dA_ds[1],
-        d4_axis(xp, As, 2, h) - dA_ds[2],
-    ], axis=0)
     H_nodes = 0.5 * float(xp.sum(mu[None, None, None, None, :] * (E * E + curlA * curlA)) * dV)
-    H_links = 0.5 * KAPPA_5D * ds * float(xp.sum(a2_mid[None, None, None, :] * (Es * Es + xp.sum(Bs * Bs, axis=0))) * dV)
+    del curlA
+    a2_b = a2_mid[None, None, None, :]
+    bs2_sum = float(xp.sum(a2_b * (Es * Es)))
+    inv_ds = 1.0 / ds
+    for c in range(3):
+        bs_c = d4_axis(xp, As, c, h)
+        bs_c -= (A[c, ..., 1:] - A[c, ..., :-1]) * inv_ds
+        bs2_sum += float(xp.sum(a2_b * (bs_c * bs_c)))
+        del bs_c
+    H_links = 0.5 * KAPPA_5D * ds * bs2_sum * dV
     # Gauss G_n = mu_n div_h E_n + kappa*ds*D_s^-(a^2 E_s)_n + delta_{n,Ns} div_h P_int
     G = mu[None, None, None, :] * div4_3d(xp, E, h)
-    a2Es = a2_mid[None, None, None, :] * Es
+    a2Es = a2_b * Es
     G[..., :-1] += KAPPA_5D * a2Es
     G[..., 1:] -= KAPPA_5D * a2Es
+    del a2Es
     divP = d4_axis(xp, P_int, pol_axis, h)
     G[..., -1] += divP
     g_norm = float(xp.sqrt(xp.sum(G * G) * dV))
@@ -254,19 +328,59 @@ def run_a1_arm(xp, rung: str, pol: str, N: int, N_s: int, L: float, dt: float, T
     max_face_peak_e = 0.0
     all_finite = True
 
+    accA = xp.empty_like(A)
+    accAs = xp.empty_like(As)
+    accE = xp.empty_like(E)
+    accEs = xp.empty_like(Es)
+    tmpA = xp.empty_like(A)
+    tmpAs = xp.empty_like(As)
+    tmpE = xp.empty_like(E)
+    tmpEs = xp.empty_like(Es)
+    c6 = dt / 6.0
+    c3 = dt / 3.0
+    ch = 0.5 * dt
+
     for step in range(1, n_steps + 1):
         t_now = (step - 1) * dt
-        k1A, k1As, k1E, k1Es, k1P, k1W = a1_rhs(xp, A, As, E, Es, g_src, pol_axis, t_now, h, ds, a2_mid, mu, inv_mu)
-        k2A, k2As, k2E, k2Es, k2P, k2W = a1_rhs(xp, A + 0.5*dt*k1A, As + 0.5*dt*k1As, E + 0.5*dt*k1E, Es + 0.5*dt*k1Es, g_src, pol_axis, t_now + 0.5*dt, h, ds, a2_mid, mu, inv_mu)
-        k3A, k3As, k3E, k3Es, k3P, k3W = a1_rhs(xp, A + 0.5*dt*k2A, As + 0.5*dt*k2As, E + 0.5*dt*k2E, Es + 0.5*dt*k2Es, g_src, pol_axis, t_now + 0.5*dt, h, ds, a2_mid, mu, inv_mu)
-        k4A, k4As, k4E, k4Es, k4P, k4W = a1_rhs(xp, A + dt*k3A, As + dt*k3As, E + dt*k3E, Es + dt*k3Es, g_src, pol_axis, t_now + dt, h, ds, a2_mid, mu, inv_mu)
+        # Stage 1 (exact classical 4th-order RK4, accumulator form)
+        kE, kEs, k1P, k1W = _a1_rhs_E(xp, A, As, E, g_src, pol_axis, t_now, h, ds, a2_mid, inv_mu)
+        xp.multiply(E, -c6, out=accA); xp.multiply(Es, -c6, out=accAs)
+        xp.multiply(kE, c6, out=accE); xp.multiply(kEs, c6, out=accEs)
+        xp.multiply(E, -ch, out=tmpA); tmpA += A
+        xp.multiply(Es, -ch, out=tmpAs); tmpAs += As
+        xp.multiply(kE, ch, out=tmpE); tmpE += E
+        xp.multiply(kEs, ch, out=tmpEs); tmpEs += Es
+        del kE, kEs
 
-        A += (dt / 6.0) * (k1A + 2.0*k2A + 2.0*k3A + k4A)
-        As += (dt / 6.0) * (k1As + 2.0*k2As + 2.0*k3As + k4As)
-        E += (dt / 6.0) * (k1E + 2.0*k2E + 2.0*k3E + k4E)
-        Es += (dt / 6.0) * (k1Es + 2.0*k2Es + 2.0*k3Es + k4Es)
-        P_int += (dt / 6.0) * (k1P + 2.0*k2P + 2.0*k3P + k4P)
-        W_J += (dt / 6.0) * (k1W + 2.0*k2W + 2.0*k3W + k4W)
+        # Stage 2
+        kE, kEs, k2P, k2W = _a1_rhs_E(xp, tmpA, tmpAs, tmpE, g_src, pol_axis, t_now + ch, h, ds, a2_mid, inv_mu)
+        accA -= c3 * tmpE; accAs -= c3 * tmpEs
+        accE += c3 * kE; accEs += c3 * kEs
+        xp.multiply(tmpE, -ch, out=tmpA); tmpA += A
+        xp.multiply(tmpEs, -ch, out=tmpAs); tmpAs += As
+        xp.multiply(kE, ch, out=tmpE); tmpE += E
+        xp.multiply(kEs, ch, out=tmpEs); tmpEs += Es
+        del kE, kEs
+
+        # Stage 3
+        kE, kEs, k3P, k3W = _a1_rhs_E(xp, tmpA, tmpAs, tmpE, g_src, pol_axis, t_now + ch, h, ds, a2_mid, inv_mu)
+        accA -= c3 * tmpE; accAs -= c3 * tmpEs
+        accE += c3 * kE; accEs += c3 * kEs
+        xp.multiply(tmpE, -dt, out=tmpA); tmpA += A
+        xp.multiply(tmpEs, -dt, out=tmpAs); tmpAs += As
+        xp.multiply(kE, dt, out=tmpE); tmpE += E
+        xp.multiply(kEs, dt, out=tmpEs); tmpEs += Es
+        del kE, kEs
+
+        # Stage 4
+        kE, kEs, k4P, k4W = _a1_rhs_E(xp, tmpA, tmpAs, tmpE, g_src, pol_axis, t_now + dt, h, ds, a2_mid, inv_mu)
+        accA -= c6 * tmpE; accAs -= c6 * tmpEs
+        accE += c6 * kE; accEs += c6 * kEs
+        del kE, kEs
+
+        A += accA; As += accAs; E += accE; Es += accEs
+        P_int += c6 * (k1P + 2.0*k2P + 2.0*k3P + k4P)
+        W_J += c6 * (k1W + 2.0*k2W + 2.0*k3W + k4W)
 
         t_cur = step * dt
         if step % rec_stride == 0 or step == n_steps:
@@ -350,6 +464,9 @@ def run_a1_arm(xp, rung: str, pol: str, N: int, N_s: int, L: float, dt: float, T
         "times_rec": times_rec, "r1_tr": r1_tr, "r2_tr": r2_tr,
     }
     print(f"[{rung} A1_{pol}] E/B=({eb1:.4f},{eb2:.4f}) delay={delay:.4f} (err={out['delay_rel_err']:.3%}) poynt={poynt_align:.6f} gauss={out['gauss_rel_max']:.2e} wall={out['wall_s']:.1f}s", flush=True)
+    del A, As, E, Es, accA, accAs, accE, accEs, tmpA, tmpAs, tmpE, tmpEs
+    if hasattr(xp, "get_default_memory_pool"):
+        xp.get_default_memory_pool().free_all_blocks()
     return out
 
 
