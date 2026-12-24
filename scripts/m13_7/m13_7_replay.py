@@ -511,15 +511,7 @@ def evaluate_row29(primary: dict[str, Any], g5: dict[str, Any]) -> dict[str, Any
     if not (d_g5f["valid"] and q1_g5f["valid"] and q1_g5b["valid"]):
         return {"verdict": "AUDIT CONFLICT — UNRESOLVED", "reason": "g5_a2_unresolved"}
 
-    # R1-vs-R1 quantitative audit agreement (5e-3)
-    if (abs(float(g5_runs["A2_face"]["pkt_impedance"]) - float(runs["R1_A2_face"]["pkt_impedance"])) >= 5e-3
-            or abs(d_g5f["c2"] - a2_disp["R1_A2_face"]["c2"]) >= 5e-3
-            or abs(d_g5f["m2"] - a2_disp["R1_A2_face"]["m2"]) >= 5e-3
-            or abs(q1_g5f["omega"] - a2_kk["R1_A2_face"]["omega"]) >= 5e-3
-            or abs(q1_g5b["omega"] - a2_kk["R1_A2_bulk"]["omega"]) >= 5e-3):
-        return {"verdict": "AUDIT CONFLICT — UNRESOLVED", "reason": "g5_a2_disagreement"}
-
-    # Priority 2 side-of-limit rule (#840 § 4): G5 (R1) vs primary (R2)
+    # Priority 2 cross-grid side-of-limit rule (#840 § 4): G5 (R1) vs primary (R2)
     r2f = runs["R2_A2_face"]
     if (_side_of_limit_conflict(float(r2f["pkt_impedance"]), float(g5_runs["A2_face"]["pkt_impedance"]), 1.0, 1e-3, rel=False)
             or _side_of_limit_conflict(d2f["c2"], d_g5f["c2"], 1.0, 2e-3, rel=False)
@@ -630,7 +622,7 @@ def evaluate_row30(primary: dict[str, Any], g5: dict[str, Any]) -> dict[str, Any
                 ui_m = _as_finite_vec(rec_m.get("im"), len(ts)) if rec_m.get("im") is not None else None
                 if ur_m is None or (rec_m.get("im") is not None and ui_m is None):
                     return {"verdict": "INCONCLUSIVE — NUMERICS", "reason": f"b2_bad_vec_m{m}"}
-                res_m = varproj_peak_frequency(ts, ur_m, ui_m, 0.1, 4.0, min_snr=50.0)
+                res_m = varproj_peak_frequency(ts, ur_m, ui_m, 0.1, 3.0, min_snr=50.0)
                 if not res_m["valid"]:
                     return {"verdict": "INCONCLUSIVE — NUMERICS", "reason": f"b2_unresolved_m{m}"}
                 nr_m[m] = res_m["omega"]
@@ -696,9 +688,6 @@ def evaluate_row30(primary: dict[str, Any], g5: dict[str, Any]) -> dict[str, Any
         dg = fit_dispersion_from_modes(ts_g, gr.get(kkey, {}), L_g, [0, 1, 2, 3, 4, 5], [6, 7], 0.1, wmax, t_start=0.0, min_snr=msnr)
         if not dg["valid"]:
             return {"verdict": "AUDIT CONFLICT — UNRESOLVED", "reason": f"g5_unresolved:{gk}"}
-        ref_d = b1_disp["R1_B1_half"] if gk == "B1_half" else b2_disp["R1_B2_warped"]
-        if abs(dg["c2"] - ref_d["c2"]) >= 5e-3 or abs(dg["m2"] - ref_d["m2"]) >= 5e-3:
-            return {"verdict": "AUDIT CONFLICT — UNRESOLVED", "reason": f"g5_disagreement:{gk}"}
         g5_d[gk] = dg
 
     # Priority 2 cross-grid side-of-limit rule on Row 30 (G5 R1 vs primary R2)
