@@ -210,6 +210,19 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
           f"W_proj_seed/H0={W_proj_seed/H0:.3e}, post/pre={p0['post']/max(p0['pre'],1e-30):.2e} ({p0['iters']} it)", flush=True)
 
     obs = M134bObservables(nr, nz, ny, R)
+    # Companion delta=0.12 G3 diagnostic on R2_A_close (exact apples-to-apples comparison on identical trajectory!)
+    do_d12_diag = (run_key == "R2_A_close")
+    obs_d12 = M134bObservables(nr, nz, ny, R, delta_fpi=0.12) if do_d12_diag else None
+    if do_d12_diag:
+        d12_E1 = np.zeros((1601, obs_d12.n_ych, obs_d12.L_max + 1), dtype=np.float64)
+        d12_F1 = np.zeros((1601, obs_d12.n_ych, obs_d12.L_max + 1), dtype=np.float64)
+        d12_E2 = np.zeros((1601, obs_d12.n_ych, obs_d12.L_max + 1), dtype=np.float64)
+        d12_F2 = np.zeros((1601, obs_d12.n_ych, obs_d12.L_max + 1), dtype=np.float64)
+        d12_rem = np.zeros(1601, dtype=np.float64)
+        W2_win_d12 = 0.0
+        W2_d12_cum = 0.0
+        st0_d12 = obs_d12.step_observables_gpu(eng, arm, 0.0, H0)
+        P2_d12_prev = st0_d12["P2_band"]
 
     # Matched dt_kk = 0.005 KK trace window [1.50, 9.50] (N_w = 1601, sampled every kk_stride steps)
     dt_kk_fpi = 0.005
@@ -262,10 +275,14 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
     if is_single:
         H_com_0 = st0["H_com"]; P_com_prev = st0["P_com"]
         max_bal_com = 0.0; max_bal_r1 = None; max_bal_r2 = None
+        max_bal_r1_band = None; max_bal_r2_band = None
     else:
         H1_0 = st0["H_chi1"]; H2_0 = st0["H_chi2"]
         P1_prev = st0["P1"]; P2_prev = st0["P2"]; P2_in_prev = st0["P2_in"]
+        P1_band_prev = st0["P1_band"]; P2_band_prev = st0["P2_band"]
+        W1_band_cum = 0.0; W2_band_cum = 0.0
         max_bal_r1 = 0.0; max_bal_r2 = 0.0; max_bal_com = None
+        max_bal_r1_band = 0.0; max_bal_r2_band = 0.0
         F_mid_prev = q0["F_mid"]; F_outer_prev = q0["F_outer"]
 
     max_pre_g = 0.0; max_post_g = 0.0; max_pcg_r = 0.0
@@ -337,10 +354,20 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
                 P_com_prev = ck["P_com_prev"]
             else:
                 P1_prev = ck["P1_prev"]; P2_prev = ck["P2_prev"]; P2_in_prev = ck["P2_in_prev"]
+                P1_band_prev = ck.get("P1_band_prev", P1_prev)
+                P2_band_prev = ck.get("P2_band_prev", P2_prev)
+                W1_band_cum = ck.get("W1_band_cum", W1_cum)
+                W2_band_cum = ck.get("W2_band_cum", W2_cum)
+                max_bal_r1_band = ck.get("max_bal_r1_band", max_bal_r1)
+                max_bal_r2_band = ck.get("max_bal_r2_band", max_bal_r2)
                 F_mid_prev = ck["F_mid_prev"]; F_outer_prev = ck["F_outer_prev"]
             if spec["kk"]:
                 kk_E1[:] = ck["kk_E1"]; kk_F1[:] = ck["kk_F1"]
                 kk_E2[:] = ck["kk_E2"]; kk_F2[:] = ck["kk_F2"]; kk_rem[:] = ck["kk_rem"]
+            if do_d12_diag and ck.get("d12_E1") is not None:
+                d12_E1[:] = ck["d12_E1"]; d12_F1[:] = ck["d12_F1"]
+                d12_E2[:] = ck["d12_E2"]; d12_F2[:] = ck["d12_F2"]; d12_rem[:] = ck["d12_rem"]
+                W2_win_d12 = ck["W2_win_d12"]; W2_d12_cum = ck["W2_d12_cum"]; P2_d12_prev = ck["P2_d12_prev"]
             print(f"  [CKPT RESUME] Loaded {ckpt_path} at step {start_step - 1}/{n_steps}!", flush=True)
 
     t_loop0 = time.time()
@@ -371,10 +398,19 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
         else:
             W1_cum += 0.5 * dt_cig * (P1_prev + st_i["P1"])
             W2_cum += 0.5 * dt_cig * (P2_prev + st_i["P2"])
+            W1_band_cum += 0.5 * dt_cig * (P1_band_prev + st_i["P1_band"])
+            W2_band_cum += 0.5 * dt_cig * (P2_band_prev + st_i["P2_band"])
             W2_in_cum += 0.5 * dt_cig * (P2_in_prev + st_i["P2_in"])
             P1_prev, P2_prev, P2_in_prev = st_i["P1"], st_i["P2"], st_i["P2_in"]
+            P1_band_prev, P2_band_prev = st_i["P1_band"], st_i["P2_band"]
             max_bal_r1 = max(max_bal_r1, abs(st_i["H_chi1"] + W1_cum - H1_0) / H0)
             max_bal_r2 = max(max_bal_r2, abs(st_i["H_chi2"] + W2_cum - H2_0) / H0)
+            max_bal_r1_band = max(max_bal_r1_band, abs(st_i["H_chi1"] + W1_band_cum - H1_0) / H0)
+            max_bal_r2_band = max(max_bal_r2_band, abs(st_i["H_chi2"] + W2_band_cum - H2_0) / H0)
+            if do_d12_diag:
+                st_d12 = obs_d12.step_observables_gpu(eng, arm, t_fpi, H0)
+                W2_d12_cum += 0.5 * dt_cig * (P2_d12_prev + st_d12["P2_band"])
+                P2_d12_prev = st_d12["P2_band"]
             # Solver-cadence Stokes charge flux integration (100x tighter than snapshot cadence!)
             F_mid_i, F_outer_i = obs.compute_stokes_fluxes_gpu(eng)
             Q_mid_cum += 0.5 * dt_cig * (F_mid_prev + F_mid_i)
@@ -395,23 +431,32 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
             kk_rem[jw] = P2_rem_cig * inv_f
             W2_win_step += dt_kk_fpi * float(hann_w[jw] ** 2) * (st_i["P2_band"] * inv_f)
             W2_win_var_step += dt_kk_fpi * float(hann_w[jw] ** 2) * (st_i["P2_var"] * inv_f)
+            if do_d12_diag:
+                e1d, f1d, e2d, f2d, remd = obs_d12.extract_kk_shell_gpu(eng, st_d12["P2_band"])
+                d12_E1[jw] = e1d * inv_sf; d12_F1[jw] = f1d * inv_sf
+                d12_E2[jw] = e2d * inv_sf; d12_F2[jw] = f2d * inv_sf
+                d12_rem[jw] = remd * inv_f
+                W2_win_d12 += dt_kk_fpi * float(hann_w[jw] ** 2) * (st_d12["P2_band"] * inv_f)
 
         # Snapshot every dt_rec = 0.05 fpi^-1
         if step % rec_stride == 0:
             qi = obs.compute_snapshot_charges_and_fluxes_gpu(eng, fluxes=fluxes_i)
             append_snap(t_fpi, st_i, qi)
 
-        # Preemption-proof mid-run checkpoint every 500 steps
-        if step % 500 == 0 and step < n_steps:
+        # Preemption-proof mid-run checkpoint every 1000 steps (async non-blocking Drive upload!)
+        if step % 1000 == 0 and step < n_steps:
             ckpt_dir.mkdir(parents=True, exist_ok=True)
             ck_tmp = ckpt_path.with_suffix(".tmp")
             ck_obj = {
                 "run_key": run_key, "n_steps": n_steps, "step": step,
                 "state_cpu": obs.pull_state_cpu(eng),
                 "W1_cum": W1_cum, "W2_cum": W2_cum, "W2_in_cum": W2_in_cum, "W_com_cum": W_com_cum,
+                "W1_band_cum": 0.0 if is_single else W1_band_cum,
+                "W2_band_cum": 0.0 if is_single else W2_band_cum,
                 "Q_mid_cum": Q_mid_cum, "Q_outer_cum": Q_outer_cum,
                 "W_proj_evol": W_proj_evol, "W_proj_evol_t5": W_proj_evol_t5,
                 "max_bal_r1": max_bal_r1, "max_bal_r2": max_bal_r2, "max_bal_com": max_bal_com,
+                "max_bal_r1_band": max_bal_r1_band, "max_bal_r2_band": max_bal_r2_band,
                 "max_pre_g": max_pre_g, "max_post_g": max_post_g, "max_pcg_r": max_pcg_r,
                 "max_hik": max_hik, "min_width": min_width,
                 "W2_win_step": W2_win_step, "W2_win_var_step": W2_win_var_step,
@@ -419,20 +464,28 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
                 "P_com_prev": P_com_prev if is_single else None,
                 "P1_prev": None if is_single else P1_prev,
                 "P2_prev": None if is_single else P2_prev,
+                "P1_band_prev": None if is_single else P1_band_prev,
+                "P2_band_prev": None if is_single else P2_band_prev,
                 "P2_in_prev": None if is_single else P2_in_prev,
                 "F_mid_prev": None if is_single else F_mid_prev,
                 "F_outer_prev": None if is_single else F_outer_prev,
                 "kk_E1": kk_E1 if spec["kk"] else None, "kk_F1": kk_F1 if spec["kk"] else None,
                 "kk_E2": kk_E2 if spec["kk"] else None, "kk_F2": kk_F2 if spec["kk"] else None,
                 "kk_rem": kk_rem if spec["kk"] else None,
+                "d12_E1": d12_E1 if do_d12_diag else None, "d12_F1": d12_F1 if do_d12_diag else None,
+                "d12_E2": d12_E2 if do_d12_diag else None, "d12_F2": d12_F2 if do_d12_diag else None,
+                "d12_rem": d12_rem if do_d12_diag else None,
+                "W2_win_d12": W2_win_d12 if do_d12_diag else None,
+                "W2_d12_cum": W2_d12_cum if do_d12_diag else None,
+                "P2_d12_prev": P2_d12_prev if do_d12_diag else None,
             }
             with open(ck_tmp, "wb") as fck:
                 pickle.dump(ck_obj, fck, protocol=pickle.HIGHEST_PROTOCOL)
             ck_tmp.replace(ckpt_path)
             if drive_remote:
-                subprocess.run(["rclone", "copy", str(ckpt_path), f"{drive_remote}/m13_4_1_v3_out/ckpt", "--retries", "2"],
-                               check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            print(f"  [CKPT SAVED] {ckpt_path.name} @ step {step}/{n_steps} ({ckpt_path.stat().st_size/1e6:.1f} MB)", flush=True)
+                subprocess.Popen(["rclone", "copy", str(ckpt_path), f"{drive_remote}/m13_4_1_v3_out/ckpt", "--retries", "2"],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            print(f"  [CKPT SAVED async] {ckpt_path.name} @ step {step}/{n_steps} ({ckpt_path.stat().st_size/1e6:.1f} MB)", flush=True)
 
         if step % max(1, n_steps // 10) == 0 or step == n_steps:
             el = time.time() - t_loop0
@@ -514,7 +567,10 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
             "W_proj_evol_t5": float(W_proj_evol_t5) if W_proj_evol_t5 is not None else float(W_proj_evol),
             "max_balance_r1": float(max_bal_r1) if max_bal_r1 is not None else None,
             "max_balance_r2": float(max_bal_r2) if max_bal_r2 is not None else None,
+            "max_balance_r1_band": float(max_bal_r1_band) if max_bal_r1_band is not None else None,
+            "max_balance_r2_band": float(max_bal_r2_band) if max_bal_r2_band is not None else None,
             "max_balance_com": float(max_bal_com) if max_bal_com is not None else None,
+            "W2_band_T": float(W2_band_cum) if not is_single else None,
             "W2_win_step": float(W2_win_step) if spec["kk"] else None,
             "W2_win_var_step": float(W2_win_var_step) if spec["kk"] else None,
             "max_high_k_frac": float(max_hik),
@@ -525,6 +581,37 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
     }
     out_path = out_dir / "raw" / f"{run_key}.json"
     write_strict_json(out_path, rec)
+    if do_d12_diag:
+        d12_ch = []
+        d12_prem = d12_rem.copy()
+        for yc, (cname, sp_name, n_idx, mass_v, m_ang, ph_comp) in enumerate(obs_d12.ych_meta):
+            for ell in range(obs_d12.L_max + 1):
+                if m_ang >= 1 and ell == 0:
+                    continue
+                e1 = d12_E1[:, yc, ell]; f1 = d12_F1[:, yc, ell]
+                e2 = d12_E2[:, yc, ell]; f2 = d12_F2[:, yc, ell]
+                mx = max(float(np.max(np.abs(e1))), float(np.max(np.abs(f1))),
+                         float(np.max(np.abs(e2))), float(np.max(np.abs(f2))))
+                if mx < 1e-12:
+                    d12_prem += e2 * f2
+                    continue
+                d12_ch.append({
+                    "id": f"{cname}_l{ell}", "species": sp_name, "n": int(n_idx), "ell": int(ell),
+                    "mass_fpi": float(mass_v), "phase_component": ph_comp,
+                    "E_r1": e1.tolist(), "F_r1": f1.tolist(), "E_r2": e2.tolist(), "F_r2": f2.tolist(),
+                })
+        d12_rec = {
+            "run_key": f"{run_key}_delta012_diag", "delta_fpi": 0.12, "H0": float(H0),
+            "W2_band_T": float(W2_d12_cum), "W2_win_step": float(W2_win_d12),
+            "kk_traces": {
+                "r1_fpi": 1.50, "r2_fpi": 1.90, "t_start_fpi": 1.50, "t_end_fpi": 9.50,
+                "dt_fpi": float(dt_kk_fpi), "N_w": int(n_w), "t": kk_t.tolist(),
+                "kk_masses_fpi": {"pion": float(obs_d12.M_pi_fpi), "singlet": 0.0, "vector": [float(m) for m in obs_d12.M_vec_fpi]},
+                "channels": d12_ch, "remainder_flux_r2": d12_prem.tolist(),
+            },
+        }
+        write_strict_json(out_dir / "raw" / f"{run_key}_delta012_diag.json", d12_rec)
+        print(f"  SAVED companion delta=0.12 G3 diagnostic: {run_key}_delta012_diag.json", flush=True)
     if ckpt_path.exists():
         ckpt_path.unlink()
     print(f"  SAVED {out_path} ({out_path.stat().st_size / 1e6:.2f} MB) in {time.time()-t0_wall:.1f}s!", flush=True)

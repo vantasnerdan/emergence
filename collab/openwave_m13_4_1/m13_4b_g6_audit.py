@@ -959,7 +959,7 @@ def execute_g6_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.Path,
             qi = obs.compute_snapshot_charges_and_fluxes_gpu(eng, fluxes=(F_mid_i, F_outer_i))
             append_snap(t_fpi, st_i, qi)
 
-        if step % 500 == 0 and step < n_steps:
+        if step % 1000 == 0 and step < n_steps:
             ckpt_dir.mkdir(parents=True, exist_ok=True)
             ck_tmp = ckpt_path.with_suffix(".tmp")
             ck_obj = {
@@ -983,9 +983,9 @@ def execute_g6_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.Path,
                 pickle.dump(ck_obj, fck, protocol=pickle.HIGHEST_PROTOCOL)
             ck_tmp.replace(ckpt_path)
             if drive_remote:
-                subprocess.run(["rclone", "copy", str(ckpt_path), f"{drive_remote}/m13_4_1_v3_out/ckpt", "--retries", "2"],
-                               check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            print(f"  [G6 CKPT SAVED] {ckpt_path.name} @ step {step}/{n_steps} ({ckpt_path.stat().st_size/1e6:.1f} MB)", flush=True)
+                subprocess.Popen(["rclone", "copy", str(ckpt_path), f"{drive_remote}/m13_4_1_v3_out/ckpt", "--retries", "2"],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            print(f"  [G6 CKPT SAVED async] {ckpt_path.name} @ step {step}/{n_steps} ({ckpt_path.stat().st_size/1e6:.1f} MB)", flush=True)
 
         if step % max(1, n_steps // 10) == 0 or step == n_steps:
             el = time.time() - t_loop0
