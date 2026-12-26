@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Turnkey Spot A100/V100 execution script for OpenWave M13.4.1 (Row 8, 5D parent P282).
+# Invoked strictly AFTER pre-registration PR #845 merged (9d38d133) and solver pinned on
+# vantasnerdan/emergence branch collab/openwave-m13-4-1-p282.
+set -euo pipefail
+
+export OPENBLAS_NUM_THREADS=1
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+
+WORK_DIR="${COLAB_WORK_DIR:-/content/work}"
+OUT_ROOT="${COLAB_OUT_DIR:-/content/out}"
+OUT_DIR="${OUT_ROOT}/m13_4_1_out"
+DRIVE_REMOTE="${COLAB_DRIVE_REMOTE:-gdrive:emergence/m13_4_1}"
+COMMIT_PIN="${COMMIT_PIN:-UNPINNED}"
+
+mkdir -p "${OUT_DIR}/raw"
+cd "${WORK_DIR}"
+
+sync_to_drive() {
+    if command -v rclone >/dev/null 2>&1 && [ -n "${DRIVE_REMOTE}" ]; then
+        echo "=== [M13.4.1 GCE] Syncing ${OUT_ROOT} -> ${DRIVE_REMOTE} ==="
+        rclone copy "${OUT_ROOT}" "${DRIVE_REMOTE}" --transfers 4 --retries 3 || true
+    fi
+}
+trap sync_to_drive EXIT
+
+echo "=== [M13.4.1 GCE] Host, GPU & Pin Check (COMMIT_PIN=${COMMIT_PIN}) ==="
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+python3 --version
+nvcc --version || true
+
+# Pull any previously completed runs from Drive for seamless Spot preemption resume
+if command -v rclone >/dev/null 2>&1; then
+    echo "=== [M13.4.1 GCE] Checking Drive for resumable outputs ==="
+    rclone copy "${DRIVE_REMOTE}/m13_4_1_out" "${OUT_DIR}" --transfers 4 || true
+fi
+
+# Setup clean venv with numpy, scipy, and matching cupy wheel
+if [ ! -x "${WORK_DIR}/.venv/bin/python" ]; then
+    python3 -m venv "${WORK_DIR}/.venv"
+    "${WORK_DIR}/.venv/bin/pip" install --upgrade pip
+    CUDA_MAJ=$(nvidia-smi | sed -n 's/.*CUDA Version: \([0-9]*\)\..*/\1/p' | head -n 1 || true)
+    if [ "${CUDA_MAJ}" = "11" ]; then
+        CUPY_PKG="cupy-cuda11x"
+    else
+        CUPY_PKG="cupy-cuda12x"
+    fi
+    echo "Installing numpy scipy ${CUPY_PKG} (detected CUDA major=${CUDA_MAJ:-12})..."
+    "${WORK_DIR}/.venv/bin/pip" install numpy scipy "${CUPY_PKG}"
+fi
+PY="${WORK_DIR}/.venv/bin/python"
+
+echo "=== [M13.4.1 GCE] Step 1: Pre-exec unit checks, synthetic KK test & G6 static audit ==="
+"${PY}" -u test_m13_4_1_kk_synth.py
+"${PY}" -u m13_4b_replay.py --run-fixtures
+"${PY}" -u test_m13_4b_observables.py
+"${PY}" -u m13_4b_runner.py --mode pre_exec --out-dir "${OUT_DIR}" --e1040-dir entry_1040
+"${PY}" -u m13_4b_g6_audit.py --mode write_audit --out-dir "${OUT_DIR}"
+sync_to_drive
+
+echo "=== [M13.4.1 GCE] Step 2: Primary 10-run suite (per-run Drive checkpointing) ==="
+PRIMARY_KEYS=(
+    R1_S_single
+    R1_A_close
+    R1_A_far
+    R1_C_rebound
+    R2_A_close
+    R2_A_far
+    R2_C_rebound
+    R2_y_A_close
+    dt2_A_close
+    R3_A_close
+)
+for rk in "${PRIMARY_KEYS[@]}"; do
+    if [ -s "${OUT_DIR}/raw/${rk}.json" ]; then
+        echo "  [RESUME SKIP] ${rk}.json already exists ($(stat -c%s "${OUT_DIR}/raw/${rk}.json") bytes)"
+        continue
+    fi
+    "${PY}" -u m13_4b_runner.py --mode run --run-key "${rk}" --allow-registered-runs --out-dir "${OUT_DIR}" --e1040-dir entry_1040
+    sync_to_drive
+done
+
+echo "=== [M13.4.1 GCE] Step 3: Independent G6 2-run suite (per-run Drive checkpointing) ==="
+for gk in G6_A_close G6_C_rebound; do
+    if [ -s "${OUT_DIR}/raw/${gk}.json" ]; then
+        echo "  [RESUME SKIP] ${gk}.json already exists ($(stat -c%s "${OUT_DIR}/raw/${gk}.json") bytes)"
+        continue
+    fi
+    "${PY}" -u m13_4b_g6_audit.py --mode run --run-key "${gk}" --allow-registered-runs --out-dir "${OUT_DIR}" --e1040-dir entry_1040
+    sync_to_drive
+done
+
+echo "=== [M13.4.1 GCE] Step 4: Build receipt & run hardened standalone replay ==="
+"${PY}" -u m13_4b_runner.py --mode receipt --out-dir "${OUT_DIR}" --commit-pin "${COMMIT_PIN}"
+cp "${OUT_DIR}/m13_4b_receipt.json" "${OUT_DIR}/m13_4_1_receipt.json"
+"${PY}" -u m13_4b_replay.py --data-dir "${OUT_DIR}" --receipt-json "${OUT_DIR}/m13_4b_receipt.json" --write-summary "${OUT_DIR}/m13_4_1_summary.json"
+"${PY}" -u m13_4b_replay.py --data-dir "${OUT_DIR}" --receipt-json "${OUT_DIR}/m13_4b_receipt.json" --summary-json "${OUT_DIR}/m13_4_1_summary.json"
+sync_to_drive
+
+echo "=== [M13.4.1 GCE] COMPLETE ==="
+ls -lh "${OUT_DIR}" "${OUT_DIR}/raw"
