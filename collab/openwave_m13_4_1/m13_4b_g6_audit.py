@@ -30,7 +30,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import pathlib
+import pickle
+import subprocess
 import time
 import numpy as np
 import cupy as cp
@@ -878,12 +881,41 @@ def execute_g6_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.Path,
 
     append_snap(0.0, st0, q0)
 
+    ckpt_dir = out_dir / "ckpt"
+    ckpt_path = ckpt_dir / f"{run_key}.pkl"
+    drive_remote = os.environ.get("COLAB_DRIVE_REMOTE", "").strip()
+    start_step = 1
+    if ckpt_path.exists():
+        with open(ckpt_path, "rb") as fck:
+            ck = pickle.load(fck)
+        if ck.get("run_key") == run_key and ck.get("n_steps") == n_steps:
+            st_c = ck["state_cpu"]
+            eng.load_state_from_cpu(
+                st_c["u"], st_c["b"], st_c["X"], st_c["chi"], st_c["a3_z"], st_c["a3_y"], sd["Ustar"],
+                st_c["vu"], st_c["bt"], st_c["xv"], st_c["hv"],
+            )
+            start_step = int(ck["step"]) + 1
+            W1_cum = ck["W1_cum"]; W2_cum = ck["W2_cum"]; W2_in_cum = ck["W2_in_cum"]
+            Q_mid_cum = ck["Q_mid_cum"]; Q_outer_cum = ck["Q_outer_cum"]
+            W_proj_evol = ck["W_proj_evol"]; W_proj_evol_t5 = ck["W_proj_evol_t5"]
+            max_bal_r1 = ck["max_bal_r1"]; max_bal_r2 = ck["max_bal_r2"]
+            max_pre_g = ck["max_pre_g"]; max_post_g = ck["max_post_g"]; max_pcg_r = ck["max_pcg_r"]
+            max_hik = ck["max_hik"]; min_width = ck["min_width"]
+            W2_win_step = ck["W2_win_step"]; W2_win_var_step = ck["W2_win_var_step"]
+            series = ck["series"]
+            P1_prev = ck["P1_prev"]; P2_prev = ck["P2_prev"]; P2_in_prev = ck["P2_in_prev"]
+            F_mid_prev = ck["F_mid_prev"]; F_outer_prev = ck["F_outer_prev"]
+            if spec["kk"]:
+                kk_E1[:] = ck["kk_E1"]; kk_F1[:] = ck["kk_F1"]
+                kk_E2[:] = ck["kk_E2"]; kk_F2[:] = ck["kk_F2"]; kk_rem[:] = ck["kk_rem"]
+            print(f"  [G6 CKPT RESUME] Loaded {ckpt_path} at step {start_step - 1}/{n_steps}!", flush=True)
+
     t_loop0 = time.time()
     step_t5 = int(round(5.0 / dt_fpi))
     inv_f = 1.0 / F_CIGAR
     inv_sf = 1.0 / math.sqrt(F_CIGAR)
 
-    for step in range(1, n_steps + 1):
+    for step in range(start_step, n_steps + 1):
         q_floor = 1e-2 * q_norm_ref
         pinfo = stepper.step(dt_cig, project=True, rtol=1e-6, atol_q=1e-11, q_ref_floor=q_floor)
         t_fpi = step * dt_fpi
@@ -927,9 +959,38 @@ def execute_g6_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.Path,
             qi = obs.compute_snapshot_charges_and_fluxes_gpu(eng, fluxes=(F_mid_i, F_outer_i))
             append_snap(t_fpi, st_i, qi)
 
+        if step % 500 == 0 and step < n_steps:
+            ckpt_dir.mkdir(parents=True, exist_ok=True)
+            ck_tmp = ckpt_path.with_suffix(".tmp")
+            ck_obj = {
+                "run_key": run_key, "n_steps": n_steps, "step": step,
+                "state_cpu": obs.pull_state_cpu(eng),
+                "W1_cum": W1_cum, "W2_cum": W2_cum, "W2_in_cum": W2_in_cum,
+                "Q_mid_cum": Q_mid_cum, "Q_outer_cum": Q_outer_cum,
+                "W_proj_evol": W_proj_evol, "W_proj_evol_t5": W_proj_evol_t5,
+                "max_bal_r1": max_bal_r1, "max_bal_r2": max_bal_r2,
+                "max_pre_g": max_pre_g, "max_post_g": max_post_g, "max_pcg_r": max_pcg_r,
+                "max_hik": max_hik, "min_width": min_width,
+                "W2_win_step": W2_win_step, "W2_win_var_step": W2_win_var_step,
+                "series": series,
+                "P1_prev": P1_prev, "P2_prev": P2_prev, "P2_in_prev": P2_in_prev,
+                "F_mid_prev": F_mid_prev, "F_outer_prev": F_outer_prev,
+                "kk_E1": kk_E1 if spec["kk"] else None, "kk_F1": kk_F1 if spec["kk"] else None,
+                "kk_E2": kk_E2 if spec["kk"] else None, "kk_F2": kk_F2 if spec["kk"] else None,
+                "kk_rem": kk_rem if spec["kk"] else None,
+            }
+            with open(ck_tmp, "wb") as fck:
+                pickle.dump(ck_obj, fck, protocol=pickle.HIGHEST_PROTOCOL)
+            ck_tmp.replace(ckpt_path)
+            if drive_remote:
+                subprocess.run(["rclone", "copy", str(ckpt_path), f"{drive_remote}/m13_4_1_v3_out/ckpt", "--retries", "2"],
+                               check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            print(f"  [G6 CKPT SAVED] {ckpt_path.name} @ step {step}/{n_steps} ({ckpt_path.stat().st_size/1e6:.1f} MB)", flush=True)
+
         if step % max(1, n_steps // 10) == 0 or step == n_steps:
             el = time.time() - t_loop0
-            eta = el * (n_steps - step) / step
+            done_s = max(1, step - start_step + 1)
+            eta = el * (n_steps - step) / done_s
             print(f"  step {step:4d}/{n_steps} (t={t_fpi:5.2f}) | H1/H0={st_i['H_chi1']/H0:.4f} "
                   f"W2/H0={W2_cum/H0:.4f} bal1={max_bal_r1:.2e} bal2={max_bal_r2:.2e} "
                   f"postG={max_post_g:.1e} | {el:.1f}s (ETA {eta:.1f}s)", flush=True)
@@ -1019,6 +1080,8 @@ def execute_g6_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.Path,
     }
     out_path = out_dir / "raw" / f"{run_key}.json"
     write_strict_json(out_path, rec)
+    if ckpt_path.exists():
+        ckpt_path.unlink()
     print(f"  SAVED {out_path} ({out_path.stat().st_size / 1e6:.2f} MB) in {time.time()-t0_wall:.1f}s!", flush=True)
 
     del eng, obs

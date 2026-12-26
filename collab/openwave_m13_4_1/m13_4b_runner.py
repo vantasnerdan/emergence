@@ -8,7 +8,10 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import pathlib
+import pickle
+import subprocess
 import time
 import numpy as np
 import cupy as cp
@@ -22,18 +25,18 @@ from m13_4b_seed import (
 from m13_4b_observables import M134bObservables
 
 
-# Refined 10 primary runs (M13.4.1 numerical upgrade: 288x576 / 360x720 / 320x640, delta=0.05, P_chi_var)
+# Refined 10 primary runs (M13.4.1 numerical upgrade: 288x576 / 360x720 / 320x640, delta=0.05, P_chi_var, dt=0.0025)
 PRIMARY_ROSTER = {
-    "R1_A_close":   dict(rung="R1",   arm="A_close",   Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
-    "R1_A_far":     dict(rung="R1",   arm="A_far",     Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
-    "R1_C_rebound": dict(rung="R1",   arm="C_rebound", Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
-    "R1_S_single":  dict(rung="R1",   arm="S_single",  Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
-    "R2_A_close":   dict(rung="R2",   arm="A_close",   Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
-    "R2_A_far":     dict(rung="R2",   arm="A_far",     Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
-    "R2_C_rebound": dict(rung="R2",   arm="C_rebound", Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
-    "R2_y_A_close": dict(rung="R2_y", arm="A_close",   Nr=288, Nz=576, Ny=48, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
-    "dt2_A_close":  dict(rung="dt2",  arm="A_close",   Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.0025, T_fpi=5.0,  kk=False),
-    "R3_A_close":   dict(rung="R3",   arm="A_close",   Nr=320, Nz=640, Ny=24, R=35.0, dt_fpi=0.0050, T_fpi=10.0, kk=False),
+    "R1_A_close":   dict(rung="R1",   arm="A_close",   Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0025, T_fpi=10.0, kk=True),
+    "R1_A_far":     dict(rung="R1",   arm="A_far",     Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0025, T_fpi=10.0, kk=True),
+    "R1_C_rebound": dict(rung="R1",   arm="C_rebound", Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0025, T_fpi=10.0, kk=False),
+    "R1_S_single":  dict(rung="R1",   arm="S_single",  Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0025, T_fpi=10.0, kk=False),
+    "R2_A_close":   dict(rung="R2",   arm="A_close",   Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.0025, T_fpi=10.0, kk=True),
+    "R2_A_far":     dict(rung="R2",   arm="A_far",     Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.0025, T_fpi=10.0, kk=True),
+    "R2_C_rebound": dict(rung="R2",   arm="C_rebound", Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.0025, T_fpi=10.0, kk=False),
+    "R2_y_A_close": dict(rung="R2_y", arm="A_close",   Nr=288, Nz=576, Ny=48, R=31.5, dt_fpi=0.0025, T_fpi=10.0, kk=False),
+    "dt2_A_close":  dict(rung="dt2",  arm="A_close",   Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.00125, T_fpi=5.0, kk=False),
+    "R3_A_close":   dict(rung="R3",   arm="A_close",   Nr=320, Nz=640, Ny=24, R=35.0, dt_fpi=0.0025, T_fpi=10.0, kk=False),
 }
 
 
@@ -208,10 +211,13 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
 
     obs = M134bObservables(nr, nz, ny, R)
 
-    # KK trace window [1.50, 9.50] at exact solver cadence
+    # Matched dt_kk = 0.005 KK trace window [1.50, 9.50] (N_w = 1601, sampled every kk_stride steps)
+    dt_kk_fpi = 0.005
+    kk_stride = int(round(dt_kk_fpi / dt_fpi))
     kk_start_step = int(round(1.50 / dt_fpi))
     kk_end_step = int(round(9.50 / dt_fpi))
-    n_w = kk_end_step - kk_start_step + 1
+    n_w = (kk_end_step - kk_start_step) // kk_stride + 1
+    assert (not spec["kk"]) or n_w == 1601
     hann_w = np.sin(np.pi * np.arange(n_w) / (n_w - 1)) ** 2 if spec["kk"] else None
     if spec["kk"]:
         kk_E1 = np.zeros((n_w, obs.n_ych, obs.L_max + 1), dtype=np.float64)
@@ -219,7 +225,7 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
         kk_E2 = np.zeros((n_w, obs.n_ych, obs.L_max + 1), dtype=np.float64)
         kk_F2 = np.zeros((n_w, obs.n_ych, obs.L_max + 1), dtype=np.float64)
         kk_rem = np.zeros(n_w, dtype=np.float64)
-        kk_t = np.round(1.50 + dt_fpi * np.arange(n_w), 10)
+        kk_t = np.round(1.50 + dt_kk_fpi * np.arange(n_w), 10)
     W2_win_step = 0.0
     W2_win_var_step = 0.0
 
@@ -304,9 +310,42 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
 
     append_snap(0.0, st0, q0)
 
+    # Optional mid-run preemption checkpoint resume (every 500 steps, synced to Drive)
+    ckpt_dir = out_dir / "ckpt"
+    ckpt_path = ckpt_dir / f"{run_key}.pkl"
+    drive_remote = os.environ.get("COLAB_DRIVE_REMOTE", "").strip()
+    start_step = 1
+    if ckpt_path.exists():
+        with open(ckpt_path, "rb") as fck:
+            ck = pickle.load(fck)
+        if ck.get("run_key") == run_key and ck.get("n_steps") == n_steps:
+            st_c = ck["state_cpu"]
+            eng.load_state_from_cpu(
+                st_c["u"], st_c["b"], st_c["X"], st_c["chi"], st_c["a3_z"], st_c["a3_y"], sd["Ustar"],
+                st_c["vu"], st_c["bt"], st_c["xv"], st_c["hv"],
+            )
+            start_step = int(ck["step"]) + 1
+            W1_cum = ck["W1_cum"]; W2_cum = ck["W2_cum"]; W2_in_cum = ck["W2_in_cum"]; W_com_cum = ck["W_com_cum"]
+            Q_mid_cum = ck["Q_mid_cum"]; Q_outer_cum = ck["Q_outer_cum"]
+            W_proj_evol = ck["W_proj_evol"]; W_proj_evol_t5 = ck["W_proj_evol_t5"]
+            max_bal_r1 = ck["max_bal_r1"]; max_bal_r2 = ck["max_bal_r2"]; max_bal_com = ck["max_bal_com"]
+            max_pre_g = ck["max_pre_g"]; max_post_g = ck["max_post_g"]; max_pcg_r = ck["max_pcg_r"]
+            max_hik = ck["max_hik"]; min_width = ck["min_width"]
+            W2_win_step = ck["W2_win_step"]; W2_win_var_step = ck["W2_win_var_step"]
+            series = ck["series"]
+            if is_single:
+                P_com_prev = ck["P_com_prev"]
+            else:
+                P1_prev = ck["P1_prev"]; P2_prev = ck["P2_prev"]; P2_in_prev = ck["P2_in_prev"]
+                F_mid_prev = ck["F_mid_prev"]; F_outer_prev = ck["F_outer_prev"]
+            if spec["kk"]:
+                kk_E1[:] = ck["kk_E1"]; kk_F1[:] = ck["kk_F1"]
+                kk_E2[:] = ck["kk_E2"]; kk_F2[:] = ck["kk_F2"]; kk_rem[:] = ck["kk_rem"]
+            print(f"  [CKPT RESUME] Loaded {ckpt_path} at step {start_step - 1}/{n_steps}!", flush=True)
+
     t_loop0 = time.time()
     step_t5 = int(round(5.0 / dt_fpi))
-    for step in range(1, n_steps + 1):
+    for step in range(start_step, n_steps + 1):
         q_floor = 1e-2 * q_norm_ref
         pinfo = eng.step_rkmk4(dt_cig, project=True, rtol=pcg_rtol, atol_q=1e-11, q_ref_floor=q_floor)
         t_fpi = step * dt_fpi
@@ -343,28 +382,62 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
             F_mid_prev, F_outer_prev = F_mid_i, F_outer_i
             fluxes_i = (F_mid_i, F_outer_i)
 
-        # Solver-cadence KK shell extraction on [1.50, 9.50]
+        # Matched dt_kk = 0.005 KK shell extraction on [1.50, 9.50] (sampled every kk_stride steps)
         # W2_win_step integrates P2_band (matching KK modal + remainder band Parseval);
         # W2_win_var_step integrates P2_var on the identical 0.005 sample grid for explicit band-vs-var audit!
-        if spec["kk"] and kk_start_step <= step <= kk_end_step:
-            jw = step - kk_start_step
+        if spec["kk"] and kk_start_step <= step <= kk_end_step and (step - kk_start_step) % kk_stride == 0:
+            jw = (step - kk_start_step) // kk_stride
             inv_f = 1.0 / F_CIGAR
             inv_sf = 1.0 / math.sqrt(F_CIGAR)
             E1, F1, E2, F2, P2_rem_cig = obs.extract_kk_shell_gpu(eng, st_i["P2_band"])
             kk_E1[jw] = E1 * inv_sf; kk_F1[jw] = F1 * inv_sf
             kk_E2[jw] = E2 * inv_sf; kk_F2[jw] = F2 * inv_sf
             kk_rem[jw] = P2_rem_cig * inv_f
-            W2_win_step += dt_fpi * float(hann_w[jw] ** 2) * (st_i["P2_band"] * inv_f)
-            W2_win_var_step += dt_fpi * float(hann_w[jw] ** 2) * (st_i["P2_var"] * inv_f)
+            W2_win_step += dt_kk_fpi * float(hann_w[jw] ** 2) * (st_i["P2_band"] * inv_f)
+            W2_win_var_step += dt_kk_fpi * float(hann_w[jw] ** 2) * (st_i["P2_var"] * inv_f)
 
         # Snapshot every dt_rec = 0.05 fpi^-1
         if step % rec_stride == 0:
             qi = obs.compute_snapshot_charges_and_fluxes_gpu(eng, fluxes=fluxes_i)
             append_snap(t_fpi, st_i, qi)
 
+        # Preemption-proof mid-run checkpoint every 500 steps
+        if step % 500 == 0 and step < n_steps:
+            ckpt_dir.mkdir(parents=True, exist_ok=True)
+            ck_tmp = ckpt_path.with_suffix(".tmp")
+            ck_obj = {
+                "run_key": run_key, "n_steps": n_steps, "step": step,
+                "state_cpu": obs.pull_state_cpu(eng),
+                "W1_cum": W1_cum, "W2_cum": W2_cum, "W2_in_cum": W2_in_cum, "W_com_cum": W_com_cum,
+                "Q_mid_cum": Q_mid_cum, "Q_outer_cum": Q_outer_cum,
+                "W_proj_evol": W_proj_evol, "W_proj_evol_t5": W_proj_evol_t5,
+                "max_bal_r1": max_bal_r1, "max_bal_r2": max_bal_r2, "max_bal_com": max_bal_com,
+                "max_pre_g": max_pre_g, "max_post_g": max_post_g, "max_pcg_r": max_pcg_r,
+                "max_hik": max_hik, "min_width": min_width,
+                "W2_win_step": W2_win_step, "W2_win_var_step": W2_win_var_step,
+                "series": series,
+                "P_com_prev": P_com_prev if is_single else None,
+                "P1_prev": None if is_single else P1_prev,
+                "P2_prev": None if is_single else P2_prev,
+                "P2_in_prev": None if is_single else P2_in_prev,
+                "F_mid_prev": None if is_single else F_mid_prev,
+                "F_outer_prev": None if is_single else F_outer_prev,
+                "kk_E1": kk_E1 if spec["kk"] else None, "kk_F1": kk_F1 if spec["kk"] else None,
+                "kk_E2": kk_E2 if spec["kk"] else None, "kk_F2": kk_F2 if spec["kk"] else None,
+                "kk_rem": kk_rem if spec["kk"] else None,
+            }
+            with open(ck_tmp, "wb") as fck:
+                pickle.dump(ck_obj, fck, protocol=pickle.HIGHEST_PROTOCOL)
+            ck_tmp.replace(ckpt_path)
+            if drive_remote:
+                subprocess.run(["rclone", "copy", str(ckpt_path), f"{drive_remote}/m13_4_1_v3_out/ckpt", "--retries", "2"],
+                               check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            print(f"  [CKPT SAVED] {ckpt_path.name} @ step {step}/{n_steps} ({ckpt_path.stat().st_size/1e6:.1f} MB)", flush=True)
+
         if step % max(1, n_steps // 10) == 0 or step == n_steps:
             el = time.time() - t_loop0
-            eta = el * (n_steps - step) / step
+            done_s = max(1, step - start_step + 1)
+            eta = el * (n_steps - step) / done_s
             if is_single:
                 print(f"  step {step:4d}/{n_steps} (t={t_fpi:5.2f}) | bal_com={max_bal_com:.2e} "
                       f"H_com/H0={st_i['H_com']/H0:.4f} z={st_i['z_core_1']:.3f} | {el:.1f}s (ETA {eta:.1f}s)", flush=True)
@@ -406,7 +479,7 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
             "r2_fpi": 1.90,
             "t_start_fpi": 1.50,
             "t_end_fpi": 9.50,
-            "dt_fpi": float(dt_fpi),
+            "dt_fpi": float(dt_kk_fpi),
             "N_w": int(n_w),
             "t": kk_t.tolist(),
             "kk_masses_fpi": {
@@ -452,6 +525,8 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
     }
     out_path = out_dir / "raw" / f"{run_key}.json"
     write_strict_json(out_path, rec)
+    if ckpt_path.exists():
+        ckpt_path.unlink()
     print(f"  SAVED {out_path} ({out_path.stat().st_size / 1e6:.2f} MB) in {time.time()-t0_wall:.1f}s!", flush=True)
 
     del eng, obs
