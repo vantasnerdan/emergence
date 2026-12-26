@@ -88,77 +88,77 @@ PRIORITY_LABELS = {
     5: "4b",
 }
 
-# Exact frozen 12-run roster (10 primary + 2 G6 audit)
+# Refined 12-run roster (10 primary + 2 G6 audit; 288x576 / 360x720 / 320x640, delta=0.05, P_chi_var)
 ROSTER: dict[str, dict[str, Any]] = {
     "R1_A_close": {
         "rung": "R1", "arm": "A_close", "role": "ann", "is_primary": True, "is_pair": True,
-        "Nr": 168, "Nz": 336, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 0.1875,
+        "Nr": 288, "Nz": 576, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 31.5 / 288,
         "dy_cigar": 2.0 * Y_CIGAR / 24, "dt_solver_fpi": 0.005, "T_fpi": 10.0,
         "bal_limit": 5e-3, "kk_required": True,
     },
     "R1_A_far": {
         "rung": "R1", "arm": "A_far", "role": "ann", "is_primary": True, "is_pair": True,
-        "Nr": 168, "Nz": 336, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 0.1875,
+        "Nr": 288, "Nz": 576, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 31.5 / 288,
         "dy_cigar": 2.0 * Y_CIGAR / 24, "dt_solver_fpi": 0.005, "T_fpi": 10.0,
         "bal_limit": 5e-3, "kk_required": True,
     },
     "R1_C_rebound": {
         "rung": "R1", "arm": "C_rebound", "role": "rebound", "is_primary": True, "is_pair": True,
-        "Nr": 168, "Nz": 336, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 0.1875,
+        "Nr": 288, "Nz": 576, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 31.5 / 288,
         "dy_cigar": 2.0 * Y_CIGAR / 24, "dt_solver_fpi": 0.005, "T_fpi": 10.0,
         "bal_limit": 5e-3, "kk_required": False,
     },
     "R1_S_single": {
         "rung": "R1", "arm": "S_single", "role": "single", "is_primary": True, "is_pair": False,
-        "Nr": 168, "Nz": 336, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 0.1875,
+        "Nr": 288, "Nz": 576, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 31.5 / 288,
         "dy_cigar": 2.0 * Y_CIGAR / 24, "dt_solver_fpi": 0.005, "T_fpi": 10.0,
         "bal_limit": 5e-3, "kk_required": False,
     },
     "R2_A_close": {
         "rung": "R2", "arm": "A_close", "role": "ann", "is_primary": True, "is_pair": True,
-        "Nr": 224, "Nz": 448, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 0.140625,
+        "Nr": 360, "Nz": 720, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 31.5 / 360,
         "dy_cigar": 2.0 * Y_CIGAR / 24, "dt_solver_fpi": 0.005, "T_fpi": 10.0,
         "bal_limit": 3e-3, "kk_required": True,
     },
     "R2_A_far": {
         "rung": "R2", "arm": "A_far", "role": "ann", "is_primary": True, "is_pair": True,
-        "Nr": 224, "Nz": 448, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 0.140625,
+        "Nr": 360, "Nz": 720, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 31.5 / 360,
         "dy_cigar": 2.0 * Y_CIGAR / 24, "dt_solver_fpi": 0.005, "T_fpi": 10.0,
         "bal_limit": 3e-3, "kk_required": True,
     },
     "R2_C_rebound": {
         "rung": "R2", "arm": "C_rebound", "role": "rebound", "is_primary": True, "is_pair": True,
-        "Nr": 224, "Nz": 448, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 0.140625,
+        "Nr": 360, "Nz": 720, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 31.5 / 360,
         "dy_cigar": 2.0 * Y_CIGAR / 24, "dt_solver_fpi": 0.005, "T_fpi": 10.0,
         "bal_limit": 3e-3, "kk_required": False,
     },
     "R2_y_A_close": {
         "rung": "R2_y", "arm": "A_close", "role": "ann", "is_primary": True, "is_pair": True,
-        "Nr": 168, "Nz": 336, "Ny": 48, "R_cigar": 31.5, "h_rz_cigar": 0.1875,
+        "Nr": 288, "Nz": 576, "Ny": 48, "R_cigar": 31.5, "h_rz_cigar": 31.5 / 288,
         "dy_cigar": 2.0 * Y_CIGAR / 48, "dt_solver_fpi": 0.005, "T_fpi": 10.0,
         "bal_limit": 5e-3, "kk_required": False,
     },
     "dt2_A_close": {
         "rung": "dt2", "arm": "A_close", "role": "ann", "is_primary": True, "is_pair": True,
-        "Nr": 224, "Nz": 448, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 0.140625,
+        "Nr": 360, "Nz": 720, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 31.5 / 360,
         "dy_cigar": 2.0 * Y_CIGAR / 24, "dt_solver_fpi": 0.0025, "T_fpi": 5.0,
         "bal_limit": 3e-3, "kk_required": False,
     },
     "R3_A_close": {
         "rung": "R3", "arm": "A_close", "role": "ann", "is_primary": True, "is_pair": True,
-        "Nr": 192, "Nz": 384, "Ny": 24, "R_cigar": 36.0, "h_rz_cigar": 0.1875,
+        "Nr": 320, "Nz": 640, "Ny": 24, "R_cigar": 35.0, "h_rz_cigar": 35.0 / 320,
         "dy_cigar": 2.0 * Y_CIGAR / 24, "dt_solver_fpi": 0.005, "T_fpi": 10.0,
         "bal_limit": 5e-3, "kk_required": False,
     },
     "G6_A_close": {
         "rung": "G6", "arm": "A_close", "role": "ann", "is_primary": False, "is_pair": True,
-        "Nr": 168, "Nz": 336, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 0.1875,
+        "Nr": 288, "Nz": 576, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 31.5 / 288,
         "dy_cigar": 2.0 * Y_CIGAR / 24, "dt_solver_fpi": G6_NATIVE_DT_FPI, "T_fpi": 10.0,
         "bal_limit": 5e-3, "kk_required": True,
     },
     "G6_C_rebound": {
         "rung": "G6", "arm": "C_rebound", "role": "rebound", "is_primary": False, "is_pair": True,
-        "Nr": 168, "Nz": 336, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 0.1875,
+        "Nr": 288, "Nz": 576, "Ny": 24, "R_cigar": 31.5, "h_rz_cigar": 31.5 / 288,
         "dy_cigar": 2.0 * Y_CIGAR / 24, "dt_solver_fpi": G6_NATIVE_DT_FPI, "T_fpi": 10.0,
         "bal_limit": 5e-3, "kk_required": False,
     },

@@ -37,7 +37,7 @@ M_CIGAR = 0.3377400
 Y_HALF = 1.1537310
 R1_FPI = 1.50
 R2_FPI = 1.90
-DELTA_FPI = 0.12
+DELTA_FPI = 0.05
 DT_FPI = 0.005
 N_W = 1601
 T_GRID = 1.50 + DT_FPI * np.arange(N_W)
@@ -254,7 +254,7 @@ def quintic_taper(r, r0, delta):
 def run_r1_taper_band_parseval_test(dy, a_mid, psi, phi, Z, M_pi_fpi, M_vec_fpi):
     """Suite C (section 5 row 2): Full 2D+y R1 (168x336x24, R=31.5) quintic-taper shell-band
     non-tautological orthogonal-complement Parseval closure & end-to-end G3(c) test."""
-    nr, nz, ny, R = 168, 336, 24, 31.5
+    nr, nz, ny, R = 288, 576, 24, 31.5
     h = R / nr
     r_m = (np.arange(nr) + 0.5) * h
     z_m = -R + (np.arange(nz) + 0.5) * h

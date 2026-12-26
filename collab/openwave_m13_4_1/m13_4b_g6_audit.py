@@ -48,8 +48,8 @@ G6_NATIVE_DT_FPI = 0.0025
 G6_INTEGRATOR_ID = "staggered_leapfrog_midpoint_cs_2nd_order"
 
 G6_ROSTER = {
-    "G6_A_close":   dict(rung="G6", arm="A_close",   Nr=168, Nz=336, Ny=24, R=31.5, dt_fpi=G6_NATIVE_DT_FPI, T_fpi=10.0, kk=True),
-    "G6_C_rebound": dict(rung="G6", arm="C_rebound", Nr=168, Nz=336, Ny=24, R=31.5, dt_fpi=G6_NATIVE_DT_FPI, T_fpi=10.0, kk=False),
+    "G6_A_close":   dict(rung="G6", arm="A_close",   Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=G6_NATIVE_DT_FPI, T_fpi=10.0, kk=True),
+    "G6_C_rebound": dict(rung="G6", arm="C_rebound", Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=G6_NATIVE_DT_FPI, T_fpi=10.0, kk=False),
 }
 
 
@@ -699,8 +699,8 @@ def run_unit_tests():
             max_b2 = max(max_b2, abs(st_i["H_chi2"] + W2 - H2_0) / H0)
         elapsed = time.time() - t_wall
         _, _, _, Hend = eng.compute_energy(eng.base)
-        E1, F1, E2, F2, P2_rem = obs.extract_kk_shell_gpu(eng, st_i["P2"])
-        parseval_err = abs((float(np.sum(E2 * F2)) + P2_rem) - st_i["P2"])
+        E1, F1, E2, F2, P2_rem = obs.extract_kk_shell_gpu(eng, st_i["P2_band"])
+        parseval_err = abs((float(np.sum(E2 * F2)) + P2_rem) - st_i["P2_band"])
         snap = cp.asnumpy(cp.concatenate([
             eng.base["u"][0].ravel(), eng.base["b"][0].ravel(), eng.base["X"].ravel(), eng.base["vu"][0].ravel()
         ]))
@@ -812,6 +812,7 @@ def execute_g6_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.Path,
         kk_rem = np.zeros(n_w, dtype=np.float64)
         kk_t = np.round(1.50 + dt_kk_fpi * np.arange(n_w), 10)
     W2_win_step = 0.0
+    W2_win_var_step = 0.0
 
     is_ann = (arm == "A_close")
     is_reb = (arm == "C_rebound")
@@ -915,11 +916,12 @@ def execute_g6_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.Path,
 
         if spec["kk"] and kk_start_step <= step <= kk_end_step and (step - kk_start_step) % kk_stride == 0:
             jw = (step - kk_start_step) // kk_stride
-            E1, F1, E2, F2, P2_rem_cig = obs.extract_kk_shell_gpu(eng, st_i["P2"])
+            E1, F1, E2, F2, P2_rem_cig = obs.extract_kk_shell_gpu(eng, st_i["P2_band"])
             kk_E1[jw] = E1 * inv_sf; kk_F1[jw] = F1 * inv_sf
             kk_E2[jw] = E2 * inv_sf; kk_F2[jw] = F2 * inv_sf
             kk_rem[jw] = P2_rem_cig * inv_f
-            W2_win_step += dt_kk_fpi * float(hann_w[jw] ** 2) * (st_i["P2"] * inv_f)
+            W2_win_step += dt_kk_fpi * float(hann_w[jw] ** 2) * (st_i["P2_band"] * inv_f)
+            W2_win_var_step += dt_kk_fpi * float(hann_w[jw] ** 2) * (st_i["P2_var"] * inv_f)
 
         if step % rec_stride == 0:
             qi = obs.compute_snapshot_charges_and_fluxes_gpu(eng, fluxes=(F_mid_i, F_outer_i))
@@ -1008,6 +1010,7 @@ def execute_g6_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.Path,
             "max_balance_r2": float(max_bal_r2),
             "max_balance_com": None,
             "W2_win_step": float(W2_win_step) if spec["kk"] else None,
+            "W2_win_var_step": float(W2_win_var_step) if spec["kk"] else None,
             "max_high_k_frac": float(max_hik),
             "min_core_rms_width_cigar": float(min_width),
         },

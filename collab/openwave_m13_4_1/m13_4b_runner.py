@@ -22,18 +22,18 @@ from m13_4b_seed import (
 from m13_4b_observables import M134bObservables
 
 
-# Frozen 10 primary runs matching m13_4b_task_details.md & m13_4b_schema.md verbatim
+# Refined 10 primary runs (M13.4.1 numerical upgrade: 288x576 / 360x720 / 320x640, delta=0.05, P_chi_var)
 PRIMARY_ROSTER = {
-    "R1_A_close":   dict(rung="R1",   arm="A_close",   Nr=168, Nz=336, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
-    "R1_A_far":     dict(rung="R1",   arm="A_far",     Nr=168, Nz=336, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
-    "R1_C_rebound": dict(rung="R1",   arm="C_rebound", Nr=168, Nz=336, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
-    "R1_S_single":  dict(rung="R1",   arm="S_single",  Nr=168, Nz=336, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
-    "R2_A_close":   dict(rung="R2",   arm="A_close",   Nr=224, Nz=448, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
-    "R2_A_far":     dict(rung="R2",   arm="A_far",     Nr=224, Nz=448, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
-    "R2_C_rebound": dict(rung="R2",   arm="C_rebound", Nr=224, Nz=448, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
-    "R2_y_A_close": dict(rung="R2_y", arm="A_close",   Nr=168, Nz=336, Ny=48, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
-    "dt2_A_close":  dict(rung="dt2",  arm="A_close",   Nr=224, Nz=448, Ny=24, R=31.5, dt_fpi=0.0025, T_fpi=5.0,  kk=False),
-    "R3_A_close":   dict(rung="R3",   arm="A_close",   Nr=192, Nz=384, Ny=24, R=36.0, dt_fpi=0.0050, T_fpi=10.0, kk=False),
+    "R1_A_close":   dict(rung="R1",   arm="A_close",   Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
+    "R1_A_far":     dict(rung="R1",   arm="A_far",     Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
+    "R1_C_rebound": dict(rung="R1",   arm="C_rebound", Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
+    "R1_S_single":  dict(rung="R1",   arm="S_single",  Nr=288, Nz=576, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
+    "R2_A_close":   dict(rung="R2",   arm="A_close",   Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
+    "R2_A_far":     dict(rung="R2",   arm="A_far",     Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=True),
+    "R2_C_rebound": dict(rung="R2",   arm="C_rebound", Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
+    "R2_y_A_close": dict(rung="R2_y", arm="A_close",   Nr=288, Nz=576, Ny=48, R=31.5, dt_fpi=0.0050, T_fpi=10.0, kk=False),
+    "dt2_A_close":  dict(rung="dt2",  arm="A_close",   Nr=360, Nz=720, Ny=24, R=31.5, dt_fpi=0.0025, T_fpi=5.0,  kk=False),
+    "R3_A_close":   dict(rung="R3",   arm="A_close",   Nr=320, Nz=640, Ny=24, R=35.0, dt_fpi=0.0050, T_fpi=10.0, kk=False),
 }
 
 
@@ -72,10 +72,11 @@ def run_pre_exec_checks(out_dir: pathlib.Path, e1040_dir: pathlib.Path):
     eng.project_gauss(eng.base, rtol=1e-12, use_warm=False)
     _, _, _, H0 = eng.compute_energy(eng.base)
     obs = M134bObservables(nr, nz, ny, R, r1_fpi=5.5 * F_CIGAR, r2_fpi=7.5 * F_CIGAR, delta_fpi=0.18)
-    obs.step_observables_gpu(eng, "A_close", 0.0, H0)
+    st_pg0 = obs.step_observables_gpu(eng, "A_close", 0.0, H0)
     e0 = cp.asnumpy(obs.d_e2d).copy()
     Sr0 = cp.asnumpy(obs.d_Sr).copy()
     Sz0 = cp.asnumpy(obs.d_Sz).copy()
+    P1v0, P2v0 = st_pg0["P1_var"], st_pg0["P2_var"]
     s_cpu = obs.pull_state_cpu(eng)
     q0 = obs.compute_snapshot_charges_and_fluxes_cpu(s_cpu)
 
@@ -99,9 +100,10 @@ def run_pre_exec_checks(out_dir: pathlib.Path, e1040_dir: pathlib.Path):
     s_g["xv"] = qrot_np(g, s_cpu["xv"])
     eng.load_state_from_cpu(s_g["u"], s_g["b"], s_g["X"], s_g["chi"], s_g["a3_z"], s_g["a3_y"], sd["Ustar"],
                             s_g["vu"], s_g["bt"], s_g["xv"], s_g["hv"])
-    obs.step_observables_gpu(eng, "A_close", 0.0, H0)
+    st_pgg = obs.step_observables_gpu(eng, "A_close", 0.0, H0)
     err_e = float(np.max(np.abs(cp.asnumpy(obs.d_e2d) - e0)))
-    err_S = float(max(np.max(np.abs(cp.asnumpy(obs.d_Sr) - Sr0)), np.max(np.abs(cp.asnumpy(obs.d_Sz) - Sz0))))
+    err_Pvar = float(max(abs(st_pgg["P1_var"] - P1v0), abs(st_pgg["P2_var"] - P2v0)))
+    err_S = float(max(np.max(np.abs(cp.asnumpy(obs.d_Sr) - Sr0)), np.max(np.abs(cp.asnumpy(obs.d_Sz) - Sz0)), err_Pvar))
     qg = obs.compute_snapshot_charges_and_fluxes_cpu(s_g)
     err_Q = float(max(abs(qg["Q_dP"] - q0["Q_dP"]), abs(qg["Q_FF"] - q0["Q_FF"]), abs(qg["B_U_float"] - q0["B_U_float"])))
 
@@ -149,9 +151,9 @@ def run_pre_exec_checks(out_dir: pathlib.Path, e1040_dir: pathlib.Path):
         # Also run continuous face check
         verify_face_identities(prof, arm_specs(arm), arm)
 
-    # 4. Static R2 single-core triple-charge consistency check
-    sd_st = build_lattice_seed(prof, 168, 336, 24, 31.5, [(0.0, 0.0, +1)], w_sign=-1.0)
-    obs_st = M134bObservables(168, 336, 24, 31.5)
+    # 4. Static R1 single-core triple-charge consistency check
+    sd_st = build_lattice_seed(prof, 288, 576, 24, 31.5, [(0.0, 0.0, +1)], w_sign=-1.0)
+    obs_st = M134bObservables(288, 576, 24, 31.5)
     q_st = obs_st.compute_snapshot_charges_and_fluxes_cpu(sd_st)
     triple_ok = bool(abs(q_st["Q_dP"] - 1.0) < 0.02 and abs(q_st["Q_FF"] - 1.0) < 0.02 and q_st["B_U"] == 1)
     del obs_st
@@ -161,6 +163,7 @@ def run_pre_exec_checks(out_dir: pathlib.Path, e1040_dir: pathlib.Path):
         "schema_version": "m13_4b_v2",
         "pure_gauge_max_err_e": err_e,
         "pure_gauge_max_err_S": err_S,
+        "pure_gauge_max_err_Pvar": err_Pvar,
         "pure_gauge_max_err_Q": err_Q,
         "face_bc_minus_Y_ok": bool(err_minus_Y < 1e-10),
         "face_bc_minus_Y_err": err_minus_Y,
@@ -218,6 +221,7 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
         kk_rem = np.zeros(n_w, dtype=np.float64)
         kk_t = np.round(1.50 + dt_fpi * np.arange(n_w), 10)
     W2_win_step = 0.0
+    W2_win_var_step = 0.0
 
     # Snapshot series containers
     is_single = (arm == "S_single")
@@ -340,15 +344,18 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
             fluxes_i = (F_mid_i, F_outer_i)
 
         # Solver-cadence KK shell extraction on [1.50, 9.50]
+        # W2_win_step integrates P2_band (matching KK modal + remainder band Parseval);
+        # W2_win_var_step integrates P2_var on the identical 0.005 sample grid for explicit band-vs-var audit!
         if spec["kk"] and kk_start_step <= step <= kk_end_step:
             jw = step - kk_start_step
             inv_f = 1.0 / F_CIGAR
             inv_sf = 1.0 / math.sqrt(F_CIGAR)
-            E1, F1, E2, F2, P2_rem_cig = obs.extract_kk_shell_gpu(eng, st_i["P2"])
+            E1, F1, E2, F2, P2_rem_cig = obs.extract_kk_shell_gpu(eng, st_i["P2_band"])
             kk_E1[jw] = E1 * inv_sf; kk_F1[jw] = F1 * inv_sf
             kk_E2[jw] = E2 * inv_sf; kk_F2[jw] = F2 * inv_sf
             kk_rem[jw] = P2_rem_cig * inv_f
-            W2_win_step += dt_fpi * float(hann_w[jw] ** 2) * (st_i["P2"] * inv_f)
+            W2_win_step += dt_fpi * float(hann_w[jw] ** 2) * (st_i["P2_band"] * inv_f)
+            W2_win_var_step += dt_fpi * float(hann_w[jw] ** 2) * (st_i["P2_var"] * inv_f)
 
         # Snapshot every dt_rec = 0.05 fpi^-1
         if step % rec_stride == 0:
@@ -436,6 +443,7 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
             "max_balance_r2": float(max_bal_r2) if max_bal_r2 is not None else None,
             "max_balance_com": float(max_bal_com) if max_bal_com is not None else None,
             "W2_win_step": float(W2_win_step) if spec["kk"] else None,
+            "W2_win_var_step": float(W2_win_var_step) if spec["kk"] else None,
             "max_high_k_frac": float(max_hik),
             "min_core_rms_width_cigar": float(min_width),
         },

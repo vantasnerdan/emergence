@@ -99,10 +99,10 @@ def main():
     print(f"  Exact staggered H sum check: H0={H0:.10e}, sum(E_cell)={H_cell_sum:.10e}, rel_err={rel_H_sum:.2e}")
     assert rel_H_sum < 1e-13
 
-    # 1b. Exact Parseval identity on r2
-    E1, F1, E2, F2, P2_rem = obs.extract_kk_shell_gpu(eng, step0["P2"])
-    parseval_err = abs((float(np.sum(E2 * F2)) + P2_rem) - step0["P2"])
-    print(f"  Parseval check: P2={step0['P2']:.6e}, resolved={np.sum(E2*F2):.6e}, rem={P2_rem:.6e}, err={parseval_err:.2e}")
+    # 1b. Exact Parseval identity on r2 (against 8-corner band flux P2_band)
+    E1, F1, E2, F2, P2_rem = obs.extract_kk_shell_gpu(eng, step0["P2_band"])
+    parseval_err = abs((float(np.sum(E2 * F2)) + P2_rem) - step0["P2_band"])
+    print(f"  Parseval check: P2_band={step0['P2_band']:.6e}, P2_var={step0['P2_var']:.6e}, resolved={np.sum(E2*F2):.6e}, rem={P2_rem:.6e}, err={parseval_err:.2e}")
     assert parseval_err < 1e-14
 
     # 1c. Exact pure-gauge invariance test of e, S, Q_dP, Q_FF, B_U, F_mid, F_outer!
@@ -130,20 +130,21 @@ def main():
     # Load gauge-transformed state onto GPU to check exact gauge invariance of e_tot_2d, S_r_2d, S_z_2d!
     eng.load_state_from_cpu(s_g["u"], s_g["b"], s_g["X"], s_g["chi"], s_g["a3_z"], s_g["a3_y"], sd["Ustar"],
                             s_g["vu"], s_g["bt"], s_g["xv"], s_g["hv"])
-    obs.step_observables_gpu(eng, "A_close", 0.0, H0)
+    step_g = obs.step_observables_gpu(eng, "A_close", 0.0, H0)
     err_e_g = float(np.max(np.abs(cp.asnumpy(obs.d_e2d) - e0_np)))
     err_Sr_g = float(np.max(np.abs(cp.asnumpy(obs.d_Sr) - Sr0_np)))
     err_Sz_g = float(np.max(np.abs(cp.asnumpy(obs.d_Sz) - Sz0_np)))
+    err_Pvar_g = float(max(abs(step_g["P1_var"] - step0["P1_var"]), abs(step_g["P2_var"] - step0["P2_var"])))
     # Restore original projected state
     eng.load_state_from_cpu(s_cpu["u"], s_cpu["b"], s_cpu["X"], s_cpu["chi"], s_cpu["a3_z"], s_cpu["a3_y"], sd["Ustar"],
                             s_cpu["vu"], s_cpu["bt"], s_cpu["xv"], s_cpu["hv"])
 
     q0 = obs.compute_snapshot_charges_and_fluxes_cpu(s_cpu)
     qg = obs.compute_snapshot_charges_and_fluxes_cpu(s_g)
-    print(f"  Gauge inv (|xi|~0.25): de={err_e_g:.2e}, dSr={err_Sr_g:.2e}, dSz={err_Sz_g:.2e}, "
+    print(f"  Gauge inv (|xi|~0.25): de={err_e_g:.2e}, dSr={err_Sr_g:.2e}, dSz={err_Sz_g:.2e}, dPvar={err_Pvar_g:.2e}, "
           f"dQ_dP={abs(qg['Q_dP']-q0['Q_dP']):.2e}, dQ_FF={abs(qg['Q_FF']-q0['Q_FF']):.2e}, "
           f"dB_U={abs(qg['B_U_float']-q0['B_U_float']):.2e}, dF_mid={abs(qg['F_mid']-q0['F_mid']):.2e}, dF_outer={abs(qg['F_outer']-q0['F_outer']):.2e}")
-    assert max(err_e_g, err_Sr_g, err_Sz_g) < 1e-13
+    assert max(err_e_g, err_Sr_g, err_Sz_g, err_Pvar_g) < 1e-13
     assert abs(qg["Q_dP"] - q0["Q_dP"]) < 1e-12
     assert abs(qg["Q_FF"] - q0["Q_FF"]) < 1e-12
     assert abs(qg["B_U_float"] - q0["B_U_float"]) < 1e-12

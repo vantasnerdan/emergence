@@ -10,8 +10,8 @@ export MKL_NUM_THREADS=1
 
 WORK_DIR="${COLAB_WORK_DIR:-/content/work}"
 OUT_ROOT="${COLAB_OUT_DIR:-/content/out}"
-OUT_DIR="${OUT_ROOT}/m13_4_1_out"
-DRIVE_REMOTE="${COLAB_DRIVE_REMOTE:-gdrive:emergence/m13_4_1}"
+OUT_DIR="${OUT_ROOT}/m13_4_1_v2_out"
+DRIVE_REMOTE="${COLAB_DRIVE_REMOTE:-gdrive:emergence/m13_4_1_v2}"
 COMMIT_PIN="${COMMIT_PIN:-UNPINNED}"
 
 mkdir -p "${OUT_DIR}/raw"
@@ -32,7 +32,7 @@ python3 --version
 # Pull any previously completed runs from Drive for seamless Spot preemption resume
 if command -v rclone >/dev/null 2>&1; then
     echo "=== [M13.4.1 GCE] Checking Drive for resumable outputs ==="
-    rclone copy "${DRIVE_REMOTE}/m13_4_1_out" "${OUT_DIR}" --transfers 4 || true
+    rclone copy "${DRIVE_REMOTE}/m13_4_1_v2_out" "${OUT_DIR}" --transfers 4 || true
 fi
 
 # Setup clean venv with numpy, scipy, and matching cupy wheel
@@ -67,14 +67,44 @@ echo "=== [M13.4.1 GCE] Step 1: Pre-exec unit checks, synthetic KK test & G6 sta
 "${PY}" -u m13_4b_g6_audit.py --mode write_audit --out-dir "${OUT_DIR}"
 sync_to_drive
 
-echo "=== [M13.4.1 GCE] Step 2: Primary 10-run suite (per-run Drive checkpointing) ==="
+echo "=== [M13.4.1 GCE] Step 1b: Fast 20-step CFL & VRAM pre-check on R2_y (288x576x48) & R2 (360x720x24) ==="
+"${PY}" -u - <<'PYEOF'
+import pathlib, time
+import cupy as cp
+from m13_4b_seed import StaticCoreProfile, build_lattice_seed, F_CIGAR, M_CIGAR, KAPPA, NC
+from m13_4b_gpu_engine import M134bGPUEngine
+prof = StaticCoreProfile(pathlib.Path("entry_1040"))
+d_close = 1.20 / F_CIGAR
+specs = [(-0.5 * d_close, +0.25, +1), (+0.5 * d_close, -0.25, -1)]
+for tag, nr, nz, ny in [("R2_y", 288, 576, 48), ("R2", 360, 720, 24)]:
+    t0 = time.time()
+    sd = build_lattice_seed(prof, nr, nz, ny, 31.5, specs, w_sign=-1.0)
+    eng = M134bGPUEngine(nr, nz, ny, sd["h"], sd["dy"], sd["a_node"], sd["a_mid"], KAPPA, F_CIGAR, M_CIGAR, NC)
+    eng.load_state_from_cpu(sd["u"], sd["b"], sd["X"], sd["chi"], sd["a3_z"], sd["a3_y"], sd["Ustar"],
+                            sd["vu"], sd["bt"], sd["xv"], sd["hv"])
+    p0 = eng.project_gauss(eng.base, rtol=1e-10, use_warm=False)
+    _, _, _, H0 = eng.compute_energy(eng.base)
+    q_ref = max(float(p0["q_norm"]), 1e-30)
+    dt_cig = 0.005 / F_CIGAR
+    for s in range(20):
+        eng.step_rkmk4(dt_cig, project=True, rtol=1e-6, atol_q=1e-11, q_ref_floor=1e-2*q_ref)
+    _, _, _, H1 = eng.compute_energy(eng.base)
+    free_gb, tot_gb = [b / 1e9 for b in cp.cuda.runtime.memGetInfo()]
+    dH = abs(H1 - H0) / H0
+    print(f"  [CFL OK] {tag} ({nr}x{nz}x{ny}): 20 steps in {time.time()-t0:.1f}s | dH/H0={dH:.3e} | VRAM used={tot_gb-free_gb:.2f}/{tot_gb:.1f} GB", flush=True)
+    assert dH < 1e-3, f"CFL instability on {tag}: dH/H0={dH}"
+    del eng
+    cp.get_default_memory_pool().free_all_blocks()
+PYEOF
+
+echo "=== [M13.4.1 GCE] Step 2: Primary 10-run suite (hardest R1_A_far first, per-run Drive checkpointing) ==="
 PRIMARY_KEYS=(
-    R1_S_single
-    R1_A_close
     R1_A_far
+    R1_A_close
     R1_C_rebound
-    R2_A_close
+    R1_S_single
     R2_A_far
+    R2_A_close
     R2_C_rebound
     R2_y_A_close
     dt2_A_close
