@@ -28,7 +28,6 @@ trap sync_to_drive EXIT
 echo "=== [M13.4.1 GCE] Host, GPU & Pin Check (COMMIT_PIN=${COMMIT_PIN}) ==="
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 python3 --version
-nvcc --version || true
 
 # Pull any previously completed runs from Drive for seamless Spot preemption resume
 if command -v rclone >/dev/null 2>&1; then
@@ -38,8 +37,13 @@ fi
 
 # Setup clean venv with numpy, scipy, and matching cupy wheel
 if [ ! -x "${WORK_DIR}/.venv/bin/python" ]; then
-    python3 -m venv "${WORK_DIR}/.venv"
-    "${WORK_DIR}/.venv/bin/pip" install --upgrade pip
+    if ! python3 -m venv "${WORK_DIR}/.venv" 2>/dev/null; then
+        rm -rf "${WORK_DIR}/.venv"
+        sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-venv python3-pip
+        python3 -m venv "${WORK_DIR}/.venv"
+    fi
+    "${WORK_DIR}/.venv/bin/pip" install -q --upgrade pip
     CUDA_MAJ=$(nvidia-smi | sed -n 's/.*CUDA Version: \([0-9]*\)\..*/\1/p' | head -n 1 || true)
     if [ "${CUDA_MAJ}" = "11" ]; then
         CUPY_PKG="cupy-cuda11x"
@@ -47,9 +51,13 @@ if [ ! -x "${WORK_DIR}/.venv/bin/python" ]; then
         CUPY_PKG="cupy-cuda12x"
     fi
     echo "Installing numpy scipy ${CUPY_PKG} (detected CUDA major=${CUDA_MAJ:-12})..."
-    "${WORK_DIR}/.venv/bin/pip" install numpy scipy "${CUPY_PKG}"
+    "${WORK_DIR}/.venv/bin/pip" install -q numpy scipy "${CUPY_PKG}" nvidia-cuda-nvrtc-cu12 nvidia-cuda-runtime-cu12 nvidia-cublas-cu12 nvidia-cufft-cu12
 fi
 PY="${WORK_DIR}/.venv/bin/python"
+# Ensure pip-installed NVIDIA CUDA shared libs (nvrtc, cublas, cufft) are on LD_LIBRARY_PATH
+NV_LIBS=$("${PY}" -c "import glob, site; sp=site.getsitepackages()[0]; print(':'.join(glob.glob(sp+'/nvidia/*/lib')))")
+export LD_LIBRARY_PATH="${NV_LIBS}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+"${PY}" -c "import cupy as cp; m = cp.RawModule(code='extern \"C\" __global__ void k(double* x){x[0]+=1.0;}'); x = cp.ones(4, dtype=cp.float64); m.get_function('k')((1,),(1,),(x,)); print('CuPy+NVRTC OK:', cp.__version__, 'dev:', cp.cuda.runtime.getDeviceProperties(0)['name'].decode(), 'x0=', float(x[0]))"
 
 echo "=== [M13.4.1 GCE] Step 1: Pre-exec unit checks, synthetic KK test & G6 static audit ==="
 "${PY}" -u test_m13_4_1_kk_synth.py
