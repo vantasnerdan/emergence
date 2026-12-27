@@ -531,7 +531,8 @@ def compute_rhs_proca2_d6(xp, Phi, P, w0, w, uw, gamma, h: float, k4: float, g_w
         duw = xp.zeros_like(uw)
         P_abs = float(xp.sum(gamma * V2) * (h**3))
 
-    lam = xp.sum(Phi * dP_un, axis=0) + xp.sum(V * P, axis=0)
+    phi2 = xp.sum(Phi * Phi, axis=0)
+    lam = (xp.sum(Phi * dP_un, axis=0) + xp.sum(V * P, axis=0)) / xp.maximum(phi2, 1e-30)
     dP = dP_un - lam[None] * Phi
     return V, dP, dw0, dw, duw, P_abs, eta_max
 
@@ -933,8 +934,12 @@ def make_seed6(xp, grid: dict[str, Any], kind: str):
     s3i = 1j * math.sqrt(3.0)
     if kind == "B1":
         P, Q, rsc = u, v, 0.28
+    elif kind == "B1_setA":
+        P, Q, rsc = u, v, 0.70
     elif kind == "seed_torus":
         P, Q, rsc = u * u, v * v, 0.38
+    elif kind == "seed_torus_setA":
+        P, Q, rsc = u * u, v * v, 0.90
     elif kind == "R3":
         P, Q, rsc = s3i * (u**2) * v - v**3, u**3 - s3i * u * (v**2), 0.44
     elif kind == "R4":
@@ -1242,6 +1247,7 @@ def _run_g6_dyn_arm(
     r_ref: float, k4: float, g_w: float, E_ref: float,
     late_only_fcore: bool = False, check_radius_band: bool = False,
     with_quadrupole: bool = False, is_zero_omega_ctrl: bool = False,
+    cfl: float = CFL_G6,
 ) -> dict[str, Any]:
     h, dV, L = grid["h"], grid["dV"], grid["L"]
     X, Y, Z, R, R2 = grid["X"], grid["Y"], grid["Z"], grid["R"], grid["R2"]
@@ -1355,7 +1361,7 @@ def _run_g6_dyn_arm(
         return row, led, gc, gf
 
     n_rec = int(round(t_end / dt_rec))
-    n_sub = max(1, int(math.ceil(dt_rec / (CFL_G6 * h) - 1e-9)))
+    n_sub = max(1, int(math.ceil(dt_rec / (cfl * h) - 1e-9)))
     dt = dt_rec / n_sub
 
     s0, l0, gc0, gf0 = snap(0.0, None)
@@ -1447,13 +1453,15 @@ def _al_split_d6(xp, Phi_init, grid, d: float, target_b_half: float = 0.5):
     return Phi, {"d": d, "E_fwd": inf["E_tot"], "min_phi0_cut": min_cut, "cap_status": "admissible" if min_cut > 0.15 else "undefined"}
 
 
-def run_g6_production(out_path: Path, backend: str = "auto", row_group: str = "all") -> dict[str, Any]:
+def run_g6_production(out_path: Path, backend: str = "auto", row_group: str = "all", pass2_row1: bool = False) -> dict[str, Any]:
     """Execute the full § 2.6 G6 audit roster across all 4 row groups (POST-PR-#851 ONLY)."""
     xp = get_xp(backend)
     t_all = time.perf_counter()
     g6: dict[str, Any] = {"equation_to_code_fidelity": True}
 
-    g_r1 = make_grid6(xp, 80, 4.0)
+    n_r1 = 100 if (pass2_row1 and row_group == "row1") else 80
+    cfl_r1 = 0.10 if pass2_row1 else CFL_G6
+    g_r1 = make_grid6(xp, n_r1, 4.0)
     g_d1 = make_grid6(xp, 80, 4.8)
 
     Phi_b1_r1, info_b1_r1 = minimize_spg6(xp, make_seed6(xp, g_r1, "B1"), g_r1, tol_grad_rel=5.0e-5)
@@ -1503,9 +1511,9 @@ def run_g6_production(out_path: Path, backend: str = "auto", row_group: str = "a
                 "cap_status": pt_b2c["cap_status"], "half_deg_L": dL, "half_deg_R": dR,
                 "deg_ambiguous_count": int(aL + aR),
             },
-            "S1_sub_z": _run_g6_dyn_arm(xp, Phi_b1_d1, g_d1, "S1_sub_z", 1, 12.0, 0.25, R1_REF, K4_P282, GW_P282, info_b1_d1["E_tot"], late_only_fcore=True),
-            "S1_sup_z": _run_g6_dyn_arm(xp, Phi_b1_d1, g_d1, "S1_sup_z", 1, 12.0, 0.25, R1_REF, K4_P282, GW_P282, info_b1_d1["E_tot"], late_only_fcore=True),
-            "S1_C0": _run_g6_dyn_arm(xp, Phi_b1_d1, g_d1, "S1_C0", 1, 6.0, 0.05, R1_REF, 0.0, 0.0, info_b1_d1["E_tot"]),
+            "S1_sub_z": _run_g6_dyn_arm(xp, Phi_b1_d1, g_d1, "S1_sub_z", 1, 12.0, 0.25, R1_REF, K4_P282, GW_P282, info_b1_d1["E_tot"], late_only_fcore=True, cfl=cfl_r1),
+            "S1_sup_z": _run_g6_dyn_arm(xp, Phi_b1_d1, g_d1, "S1_sup_z", 1, 12.0, 0.25, R1_REF, K4_P282, GW_P282, info_b1_d1["E_tot"], late_only_fcore=True, cfl=cfl_r1),
+            "S1_C0": _run_g6_dyn_arm(xp, Phi_b1_d1, g_d1, "S1_C0", 1, 6.0, 0.05, R1_REF, 0.0, 0.0, info_b1_d1["E_tot"], cfl=cfl_r1),
         }
 
     if row_group in ("all", "rows13_14"):
@@ -1521,9 +1529,10 @@ def run_g6_production(out_path: Path, backend: str = "auto", row_group: str = "a
         b2_rec, _ = _pack_static6(xp, Phi_b2_r1, info_b2_r1, g_r1, need_inertia=True)
 
     if row_group in ("all", "row16"):
-        g_sa = make_grid6(xp, 80, 4.0, m_v=math.sqrt(3.0))
-        _, isa1 = minimize_spg6(xp, make_seed6(xp, g_sa, "B1"), g_sa, k4=0.0, g_w=15.0, tol_grad_rel=1e-4)
-        _, isa2 = minimize_spg6(xp, make_seed6(xp, g_sa, "seed_torus"), g_sa, k4=0.0, g_w=15.0, tol_grad_rel=1e-4)
+        # P266 Set A unbound control (v0.1.0 / M13.2 native box L=6.0, m_pi=1.0, m_V=sqrt(3), g_w=15, k4=0)
+        g_sa = make_grid6(xp, 80, 6.0, m_v=math.sqrt(3.0))
+        _, isa1 = minimize_spg6(xp, make_seed6(xp, g_sa, "B1_setA"), g_sa, m_pi=1.0, k4=0.0, g_w=15.0, tol_grad_rel=1e-4)
+        _, isa2 = minimize_spg6(xp, make_seed6(xp, g_sa, "seed_torus_setA"), g_sa, m_pi=1.0, k4=0.0, g_w=15.0, tol_grad_rel=1e-4)
         Phi_b2_d1, info_b2_d1 = minimize_spg6(xp, make_seed6(xp, g_d1, "seed_torus"), g_d1, tol_grad_rel=5.0e-5)
         g6["row16"] = {
             "B1": b1_rec,
@@ -1558,6 +1567,7 @@ def main() -> int:
     ap.add_argument("--mode", choices=("unit_test", "production"), default="unit_test")
     ap.add_argument("--backend", choices=("auto", "cupy", "numpy"), default="auto")
     ap.add_argument("--row-group", choices=("all", "row1", "rows13_14", "row16", "row17"), default="all")
+    ap.add_argument("--pass2-row1", action="store_true", help="Single permitted § 5 pass-2 Row 1 refinement (R1=100^3 static, CFL=0.10 dyn).")
     ap.add_argument(
         "--allow-registered-runs",
         action="store_true",
@@ -1579,7 +1589,7 @@ def main() -> int:
         )
         return 2
 
-    run_g6_production(args.out, backend=args.backend, row_group=args.row_group)
+    run_g6_production(args.out, backend=args.backend, row_group=args.row_group, pass2_row1=args.pass2_row1)
     print(f"[DONE] Wrote M13.8 G6 audit output to {args.out}")
     return 0
 

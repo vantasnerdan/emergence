@@ -1937,7 +1937,7 @@ def run_unit_tests(backend: str = "auto") -> dict[str, Any]:
 # Registered M13.8 Production Orchestrator (GATED BEHIND --allow-registered-runs)
 # =============================================================================
 
-def run_production_suite(out_path: Path, backend: str = "auto", row_group: str = "all") -> dict[str, Any]:
+def run_production_suite(out_path: Path, backend: str = "auto", row_group: str = "all", pass2_row1: bool = False) -> dict[str, Any]:
     """Execute full registered M13.8 static & dynamical production suite (POST-PR-#851 ONLY)."""
     xp = get_xp(backend)
     t_all = time.perf_counter()
@@ -1950,8 +1950,10 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
         if xp.__name__ == "cupy":
             xp.get_default_memory_pool().free_all_blocks()
 
-    # Rung definitions matching frozen § 2.1
+    # Rung definitions matching frozen § 2.1 (with --pass2-row1 applying Row 1's single § 5 discretization refinement)
     static_rungs = {"R1": (80, 4.0), "R2": (120, 4.0), "R3": (120, 6.0)}
+    row1_static_rungs = {"R1": (100, 4.0), "R2": (128, 4.0)} if pass2_row1 else {"R1": (80, 4.0), "R2": (120, 4.0)}
+    row1_cfl = 0.10 if pass2_row1 else CFL_DEFAULT
     dyn_rungs = {"R1_dyn": (80, 4.8), "R2_dyn": (112, 4.8), "R3_dyn": (100, 6.0)}
 
     # Cache relaxed static fields on CPU + disk (ckpt_dir) to keep peak VRAM < 2 GB on 8 GB GPUs
@@ -1997,7 +1999,7 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
             else:
                 t_r0 = time.perf_counter()
                 Phi0 = make_seed(xp, grid, seed_name)
-                Phi_r, inf_r = minimize_static(xp, Phi0, grid, k4=k4, g_w=g_w, tol_grad_rel=5.0e-5)
+                Phi_r, inf_r = minimize_static(xp, Phi0, grid, k4=k4, g_w=g_w, tol_grad_rel=5.0e-5, max_lbfgs_steps=1500)
                 Phi_np = to_numpy(Phi_r)
                 e_tot_v, g_rel_v = float(inf_r["E_tot"]), float(inf_r["grad_norm_rel"])
                 del Phi0, Phi_r, inf_r
@@ -2014,27 +2016,32 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
         p.write_text(json.dumps(obj, indent=1, allow_nan=False), encoding="utf-8")
         print(f"[M13.8] Saved partial {p.name} ({time.perf_counter()-t_all:.1f}s elapsed)", flush=True)
 
-    # Quick FD gradient self-check on R1 B=1
-    g_r1 = make_grid(xp, 80, 4.0)
-    Phi_b1_r1, info_b1_r1 = get_relaxed("R1", "B1", 80, 4.0)
+    # Directional FD gradient check on a normalized perturbed B=1 field (per § 1, avoiding zero-gradient minimum)
+    r1_n_fd, r1_l_fd = row1_static_rungs["R1"]
+    g_r1 = make_grid(xp, r1_n_fd, r1_l_fd)
+    Phi_b1_r1, _ = get_relaxed("R1_p2" if pass2_row1 else "R1", "B1", r1_n_fd, r1_l_fd)
     rng = np.random.default_rng(13801)
-    eta_t = proj_tangent(xp, Phi_b1_r1, xp.asarray(rng.standard_normal(Phi_b1_r1.shape)))
+    d_pert = proj_tangent(xp, Phi_b1_r1, xp.asarray(rng.standard_normal(Phi_b1_r1.shape)))
+    d_pert = d_pert / xp.maximum(xp.max(xp.abs(d_pert)), 1e-30)
+    Phi_pert = normalize_phi(xp, Phi_b1_r1 + 0.05 * d_pert)
+    info_pert = static_energy_and_grad(xp, Phi_pert, g_r1)
+    eta_t = proj_tangent(xp, Phi_pert, xp.asarray(rng.standard_normal(Phi_pert.shape)))
     eta_t = eta_t / xp.sqrt(xp.sum(eta_t * eta_t) * g_r1["dV"])
     eps = 1e-6
-    dE_ana = float(xp.sum(info_b1_r1["grad_phys"] * eta_t) * g_r1["dV"])
-    Ep = static_energy_and_grad(xp, normalize_phi(xp, Phi_b1_r1 + eps * eta_t), g_r1)["E_tot"]
-    Em = static_energy_and_grad(xp, normalize_phi(xp, Phi_b1_r1 - eps * eta_t), g_r1)["E_tot"]
+    dE_ana = float(xp.sum(info_pert["grad_phys"] * eta_t) * g_r1["dV"])
+    Ep = static_energy_and_grad(xp, normalize_phi(xp, Phi_pert + eps * eta_t), g_r1)["E_tot"]
+    Em = static_energy_and_grad(xp, normalize_phi(xp, Phi_pert - eps * eta_t), g_r1)["E_tot"]
     fd_err = abs(((Ep - Em) / (2.0 * eps)) - dE_ana) / max(abs(dE_ana), 1e-30)
-    del g_r1, Phi_b1_r1, info_b1_r1, eta_t
+    del g_r1, Phi_b1_r1, d_pert, Phi_pert, info_pert, eta_t
     _free_gpu()
-    print(f"[M13.8] R1 B=1 FD gradient check: {fd_err:.2e}", flush=True)
+    print(f"[M13.8] Perturbed R1 B=1 FD gradient check: {fd_err:.2e}", flush=True)
 
     if row_group in ("all", "row1"):
         r1_static = {}
         for rung in ("R1", "R2"):
-            N, L = static_rungs[rung]
+            N, L = row1_static_rungs[rung]
             grid = make_grid(xp, N, L)
-            Phi_b1, info_b1 = get_relaxed(rung, "B1", N, L)
+            Phi_b1, info_b1 = get_relaxed(f"{rung}_p2" if pass2_row1 else rung, "B1", N, L)
             b1_rec, _ = pack_static_state(xp, Phi_b1, info_b1, grid)
             del info_b1
             _free_gpu()
@@ -2125,7 +2132,7 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
                 r1_dyn[f"{rung_d}_{arm_n}"] = run_dynamical_arm(
                     xp, Phi_b1_d, gd, arm_n, expected_b=1, t_end=te, dt_rec=dr,
                     r_ref=R1_REF, k4=k4v, g_w=gwv, E_static_ref=e_ref_d,
-                    late_only_fcore=(gwv != 0.0), with_split_cuts=scuts,
+                    cfl=row1_cfl, late_only_fcore=(gwv != 0.0), with_split_cuts=scuts,
                 )
                 _free_gpu()
                 print(f"[M13.8] Row1 dyn {rung_d}_{arm_n} done ({time.perf_counter()-t_a0:.1f}s)", flush=True)
@@ -2175,11 +2182,24 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
             _free_gpu()
             print(f"[M13.8] Row16 static {rung} complete", flush=True)
 
-        g_seta = make_grid(xp, 80, 4.0, m_v=math.sqrt(3.0))
-        _, info_sa1 = minimize_static(xp, make_seed(xp, g_seta, "B1"), g_seta, k4=0.0, g_w=15.0, tol_grad_rel=1e-4)
-        _, info_sa2 = minimize_static(xp, make_seed(xp, g_seta, "seed_torus"), g_seta, k4=0.0, g_w=15.0, tol_grad_rel=1e-4)
+        # Exposing static Set A unbound control (k4=0, m_V=sqrt(3), g_w=15, m_pi=1.0 on native L=6.0 box)
+        g_seta = make_grid(xp, 80, 6.0, m_v=math.sqrt(3.0))
+        Xsa, Ysa, Zsa = g_seta["X"], g_seta["Y"], g_seta["Z"]
+        Rsa = xp.sqrt(Xsa * Xsa + Ysa * Ysa + Zsa * Zsa)
+        rnsa = xp.maximum(Rsa, 1e-12)
+        F1sa = math.pi * xp.exp(-((Rsa / 0.55) ** 1.2))
+        Phi_sa1_0 = xp.stack([xp.cos(F1sa), xp.sin(F1sa) * Xsa / rnsa, xp.sin(F1sa) * Ysa / rnsa, xp.sin(F1sa) * Zsa / rnsa], axis=0)
+        _, info_sa1 = minimize_static(xp, Phi_sa1_0, g_seta, m_pi=1.0, k4=0.0, g_w=15.0, tol_grad_rel=1e-4, cfl_an=0.05, max_step_angle=0.03, max_an_steps=1200, max_lbfgs_steps=800)
+        ct_sa = Zsa / rnsa
+        rho2_sa = xp.maximum(Xsa * Xsa + Ysa * Ysa, 1e-24)
+        st2_sa = (Xsa * Xsa + Ysa * Ysa) / (rnsa * rnsa)
+        den_sa = 1.0 + ct_sa * ct_sa
+        nrho_sa = (2.0 * st2_sa) / den_sa
+        F2sa = math.pi * xp.exp(-((Rsa / 0.85) ** 1.2))
+        Phi_sa2_0 = normalize_phi(xp, xp.stack([xp.cos(F2sa), xp.sin(F2sa) * nrho_sa * (Xsa * Xsa - Ysa * Ysa) / rho2_sa, xp.sin(F2sa) * nrho_sa * (2.0 * Xsa * Ysa) / rho2_sa, xp.sin(F2sa) * (2.0 * ct_sa) / den_sa], axis=0))
+        _, info_sa2 = minimize_static(xp, Phi_sa2_0, g_seta, m_pi=1.0, k4=0.0, g_w=15.0, tol_grad_rel=1e-4, cfl_an=0.04, max_step_angle=0.025, max_an_steps=1500, max_lbfgs_steps=1000)
         r16_static["setA_unbound_ctrl"] = {"E1": float(info_sa1["E_tot"]), "E2": float(info_sa2["E_tot"])}
-        del g_seta, info_sa1, info_sa2
+        del g_seta, info_sa1, info_sa2, Phi_sa1_0, Phi_sa2_0
         _free_gpu()
         print(f"[M13.8] Row16 SetA ctrl: {r16_static['setA_unbound_ctrl']}", flush=True)
 
@@ -2283,6 +2303,7 @@ def main() -> int:
     ap.add_argument("--mode", choices=("unit_test", "production"), default="unit_test")
     ap.add_argument("--backend", choices=("auto", "cupy", "numpy"), default="auto")
     ap.add_argument("--row-group", choices=("all", "row1", "rows13_14", "row16", "row17"), default="all")
+    ap.add_argument("--pass2-row1", action="store_true", help="Apply Row 1's single § 5 discretization refinement (R1=100^3, R2=128^3, CFL=0.10).")
     ap.add_argument(
         "--allow-registered-runs",
         action="store_true",
@@ -2304,7 +2325,7 @@ def main() -> int:
         )
         return 2
 
-    run_production_suite(args.out, backend=args.backend, row_group=args.row_group)
+    run_production_suite(args.out, backend=args.backend, row_group=args.row_group, pass2_row1=args.pass2_row1)
     print(f"[DONE] Wrote M13.8 primary production output to {args.out}")
     return 0
 
