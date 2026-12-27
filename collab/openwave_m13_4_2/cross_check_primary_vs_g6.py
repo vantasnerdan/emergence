@@ -27,11 +27,12 @@ def run_cross_check(e1040_dir: pathlib.Path, g6_cal_dir: pathlib.Path):
     for label, nr, nz, ny, nsteps, do_prim in (
         ("cal_84x168x24", 84, 168, 24, 20, True),
         ("med_168x336x24", 168, 336, 24, 10, True),
-        ("R1_288x576x24_G6", 288, 576, 24, 5, False),
+        ("R1_288x576x24_G6_vs_852ref", 288, 576, 24, 5, False),
     ):
         R = 31.5
         print(f"\n=== Cross-Check [{label}] A_close ({nsteps} steps @ dt={dt_fpi}) ===", flush=True)
-        H0_p = 6.035552
+        # Archived #852 R1_A_close primary reference H0 (not a fresh paired run on local 8GB GPU)
+        H0_p = 6.035552233691531
         st0_p = q0_p = qT_p = None
         HT_p = H1T_p = max_b1_p = max_b2_p = 0.0
         if do_prim:
@@ -87,7 +88,8 @@ def run_cross_check(e1040_dir: pathlib.Path, g6_cal_dir: pathlib.Path):
         del sol
         cp.get_default_memory_pool().free_all_blocks()
 
-        print(f"  t=0  H0    : prim={H0_p:.8f}  G6={H0_g:.8f}  rel_diff={abs(H0_p-H0_g)/H0_p:.3e}")
+        ref_note = " (archived #852 R1_A_close ref)" if not do_prim else ""
+        print(f"  t=0  H0    : prim={H0_p:.8f}{ref_note}  G6={H0_g:.8f}  rel_diff={abs(H0_p-H0_g)/H0_p:.3e}")
         if do_prim:
             print(f"  t=0  H1/H0 : prim={st0_p['H_chi1']/H0_p:.8f}  G6={H1_0g/H0_g:.8f}  diff={abs(st0_p['H_chi1']/H0_p-H1_0g/H0_g):.3e}")
             print(f"  t=0  Q_L   : prim={q0_p['Q_dP_left']:.6f}  G6={float(sq0['Q_left']):.6f}  diff={abs(q0_p['Q_dP_left']-float(sq0['Q_left'])):.3e}")

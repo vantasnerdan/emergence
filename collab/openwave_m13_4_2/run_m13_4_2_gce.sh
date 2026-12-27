@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Turnkey Spot A100 execution script for OpenWave M13.4.2 (Row 8 prospective fresh arm A_fast).
 # Invoked strictly AFTER M13.4.2 pre-registration PR merges to openwave-labs/openwave:main.
+# Requires BOTH explicit COMMIT_PIN (40-hex SHA) AND RELEASE_M13_4_2=YES.
 set -euo pipefail
 
 export OPENBLAS_NUM_THREADS=1
@@ -12,7 +13,17 @@ OUT_ROOT="${COLAB_OUT_DIR:-/content/out}"
 OUT_DIR="${OUT_ROOT}/m13_4_2_out"
 DRIVE_REMOTE="${COLAB_DRIVE_REMOTE:-gdrive:emergence/m13_4_2}"
 export COLAB_DRIVE_REMOTE="${DRIVE_REMOTE}"
-COMMIT_PIN="${COMMIT_PIN:-UNPINNED}"
+COMMIT_PIN="${COMMIT_PIN:-}"
+RELEASE_M13_4_2="${RELEASE_M13_4_2:-NO}"
+
+if [ "${RELEASE_M13_4_2}" != "YES" ]; then
+    echo "ERROR: Refusing registered A_fast execution without RELEASE_M13_4_2=YES (wait for pre-reg PR merge!)." >&2
+    exit 2
+fi
+if [ -z "${COMMIT_PIN}" ] || ! echo "${COMMIT_PIN}" | grep -Eq '^[0-9a-f]{40}$'; then
+    echo "ERROR: COMMIT_PIN must be set to the exact 40-hex pinned solver commit SHA." >&2
+    exit 2
+fi
 
 mkdir -p "${OUT_DIR}/raw" "${OUT_DIR}/ckpt"
 cd "${WORK_DIR}"
@@ -29,7 +40,7 @@ echo "=== [M13.4.2 GCE] Host, GPU & Pin Check (COMMIT_PIN=${COMMIT_PIN}) ==="
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 python3 --version
 
-if command -v rclone >/dev/null 2>&1; then
+if command -v rclone >/dev/null 2>&1 && [ -n "${DRIVE_REMOTE}" ]; then
     echo "=== [M13.4.2 GCE] Checking Drive for resumable outputs ==="
     rclone copy "${DRIVE_REMOTE}/m13_4_2_out" "${OUT_DIR}" --transfers 4 || true
 fi
@@ -48,17 +59,44 @@ PY="${WORK_DIR}/.venv/bin/python"
 NV_LIBS=$("${PY}" -c "import glob, site; sp=site.getsitepackages()[0]; print(':'.join(glob.glob(sp+'/nvidia/*/lib')))")
 export LD_LIBRARY_PATH="${NV_LIBS}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 
+validate_pre_exec_json() {
+    "${PY}" -c "
+import pathlib, sys
+import m13_4_2_replay as R
+p = pathlib.Path(sys.argv[1])
+if not p.is_file(): sys.exit(1)
+errs = R.validate_pre_exec(R.strict_json_load_file(p))
+if errs:
+    print('pre_exec validation errors:', errs, file=sys.stderr)
+    sys.exit(1)
+" "$1"
+}
+
+validate_run_json() {
+    "${PY}" -c "
+import pathlib, sys
+import m13_4_2_replay as R
+rk, p = sys.argv[1], pathlib.Path(sys.argv[2])
+if not p.is_file(): sys.exit(1)
+res = R.validate_single_run(rk, R.strict_json_load_file(p))
+if not res['valid_schema']:
+    print(f'{rk} invalid schema:', res['g1_reasons'], file=sys.stderr)
+    sys.exit(1)
+" "$1" "$2"
+}
+
 echo "=== [M13.4.2 GCE] Step 1: Replay fixtures & Primary pre_exec ==="
 "${PY}" -u m13_4_2_replay.py --run-fixtures
-if [ ! -s "${OUT_DIR}/pre_exec.json" ]; then
+if ! validate_pre_exec_json "${OUT_DIR}/pre_exec.json"; then
     "${PY}" -u m13_4_2_runner.py --mode pre_exec --out-dir "${OUT_DIR}" --e1040-dir entry_1040
     sync_to_drive
 fi
+validate_pre_exec_json "${OUT_DIR}/pre_exec.json"
 
 echo "=== [M13.4.2 GCE] Step 2: Primary prospective A_fast runs (R1, R2, dt2) ==="
 for rk in R1_A_fast R2_A_fast dt2_A_fast; do
-    if [ -s "${OUT_DIR}/raw/${rk}.json" ]; then
-        echo "  [RESUME SKIP] ${rk}.json already exists"
+    if validate_run_json "${rk}" "${OUT_DIR}/raw/${rk}.json"; then
+        echo "  [RESUME SKIP] ${rk}.json already exists and passed schema validation"
         continue
     fi
     "${PY}" -u m13_4_2_runner.py --mode run --run-key "${rk}" --allow-registered-runs --out-dir "${OUT_DIR}" --e1040-dir entry_1040
@@ -66,7 +104,7 @@ for rk in R1_A_fast R2_A_fast dt2_A_fast; do
 done
 
 echo "=== [M13.4.2 GCE] Step 3: Clean-Room Independent Spatial-Operator G6_A_fast ==="
-if [ ! -s "${OUT_DIR}/raw/G6_A_fast.json" ]; then
+if ! validate_run_json "G6_A_fast" "${OUT_DIR}/raw/G6_A_fast.json" || [ ! -s "${OUT_DIR}/g6_audit.json" ]; then
     "${PY}" -u m13_4_2_g6_indep.py --mode run --arm A_fast --grid 288 576 24 --R 31.5 --T 10.0 --dt 0.0025 \
         --run-key G6_A_fast --rung G6 --kk --with-unit-test --bvp-dir entry_1040 \
         --out "${OUT_DIR}" --allow-registered-runs

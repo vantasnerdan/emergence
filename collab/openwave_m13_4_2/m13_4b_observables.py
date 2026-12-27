@@ -998,6 +998,44 @@ extern "C" __global__ void k_var_poynting_ym(
 
     P_ym_out[tid] = p_acc;
 }
+
+// Exact localized Chern-Simons Noether contribution P_chi^CS = -sum_dof chi_dof * (v_dof . F_CS_dof)
+// Aligns primary P_var = P_var^YM + P_var^CS identically with clean-room G6 full-action P_var!
+extern "C" __global__ void k_var_poynting_cs(
+    int nr, int nz, int ny,
+    const double* __restrict__ chi_c,
+    const double* __restrict__ vu0, const double* __restrict__ vu1, const double* __restrict__ vu2,
+    const double* __restrict__ bt0, const double* __restrict__ bt1, const double* __restrict__ bt2,
+    const double* __restrict__ xv, const double* __restrict__ hv,
+    const double* __restrict__ Fu0, const double* __restrict__ Fu1, const double* __restrict__ Fu2,
+    const double* __restrict__ Fb0, const double* __restrict__ Fb1, const double* __restrict__ Fb2,
+    const double* __restrict__ FX, const double* __restrict__ Fchi,
+    double* __restrict__ P_cs_out
+) {
+    long long tid = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    int nr1 = nr + 1, nz1 = nz + 1, ny1 = ny + 1;
+    long long N = (long long)nr1 * nz1 * ny1;
+    if (tid >= N) return;
+    int y = (int)(tid % ny1);
+    long long t = tid / ny1;
+    int z = (int)(t % nz1);
+    int r = (int)(t / nz1);
+    double p_cs = 0.0;
+    if (r < nr) {
+        double c0 = chi_edge0_w(r, z, nr, nz, chi_c);
+        if (c0 != 0.0) p_cs -= c0 * (vdot(ldv(vu0, tid), ldv(Fu0, tid)) + bt0[tid] * Fb0[tid]);
+    }
+    if (z < nz) {
+        double c1 = chi_edge1_w(r, z, nr, nz, chi_c);
+        if (c1 != 0.0) p_cs -= c1 * (vdot(ldv(vu1, tid), ldv(Fu1, tid)) + bt1[tid] * Fb1[tid]);
+    }
+    double cn = chi_node_w(r, z, nr, nz, chi_c);
+    if (cn != 0.0) {
+        if (y < ny) p_cs -= cn * (vdot(ldv(vu2, tid), ldv(Fu2, tid)) + bt2[tid] * Fb2[tid]);
+        p_cs -= cn * (vdot(ldv(xv, tid), ldv(FX, tid)) + hv[tid] * Fchi[tid]);
+    }
+    P_cs_out[tid] = p_cs;
+}
 """
 
 
@@ -1297,6 +1335,7 @@ class M134bObservables:
         self.k_qff = self.mod.get_function("k_Q_FF_symanzik")
         self.k_wilson2d = self.mod.get_function("k_wilson_U_2d")
         self.k_var_ym = self.mod.get_function("k_var_poynting_ym")
+        self.k_var_cs = self.mod.get_function("k_var_poynting_cs")
         self.tpb = 256
         self.gC2 = ((self.nr * self.nz) + self.tpb - 1) // self.tpb
         self.gN2 = ((self.nr1 * self.nz1) + self.tpb - 1) // self.tpb
@@ -1378,9 +1417,11 @@ class M134bObservables:
             self.d_e2d, self.d_Sr, self.d_Sz, self.d_q2d, self.d_Uw, self.d_spec,
         ))
 
-    def eval_var_poynting_gpu(self, eng, d_chi_c):
-        """Exact discrete variational Noether YM Poynting flux P_chi^YM for shell weight d_chi_c."""
+    def eval_var_poynting_gpu(self, eng, d_chi_c, cs_ready: bool = False):
+        """Exact full-action discrete variational Noether Poynting flux P_chi = P_chi^YM + P_chi^CS."""
         st = eng.base
+        if not cs_ready:
+            eng.compute_cs_forces_only(st)
         self.k_var_ym((self.gN3,), (self.tpb,), (
             self.nr, self.nz, self.ny, self.h, self.dy, KAPPA,
             self.d_a_node, self.d_a_mid, d_chi_c,
@@ -1392,7 +1433,19 @@ class M134bObservables:
             st["xv"], st["hv"],
             self.d_Pvar_buf,
         ))
-        return float(cp.sum(self.d_Pvar_buf))
+        p_ym = float(cp.sum(self.d_Pvar_buf))
+        self.k_var_cs((self.gN3,), (self.tpb,), (
+            self.nr, self.nz, self.ny, d_chi_c,
+            st["vu"][0], st["vu"][1], st["vu"][2],
+            st["bt"][0], st["bt"][1], st["bt"][2],
+            st["xv"], st["hv"],
+            eng.Fu[0], eng.Fu[1], eng.Fu[2],
+            eng.Fb[0], eng.Fb[1], eng.Fb[2],
+            eng.FX, eng.Fchi,
+            self.d_Pvar_buf,
+        ))
+        p_cs = float(cp.sum(self.d_Pvar_buf))
+        return p_ym + p_cs
 
     def step_observables_gpu(self, eng, arm, t_fpi, H0):
         """Ultra-fast (< 0.8 ms) GPU per-step observables for exact per-step extrema and
@@ -1427,8 +1480,9 @@ class M134bObservables:
             p2_loc = -(self.d_g2r * Sr + self.d_g2z * Sz)
             P1_band = float(cp.sum(wA * p1_loc))
             P2_band = float(cp.sum(wA * p2_loc))
-            P1_var = self.eval_var_poynting_gpu(eng, self.d_chi1)
-            P2_var = self.eval_var_poynting_gpu(eng, self.d_chi2)
+            eng.compute_cs_forces_only(eng.base)
+            P1_var = self.eval_var_poynting_gpu(eng, self.d_chi1, cs_ready=True)
+            P2_var = self.eval_var_poynting_gpu(eng, self.d_chi2, cs_ready=True)
             P2_out = float(cp.sum(wA * cp.maximum(0.0, p2_loc)))
             P2_in = float(cp.sum(wA * cp.maximum(0.0, -p2_loc)))
             max_e1 = float(cp.max(cp.where(self.d_chi1_pos, e2, 0.0)))

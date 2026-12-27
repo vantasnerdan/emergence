@@ -202,6 +202,72 @@ class M134bGPUEngine:
             self.temp[k][:] = self.base[k]
         self.reset_warm_start()
 
+    def compute_cs_forces_only(self, st):
+        """Compute exact masked pure Chern-Simons forces (Fu, Fb, FX, Fchi) for aligned P_var = P_var_YM + P_var_CS."""
+        nr, nz, ny = self.nr, self.nz, self.ny
+        for a in (self.dZ0_bar, self.ddZ0_bar, self.Z0_bar, self.dZ0_bar_e,
+                  self.G_bar, self.p_bar, self.Z_bar, self.FX, self.Fchi):
+            a.fill(0.0)
+        for l in range(3):
+            self.Au[l].fill(0.0); self.Ab[l].fill(0.0)
+            self.dAu[l].fill(0.0); self.dAb[l].fill(0.0)
+            self.Fu[l].fill(0.0); self.Fb[l].fill(0.0)
+
+        u, b, X, chi = st["u"], st["b"], st["X"], st["chi"]
+        vu, bt, xv, hv = st["vu"], st["bt"], st["xv"], st["hv"]
+
+        self.k_cell_chi_mass(self.gC, (self.tpb,), (nr, nz, ny, chi, self.W_chi))
+        self.k_cell_chi_mass(self.gC, (self.tpb,), (nr, nz, ny, hv, self.dW_chi))
+        self.k_faces_fwd(self.gN, (self.tpb,), (
+            nr, nz, ny, 1,
+            u[0], u[1], u[2], b[0], b[1], b[2], X, chi, st["a3_z"], st["a3_y"],
+            vu[0], vu[1], vu[2], bt[0], bt[1], bt[2], xv, hv,
+            self.W0_all, self.p_all, self.P_all, self.M_all, self.Z_all,
+            self.dG0_all, self.dp_all, self.dZ_all,
+        ))
+        self.G_bar.fill(0.0)
+        self.k_Z0_edges(self.gN, (self.tpb,), (
+            nr, nz, ny, u[0], u[1], u[2], X, chi, vu[0], vu[1], vu[2], bt[0], bt[1], bt[2], self.Z0_e
+        ))
+        self.k_d_edges_to_faces(self.gN, (self.tpb,), (nr, nz, ny, self.Z0_e, self.dZ0_val))
+        self.Z0_bar.fill(0.0)
+        self.k_cells_cs(self.gC, (self.tpb,), (
+            nr, nz, ny, 1, self.c_cs,
+            u[0], u[1], u[2], b[0], b[1], b[2], vu[0], vu[1], vu[2], bt[0], bt[1], bt[2],
+            self.W0_all, self.p_all, self.Z_all, self.dG0_all, self.dp_all, self.dZ_all,
+            self.W_chi, self.dW_chi, self.dZ0_val,
+            self.dZ0_bar, self.ddZ0_bar,
+            self.Au[0], self.Au[1], self.Au[2], self.Ab[0], self.Ab[1], self.Ab[2],
+            self.dAu[0], self.dAu[1], self.dAu[2], self.dAb[0], self.dAb[1], self.dAb[2],
+            self.Fu[0], self.Fu[1], self.Fu[2], self.Fb[0], self.Fb[1], self.Fb[2],
+            self.W_chi_bar, self.G_bar, self.p_bar, self.Z_bar,
+        ))
+        self.k_d_edges_to_faces_adj(self.gN, (self.tpb,), (nr, nz, ny, self.dZ0_bar, self.Z0_bar))
+        self.k_d_edges_to_faces_adj(self.gN, (self.tpb,), (nr, nz, ny, self.ddZ0_bar, self.dZ0_bar_e))
+        self.k_t4_edges(self.gN, (self.tpb,), (
+            nr, nz, ny, 1, self.c_cs,
+            u[0], u[1], u[2], X, chi, vu[0], vu[1], vu[2], bt[0], bt[1], bt[2], xv, hv,
+            self.Z0_bar, self.dZ0_bar_e,
+            self.Au[0], self.Au[1], self.Au[2], self.Ab[0], self.Ab[1], self.Ab[2],
+            self.dAu[0], self.dAu[1], self.dAu[2], self.dAb[0], self.dAb[1], self.dAb[2],
+            self.Fu[0], self.Fu[1], self.Fu[2], self.FX, self.Fchi,
+        ))
+        self.k_vjp_faces(self.gN, (self.tpb,), (
+            nr, nz, ny, u[0], u[1], u[2], X, chi, self.W0_all, self.p_all,
+            self.G_bar, self.p_bar, self.Z_bar,
+            self.Fu[0], self.Fu[1], self.Fu[2], self.Fb[0], self.Fb[1], self.Fb[2], self.FX, self.Fchi,
+        ))
+        self.k_cell_chi_mass_adj(self.gC, (self.tpb,), (nr, nz, ny, self.W_chi_bar, self.Fchi))
+        self.k_assemble_Fcs(self.gN, (self.tpb,), (
+            nr, nz, ny, vu[0], vu[1], vu[2], self.Au[0], self.Au[1], self.Au[2],
+            self.dAu[0], self.dAu[1], self.dAu[2], self.dAb[0], self.dAb[1], self.dAb[2],
+            self.Fu[0], self.Fu[1], self.Fu[2], self.Fb[0], self.Fb[1], self.Fb[2], self.FX, self.Fchi,
+        ))
+        self.k_mask_force(self.gN, (self.tpb,), (
+            nr, nz, ny, self.Fu[0], self.Fu[1], self.Fu[2], self.Fb[0], self.Fb[1], self.Fb[2],
+            self.FX, self.Fchi,
+        ))
+
     def compute_forces(self, st):
         nr, nz, ny = self.nr, self.nz, self.ny
         for a in (self.dZ0_bar, self.ddZ0_bar, self.Z0_bar, self.dZ0_bar_e,

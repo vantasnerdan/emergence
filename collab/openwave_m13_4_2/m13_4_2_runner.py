@@ -18,6 +18,7 @@ import math
 import os
 import pathlib
 import pickle
+import shutil
 import subprocess
 import time
 import numpy as np
@@ -125,6 +126,24 @@ def run_pre_exec_checks(out_dir: pathlib.Path, e1040_dir: pathlib.Path, skip_mut
         h_errs.append(float(abs(He - H0) / H0))
     ord_g = float(math.log2(g_errs[0] / max(g_errs[1], 1e-30)))
     ord_h = float(math.log2(h_errs[0] / max(h_errs[1], 1e-30)))
+
+    # 2b. Continuous-time full-action variational energy-work identity: dH_chi/dt + (P_var^YM + P_var^CS) == 0
+    eng.load_state_from_cpu(s_cpu["u"], s_cpu["b"], s_cpu["X"], s_cpu["chi"], s_cpu["a3_z"], s_cpu["a3_y"], sd["Ustar"],
+                            s_cpu["vu"], s_cpu["bt"], s_cpu["xv"], s_cpu["hv"])
+    st_ew0 = obs.step_observables_gpu(eng, "A_close", 0.0, H0)
+    dt_ew = 1e-4
+    eng.step_rkmk4(dt_ew, project=False)
+    st_ewp = obs.step_observables_gpu(eng, "A_close", 0.0, H0)
+    eng.load_state_from_cpu(s_cpu["u"], s_cpu["b"], s_cpu["X"], s_cpu["chi"], s_cpu["a3_z"], s_cpu["a3_y"], sd["Ustar"],
+                            s_cpu["vu"], s_cpu["bt"], s_cpu["xv"], s_cpu["hv"])
+    eng.step_rkmk4(-dt_ew, project=False)
+    st_ewm = obs.step_observables_gpu(eng, "A_close", 0.0, H0)
+    dH1_dt = (st_ewp["H_chi1"] - st_ewm["H_chi1"]) / (2.0 * dt_ew)
+    dH2_dt = (st_ewp["H_chi2"] - st_ewm["H_chi2"]) / (2.0 * dt_ew)
+    var_ew_err = float(max(
+        abs(dH1_dt + st_ew0["P1_var"]) / max(H0, 1e-30),
+        abs(dH2_dt + st_ew0["P2_var"]) / max(H0, 1e-30),
+    ))
     del eng, obs
     cp.get_default_memory_pool().free_all_blocks()
 
@@ -180,6 +199,7 @@ def run_pre_exec_checks(out_dir: pathlib.Path, e1040_dir: pathlib.Path, skip_mut
         "unproj_gauss_err_fine": g_errs[1],
         "unproj_energy_order": ord_h,
         "unproj_energy_err_fine": h_errs[1],
+        "var_energy_work_err": var_ew_err,
         "static_single_Q_dP": float(q_st["Q_dP"]),
         "static_single_Q_FF": float(q_st["Q_FF"]),
         "static_single_B_U": int(q_st["B_U"]),
@@ -436,7 +456,7 @@ def execute_single_run(run_key: str, out_dir: pathlib.Path, e1040_dir: pathlib.P
             with open(ck_tmp, "wb") as fck:
                 pickle.dump(ck_obj, fck, protocol=pickle.HIGHEST_PROTOCOL)
             ck_tmp.replace(ckpt_path)
-            if drive_remote:
+            if drive_remote and shutil.which("rclone"):
                 subprocess.Popen(["rclone", "copy", str(ckpt_path), f"{drive_remote}/m13_4_2_out/ckpt", "--retries", "2"],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             print(f"  [CKPT SAVED async] {ckpt_path.name} @ step {step}/{n_steps}", flush=True)
