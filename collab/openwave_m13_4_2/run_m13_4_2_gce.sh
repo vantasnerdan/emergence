@@ -2,6 +2,7 @@
 # Turnkey Spot A100 execution script for OpenWave M13.4.2 (Row 8 prospective fresh arm A_fast).
 # Invoked strictly AFTER M13.4.2 pre-registration PR merges to openwave-labs/openwave:main.
 # Requires BOTH explicit COMMIT_PIN (40-hex SHA) AND RELEASE_M13_4_2=YES.
+# Never silently overwrites failed pre_exec or mismatched restored outputs; binds restored state to COMMIT_PIN.
 set -euo pipefail
 
 export OPENBLAS_NUM_THREADS=1
@@ -45,6 +46,18 @@ if command -v rclone >/dev/null 2>&1 && [ -n "${DRIVE_REMOTE}" ]; then
     rclone copy "${DRIVE_REMOTE}/m13_4_2_out" "${OUT_DIR}" --transfers 4 || true
 fi
 
+# Bind restored directory strictly to COMMIT_PIN (stop on mismatch, never mix commits!)
+PIN_STAMP="${OUT_DIR}/.commit_pin"
+if [ -f "${PIN_STAMP}" ]; then
+    RESTORED_PIN="$(cat "${PIN_STAMP}" | tr -d '[:space:]')"
+    if [ "${RESTORED_PIN}" != "${COMMIT_PIN}" ]; then
+        echo "ERROR: Restored output pin (${RESTORED_PIN}) != requested COMMIT_PIN (${COMMIT_PIN}). Aborting without overwrite." >&2
+        exit 3
+    fi
+else
+    printf '%s\n' "${COMMIT_PIN}" > "${PIN_STAMP}"
+fi
+
 if [ ! -x "${WORK_DIR}/.venv/bin/python" ]; then
     if ! python3 -m venv "${WORK_DIR}/.venv" 2>/dev/null; then
         rm -rf "${WORK_DIR}/.venv"
@@ -59,7 +72,7 @@ PY="${WORK_DIR}/.venv/bin/python"
 NV_LIBS=$("${PY}" -c "import glob, site; sp=site.getsitepackages()[0]; print(':'.join(glob.glob(sp+'/nvidia/*/lib')))")
 export LD_LIBRARY_PATH="${NV_LIBS}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 
-validate_pre_exec_json() {
+check_pre_exec_json() {
     "${PY}" -c "
 import pathlib, sys
 import m13_4_2_replay as R
@@ -72,31 +85,42 @@ if errs:
 " "$1"
 }
 
-validate_run_json() {
+check_existing_run_identity() {
     "${PY}" -c "
 import pathlib, sys
 import m13_4_2_replay as R
 rk, p = sys.argv[1], pathlib.Path(sys.argv[2])
-if not p.is_file(): sys.exit(1)
-res = R.validate_single_run(rk, R.strict_json_load_file(p))
-if not res['valid_schema']:
-    print(f'{rk} invalid schema:', res['g1_reasons'], file=sys.stderr)
+obj = R.strict_json_load_file(p)
+res = R.validate_single_run(rk, obj)
+bad_id = [r for r in res['g1_reasons'] if ('bad_header' in r or 'bad_instrument_' in r or 'bad_grid_' in r or 'bad_arm_' in r)]
+if not res['valid_schema'] or bad_id:
+    print(f'ERROR: existing {rk}.json failed identity/schema check: {res[\"g1_reasons\"]}', file=sys.stderr)
     sys.exit(1)
 " "$1" "$2"
 }
 
 echo "=== [M13.4.2 GCE] Step 1: Replay fixtures & Primary pre_exec ==="
 "${PY}" -u m13_4_2_replay.py --run-fixtures
-if ! validate_pre_exec_json "${OUT_DIR}/pre_exec.json"; then
+if [ ! -f "${OUT_DIR}/pre_exec.json" ]; then
     "${PY}" -u m13_4_2_runner.py --mode pre_exec --out-dir "${OUT_DIR}" --e1040-dir entry_1040
     sync_to_drive
+else
+    echo "  [PRESERVE] Existing pre_exec.json found; not overwriting."
 fi
-validate_pre_exec_json "${OUT_DIR}/pre_exec.json"
+
+if ! check_pre_exec_json "${OUT_DIR}/pre_exec.json"; then
+    echo "WARNING: pre_exec.json failed preflight! Preserving artifact and routing honestly to P1 via replay." >&2
+    "${PY}" -u m13_4_2_runner.py --mode receipt --out-dir "${OUT_DIR}" --commit-pin "${COMMIT_PIN}"
+    "${PY}" -u m13_4_2_replay.py --data-dir "${OUT_DIR}" --receipt-json "${OUT_DIR}/m13_4_2_receipt.json" --write-summary "${OUT_DIR}/m13_4_2_summary.json"
+    sync_to_drive
+    exit 0
+fi
 
 echo "=== [M13.4.2 GCE] Step 2: Primary prospective A_fast runs (R1, R2, dt2) ==="
 for rk in R1_A_fast R2_A_fast dt2_A_fast; do
-    if validate_run_json "${rk}" "${OUT_DIR}/raw/${rk}.json"; then
-        echo "  [RESUME SKIP] ${rk}.json already exists and passed schema validation"
+    if [ -f "${OUT_DIR}/raw/${rk}.json" ]; then
+        check_existing_run_identity "${rk}" "${OUT_DIR}/raw/${rk}.json"
+        echo "  [RESUME PRESERVE] ${rk}.json exists and matches frozen identity; preserving (never regenerating)."
         continue
     fi
     "${PY}" -u m13_4_2_runner.py --mode run --run-key "${rk}" --allow-registered-runs --out-dir "${OUT_DIR}" --e1040-dir entry_1040
@@ -104,7 +128,13 @@ for rk in R1_A_fast R2_A_fast dt2_A_fast; do
 done
 
 echo "=== [M13.4.2 GCE] Step 3: Clean-Room Independent Spatial-Operator G6_A_fast ==="
-if ! validate_run_json "G6_A_fast" "${OUT_DIR}/raw/G6_A_fast.json" || [ ! -s "${OUT_DIR}/g6_audit.json" ]; then
+if [ -f "${OUT_DIR}/raw/G6_A_fast.json" ] && [ -f "${OUT_DIR}/g6_audit.json" ]; then
+    check_existing_run_identity "G6_A_fast" "${OUT_DIR}/raw/G6_A_fast.json"
+    echo "  [RESUME PRESERVE] G6_A_fast.json & g6_audit.json exist and match frozen identity; preserving."
+elif [ -f "${OUT_DIR}/raw/G6_A_fast.json" ] && [ ! -f "${OUT_DIR}/g6_audit.json" ]; then
+    echo "ERROR: raw/G6_A_fast.json exists without g6_audit.json; refusing partial mismatch." >&2
+    exit 3
+else
     "${PY}" -u m13_4_2_g6_indep.py --mode run --arm A_fast --grid 288 576 24 --R 31.5 --T 10.0 --dt 0.0025 \
         --run-key G6_A_fast --rung G6 --kk --with-unit-test --bvp-dir entry_1040 \
         --out "${OUT_DIR}" --allow-registered-runs
