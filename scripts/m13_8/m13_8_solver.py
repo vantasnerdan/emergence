@@ -1943,43 +1943,76 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
     t_all = time.perf_counter()
     results: dict[str, Any] = {}
 
+    import gc
+
+    def _free_gpu() -> None:
+        gc.collect()
+        if xp.__name__ == "cupy":
+            xp.get_default_memory_pool().free_all_blocks()
+
     # Rung definitions matching frozen § 2.1
     static_rungs = {"R1": (80, 4.0), "R2": (120, 4.0), "R3": (120, 6.0)}
     dyn_rungs = {"R1_dyn": (80, 4.8), "R2_dyn": (112, 4.8), "R3_dyn": (100, 6.0)}
 
-    # Cache relaxed static fields across row groups on shared rungs
-    relaxed_static: dict[tuple[str, str], tuple[Any, dict[str, Any]]] = {}
+    # Cache relaxed static fields on CPU + disk (ckpt_dir) to keep peak VRAM < 2 GB on 8 GB GPUs
+    ckpt_dir = out_path.parent / "ckpt_m13_8"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    relaxed_static_cpu: dict[tuple[str, str], np.ndarray] = {}
 
-    def _interp_to_grid(Phi_src, g_src: dict[str, Any], g_dst: dict[str, Any]):
+    def _interp_to_grid(Phi_src_np: np.ndarray, g_src: dict[str, Any], g_dst: dict[str, Any]):
         from scipy.ndimage import map_coordinates
         Xd, Yd, Zd = to_numpy(g_dst["X"]), to_numpy(g_dst["Y"]), to_numpy(g_dst["Z"])
         Ls, hs = g_src["L"], g_src["h"]
-        # Map outside source box to vacuum smoothly
         ix = (Xd + 0.5 * Ls) / hs - 0.5
         iy = (Yd + 0.5 * Ls) / hs - 0.5
         iz = (Zd + 0.5 * Ls) / hs - 0.5
-        P_s = to_numpy(Phi_src)
         out = np.empty((4,) + Xd.shape, dtype=np.float64)
         for c in range(4):
             cval = 1.0 if c == 0 else 0.0
-            out[c] = map_coordinates(P_s[c], [ix, iy, iz], order=3, mode="constant", cval=cval)
+            out[c] = map_coordinates(Phi_src_np[c], [ix, iy, iz], order=3, mode="constant", cval=cval)
         return taper_phi_to_vacuum(xp, normalize_phi(xp, xp.asarray(out)), g_dst)
 
     def get_relaxed(rung_name: str, seed_name: str, N: int, L: float, k4: float = K4_P282, g_w: float = GW_P282, m_v: float = M_V):
         key = (rung_name, seed_name)
-        if key not in relaxed_static:
-            grid = make_grid(xp, N, L, m_v=m_v)
-            if seed_name == "B1" and grid["h"] > 0.052 and k4 == K4_P282 and g_w == GW_P282:
-                # For coarse dynamical boxes (h=0.06), embed the converged fine static R1/R2 B=1 soliton
-                Phi_ref, _ = get_relaxed("R1", "B1", 80, 4.0)
-                Phi_emb = _interp_to_grid(Phi_ref, make_grid(xp, 80, 4.0), grid)
-                inf_emb = static_energy_and_grad(xp, Phi_emb, grid, k4=k4, g_w=g_w)
-                relaxed_static[key] = (Phi_emb, inf_emb)
+        npz_path = ckpt_dir / f"static_{rung_name}_{seed_name}.npz"
+        grid = make_grid(xp, N, L, m_v=m_v)
+        if key not in relaxed_static_cpu:
+            if npz_path.exists():
+                relaxed_static_cpu[key] = np.load(npz_path)["Phi"]
+                print(f"[M13.8] Loaded cached {rung_name}/{seed_name} from {npz_path.name}", flush=True)
+            elif seed_name == "B1" and grid["h"] > 0.052 and k4 == K4_P282 and g_w == GW_P282:
+                Phi_ref_gpu, _ = get_relaxed("R1", "B1", 80, 4.0)
+                Phi_ref_np = to_numpy(Phi_ref_gpu)
+                del Phi_ref_gpu
+                _free_gpu()
+                g_src = make_grid(xp, 80, 4.0)
+                Phi_emb = _interp_to_grid(Phi_ref_np, g_src, grid)
+                del g_src
+                Phi_np = to_numpy(Phi_emb)
+                del Phi_emb
+                _free_gpu()
+                relaxed_static_cpu[key] = Phi_np
+                np.savez_compressed(npz_path, Phi=Phi_np)
+                print(f"[M13.8] Embedded {rung_name}/{seed_name} ({N}^3, L={L})", flush=True)
             else:
+                t_r0 = time.perf_counter()
                 Phi0 = make_seed(xp, grid, seed_name)
                 Phi_r, inf_r = minimize_static(xp, Phi0, grid, k4=k4, g_w=g_w, tol_grad_rel=5.0e-5)
-                relaxed_static[key] = (Phi_r, inf_r)
-        return relaxed_static[key]
+                Phi_np = to_numpy(Phi_r)
+                e_tot_v, g_rel_v = float(inf_r["E_tot"]), float(inf_r["grad_norm_rel"])
+                del Phi0, Phi_r, inf_r
+                _free_gpu()
+                relaxed_static_cpu[key] = Phi_np
+                np.savez_compressed(npz_path, Phi=Phi_np)
+                print(f"[M13.8] Relaxed {rung_name}/{seed_name} ({N}^3, L={L}): E={e_tot_v:.4f} grad={g_rel_v:.2e} ({time.perf_counter()-t_r0:.1f}s)", flush=True)
+        Phi_gpu = xp.asarray(relaxed_static_cpu[key])
+        inf_gpu = static_energy_and_grad(xp, Phi_gpu, grid, k4=k4, g_w=g_w)
+        return Phi_gpu, inf_gpu
+
+    def _save_partial(tag: str, obj: Any) -> None:
+        p = out_path.parent / f"partial_{tag}.json"
+        p.write_text(json.dumps(obj, indent=1, allow_nan=False), encoding="utf-8")
+        print(f"[M13.8] Saved partial {p.name} ({time.perf_counter()-t_all:.1f}s elapsed)", flush=True)
 
     # Quick FD gradient self-check on R1 B=1
     g_r1 = make_grid(xp, 80, 4.0)
@@ -1992,6 +2025,9 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
     Ep = static_energy_and_grad(xp, normalize_phi(xp, Phi_b1_r1 + eps * eta_t), g_r1)["E_tot"]
     Em = static_energy_and_grad(xp, normalize_phi(xp, Phi_b1_r1 - eps * eta_t), g_r1)["E_tot"]
     fd_err = abs(((Ep - Em) / (2.0 * eps)) - dE_ana) / max(abs(dE_ana), 1e-30)
+    del g_r1, Phi_b1_r1, info_b1_r1, eta_t
+    _free_gpu()
+    print(f"[M13.8] R1 B=1 FD gradient check: {fd_err:.2e}", flush=True)
 
     if row_group in ("all", "row1"):
         r1_static = {}
@@ -2000,24 +2036,31 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
             grid = make_grid(xp, N, L)
             Phi_b1, info_b1 = get_relaxed(rung, "B1", N, L)
             b1_rec, _ = pack_static_state(xp, Phi_b1, info_b1, grid)
+            del info_b1
+            _free_gpu()
             rung_out: dict[str, Any] = {"B1_ref": b1_rec}
             d_list = [0.60, 0.80, 1.00, 1.20]
-            Phi_d1_z = None
+            Phi_d1_z_np = None
             for axis in ("z", "diag"):
                 fwd_pts = []
                 Phi_c = None
                 for d_val in d_list:
                     Phi_seed = split_pullback_seed(xp, Phi_b1, grid, axis, d_val) if Phi_c is None else Phi_c
                     Phi_c, dg = minimize_augmented_lagrange_split(xp, Phi_seed, grid, axis, d_val, target_b_half=0.5)
-                    fwd_pts.append((Phi_c.copy(), dg))
+                    Phi_c_np = to_numpy(Phi_c)
+                    fwd_pts.append((Phi_c_np, dg))
                     if axis == "z" and abs(d_val - 1.00) < 1e-6:
-                        Phi_d1_z = Phi_c.copy()
-                # Backward continuation from d=1.20 down to 0.60
+                        Phi_d1_z_np = Phi_c_np.copy()
+                    print(f"[M13.8] Row1 {rung} split_{axis} d={d_val:.2f} fwd: E={dg['E_phys']:.4f} occ={dg['lobe_occupancy']:.3f}", flush=True)
+                    _free_gpu()
                 bwd_E = {}
-                Phi_b = fwd_pts[-1][0].copy()
+                Phi_b = xp.asarray(fwd_pts[-1][0])
                 for d_val in reversed(d_list):
                     Phi_b, dg_b = minimize_augmented_lagrange_split(xp, Phi_b, grid, axis, d_val, target_b_half=0.5)
                     bwd_E[d_val] = dg_b["E_phys"]
+                    _free_gpu()
+                del Phi_b, Phi_c
+                _free_gpu()
                 ladder = []
                 for _, dg in fwd_pts:
                     ladder.append({
@@ -2034,14 +2077,16 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
                         "deg_ambiguous_count": dg["deg_ambiguous_count"],
                     })
                 rung_out[f"split_{axis}"] = ladder
+            del Phi_b1
+            _free_gpu()
 
-            # Perturbed d=1.00 release snap-back
-            Phi_rel_init = apply_d1_release_perturbation(xp, Phi_d1_z, grid, "z", eps=0.02, sigma_k=0.45)
+            Phi_rel_init = apply_d1_release_perturbation(xp, xp.asarray(Phi_d1_z_np), grid, "z", eps=0.02, sigma_k=0.45)
             Phi_snap, info_snap = minimize_static(xp, Phi_rel_init, grid, tol_grad_rel=5.0e-5)
             snap_rec, _ = pack_static_state(xp, Phi_snap, info_snap, grid)
             rung_out["snapback_d1"] = snap_rec
+            del Phi_rel_init, Phi_snap, info_snap
+            _free_gpu()
 
-            # Positive B=2 -> 1+1 control at d=1.60
             Phi_b2_sep = make_seed(xp, grid, "seed_sep11_d16")
             Phi_b2_ctrl, dg_ctrl = minimize_augmented_lagrange_split(xp, Phi_b2_sep, grid, "z", 1.60, target_b_half=1.0)
             deg_L, deg_R, amb_lr = vacuum_cap_half_degrees(to_numpy(Phi_b2_ctrl), to_numpy(grid["Z"]))
@@ -2054,8 +2099,10 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
                 "deg_ambiguous_count": int(amb_lr),
             }
             r1_static[rung] = rung_out
+            del Phi_b2_sep, Phi_b2_ctrl, grid
+            _free_gpu()
+            print(f"[M13.8] Row1 static {rung} complete", flush=True)
 
-        # Row 1 dynamical arms
         r1_dyn = {}
         for rung_d, arms in [
             ("R1_dyn", [("S1_sub_z", 12.0, 0.25, K4_P282, GW_P282, False),
@@ -2070,13 +2117,22 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
             Nd, Ld = dyn_rungs[rung_d]
             gd = make_grid(xp, Nd, Ld)
             Phi_b1_d, info_b1_d = get_relaxed(rung_d, "B1", Nd, Ld)
+            e_ref_d = float(info_b1_d["E_tot"])
+            del info_b1_d
+            _free_gpu()
             for arm_n, te, dr, k4v, gwv, scuts in arms:
+                t_a0 = time.perf_counter()
                 r1_dyn[f"{rung_d}_{arm_n}"] = run_dynamical_arm(
                     xp, Phi_b1_d, gd, arm_n, expected_b=1, t_end=te, dt_rec=dr,
-                    r_ref=R1_REF, k4=k4v, g_w=gwv, E_static_ref=info_b1_d["E_tot"],
+                    r_ref=R1_REF, k4=k4v, g_w=gwv, E_static_ref=e_ref_d,
                     late_only_fcore=(gwv != 0.0), with_split_cuts=scuts,
                 )
+                _free_gpu()
+                print(f"[M13.8] Row1 dyn {rung_d}_{arm_n} done ({time.perf_counter()-t_a0:.1f}s)", flush=True)
+            del Phi_b1_d, gd
+            _free_gpu()
         results["row1"] = {"fd_grad_rel_err": fd_err, "static": r1_static, "dynamical": r1_dyn}
+        _save_partial("row1", results["row1"])
 
     if row_group in ("all", "rows13_14"):
         c3d = {}
@@ -2086,7 +2142,11 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
             Phi_b1, info_b1 = get_relaxed(rung, "B1", N, L)
             _, b3d = pack_static_state(xp, Phi_b1, info_b1, grid, compute_baryon_3d=True)
             c3d[rung] = b3d
+            del Phi_b1, info_b1, grid
+            _free_gpu()
+            print(f"[M13.8] Rows13_14 3D {rung}: {b3d}", flush=True)
         results["rows13_14_crosscheck_3d"] = c3d
+        _save_partial("rows13_14_3d", c3d)
 
     if row_group in ("all", "row16"):
         r16_static: dict[str, Any] = {}
@@ -2094,24 +2154,35 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
             N, L = static_rungs[rung]
             grid = make_grid(xp, N, L)
             Phi_b1, info_b1 = get_relaxed(rung, "B1", N, L)
-            Phi_b2t, info_b2t = get_relaxed(rung, "seed_torus", N, L)
-            Phi_b2s, info_b2s = get_relaxed(rung, "seed_sep11", N, L)
             rec_b1, _ = pack_static_state(xp, Phi_b1, info_b1, grid, need_inertia=True)
+            del Phi_b1, info_b1
+            _free_gpu()
+            Phi_b2t, info_b2t = get_relaxed(rung, "seed_torus", N, L)
             rec_b2t, _ = pack_static_state(xp, Phi_b2t, info_b2t, grid, need_inertia=True)
+            del Phi_b2t, info_b2t
+            _free_gpu()
+            Phi_b2s, info_b2s = get_relaxed(rung, "seed_sep11", N, L)
             rec_b2s, _ = pack_static_state(xp, Phi_b2s, info_b2s, grid, need_inertia=True)
+            del Phi_b2s, info_b2s
+            _free_gpu()
             r16_static[rung] = {"B1": rec_b1, "B2_seed_torus": rec_b2t, "B2_seed_sep11": rec_b2s}
             if rung == "R3":
                 Phi_sep20 = make_seed(xp, grid, "seed_sep11_d20")
                 _, dg_sep20 = minimize_augmented_lagrange_split(xp, Phi_sep20, grid, "z", 2.00, target_b_half=1.0)
                 r16_static["R3"]["B2_sep_ref_E"] = dg_sep20["E_phys"]
+                del Phi_sep20
+            del grid
+            _free_gpu()
+            print(f"[M13.8] Row16 static {rung} complete", flush=True)
 
-        # Exposing static Set A unbound control (k4=0, m_V=sqrt(3), g_w=15) on R1
         g_seta = make_grid(xp, 80, 4.0, m_v=math.sqrt(3.0))
         _, info_sa1 = minimize_static(xp, make_seed(xp, g_seta, "B1"), g_seta, k4=0.0, g_w=15.0, tol_grad_rel=1e-4)
         _, info_sa2 = minimize_static(xp, make_seed(xp, g_seta, "seed_torus"), g_seta, k4=0.0, g_w=15.0, tol_grad_rel=1e-4)
-        r16_static["setA_unbound_ctrl"] = {"E1": info_sa1["E_tot"], "E2": info_sa2["E_tot"]}
+        r16_static["setA_unbound_ctrl"] = {"E1": float(info_sa1["E_tot"]), "E2": float(info_sa2["E_tot"])}
+        del g_seta, info_sa1, info_sa2
+        _free_gpu()
+        print(f"[M13.8] Row16 SetA ctrl: {r16_static['setA_unbound_ctrl']}", flush=True)
 
-        # Row 16 dynamical arms + unsponged dt-halving on R2_dyn D2_A3
         r16_dyn: dict[str, Any] = {}
         for rung_d, arms in [
             ("R1_dyn", [("D2_A0", 12.0, 0.25, K4_P282, GW_P282, True, False),
@@ -2127,25 +2198,37 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
             Nd, Ld = dyn_rungs[rung_d]
             gd = make_grid(xp, Nd, Ld)
             Phi_b2_d, info_b2_d = get_relaxed(rung_d, "seed_torus", Nd, Ld)
+            e_ref_d = float(info_b2_d["E_tot"])
+            del info_b2_d
+            _free_gpu()
             for arm_n, te, dr, k4v, gwv, wq, is_c1 in arms:
+                t_a0 = time.perf_counter()
                 r16_dyn[f"{rung_d}_{arm_n}"] = run_dynamical_arm(
                     xp, Phi_b2_d, gd, arm_n, expected_b=2, t_end=te, dt_rec=dr,
-                    r_ref=R2_REF, k4=k4v, g_w=gwv, E_static_ref=info_b2_d["E_tot"],
+                    r_ref=R2_REF, k4=k4v, g_w=gwv, E_static_ref=e_ref_d,
                     check_radius_band=(gwv != 0.0), with_quadrupole=wq, is_zero_omega_ctrl=is_c1,
                 )
+                _free_gpu()
+                print(f"[M13.8] Row16 dyn {rung_d}_{arm_n} done ({time.perf_counter()-t_a0:.1f}s)", flush=True)
             if rung_d == "R2_dyn":
                 s_dt = run_dynamical_arm(
                     xp, Phi_b2_d, gd, "D2_A3", expected_b=2, t_end=2.0, dt_rec=0.5,
-                    r_ref=R2_REF, k4=K4_P282, g_w=GW_P282, E_static_ref=info_b2_d["E_tot"],
+                    r_ref=R2_REF, k4=K4_P282, g_w=GW_P282, E_static_ref=e_ref_d,
                     cfl=CFL_DEFAULT, gamma_max=0.0,
                 )["series"]
+                _free_gpu()
                 s_dt2 = run_dynamical_arm(
                     xp, Phi_b2_d, gd, "D2_A3", expected_b=2, t_end=2.0, dt_rec=0.5,
-                    r_ref=R2_REF, k4=K4_P282, g_w=GW_P282, E_static_ref=info_b2_d["E_tot"],
+                    r_ref=R2_REF, k4=K4_P282, g_w=GW_P282, E_static_ref=e_ref_d,
                     cfl=0.5 * CFL_DEFAULT, gamma_max=0.0,
                 )["series"]
+                _free_gpu()
                 r16_dyn["R2_dyn_D2_A3_dt2"] = {"series_dt": s_dt, "series_dt2": s_dt2}
+                print("[M13.8] Row16 R2_dyn_D2_A3_dt2 done", flush=True)
+            del Phi_b2_d, gd
+            _free_gpu()
         results["row16"] = {"static": r16_static, "dynamical": r16_dyn}
+        _save_partial("row16", results["row16"])
 
     if row_group in ("all", "row17"):
         r17_static: dict[str, Any] = {}
@@ -2156,21 +2239,38 @@ def run_production_suite(out_path: Path, backend: str = "auto", row_group: str =
             for key, sname in [("B3", "R3"), ("B3_seed_asym", "R3_asym"), ("B4", "R4"), ("B4_seed_asym", "R4_asym")]:
                 Ph, inf = get_relaxed(rung, sname, N, L)
                 r17_static[rung][key], _ = pack_static_state(xp, Ph, inf, grid)
+                del Ph, inf
+                _free_gpu()
+            del grid
+            _free_gpu()
+            print(f"[M13.8] Row17 static {rung} complete", flush=True)
         r17_dyn: dict[str, Any] = {}
         for rung_d in ("R1_dyn", "R2_dyn"):
             Nd, Ld = dyn_rungs[rung_d]
             gd = make_grid(xp, Nd, Ld)
             Phi_b4_d, info_b4_d = get_relaxed(rung_d, "R4", Nd, Ld)
+            e_ref_d = float(info_b4_d["E_tot"])
+            del info_b4_d
+            _free_gpu()
+            t_a0 = time.perf_counter()
             r17_dyn[f"{rung_d}_D4_A3"] = run_dynamical_arm(
                 xp, Phi_b4_d, gd, "D4_A3", expected_b=4, t_end=8.0, dt_rec=0.25,
-                r_ref=R4_REF, k4=K4_P282, g_w=GW_P282, E_static_ref=info_b4_d["E_tot"],
+                r_ref=R4_REF, k4=K4_P282, g_w=GW_P282, E_static_ref=e_ref_d,
                 check_radius_band=True,
             )
+            _free_gpu()
+            print(f"[M13.8] Row17 dyn {rung_d}_D4_A3 done ({time.perf_counter()-t_a0:.1f}s)", flush=True)
+            t_a0 = time.perf_counter()
             r17_dyn[f"{rung_d}_D4_C0"] = run_dynamical_arm(
                 xp, Phi_b4_d, gd, "D4_C0", expected_b=4, t_end=5.0, dt_rec=0.05,
-                r_ref=R4_REF, k4=0.0, g_w=0.0, E_static_ref=info_b4_d["E_tot"],
+                r_ref=R4_REF, k4=0.0, g_w=0.0, E_static_ref=e_ref_d,
             )
+            _free_gpu()
+            print(f"[M13.8] Row17 dyn {rung_d}_D4_C0 done ({time.perf_counter()-t_a0:.1f}s)", flush=True)
+            del Phi_b4_d, gd
+            _free_gpu()
         results["row17"] = {"static": r17_static, "dynamical": r17_dyn}
+        _save_partial("row17", results["row17"])
 
     results["total_wall_s"] = time.perf_counter() - t_all
     out_path.parent.mkdir(parents=True, exist_ok=True)
