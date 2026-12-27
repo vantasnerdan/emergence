@@ -29,8 +29,22 @@ Usage:
 """
 from __future__ import annotations
 
+import os
+
+for _blas_var in (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "BLIS_NUM_THREADS",
+):
+    os.environ.setdefault(_blas_var, "1")
+
 import argparse
 import copy
+import gzip
+import hashlib
 import json
 import math
 import sys
@@ -68,9 +82,97 @@ def _reject_nonstandard(const: str) -> None:
     raise ValueError(f"Nonstandard RFC-8259 JSON constant rejected: {const}")
 
 
+def _read_raw_or_gz_bytes(path: Path) -> bytes:
+    if path.suffix == ".gz" and path.is_file():
+        with gzip.open(path, "rb") as fh:
+            return fh.read()
+    if path.is_file():
+        return path.read_bytes()
+    gz = path.with_suffix(path.suffix + ".gz")
+    if gz.is_file():
+        with gzip.open(gz, "rb") as fh:
+            return fh.read()
+    raise FileNotFoundError(f"JSON file not found: {path} (or {gz})")
+
+
 def load_strict_json(path: Path) -> Any:
-    text = path.read_text(encoding="utf-8")
-    return json.loads(text, parse_constant=_reject_nonstandard)
+    raw = _read_raw_or_gz_bytes(path)
+    return json.loads(raw.decode("utf-8"), parse_constant=_reject_nonstandard)
+
+
+def verify_receipt(data_dir: Path, receipt: Any) -> tuple[bool, list[str]]:
+    errs: list[str] = []
+    if not isinstance(receipt, dict) or not isinstance(receipt.get("files"), dict) or not receipt["files"]:
+        return False, ["invalid_receipt_structure"]
+    for rel, meta in receipt["files"].items():
+        if not isinstance(meta, dict):
+            errs.append(f"receipt_bad_entry:{rel}")
+            continue
+        try:
+            raw = _read_raw_or_gz_bytes(data_dir / rel)
+        except (OSError, EOFError, gzip.BadGzipFile) as exc:
+            errs.append(f"receipt_read_error:{rel}:{type(exc).__name__}")
+            continue
+        if meta.get("sha256") != hashlib.sha256(raw).hexdigest():
+            errs.append(f"receipt_sha256_mismatch:{rel}")
+        if not is_int_exact(meta.get("bytes")) or meta["bytes"] != len(raw):
+            errs.append(f"receipt_bytes_mismatch:{rel}")
+    return len(errs) == 0, errs
+
+
+def extract_headline_scalars(data: dict[str, Any]) -> dict[str, Any]:
+    """Recompute key headline scalars directly from raw payload for summary cross-checking."""
+    sc: dict[str, Any] = {}
+    try:
+        r13_9 = eval_radial_p283_profile(data["rows13_14"]["radial_rmax9"])
+        for k in ("mu_ratio_min", "mu_ratio_conv", "g_A_pcac_full", "r2_n_full_fm2", "r_p_fm", "Delta_N_MeV", "delta_E_em_MeV", "r_flip_fm", "Lam_tot"):
+            if k in r13_9:
+                sc[f"rows13_14_{k}"] = float(r13_9[k])
+    except Exception:
+        pass
+    try:
+        r2_b1 = data["row16"]["static"]["R2"]["B1"]
+        r2_b2t = data["row16"]["static"]["R2"]["B2_seed_torus"]
+        r2_b2s = data["row16"]["static"]["R2"]["B2_seed_sep11"]
+        e1 = sum(float(r2_b1[c]) for c in ("E2", "E0", "E4", "Ew"))
+        e2t = sum(float(r2_b2t[c]) for c in ("E2", "E0", "E4", "Ew"))
+        e2s = sum(float(r2_b2s[c]) for c in ("E2", "E0", "E4", "Ew"))
+        sc["row16_R2_E1"] = e1
+        sc["row16_R2_E2_torus"] = e2t
+        sc["row16_R2_E2_sep11"] = e2s
+        sc["row16_R2_Delta_cl_MeV"] = (2.0 * e1 - e2t) * F_PI_MEV
+        qt = analyze_quadrupole(r2_b2t["Q_ij_fm2"])
+        sc["row16_R2_Qd_fm2"] = float(qt["Q_d_lab"])
+        sa = data["row16"]["static"]["setA_unbound_ctrl"]
+        sc["row16_setA_Delta_cl"] = 2.0 * float(sa["E1"]) - float(sa["E2"])
+    except Exception:
+        pass
+    try:
+        r2_b1 = data["row16"]["static"]["R2"]["B1"]
+        r2_b2 = data["row16"]["static"]["R2"]["B2_seed_torus"]
+        r2_b3 = data["row17"]["static"]["R2"]["B3"]
+        r2_b4 = data["row17"]["static"]["R2"]["B4"]
+        e1 = sum(float(r2_b1[c]) for c in ("E2", "E0", "E4", "Ew"))
+        e2 = sum(float(r2_b2[c]) for c in ("E2", "E0", "E4", "Ew"))
+        e3 = sum(float(r2_b3[c]) for c in ("E2", "E0", "E4", "Ew"))
+        e4 = sum(float(r2_b4[c]) for c in ("E2", "E0", "E4", "Ew"))
+        sc["row17_R2_E3_per_B"] = e3 / 3.0
+        sc["row17_R2_E4_per_B"] = e4 / 4.0
+        sc["row17_R2_gap3_MeV"] = (e2 + e1 - e3) * F_PI_MEV
+        sc["row17_R2_gap4_MeV"] = (min(2.0 * e2, e3 + e1) - e4) * F_PI_MEV
+    except Exception:
+        pass
+    try:
+        r2_b1 = data["row16"]["static"]["R2"]["B1"]
+        e1 = sum(float(r2_b1[c]) for c in ("E2", "E0", "E4", "Ew"))
+        pts_z = data["row1"]["static"]["R2"]["split_z"]
+        pts_d = data["row1"]["static"]["R2"]["split_diag"]
+        sc["row1_R2_split_z_d12_frac"] = (float(pts_z[-1]["E_fwd"]) - e1) / e1
+        sc["row1_R2_split_diag_d12_frac"] = (float(pts_d[-1]["E_fwd"]) - e1) / e1
+        sc["row1_fd_grad_rel_err"] = float(data["row1"]["fd_grad_rel_err"])
+    except Exception:
+        pass
+    return sc
 
 
 def loads_strict_json(text: str) -> Any:
@@ -2243,20 +2345,75 @@ def run_fixtures() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="M13.8 raw-series hardened replay & mutation suite.")
-    ap.add_argument("--input", type=Path, help="Path to strict RFC-8259 M13.8 raw JSON payload.")
+    ap.add_argument("--input", type=Path, help="Path to strict RFC-8259 M13.8 raw JSON (or .json.gz) payload.")
+    ap.add_argument("--receipt-json", type=Path, help="Optional SHA-256 + byte-length receipt JSON to verify.")
+    ap.add_argument("--data-dir", type=Path, help="Archive directory for --receipt-json (defaults to --input parent).")
+    ap.add_argument("--summary-json", type=Path, help="Optional summary JSON to cross-check against recomputed verdicts & scalars.")
+    ap.add_argument("--write-summary", type=Path, help="Write recomputed verdicts & headline scalars to JSON.")
     ap.add_argument("--run-fixtures", action="store_true", help="Run all exposing mutation fixtures.")
     args = ap.parse_args()
 
     if args.run_fixtures:
         return run_fixtures()
     if not args.input:
-        ap.error("Provide --input <json> or --run-fixtures.")
+        ap.error("Provide --input <json[.gz]> or --run-fixtures.")
 
     data = load_strict_json(args.input)
     out = evaluate_all(data)
-    print(json.dumps(out, indent=2, allow_nan=False))
+    scalars = extract_headline_scalars(data)
+
+    receipt_errs: list[str] = []
+    if args.receipt_json is not None:
+        ddir = args.data_dir if args.data_dir is not None else args.input.parent
+        try:
+            rcpt = load_strict_json(args.receipt_json)
+            _, receipt_errs = verify_receipt(ddir, rcpt)
+        except Exception as exc:
+            receipt_errs.append(f"receipt_load_error:{type(exc).__name__}")
+        if receipt_errs:
+            for rg in ("row1", "rows13_14", "row16", "row17"):
+                out[rg]["audit_ok"] = False
+                out[rg]["audit_reasons"].extend(receipt_errs)
+                if out[rg]["priority"] > 1:
+                    out[rg]["priority"] = 2
+                    out[rg]["verdict"] = P2_VERDICT
+
+    sum_errs: list[str] = []
+    if args.summary_json is not None:
+        try:
+            s_obj = load_strict_json(args.summary_json)
+            if not isinstance(s_obj, dict) or not isinstance(s_obj.get("verdicts"), dict) or not isinstance(s_obj.get("scalars"), dict):
+                sum_errs.append("summary_invalid_structure")
+            else:
+                for rg in ("row1", "rows13_14", "row16", "row17"):
+                    sv = s_obj["verdicts"].get(rg)
+                    if not isinstance(sv, dict) or sv.get("priority") != out[rg]["priority"] or sv.get("verdict") != out[rg]["verdict"]:
+                        sum_errs.append(f"summary_verdict_mismatch:{rg}")
+                for k, v in scalars.items():
+                    vs = s_obj["scalars"].get(k)
+                    if not (is_finite_num(vs) and abs(float(vs) - float(v)) <= 1e-10 * max(1.0, abs(float(v)))):
+                        sum_errs.append(f"summary_scalar_mismatch:{k}")
+        except Exception as exc:
+            sum_errs.append(f"summary_load_error:{type(exc).__name__}")
+        if sum_errs:
+            for rg in ("row1", "rows13_14", "row16", "row17"):
+                out[rg]["audit_ok"] = False
+                out[rg]["audit_reasons"].extend(sum_errs)
+                if out[rg]["priority"] > 1:
+                    out[rg]["priority"] = 2
+                    out[rg]["verdict"] = P2_VERDICT
+
+    payload = {
+        "verdicts": out,
+        "scalars": scalars,
+    }
+    if args.write_summary is not None:
+        args.write_summary.parent.mkdir(parents=True, exist_ok=True)
+        args.write_summary.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+    print(json.dumps(payload, indent=2, allow_nan=False))
     all_p3 = all(out[k]["priority"] == 3 for k in ("row1", "rows13_14", "row16", "row17"))
-    return 0 if all_p3 else 1
+    return 0 if (all_p3 and not receipt_errs and not sum_errs) else 1
 
 
 if __name__ == "__main__":
