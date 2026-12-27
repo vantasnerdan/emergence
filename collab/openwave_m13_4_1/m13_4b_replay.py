@@ -40,6 +40,7 @@ for _blas_var in (
 
 import argparse
 import copy
+import gzip
 import hashlib
 import json
 import math
@@ -208,8 +209,21 @@ def strict_json_loads(text: str) -> Any:
     return json.loads(text, parse_constant=_reject_json_constant)
 
 
+def _read_raw_or_gz_bytes(path: Path) -> bytes | None:
+    if path.is_file():
+        return path.read_bytes()
+    gz = path.with_suffix(path.suffix + ".gz")
+    if gz.is_file():
+        with gzip.open(gz, "rb") as fh:
+            return fh.read()
+    return None
+
+
 def strict_json_load_file(path: Path) -> Any:
-    return strict_json_loads(path.read_text(encoding="utf-8"))
+    raw = _read_raw_or_gz_bytes(path)
+    if raw is None:
+        raise FileNotFoundError(f"JSON file not found: {path} (or {path}.gz)")
+    return strict_json_loads(raw.decode("utf-8"))
 
 
 def strict_json_dumps(obj: Any) -> str:
@@ -1854,10 +1868,10 @@ def verify_receipt(data_dir: Path, receipt: Any, summary_path: Path | None = Non
             errs.append(f"receipt_missing_entry:{rel}")
     for rel, meta in files_map.items():
         p = data_dir / rel
-        if not p.is_file():
+        raw = _read_raw_or_gz_bytes(p)
+        if raw is None:
             errs.append(f"receipt_file_not_found:{rel}")
             continue
-        raw = p.read_bytes()
         sha = hashlib.sha256(raw).hexdigest()
         if not isinstance(meta, dict):
             errs.append(f"receipt_bad_meta:{rel}")
@@ -1886,7 +1900,7 @@ def load_data_dir(data_dir: Path) -> tuple[Any, Any, dict[str, Any]]:
     runs: dict[str, Any] = {}
     for k in ALL_KEYS:
         p = data_dir / "raw" / f"{k}.json"
-        if p.is_file():
+        if p.is_file() or p.with_suffix(p.suffix + ".gz").is_file():
             runs[k] = strict_json_load_file(p)
     return pre_exec, g6_audit, runs
 

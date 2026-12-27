@@ -1,0 +1,1 @@
+{"schema_version":"m13_4b_v2","pure_gauge_max_err_e":5.844801774729583e-14,"pure_gauge_max_err_S":3.5561831257524545e-17,"pure_gauge_max_err_Q":5.5853352541948564e-18,"face_bc_minus_Y_ok":true,"face_bc_minus_Y_err":0.0,"face_bc_plus_Y_ok":true,"face_bc_plus_Y_err":0.0,"gauss_conservation_unit_ok":true,"variational_energy_work_unit_ok":true,"triple_charge_unit_ok":true}

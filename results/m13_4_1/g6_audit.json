@@ -1,0 +1,1 @@
+{"schema_version":"m13_4b_v2","integrator":"staggered_leapfrog_midpoint_cs_2nd_order","native_dt_fpi":0.0025,"native_dt_pinned_pre_exec":true,"equation_to_code_fidelity_ok":true,"uncorrected_bug_exposed":false}
