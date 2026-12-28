@@ -5,6 +5,7 @@
 #let b = receipt("P304-v040-baryon-gs-ga-closure")
 #let f = receipt("P305-v040-higgs-axis-selection")
 #let w = receipt("P306-v040-weak-completion-dm-relic")
+#let check = json("../memory/collab/proposals/v040-independent-checks.json")
 #assert(g.transfer == w.upstream.P303 and g.partners == w.upstream.P303_partners)
 #assert(b.weak_inputs_finite == w.upstream.P304_finite)
 #assert(f.flavor.ckm_abs == w.upstream.P305.ckm_abs)
@@ -85,7 +86,7 @@ For scalar arms the finite up and down wavefunctions give the vector, scalar and
 = The vacuum cost of thermal production
 
 == The same partners enter both calculations
-For a constant Higgs background, two real triplets and one Majorana triplet with a common positive squared mass matrix cancel the static determinant. Spectators retain the free gravitational contribution. The same active partners enhance production. Using the induced expansion rate and the shared scalar mixing matrix gives $Omega_chi h^2 = #n(w.paired.thermal.Omega_h2_c1) c^2$ at reheating temperature 200 GeV. The abundance 0.12 fixes $c = #n(w.paired.c_matched,d:7)$.
+For a constant Higgs background, two real triplets and one Majorana triplet with a common positive squared mass matrix cancel the static determinant. Spectators retain the free gravitational contribution. The same active partners enhance production. Using the induced expansion rate and the shared scalar mixing matrix gives $Omega_chi h^2 = #n(w.paired.thermal.Omega_h2_c1) c^2$ at reheating temperature 200 GeV. Allocating the entire abundance 0.12 to these particles fixes $c = #n(w.paired.c_matched,d:7)$. The next test checks this allocation.
 
 #let th=w.paired.thermal
 #let bar(key, x, tint) = grid(columns: (32mm,1fr,19mm),column-gutter: 7pt,align: (left, left, right),
@@ -106,5 +107,31 @@ A varying Higgs leaves a derivative term in the squared fermion operator. Closin
 
 A separate global constraint cancels homogeneous energy and pressure if the matter functional scales independently of the geometric sector. Scaling the free shadow term too erases the intended vacuum contribution. With finite dust histories ending at scale factors 1 and 10, the effective constant in reference critical units changes from 0.4185 to 0.6843. The constraint therefore needs physical boundary data.
 
+== A different interaction
+Multiplying the entire free scalar action by a common positive field-dependent factor preserves its static spectrum with the canonical measure. The on-shell vertex then scales with the pair invariant. With the same bath, a 10 TeV cutoff gives $c = #n(check.isospectral.TR_GeV.at("200").c_10TeV,d:6)$ for one triplet. This alternative removes the static threshold and still needs matching for mixed dynamical loops.
+
+#pagebreak()
+= Reheating can exhaust the relic budget
+#let osc = check.limits.coherent
+#let row(key) = osc.runs.at(key)
+#note[*A counterexample.* Starting at rest at the cold minimum gives $Omega_"osc" h^2 = #n(row("0:0").omega,d:5)$ in the stable-mode approximation. That exceeds 0.12 before either portal produces a particle. Starting at the thermal minimum instead gives #n(row("0:1").omega*1e7,d:2) × 10⁻⁷.]
+
+== Why a small displacement matters
+The lightest canonical endpoint mode has mass 0.139 eV. Its universal coupling to the plasma trace is approximately −0.354. At 200 GeV, the thermal potential gives $rho - 3p = #n(osc.theta/1e9,d:3) times 10^9$ GeV⁴. The corresponding equilibrium shift is only #n(osc.shift*1e9,d:3) × 10⁻⁹ of the reduced Planck scale. If the trace turns on suddenly, the displaced mode stores #n(osc.energy) GeV⁴ and then dilutes like matter.
+
+To test sensitivity to preparation, we also turn on the trace linearly over a time $tau$. During the ramp the Hubble rate is held fixed. We then evolve the damped mode and cooling bath for 240 inverse masses. The residual energy is measured relative to the moving minimum.
+
+#let ramp(key) = (n(row(key).omega,d:7), if row(key).c == none {"Excluded"} else {n(row(key).c,d:7)})
+#results((1.6fr, .65fr, 1fr, 1fr),
+ [*Start*],[*$m tau$*],[*Oscillation*],[*Paired c*],
+ [Cold],[0],..ramp("0:0"),
+ [Cold],[12],..ramp("12:0"),
+ [Cold],[40],..ramp("40:0"),
+ [Thermal minimum],[0],..ramp("0:1"))
+#sans(size:9pt)[Oscillation gives the contribution to Ωh². The last column assigns the remaining abundance to the paired portal. Later entropy release, mode decay or additional excitation would change the allocation.]
+
+== Two numerical controls
+Summing the weak tower through its exact boundary Green function changes the finite-tower rate loss by only #n(check.limits.strip.correction*1e11,d:3) × 10⁻¹¹. The weak normalization tension survives. In contrast, linear pion exchange between fixed quark arms gives an apparent #n(check.chiral.gap_MeV,d:1) MeV baryon gap. The next scalar term multiplies the response by #n(check.chiral.frozen_quadratic_exchange_ratio,d:2), invalidating a precise gap inference.
+
 #rule
-#sans(size:9pt)[*Methods and data.* #link("https://github.com/vantasnerdan/emergence/pull/7")[Emergence, P303–P306, attempt 0002]. The source reads the four JSON records. See the accompanying derivations for equations, controls and reproducible commands. External inputs and comparison data follow the #link("https://pdg.lbl.gov/2025/")[Particle Data Group, 2025 update]. The global extension builds on #link("https://arxiv.org/abs/1309.6562")[Kaloper and Padilla, Phys. Rev. Lett. 112, 091304 (2014)].]
+#sans(size:9pt)[*Methods and data.* #link("https://github.com/vantasnerdan/emergence/pull/7")[Emergence, P303–P306, attempt 0002 and independent checks]. See the accompanying derivations for equations, controls and reproducible commands. Comparisons follow the #link("https://pdg.lbl.gov/2025/")[Particle Data Group, 2025 update]. The global extension builds on #link("https://arxiv.org/abs/1309.6562")[Kaloper and Padilla, Phys. Rev. Lett. 112, 091304 (2014)].]

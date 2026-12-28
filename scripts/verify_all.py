@@ -219,9 +219,26 @@ def replay_oracles(selections: dict[str, str], jobs: int = 1) -> int:
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         runs = pool.map(lambda group: [replay(s) for s in group], groups.values())
         fresh = dict(item for group in runs for item in group if item is not None)
-    replay(downstream, fresh)
+    pid, output = replay(downstream, fresh)
+    fresh[pid] = output
+    # The four follow-up tests use the new outputs in an isolated tree too.
+    checks = ROOT / "memory/collab/proposals/v040-independent-checks.json"
+    reports = json.loads(checks.read_text())
+    assert set(reports) == {"limits", "chiral", "orientation", "isospectral"}
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp)
+        for folder in ("proposals", "scripts"):
+            shutil.copytree(ROOT / folder, tree / folder, ignore=shutil.ignore_patterns("__pycache__"))
+        for path, data in fresh.values():
+            (tree / path).write_text(data)
+        for test, reference in reports.items():
+            name = f"frontier_{test}.py"
+            result = subprocess.check_output([sys.executable, str(tree / "scripts" / name)],
+                                             cwd=tree, text=True)
+            compare_receipt(reference, json.loads(result), name)
+            print(f"[PASS] {name}")
     print(f"[PASS] Python oracles covered {len(covered)}/{len(expected)} proposals")
-    return len(scripts) + len(CHECKS)
+    return len(scripts) + len(CHECKS) + len(reports)
 
 
 def build_proofs() -> None:

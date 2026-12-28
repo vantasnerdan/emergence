@@ -13,11 +13,13 @@ tags: [emergence, v0.4.0, frontiers]
 
 **Static pairing survives a constant Higgs background and fails when the Higgs propagates.** The same partners change the thermal abundance. Independently, the scalar-arm core gives the desired weak ordering but fails a mass bound. The soliton loses its negative dipole while retaining an unfixed contribution to its one-loop mass.
 
-[Three-page research note](../../../paper/frontiers-v040.pdf) · [Source](../../../paper/frontiers-v040.typ) · [First synthesis at eca90df](https://github.com/vantasnerdan/emergence/blob/eca90df27183bf669af95b22be576064c39b80d0/memory/collab/proposals/v040-frontiers-synthesis.md)
+[Four-page research note](../../../paper/frontiers-v040.pdf) · [Source](../../../paper/frontiers-v040.typ) · [First synthesis at eca90df](https://github.com/vantasnerdan/emergence/blob/eca90df27183bf669af95b22be576064c39b80d0/memory/collab/proposals/v040-frontiers-synthesis.md)
 
 The starting point is [main at a737c4e](https://github.com/vantasnerdan/emergence/tree/a737c4e4f8c2defe468d787a709dcf62bcf85966). The [31-row review](v030-31-row-complete-audit.md) remains the record of the earlier assumptions. P303–P306 each select attempt 0002. None of the P254–P302 attempts changes.
 
 ## What passes between stages
+
+**The portal match assumes negligible coherent oscillations.** The [independent tests](v040-independent-checks.md) use the same thermal potential and endpoint eigenvectors. A sudden start at the cold minimum gives $\Omega_{\rm osc}h^2=0.59759$ for the lightest stable mode alone. No real portal strength can match 0.12 in that case. Preparing the thermal minimum gives $3.55\times10^{-7}$. The alternative isospectral portal has the same preparation constraint.
 
 | Calculation | New assumptions and matches | Outputs used downstream |
 | --- | --- | --- |
@@ -81,6 +83,8 @@ The [integration tests](../../../scripts/test_verify_all.py) vary the expansion 
 At the paired match and actual scalar projection 0.99954059 the fluctuating-Higgs band contributes $7.50472\times10^{-26}$ GeV$^4$, or $2.97030\times10^{21}$ times the swap. This tests sensitivity to matching within a finite band. The full renormalized energy depends on additional terms. A [separate global constraint](../../../proposals/P306-v040-weak-completion-dm-relic/attempts/0002/global_response.md) cancels homogeneous matter energy and endpoint forces if the geometric sector is held fixed. Scaling the swap as matter cancels it too. Local pressure differences and the historical matter trace survive. This gives a conditional mechanism with finite spacetime boundary data.
 
 ## Replay and proof boundary
+
+The four [additional checks](v040-independent-checks.json) run after the selected P306 replay. They cover the exact weak tower and thermal trace, the pion response to the first omitted scalar term, a same-branch flavor reconstruction and the thermal integral for the isospectral portal. The alternative portal is a separate interaction. Its coefficient cannot be substituted into the paired vacuum calculation.
 
 On a CUDA 12 compute host follow the [repository verification instructions](../../../README.md#quickstart--reproducible-verification). Run the negative and handoff tests before the full replay. The runner passes freshly computed P303–P305 receipts to P306 in a private tree. It checks both the original and the shifted rotor, both clock orientations, the thermal control histories and the signed pressure. The GPU reference used CuPy 14.3.0 and CUDA runtime 12090 on an RTX 3070. No GPU was needed for the finite Landau truncation.
 
