@@ -21,7 +21,7 @@ Key properties:
     decompressed bytes and those exact parsed bytes are hashed against receipt slots
     (eliminating --primary-json / --g6-json substitution bypass).
   - Externally anchored solver pin: receipt separates archive_commit and solver_pin (both 40-hex);
-    CLI requires --expected-pin <40-hex> anchored to annotated tag openwave-m13-6-pin-v3.
+    CLI requires --expected-pin <40-hex> anchored to annotated tag openwave-m13-6-pin-v4.
   - Scale-aware summary verification (1e-10 relative, <= 1e-30 at zero; no loose absolute floor)
     plus archive_binding tied to verified archive SHA-256 and solver_pin.
   - Strict P1 -> P2 -> P3 -> P4 precedence (P1 always before P2; missing primary sets G2/G3/G4/G5
@@ -32,12 +32,12 @@ Key properties:
     Cauchy-Schwarz ||C|/A_0 - 1| <= shape_l2/sqrt(A_0), 0 <= m2 <= 1, monotone cumulative E_abs,
     Q_pi_e4(0) >= Omega_ref*A_0, tor_sign*Q_tor(0) > 0, per/tor_rev exact split identities),
     independently recomputed Stage 2D identities (Lam_tot, J, R_omega, R_omega_rigid, dE_rel,
-    dJ_rel) + G6 retained_modes/total_modes audit, overflow & zlib decompression guards, matched
-    [0, 5.5] R2_dt2 vs R2_per ledger comparison with strict '<' above 1e-6 floor, strict '<' G3
-    refinement above clean floors, numeric validation of all unit tests & G6 self-audit (rejecting
-    null CUDA fallback), full G6 vs R1 quantitative (including all 4 coherence checks) & same-side
-    parity across EVERY shared physical limit, and 67 targeted single-fault mutation fixtures
-    (--run-fixtures).
+    dJ_rel) + G6 retained_modes/total_modes audit, safe-denominator / overflow / zlib guards,
+    matched [0, 5.5] R2_dt2 vs R2_per ledger comparison with strict '<' above 1e-6 floor, strict '<'
+    G3 refinement above clean floors, numeric validation of all unit tests & G6 self-audit
+    (rejecting null CUDA fallback), full G6 vs R1 quantitative (including all 4 coherence checks) &
+    same-side parity across EVERY shared physical limit, and 72 targeted single-fault mutation
+    fixtures (--run-fixtures).
 """
 from __future__ import annotations
 
@@ -500,13 +500,11 @@ def evaluate_2d_bvp(
     if float(bvp["ang_rms_F_frac"]) < 0.0:
         integ_fails.append("bvp2d:negative_ang_rms_F_frac")
 
-    # Independent recomputation of Stage 2D thermodynamic & refinement identities
+    # Independent recomputation of Stage 2D thermodynamic & refinement identities (safe denominators!)
     lam_calc = lam_pi + lam_tor
     J_calc = om_bvp * lam_calc
     R_calc = E_val - om_bvp * J_calc
     R_rig_calc = E_stat - 0.5 * (om_bvp * om_bvp) * lam_stat
-    dE_calc = abs(fine_E - E_val) / abs(fine_E)
-    dJ_calc = abs(fine_J - J_calc) / abs(fine_J)
 
     if abs(lam_val - lam_calc) > 1e-10 * max(1.0, abs(lam_calc)):
         integ_fails.append(f"bvp2d:Lambda_split_mismatch({lam_val:.12g} vs {lam_calc:.12g})")
@@ -516,12 +514,19 @@ def evaluate_2d_bvp(
         integ_fails.append(f"bvp2d:R_omega_identity_mismatch({R_val:.12g} vs {R_calc:.12g})")
     if abs(R_rig_val - R_rig_calc) > 1e-10 * max(1.0, abs(E_stat)):
         integ_fails.append(f"bvp2d:R_omega_rigid_identity_mismatch({R_rig_val:.12g} vs {R_rig_calc:.12g})")
-    if abs(dE_cached - dE_calc) > 1e-10:
-        integ_fails.append(f"bvp2d:dE_rel_mismatch({dE_cached:.3e} vs {dE_calc:.3e})")
-    if abs(dJ_cached - dJ_calc) > 1e-10:
-        integ_fails.append(f"bvp2d:dJ_rel_mismatch({dJ_cached:.3e} vs {dJ_calc:.3e})")
-    if dE_calc >= 1e-3 or dJ_calc >= 1e-3:
-        integ_fails.append("bvp2d:larger_regulator_not_converged")
+
+    if fine_E > 0.0 and E_val > 0.0:
+        dE_calc = abs(fine_E - E_val) / abs(fine_E)
+        if abs(dE_cached - dE_calc) > 1e-10:
+            integ_fails.append(f"bvp2d:dE_rel_mismatch({dE_cached:.3e} vs {dE_calc:.3e})")
+        if dE_calc >= 1e-3:
+            integ_fails.append("bvp2d:larger_regulator_not_converged")
+    if fine_J > 0.0 and J_calc > 0.0:
+        dJ_calc = abs(fine_J - J_calc) / abs(fine_J)
+        if abs(dJ_cached - dJ_calc) > 1e-10:
+            integ_fails.append(f"bvp2d:dJ_rel_mismatch({dJ_cached:.3e} vs {dJ_calc:.3e})")
+        if dJ_calc >= 1e-3:
+            integ_fails.append("bvp2d:larger_regulator_not_converged")
 
     if integ_fails:
         return False, integ_fails, {}, [], {}
@@ -1061,19 +1066,31 @@ def _eval_g5_tor_rev(
     prefix: str,
     r_per: dict[str, Any],
     r_rev: dict[str, Any],
-) -> tuple[list[str], dict[str, bool], list[str], dict[str, float]]:
-    """Evaluate G5 toroidal-reversal initial identity (P1/P2) and dynamical breakdown (P4)."""
+) -> tuple[list[str], dict[str, bool], list[str], dict[str, Any]]:
+    """Evaluate G5 toroidal-reversal initial split identities (P1/P2) and dynamical breakdown (P4)."""
     init_fails: list[str] = []
-    if abs(r_rev["H0"] - r_per["H0"]) / r_per["H0"] >= 1e-10:
+    if r_per["H0"] <= 0.0:
+        init_fails.append(f"g5_init:{prefix}_H0_nonpositive")
+    elif abs(r_rev["H0"] - r_per["H0"]) >= 1e-10 * r_per["H0"]:
         init_fails.append(f"g5_init:{prefix}_H0_not_invariant")
-    if abs(r_rev["Q_pi0"] - r_per["Q_pi0"]) / abs(r_per["Q_pi0"]) >= 1e-10:
+
+    if r_per["Q_pi0"] <= 0.0:
+        init_fails.append(f"g5_init:{prefix}_Q_pi_e4_nonpositive")
+    elif abs(r_rev["Q_pi0"] - r_per["Q_pi0"]) >= 1e-10 * r_per["Q_pi0"]:
         init_fails.append(f"g5_init:{prefix}_Q_pi_e4_not_invariant")
-    if abs(r_rev["Q_tor0"] + r_per["Q_tor0"]) / abs(r_per["Q_tor0"]) >= 1e-10:
+
+    if r_per["Q_tor0"] <= 0.0:
+        init_fails.append(f"g5_init:{prefix}_Q_tor_nonpositive")
+    elif abs(r_rev["Q_tor0"] + r_per["Q_tor0"]) >= 1e-10 * r_per["Q_tor0"]:
         init_fails.append(f"g5_init:{prefix}_Q_tor_not_negated")
-    if abs((r_rev["Q0"] - r_per["Q0"]) + 2.0 * r_per["Q_tor0"]) / abs(r_per["Q0"]) >= 1e-10:
-        init_fails.append(f"g5_init:{prefix}_Q0_shift_not_minus_2Qtor")
-    if r_per["Q_tor0"] / r_per["Q0"] < 0.10:
-        init_fails.append(f"g5_init:{prefix}_Q_tor_share_below_10pct")
+
+    if r_per["Q0"] <= 0.0:
+        init_fails.append(f"g5_init:{prefix}_Q0_nonpositive")
+    else:
+        if abs((r_rev["Q0"] - r_per["Q0"]) + 2.0 * r_per["Q_tor0"]) >= 1e-10 * r_per["Q0"]:
+            init_fails.append(f"g5_init:{prefix}_Q0_shift_not_minus_2Qtor")
+        if r_per["Q_tor0"] < 0.10 * r_per["Q0"]:
+            init_fails.append(f"g5_init:{prefix}_Q_tor_share_below_10pct")
 
     sh_rev = r_rev["shape_norm"]
     sh_per = r_per["shape_norm"]
@@ -1096,8 +1113,8 @@ def _eval_g5_tor_rev(
     if not flags["tor_rev_shape_worse"]:
         phys_fails.append(f"g5:{prefix}_tor_rev_shape_not_worse_than_per")
 
-    metrics = {
-        "Q_tor_share": r_per["Q_tor0"] / r_per["Q0"],
+    metrics: dict[str, Any] = {
+        "Q_tor_share": (r_per["Q_tor0"] / r_per["Q0"]) if r_per["Q0"] > 0.0 else None,
         "Omega_fit": r_rev["Omega_fit"],
         "freq_err": r_rev["freq_err"],
         "max_phase_err": r_rev["max_phase_err"],
@@ -1743,7 +1760,7 @@ def _make_receipt(
 
 
 def run_fixtures() -> int:
-    """Run 67 targeted single-fault mutation fixtures (targeted isolation, not claiming exhaustive compound coverage)."""
+    """Run 72 targeted single-fault mutation fixtures (targeted isolation, not claiming exhaustive compound coverage)."""
     passed = 0
     total = 0
     dt_r2 = 0.25 / 30.0
@@ -2679,6 +2696,112 @@ def run_fixtures() -> int:
         lambda r: _nonempty_reason_keys(r) == ["G6"] and any("bvp2d:invalid_retained_or_total_modes" in s for s in r["reasons"]["G6"]),
     )
 
+    # --- MARVIN D17 SAFE-DENOMINATOR FIXTURES (68-72: entry_1396/1398) ---
+
+    # 68. fine_E = 0 and fine_J = 0 on primary (P1) and G6 (P2) -> ZERO ZeroDivisionError!
+    p_fe, g_fe = make_clean_m13_6_fixture()
+    p_fe["bvp_2d"]["fine_E"] = 0.0
+    res_68a = evaluate_m13_6(p_fe, g_fe)
+
+    p_fj, g_fj = make_clean_m13_6_fixture()
+    p_fj["bvp_2d"]["fine_J"] = 0.0
+    res_68b = evaluate_m13_6(p_fj, g_fj)
+
+    p_gfe, g_gfe = make_clean_m13_6_fixture()
+    g_gfe["bvp_2d_audit"]["fine_E"] = 0.0
+    res_68c = evaluate_m13_6(p_gfe, g_gfe)
+
+    p_gfj, g_gfj = make_clean_m13_6_fixture()
+    g_gfj["bvp_2d_audit"]["fine_J"] = 0.0
+    res_68d = evaluate_m13_6(p_gfj, g_gfj)
+    _assert_fixture(
+        "68_bvp2d_zero_fine_E_and_fine_J_no_zde_p1_and_p2", res_68a, 1, VERDICT_P1,
+        lambda r: (
+            any("bvp2d:nonpositive_E_J_or_Lambda" in s for s in r["reasons"]["G1"])
+            and res_68b["priority"] == 1
+            and any("bvp2d:nonpositive_E_J_or_Lambda" in s for s in res_68b["reasons"]["G1"])
+            and res_68c["priority"] == 2
+            and any("g6_bvp2d:bvp2d:nonpositive_E_J_or_Lambda" in s for s in res_68c["reasons"]["G6"])
+            and res_68d["priority"] == 2
+            and any("g6_bvp2d:bvp2d:nonpositive_E_J_or_Lambda" in s for s in res_68d["reasons"]["G6"])
+        ),
+    )
+
+    # 69. Q_pi_e4(0) = 0 on R1_per (P1) and G6_R1_per (P2) -> ZERO ZeroDivisionError!
+    p1, g1 = make_clean_m13_6_fixture()
+    p1["runs"]["R1_per"]["series"][0]["Q_pi_e4"] = 0.0
+    p1["runs"]["R1_per"]["series"][0]["Q_tot"] = p1["runs"]["R1_per"]["series"][0]["Q_tor"]
+    p1["runs"]["R1_per"]["series"][0]["R_routh"] = p1["runs"]["R1_per"]["series"][0]["H_tot"] - OMEGA_REF * p1["runs"]["R1_per"]["series"][0]["Q_tot"]
+    p1["runs"]["R1_per"]["summary"]["Q0"] = p1["runs"]["R1_per"]["series"][0]["Q_tot"]
+    res_69a = evaluate_m13_6(p1, g1)
+
+    p2, g2 = make_clean_m13_6_fixture()
+    g2["runs"]["G6_R1_per"]["series"][0]["Q_pi_e4"] = 0.0
+    g2["runs"]["G6_R1_per"]["series"][0]["Q_tot"] = g2["runs"]["G6_R1_per"]["series"][0]["Q_tor"]
+    g2["runs"]["G6_R1_per"]["series"][0]["R_routh"] = g2["runs"]["G6_R1_per"]["series"][0]["H_tot"] - OMEGA_REF * g2["runs"]["G6_R1_per"]["series"][0]["Q_tot"]
+    g2["runs"]["G6_R1_per"]["summary"]["Q0"] = g2["runs"]["G6_R1_per"]["series"][0]["Q_tot"]
+    res_69b = evaluate_m13_6(p2, g2)
+    _assert_fixture(
+        "69_g5_zero_Q_pi_e4_no_zde_p1_and_p2", res_69a, 1, VERDICT_P1,
+        lambda r: (
+            any("g5_init:R1_Q_pi_e4_nonpositive" in s for s in r["reasons"]["G5_integrity"])
+            and res_69b["priority"] == 2
+            and any("g6_native:g5_init:G6_Q_pi_e4_nonpositive" in s for s in res_69b["reasons"]["G6"])
+        ),
+    )
+
+    # 70. Q_tor(0) = 0 on R1_per (P1) and G6_R1_per (P2) -> ZERO ZeroDivisionError!
+    p1, g1 = make_clean_m13_6_fixture()
+    p1["runs"]["R1_per"]["series"][0]["Q_tor"] = 0.0
+    p1["runs"]["R1_per"]["series"][0]["Q_tot"] = p1["runs"]["R1_per"]["series"][0]["Q_pi_e4"]
+    p1["runs"]["R1_per"]["series"][0]["R_routh"] = p1["runs"]["R1_per"]["series"][0]["H_tot"] - OMEGA_REF * p1["runs"]["R1_per"]["series"][0]["Q_tot"]
+    p1["runs"]["R1_per"]["summary"]["Q0"] = p1["runs"]["R1_per"]["series"][0]["Q_tot"]
+    res_70a = evaluate_m13_6(p1, g1)
+
+    p2, g2 = make_clean_m13_6_fixture()
+    g2["runs"]["G6_R1_per"]["series"][0]["Q_tor"] = 0.0
+    g2["runs"]["G6_R1_per"]["series"][0]["Q_tot"] = g2["runs"]["G6_R1_per"]["series"][0]["Q_pi_e4"]
+    g2["runs"]["G6_R1_per"]["series"][0]["R_routh"] = g2["runs"]["G6_R1_per"]["series"][0]["H_tot"] - OMEGA_REF * g2["runs"]["G6_R1_per"]["series"][0]["Q_tot"]
+    g2["runs"]["G6_R1_per"]["summary"]["Q0"] = g2["runs"]["G6_R1_per"]["series"][0]["Q_tot"]
+    res_70b = evaluate_m13_6(p2, g2)
+    _assert_fixture(
+        "70_g5_zero_Q_tor_no_zde_p1_and_p2", res_70a, 1, VERDICT_P1,
+        lambda r: (
+            any("g5_init:R1_Q_tor_nonpositive" in s for s in r["reasons"]["G5_integrity"])
+            and res_70b["priority"] == 2
+            and any("g6_native:g5_init:G6_Q_tor_nonpositive" in s for s in res_70b["reasons"]["G6"])
+        ),
+    )
+
+    # 71. Primary missing R3_per + G6 fine_J = 0 -> P1 WINS (never ZeroDivisionError or P2!)
+    p, g = make_clean_m13_6_fixture()
+    p["runs"].pop("R3_per")
+    g["bvp_2d_audit"]["fine_J"] = 0.0
+    _assert_fixture(
+        "71_primary_missing_R3_plus_g6_fine_J_zero_p1_wins", evaluate_m13_6(p, g), 1, VERDICT_P1,
+        lambda r: (
+            any("primary:arm_set_mismatch" in s for s in r["reasons"]["G1"])
+            and any("g6_bvp2d:bvp2d:nonpositive_E_J_or_Lambda" in s for s in r["reasons"]["G6"])
+        ),
+    )
+
+    # 72. Nonpositive Q0 on R1_per -> P1 with JSON-safe Q_tor_share = null (zero ZeroDivisionError!)
+    p, g = make_clean_m13_6_fixture()
+    p["runs"]["R1_per"]["series"][0]["Q_pi_e4"] = -0.10
+    p["runs"]["R1_per"]["series"][0]["Q_tor"] = 0.0
+    p["runs"]["R1_per"]["series"][0]["Q_tot"] = -0.10
+    p["runs"]["R1_per"]["series"][0]["R_routh"] = p["runs"]["R1_per"]["series"][0]["H_tot"] - OMEGA_REF * (-0.10)
+    p["runs"]["R1_per"]["summary"]["Q0"] = -0.10
+    res_72 = evaluate_m13_6(p, g)
+    _ = strict_json_dumps(res_72)
+    _assert_fixture(
+        "72_g5_nonpositive_Q0_json_safe_p1", res_72, 1, VERDICT_P1,
+        lambda r: (
+            any("g5_init:R1_Q0_nonpositive" in s for s in r["reasons"]["G5_integrity"])
+            and r["scalars"]["G5_R1"]["Q_tor_share"] is None
+        ),
+    )
+
     print(f"\nM13.6 TARGETED FIXTURE SUITE: {passed}/{total} PASS")
     return 0 if passed == total else 1
 
@@ -2695,7 +2818,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--primary-json", type=Path, help="Explicit path to m13_6_primary.json[.gz] (bound directly to receipt slot).")
     ap.add_argument("--g6-json", type=Path, help="Explicit path to m13_6_g6.json[.gz] (bound directly to receipt slot).")
     ap.add_argument("--receipt-json", type=Path, help="Required receipt JSON verifying SHA-256, decompressed bytes, archive_commit & solver_pin.")
-    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-6-pin-v3.")
+    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-6-pin-v4.")
     ap.add_argument("--summary-json", type=Path, help="Summary JSON to cross-check against recomputed verdicts, gates, reasons, binding & scalars.")
     ap.add_argument("--write-summary", type=Path, help="Write recomputed summary JSON to this path.")
     ap.add_argument("--json", action="store_true", help="Print full JSON verdict payload to stdout.")
