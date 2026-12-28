@@ -5,11 +5,15 @@ campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@a737c4e'
 source_baseline: 'emergence@a737c4e'
-selected_attempt: '0002'
+selected_attempt: '0003'
 superseded_attempts:
   - attempt: '0001'
     reason: A common thermal free energy, the determinant partners and the new quark and finite-current inputs change the rates.
     evidence: proposals/P306-v040-weak-completion-dm-relic/attempts/0001/results.json
+    withdrawn_licenses: []
+  - attempt: '0002'
+    reason: It uses the scalar spectrum of P305/0002, which flavor data exclude.
+    evidence: proposals/P310-low-energy-limits/attempts/0001/derivation.md
     withdrawn_licenses: []
 question: Can the normalized weak current and all of the stable portal partners meet their normalization and abundance targets on the same background?
 claims_proposed: []
@@ -43,6 +47,9 @@ candidate_universe:
     - attempt: '0002'
       reason: The partner cancellation changes the populated species and leaves a dynamical pressure.
       added: [partners, global]
+    - attempt: '0003'
+      reason: Repeat the calculation with the heavy scalar partners of P305/0003.
+      added: []
 license_registry:
   - id: L1_projected_current
     proposition: Isometries close the gauge algebra. The assumed strip passes the tree threshold and leakage tests. The hadronic tower fails the inclusive Z test.
@@ -74,6 +81,11 @@ license_registry:
     status: earned
     evidence: proposals/P306-v040-weak-completion-dm-relic/attempts/0002/results.json
     earned_by: proposals/P306-v040-weak-completion-dm-relic/attempts/0002/global_response.md
+  - id: L7_heavy_partners
+    proposition: With the scalar partners of P305/0003 at 1.5 to 2.3 TeV the paired portal has a conditional match at c = 0.05855, 0.2 percent above the match of attempt 0002. The weak currents are unchanged.
+    status: earned
+    evidence: proposals/P306-v040-weak-completion-dm-relic/attempts/0003/results.json
+    earned_by: proposals/P306-v040-weak-completion-dm-relic/attempts/0003/derivation.md
 obligation_graph:
   nodes:
     - id: currents-and-thresholds
@@ -100,6 +112,11 @@ obligation_graph:
       positive_intent: Test a conditional pressure mechanism on the matched paired solution.
       requires: [L3_vacuum_sensitivity, L5_paired_relic]
       pass_licenses: [L6_affine_response]
+      status: established
+    - id: heavy-partners
+      positive_intent: Repeat the relic and current tests on the spectrum that passes the flavor limits.
+      requires: [L4_current_test, L5_paired_relic]
+      pass_licenses: [L7_heavy_partners]
       status: established
 route_frontier:
   active_obligation: shared-microscopic-completion
