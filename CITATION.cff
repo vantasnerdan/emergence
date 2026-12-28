@@ -14,8 +14,8 @@ doi: "10.5281/zenodo.25399376"
 repository-code: "https://github.com/vantasnerdan/emergence"
 url: "https://vantasner.io/journal/shared-eft-window/"
 license: "MIT"
-version: "0.2.1"
-date-released: "2026-12-23"
+version: "0.3.0"
+date-released: "2026-12-28"
 keywords:
   - effective-field-theory
   - lean4
@@ -26,16 +26,17 @@ keywords:
   - lorentz-invariance
   - mathematical-physics
 abstract: >-
-  A five-stage continuum effective field theory program demonstrating—with
-  686 machine-checked Lean 4.37.1 theorem declarations across 18 modules and
-  30/30 reproducible Python/SymPy/SciPy verification oracles—how anomaly-free
-  chiral gauge matter, induced gravity, shear-stable 3D soliton quantum clocks,
-  conserved-stress ghost-free bimetric gravity, UV Lorentz-protection,
-  bulk-NEC-exact UV-capped 6D AdS_6 stereoma unification (P280, P282), and
-  zero-fit minimally gauged hadron / aligned T^2/Z_2 flavor predictions
-  (P281, P283) coexist inside a single mutually consistent infrared window.
-  (The published paper of record at doi:10.5281/zenodo.25399376 corresponds to
-  tag v0.1.0, proposals P254-P270.) Research by Vantasner AG, Basel, Switzerland.
+  A five-stage continuum effective field theory program verified with 1,307
+  machine-checked Lean 4.37.1 theorem declarations across 37 modules and
+  49/49 reproducible Python/SymPy/SciPy verification oracles (P254-P302),
+  spanning anomaly-free chiral gauge matter, induced gravity, shear-stable
+  3D soliton quantum clocks, conserved-stress ghost-free bimetric gravity,
+  UV Lorentz protection, bulk-NEC-exact UV-capped 6D AdS_6 stereoma
+  unification (P280-P283), and the independently audited 31-row benchmark
+  and repair suite (P284-P302, including Pauli-projected alpha+n A=5
+  exclusion and documented open v0.4.0 frontiers). (The published paper of
+  record at doi:10.5281/zenodo.25399376 corresponds to tag v0.1.0,
+  proposals P254-P270.) Research by Vantasner AG, Basel, Switzerland.
 preferred-citation:
   type: article
   title: "Chiral Gauge Matter, Soliton Clocks, and Bimetric Gravity in a Shared Effective Field Theory Window"
