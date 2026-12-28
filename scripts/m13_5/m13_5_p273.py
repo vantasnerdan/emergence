@@ -14,9 +14,10 @@ Evaluates the pinned P273 Attempt 0002 wall UV Lorentz protection oracle on:
        - P282 slab scale: d/w = 2*S = 5.159685930428548 (r_UV/r_0 = 10, M_mess*w = 2.8)
        - P272 benchmark:  d/w = 5.0209 (M_mess*w = 2.8)
   4. All 3 pre-registered exposing UV mutations (each must restore |Delta c| > 1e-8):
-       - opposite_chirality_5_8_vs_5_6
+       - opposite_chirality_5_8_vs_5_6 (inherited sech^2 overlap proxy with prescribed prefactor)
        - thin_slab_Md1 (unsequestered M_mess * d = 1.0)
-       - non_bps_10pct_detune (10% boson-fermion mass detuning m_b = 1.1 * m_f)
+       - non_bps_soft_mass_010L (common non-BPS soft scalar mass m_soft = 0.10 * Lambda,
+         i.e. m_b^2 = m_f^2 + (0.10 * Lambda)^2 across the 4 bound KK levels; zero-mode floor m_f(0) = 1e-4 * Lambda)
 
 Single-thread BLAS, deterministic, strict RFC-8259 JSON (allow_nan=False).
 """
@@ -204,8 +205,8 @@ def evaluate_p273_sector_b() -> dict[str, Any]:
     ms_thin = math.exp(-1.0)
     dc_mut_thin = abs(sum(compute_soft_shift_one_level(mf, ms_thin, gy, "gaussian") for mf, gy in zip(kk_masses, kk_couplings)))
 
-    # Mutation 3: Non-BPS 10% boson-fermion mass detuning (m_soft = 0.10 * Lambda across KK tower)
-    dc_mut_detune = abs(
+    # Mutation 3: Common non-BPS soft scalar mass m_soft = 0.10 * Lambda (m_b^2 = m_f^2 + 0.01 * Lambda^2)
+    dc_mut_soft_010 = abs(
         sum(compute_soft_shift_one_level(mf, 0.10, gy, "gaussian") for mf, gy in zip(kk_masses, kk_couplings))
     )
     # Diagnostic bonus: decoupled non-BPS scalars (P273 Attempt 0001 M1: m_soft = 100 * Lambda)
@@ -227,7 +228,7 @@ def evaluate_p273_sector_b() -> dict[str, Any]:
         "mutations": {
             "opposite_chirality_5_8_vs_5_6": float(dc_mut_opp_chir),
             "thin_slab_Md1": float(dc_mut_thin),
-            "non_bps_10pct_detune": float(dc_mut_detune),
+            "non_bps_soft_mass_010L": float(dc_mut_soft_010),
             "non_bps_decoupled_M1_diag": float(dc_mut_decoupled),
         },
     }
@@ -258,7 +259,7 @@ def main() -> int:
     )
     print(
         f"[P273] Mutations: opp_chir={muts['opposite_chirality_5_8_vs_5_6']:.3e}, "
-        f"thin_Md1={muts['thin_slab_Md1']:.3e}, non_bps_10pct={muts['non_bps_10pct_detune']:.3e}"
+        f"thin_Md1={muts['thin_slab_Md1']:.3e}, non_bps_soft_010L={muts['non_bps_soft_mass_010L']:.3e}"
     )
 
     if args.out:

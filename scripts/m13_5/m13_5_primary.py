@@ -25,12 +25,15 @@ Single-thread BLAS, deterministic, strict RFC-8259 JSON (allow_nan=False).
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import gc
+import hashlib
 import json
 import math
 import os
 import sys
 import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -1682,7 +1685,7 @@ def run_unit_tests(bvp: dict[str, Any], backend: str = "auto") -> dict[str, Any]
                 eta_bound_ok = False
 
     # --- Test 5 (when CuPy active): Verify fused CUDA RawKernel matches Python compute_dyn_rhs to < 1e-13 ---
-    cuda_vs_py_err = 0.0
+    cuda_vs_py_err: float | None = None
     if HAS_CUPY and xp is cp:
         ws24 = RK4CudaWorkspace(N24)
         eta_cu, sdiag_cu = ws24.eval_rhs(Phi, P, w0, w, Ew, h24, K4_P282, GW_P282, 1.0, 0, True)
@@ -1698,6 +1701,7 @@ def run_unit_tests(bvp: dict[str, Any], backend: str = "auto") -> dict[str, Any]
         )
         del ws24
 
+    cuda_ok = True if cuda_vs_py_err is None else (cuda_vs_py_err < 1e-13)
     passed = (
         dH_dt_rel < 1e-11
         and mag_variation_order >= 3.5
@@ -1705,7 +1709,7 @@ def run_unit_tests(bvp: dict[str, Any], backend: str = "auto") -> dict[str, Any]
         and mut_flip_err > 1.50
         and eta_bound_ok
         and belinfante_Pz_rel < 1e-11
-        and cuda_vs_py_err < 1e-13
+        and cuda_ok
     )
 
     out = {
@@ -1720,7 +1724,7 @@ def run_unit_tests(bvp: dict[str, Any], backend: str = "auto") -> dict[str, Any]
         "eta_boost_values": eta_checks,
         "eta_woodbury_vs_dense_err": float(dense_max_err),
         "belinfante_Pz_rel": float(belinfante_Pz_rel),
-        "cuda_vs_py_rhs_err": float(cuda_vs_py_err),
+        "cuda_vs_py_rhs_err": (float(cuda_vs_py_err) if cuda_vs_py_err is not None else None),
         "wall_s": float(time.perf_counter() - t0),
     }
     free_gpu_pool()
@@ -1728,7 +1732,7 @@ def run_unit_tests(bvp: dict[str, Any], backend: str = "auto") -> dict[str, Any]
 
 
 # =============================================================================
-# 6. Single Boost Arm Driver & Full Calibration Suite
+# 6. Single Boost Arm Driver & Full Calibration / Registered Suite
 # =============================================================================
 
 def run_single_arm(
@@ -1747,6 +1751,8 @@ def run_single_arm(
     """Run one 3D periodic boosted P282 arm and return exact m13_5_replay.py record."""
     enforce_heldout_interlock(v_init, allow_registered_runs)
     t0 = time.perf_counter()
+    launch_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    attempt_id = str(uuid.uuid4())
 
     grid = make_grid(xp, N, L)
     h = grid["h"]
@@ -1767,6 +1773,7 @@ def run_single_arm(
     max_pn_step = 0.0
     max_pt_step = 0.0
     max_ledg_step = 0.0
+    max_ledg_step_t4 = 0.0
     max_pz_step = 0.0
     max_gg_step = s0["gauss_rel_global"]
     nonfinite_at = None
@@ -1777,7 +1784,9 @@ def run_single_arm(
     for rec_idx in range(1, n_rec + 1):
         int_pn = 0.0
         int_pt = 0.0
-        for _ in range(n_sub):
+        t_rec_start = (rec_idx - 1) * DT_REC
+        for sub_idx in range(n_sub):
+            t_step_start = t_rec_start + sub_idx * dt
             if ws is not None:
                 Phi, P, w0, w, Ew, pn, pt, sk_eta, sdiag = ws.step(
                     Phi, P, w0, w, Ew, h, dt, mag_sign=mag_sign, compute_step_diag=True
@@ -1794,9 +1803,12 @@ def run_single_arm(
             if sdiag is not None:
                 H_s, Pz_s, gg_s = sdiag
                 if not (math.isfinite(H_s) and math.isfinite(Pz_s) and math.isfinite(gg_s)):
-                    nonfinite_at = round((rec_idx - 1) * DT_REC, 6)
+                    nonfinite_at = round(t_step_start, 6)
                     break
-                max_ledg_step = max(max_ledg_step, abs(H_s - H0) / H0)
+                ledg_s = abs(H_s - H0) / H0
+                max_ledg_step = max(max_ledg_step, ledg_s)
+                if t_step_start <= 4.0 + 1e-9:
+                    max_ledg_step_t4 = max(max_ledg_step_t4, ledg_s)
                 max_pz_step = max(max_pz_step, abs(Pz_s - Pz0) / H0)
                 max_gg_step = max(max_gg_step, gg_s)
         if nonfinite_at is not None:
@@ -1806,34 +1818,40 @@ def run_single_arm(
         row = eval_boost_snapshot(xp, t_cur, Phi, P, w0, w, Ew, grid, v_init, int_pn, int_pt)
         series.append(row)
         max_eta_step = max(max_eta_step, row["eta_max"])
-        max_ledg_step = max(max_ledg_step, abs(row["H_tot"] - H0) / H0)
+        ledg_row = abs(row["H_tot"] - H0) / H0
+        max_ledg_step = max(max_ledg_step, ledg_row)
+        if t_cur <= 4.0 + 1e-9:
+            max_ledg_step_t4 = max(max_ledg_step_t4, ledg_row)
         max_pz_step = max(max_pz_step, abs(row["Pz"] - Pz0) / H0)
         max_gg_step = max(max_gg_step, row["gauss_rel_global"])
 
         if capture_phi_at_t is not None and abs(t_cur - capture_phi_at_t) < 1e-6:
             captured_phi = to_numpy(Phi).copy()
 
-    # Compute exact summary scalars matching m13_5_replay.py recomputation
+    # Compute exact summary scalars (JSON-safe null if run failed early before halfway!)
     z_unw = [series[0]["z_cm_per"]]
     for idx in range(1, len(series)):
-        dz = series[idx]["z_cm_per"] - series[idx - 1]["z_cm_per"]
-        while dz > 0.5 * L:
-            dz -= L
-        while dz <= -0.5 * L:
+        raw_dz = series[idx]["z_cm_per"] - series[idx - 1]["z_cm_per"]
+        dz = ((raw_dz + 0.5 * L) % L) - 0.5 * L
+        if dz <= -0.5 * L:
             dz += L
         z_unw.append(z_unw[-1] + dz)
     ts = np.array([s["t"] for s in series], dtype=np.float64)
-    v_fit = float(np.polyfit(ts, np.array(z_unw, dtype=np.float64), 1)[0]) if len(series) >= 2 else 0.0
+    v_fit = float(np.polyfit(ts, np.array(z_unw, dtype=np.float64), 1)[0]) if len(series) >= 2 else None
     late_ratios = [s["rz_over_rperp"] for s in series if s["t"] >= 0.5 * T - 1e-9]
-    late_aspect = float(np.mean(late_ratios))
-    mean_H = float(np.mean([s["H_tot"] for s in series]))
-    mean_Pz = float(np.mean([s["Pz"] for s in series]))
+    late_aspect = float(np.mean(late_ratios)) if late_ratios else None
+    mean_H = float(np.mean([s["H_tot"] for s in series])) if series else None
+    mean_Pz = float(np.mean([s["Pz"] for s in series])) if series else None
+    is_complete = bool(nonfinite_at is None and len(series) == n_rec + 1)
 
     wall_s = time.perf_counter() - t0
     rec = {
         "summary": {
-            "complete": nonfinite_at is None and len(series) == n_rec + 1,
+            "complete": is_complete,
+            "incomplete": not is_complete,
             "nonfinite_at": nonfinite_at,
+            "launch_utc": launch_utc,
+            "attempt_id": attempt_id,
             "N": int(N),
             "L": float(L),
             "T": float(T),
@@ -1843,10 +1861,10 @@ def run_single_arm(
             "mag_sign": float(mag_sign),
             "H0": float(H0),
             "B0": float(B0),
-            "v_fit": float(v_fit),
-            "late_aspect": float(late_aspect),
-            "mean_H": float(mean_H),
-            "mean_Pz": float(mean_Pz),
+            "v_fit": v_fit,
+            "late_aspect": late_aspect,
+            "mean_H": mean_H,
+            "mean_Pz": mean_Pz,
             "max_ledger_rel_step": float(max_ledg_step),
             "wall_s": float(wall_s),
         },
@@ -1855,16 +1873,18 @@ def run_single_arm(
             "max_pre_norm_step": float(max_pn_step),
             "max_pre_tang_step": float(max_pt_step),
             "max_ledger_rel_step": float(max_ledg_step),
+            "max_ledger_rel_step_t4": float(max_ledg_step_t4),
             "max_Pz_rel_step": float(max_pz_step),
             "max_gauss_rel_step": float(max_gg_step),
         },
         "series": series,
     }
     inv_g = math.sqrt(1.0 - v_init * v_init)
-    err_pct = 100.0 * abs(late_aspect - inv_g) / inv_g
+    asp_str = f"{late_aspect:.5f} (err={100.0 * abs(late_aspect - inv_g) / inv_g:.3f}%)" if late_aspect is not None else "incomplete"
+    vf_str = f"{v_fit:.5f}" if v_fit is not None else "null"
     print(
         f"[{label:16s}] N={N:3d} L={L:.1f} v={v_init:.2f} ms={mag_sign:+.0f} | "
-        f"v_fit={v_fit:.5f} asp={late_aspect:.5f} (err={err_pct:.3f}%) "
+        f"v_fit={vf_str} asp={asp_str} "
         f"eta={max_eta_step:.4f} ledg={max_ledg_step:.2e} Pz_d={max_pz_step:.2e} "
         f"gg={max_gg_step:.2e} fc={min(s['f_core_com'] for s in series):.4f} ({wall_s:.1f}s)",
         flush=True,
@@ -1935,18 +1955,29 @@ def main() -> int:
 
     # Calibration (14 runs, NO v=0.60) or Registered (9 runs, held-out v=0.60 unlocked via --allow-registered-runs)
     is_registered = args.mode == "registered"
+    expected_mode = "registered" if is_registered else "calibration"
     roster = REGISTERED_ROSTER if is_registered else CALIBRATION_ROSTER
     dt2_ref_arm, dt2_sub_arm = ("R2_v60", "R2_v60_dt2") if is_registered else ("R2_v70", "R2_v70_dt2")
 
     payload: dict[str, Any]
-    if args.out.exists() and args.arms:
+    if args.out.exists():
         payload = json.loads(args.out.read_text(encoding="utf-8"))
+        existing_mode = payload.get("mode")
+        if existing_mode != expected_mode:
+            print(
+                f"[BLOCKED] Output file {args.out} has mode={existing_mode!r}, refusing to mix with mode={expected_mode!r}!",
+                file=sys.stderr,
+            )
+            raise SystemExit(2)
+        payload.setdefault("runs", {})
+        payload.setdefault("supplemental_repeats", {})
+        payload.setdefault("aborted_attempts", {})
     else:
         payload = {
             "schema_version": "m13_5_v1",
             "task": "M13.5",
             "solver_family": "primary_d4_rk4_woodbury_proca1",
-            "mode": "registered_v60" if is_registered else "calibration_internal",
+            "mode": expected_mode,
             "heldout_v_registered" if is_registered else "heldout_v_excluded": 0.60,
             "bvp_static": {
                 "M0": bvp["M0"],
@@ -1955,9 +1986,11 @@ def main() -> int:
                 "E_omega_frac": bvp["E_omega_frac"],
             },
             "runs": {},
+            "supplemental_repeats": {},
+            "aborted_attempts": {},
         }
 
-    if "unit_tests" not in payload or not args.arms:
+    if "unit_tests" not in payload:
         print("[UNIT TESTS] Running G1 pre-execution unit tests...", flush=True)
         ut = run_unit_tests(bvp, backend=args.backend)
         payload["unit_tests"] = ut
@@ -1971,13 +2004,14 @@ def main() -> int:
         if not ut["passed"]:
             raise RuntimeError(f"G1 unit tests failed: {ut}")
 
-    if "p273" not in payload or not args.arms:
+    if "p273" not in payload:
         print("[P273] Running Sector B P273 Attempt 0002 evaluation...", flush=True)
         payload["p273"] = evaluate_p273_sector_b()
 
     selected = set(args.arms) if args.arms else {row[0] for row in roster}
     phi_ref_t4 = None
     phi_dt2_t4 = None
+    phi_ref_path = args.out.parent / f"{args.out.stem}_{dt2_ref_arm}_Phi_t4.npz"
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     for label, N, L, T, cfl, v_init, mag_sign, _ in roster:
@@ -1989,27 +2023,59 @@ def main() -> int:
             allow_registered_runs=args.allow_registered_runs,
             capture_phi_at_t=cap_t,
         )
-        payload["runs"][label] = rec
-        if label == dt2_ref_arm:
+
+        # Enforce § 2 first-attempt retention: never overwrite a completed registered arm!
+        existing_rec = payload["runs"].get(label)
+        retained_primary = False
+        if is_registered and isinstance(existing_rec, dict) and existing_rec.get("summary", {}).get("complete") is True:
+            payload["supplemental_repeats"].setdefault(label, []).append(rec)
+            print(f"[FIRST-ATTEMPT RETAINED] {label} already completed; archived repeat in supplemental_repeats.", flush=True)
+        else:
+            if isinstance(existing_rec, dict):
+                payload["aborted_attempts"].setdefault(label, []).append(existing_rec)
+            payload["runs"][label] = rec
+            retained_primary = True
+
+        if retained_primary and label == dt2_ref_arm and cap_phi is not None:
             phi_ref_t4 = cap_phi
-        elif label == dt2_sub_arm:
+            ref_sha = hashlib.sha256(np.ascontiguousarray(cap_phi, dtype=np.float64).tobytes()).hexdigest()
+            np.savez_compressed(phi_ref_path, Phi=cap_phi)
+            rec["summary"]["phi_t4_sha256"] = ref_sha
+            rec["summary"]["phi_t4_file"] = phi_ref_path.name
+        elif retained_primary and label == dt2_sub_arm and cap_phi is not None:
             phi_dt2_t4 = cap_phi
+
         # Checkpoint after each run
         args.out.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
-    if phi_ref_t4 is not None and phi_dt2_t4 is not None:
-        phi_vac = np.zeros_like(phi_ref_t4)
-        phi_vac[0] = 1.0
-        num = float(np.linalg.norm(phi_ref_t4 - phi_dt2_t4))
-        den = float(np.linalg.norm(phi_ref_t4 - phi_vac))
-        rel_diff = num / max(den, 1e-30)
-        payload["dt2_comparison"] = {
-            "t_matched": 4.0,
-            "ref_arm": dt2_ref_arm,
-            "dt2_arm": dt2_sub_arm,
-            "matched_phi_rel_diff": float(rel_diff),
-        }
-        print(f"[dt2] Matched t=4.0 field rel diff ({dt2_ref_arm} vs {dt2_sub_arm}) = {rel_diff:.3e}", flush=True)
+    # Compute / bind dt2_comparison against the exact retained dt2_ref_arm Phi(t=4.0) snapshot
+    if phi_dt2_t4 is not None and dt2_ref_arm in payload["runs"]:
+        ref_summary = payload["runs"][dt2_ref_arm].get("summary", {})
+        expected_ref_sha = ref_summary.get("phi_t4_sha256")
+        if phi_ref_t4 is None and phi_ref_path.is_file():
+            with np.load(phi_ref_path) as npz:
+                phi_ref_t4 = np.asarray(npz["Phi"], dtype=np.float64)
+        if phi_ref_t4 is not None and isinstance(expected_ref_sha, str):
+            actual_ref_sha = hashlib.sha256(np.ascontiguousarray(phi_ref_t4, dtype=np.float64).tobytes()).hexdigest()
+            if actual_ref_sha != expected_ref_sha:
+                raise RuntimeError(
+                    f"Retained {dt2_ref_arm} Phi(t=4.0) SHA-256 mismatch: {actual_ref_sha} != {expected_ref_sha}"
+                )
+            phi_vac = np.zeros_like(phi_ref_t4)
+            phi_vac[0] = 1.0
+            num = float(np.linalg.norm(phi_ref_t4 - phi_dt2_t4))
+            den = float(np.linalg.norm(phi_ref_t4 - phi_vac))
+            rel_diff = num / max(den, 1e-30)
+            dt2_sha = hashlib.sha256(np.ascontiguousarray(phi_dt2_t4, dtype=np.float64).tobytes()).hexdigest()
+            payload["dt2_comparison"] = {
+                "t_matched": 4.0,
+                "ref_arm": dt2_ref_arm,
+                "dt2_arm": dt2_sub_arm,
+                "ref_phi_t4_sha256": expected_ref_sha,
+                "dt2_phi_t4_sha256": dt2_sha,
+                "matched_phi_rel_diff": float(rel_diff),
+            }
+            print(f"[dt2] Matched t=4.0 field rel diff ({dt2_ref_arm} vs {dt2_sub_arm}) = {rel_diff:.3e}", flush=True)
 
     payload["total_wall_s"] = float(time.perf_counter() - t_start)
     args.out.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")

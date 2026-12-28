@@ -27,12 +27,14 @@ Single-thread BLAS, deterministic, strict RFC-8259 JSON (allow_nan=False).
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import gc
 import json
 import math
 import os
 import sys
 import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -1547,6 +1549,7 @@ def solve_kk_svd_independent(alpha: float = 3.5, L_half: float = 12.0, N: int = 
         "L_half": float(L_half),
         "evals_Hminus": evals_m,
         "evals_Hplus": evals_p,
+        "analytic_Hminus": analytic_m,
         "zero_mode_eval": float(evals_m[0]),
         "max_analytic_err": float(max_analytic_err),
         "max_exact_adjoint_splitting": float(max_adjoint_split),
@@ -1577,22 +1580,26 @@ def evaluate_p273_g6_independent() -> dict[str, Any]:
     def _bench(d_over_w: float) -> dict[str, Any]:
         Md = M_MESS_W * d_over_w
         ms = math.exp(-Md)
-        dc_g = sum(_gl_soft_shift_one_level(mf, ms, gy, "gaussian") for mf, gy in zip(kk_m, kk_g))
-        dc_r = sum(_gl_soft_shift_one_level(mf, ms, gy, "rational") for mf, gy in zip(kk_m, kk_g))
+        dc_g = [_gl_soft_shift_one_level(mf, ms, gy, "gaussian") for mf, gy in zip(kk_m, kk_g)]
+        dc_r = [_gl_soft_shift_one_level(mf, ms, gy, "rational") for mf, gy in zip(kk_m, kk_g)]
         return {
             "d_over_w": float(d_over_w),
             "M_mess_w": float(M_MESS_W),
             "M_mess_d": float(Md),
             "m_soft_over_Lambda": float(ms),
-            "dc_gaussian_tot": float(dc_g),
-            "dc_rational_tot": float(dc_r),
+            "kk_masses_over_Lambda": [float(x) for x in kk_m],
+            "derived_kk_couplings": [float(x) for x in kk_g],
+            "dc_gaussian_per_level": [float(x) for x in dc_g],
+            "dc_rational_per_level": [float(x) for x in dc_r],
+            "dc_gaussian_tot": float(sum(dc_g)),
+            "dc_rational_tot": float(sum(dc_r)),
         }
 
     y_u1 = kk_g[1]
     y_v1_mis = y_u1 * (r_v1 / r_u1)
     dc_mut_opp = abs(1.0 - (y_v1_mis / y_u1) ** 2) * ((y_u1**2) / (6.0 * math.pi**2) * 0.5)
     dc_mut_thin = abs(sum(_gl_soft_shift_one_level(mf, math.exp(-1.0), gy, "gaussian") for mf, gy in zip(kk_m, kk_g)))
-    dc_mut_detune = abs(sum(_gl_soft_shift_one_level(mf, 0.10, gy, "gaussian") for mf, gy in zip(kk_m, kk_g)))
+    dc_mut_soft_010 = abs(sum(_gl_soft_shift_one_level(mf, 0.10, gy, "gaussian") for mf, gy in zip(kk_m, kk_g)))
 
     return {
         "method": "direct_svd_and_64pt_gauss_legendre",
@@ -1612,7 +1619,7 @@ def evaluate_p273_g6_independent() -> dict[str, Any]:
         "mutations": {
             "opposite_chirality_5_8_vs_5_6": float(dc_mut_opp),
             "thin_slab_Md1": float(dc_mut_thin),
-            "non_bps_10pct_detune": float(dc_mut_detune),
+            "non_bps_soft_mass_010L": float(dc_mut_soft_010),
         },
     }
 
@@ -1621,8 +1628,8 @@ def evaluate_p273_g6_independent() -> dict[str, Any]:
 # 6. G6 Equation-to-Code Self-Audit & Single-Run Driver
 # =============================================================================
 
-def run_g6_equation_to_code_audit(bvp: dict[str, Any], xp) -> dict[str, Any]:
-    """Programmatic verification of 6th-order Cholesky M_T^-1, eta, IIM reversibility & Chebyshev BVP."""
+def run_g6_equation_to_code_audit(bvp: dict[str, Any], xp, n_iter: int = 4) -> dict[str, Any]:
+    """Programmatic verification of 6th-order Cholesky M_T^-1, finite-pass IIM reversibility & Chebyshev BVP."""
     issues: list[str] = []
     if bvp["cheb_max_res"] >= 1e-11:
         issues.append(f"cheb_bvp_res_high({bvp['cheb_max_res']:.2e})")
@@ -1651,20 +1658,21 @@ def run_g6_equation_to_code_audit(bvp: dict[str, Any], xp) -> dict[str, Any]:
     if chol_err >= 1e-12:
         issues.append(f"cholesky_M_err({chol_err:.2e})")
 
-    # Verify IIM time-reversibility: step(+dt) followed by step(-dt) without projection
+    # Finite-pass (exact production n_iter) IIM forward/backward reversibility diagnostic (unprojected)
     Phi_f, P_f, w0_f, w_f, uw_f, pn_f, pt_f, _, _ = iim_step_d6(
-        xp, Phi, P, w0, w, uw, h24, DT_G6, n_iter=6, project=False, compute_step_diag=False
+        xp, Phi, P, w0, w, uw, h24, DT_G6, n_iter=n_iter, project=False, compute_step_diag=False
     )
     Phi_b, P_b, w0_b, w_b, uw_b, *_ = iim_step_d6(
-        xp, Phi_f, P_f, w0_f, w_f, uw_f, h24, -DT_G6, n_iter=6, project=False, compute_step_diag=False
+        xp, Phi_f, P_f, w0_f, w_f, uw_f, h24, -DT_G6, n_iter=n_iter, project=False, compute_step_diag=False
     )
     rev_err = float(xp.max(xp.abs(Phi_b - Phi)))
-    if rev_err >= 1e-9:
+    if rev_err >= 1e-7:
         issues.append(f"iim_reversibility_err({rev_err:.2e})")
     if pn_f >= 1e-7 or pt_f >= 1e-7:
         issues.append(f"iim_single_step_manifold_defect(pn={pn_f:.2e},pt={pt_f:.2e})")
 
-    cuda_d6_err = 0.0
+    # Report null (NEVER 0.0!) when CUDA is unavailable; require actual CUDA check for GPU runs
+    cuda_d6_err: float | None = None
     if HAS_CUPY and xp is cp:
         py_res = compute_rhs_proca2_d6(xp, Phi, P, w0, w, uw, h24, mag_sign=1.0, compute_step_diag=True)
         ws24 = IIMCudaWorkspace(24)
@@ -1682,18 +1690,20 @@ def run_g6_equation_to_code_audit(bvp: dict[str, Any], xp) -> dict[str, Any]:
         )
         del ws24
         if cuda_d6_err >= 1e-13:
-            issues.append(f"cuda_d6_vs_py_err({cuda_d6_err:.2e})")
+            issues.append(f"cuda_vs_python_rhs_rel_err({cuda_d6_err:.2e})")
 
     free_gpu_pool()
     return {
         "equation_to_code_fidelity": len(issues) == 0,
         "issues": issues,
+        "iim_n_iter": int(n_iter),
         "cheb_bvp_max_res": float(bvp["cheb_max_res"]),
         "cholesky_vs_kkt_err": float(chol_err),
         "iim_time_reversibility_err": float(rev_err),
         "iim_step_pre_norm": float(pn_f),
         "iim_step_pre_tang": float(pt_f),
-        "cuda_d6_vs_py_err": float(cuda_d6_err),
+        "cuda_checked": bool(cuda_d6_err is not None),
+        "cuda_vs_python_rhs_rel_err": (float(cuda_d6_err) if cuda_d6_err is not None else None),
     }
 
 
@@ -1712,6 +1722,8 @@ def run_single_g6_arm(
 ) -> dict[str, Any]:
     enforce_heldout_interlock(v_init, allow_registered_runs)
     t0 = time.perf_counter()
+    launch_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    attempt_id = str(uuid.uuid4())
 
     grid = make_grid6(xp, N, L)
     h = grid["h"]
@@ -1775,35 +1787,40 @@ def run_single_g6_arm(
 
     z_unw = [series[0]["z_cm_per"]]
     for idx in range(1, len(series)):
-        dz = series[idx]["z_cm_per"] - series[idx - 1]["z_cm_per"]
-        while dz > 0.5 * L:
-            dz -= L
-        while dz <= -0.5 * L:
+        raw_dz = series[idx]["z_cm_per"] - series[idx - 1]["z_cm_per"]
+        dz = ((raw_dz + 0.5 * L) % L) - 0.5 * L
+        if dz <= -0.5 * L:
             dz += L
         z_unw.append(z_unw[-1] + dz)
     ts = np.array([s["t"] for s in series], dtype=np.float64)
-    v_fit = float(np.polyfit(ts, np.array(z_unw, dtype=np.float64), 1)[0]) if len(series) >= 2 else 0.0
-    late_aspect = float(np.mean([s["rz_over_rperp"] for s in series if s["t"] >= 0.5 * T - 1e-9]))
-    mean_H = float(np.mean([s["H_tot"] for s in series]))
-    mean_Pz = float(np.mean([s["Pz"] for s in series]))
+    v_fit = float(np.polyfit(ts, np.array(z_unw, dtype=np.float64), 1)[0]) if len(series) >= 2 else None
+    late_ratios = [s["rz_over_rperp"] for s in series if s["t"] >= 0.5 * T - 1e-9]
+    late_aspect = float(np.mean(late_ratios)) if late_ratios else None
+    mean_H = float(np.mean([s["H_tot"] for s in series])) if series else None
+    mean_Pz = float(np.mean([s["Pz"] for s in series])) if series else None
+    is_complete = bool(nonfinite_at is None and len(series) == n_rec + 1)
     wall_s = time.perf_counter() - t0
 
     rec = {
         "summary": {
-            "complete": nonfinite_at is None and len(series) == n_rec + 1,
+            "complete": is_complete,
+            "incomplete": not is_complete,
             "nonfinite_at": nonfinite_at,
+            "launch_utc": launch_utc,
+            "attempt_id": attempt_id,
             "N": int(N),
             "L": float(L),
             "T": float(T),
             "dt": float(dt),
+            "n_iter": int(n_iter),
             "v_init": float(v_init),
             "mag_sign": float(mag_sign),
             "H0": float(H0),
             "B0": float(B0),
-            "v_fit": float(v_fit),
-            "late_aspect": float(late_aspect),
-            "mean_H": float(mean_H),
-            "mean_Pz": float(mean_Pz),
+            "v_fit": v_fit,
+            "late_aspect": late_aspect,
+            "mean_H": mean_H,
+            "mean_Pz": mean_Pz,
             "max_ledger_rel_step": float(max_ledg_step),
             "wall_s": float(wall_s),
         },
@@ -1818,10 +1835,11 @@ def run_single_g6_arm(
         "series": series,
     }
     inv_g = math.sqrt(1.0 - v_init * v_init)
-    err_pct = 100.0 * abs(late_aspect - inv_g) / inv_g
+    asp_str = f"{late_aspect:.5f} (err={100.0 * abs(late_aspect - inv_g) / inv_g:.3f}%)" if late_aspect is not None else "incomplete"
+    vf_str = f"{v_fit:.5f}" if v_fit is not None else "null"
     print(
         f"[{label:19s}] N={N:3d} L={L:.1f} v={v_init:.2f} ms={mag_sign:+.0f} | "
-        f"v_fit={v_fit:.5f} asp={late_aspect:.5f} (err={err_pct:.3f}%) "
+        f"v_fit={vf_str} asp={asp_str} "
         f"eta={max_eta_step:.4f} ledg={max_ledg_step:.2e} Pz_d={max_pz_step:.2e} "
         f"gg={max_gg_step:.2e} pn={max_pn_step:.2e} ({wall_s:.1f}s)",
         flush=True,
@@ -1837,7 +1855,7 @@ def main() -> int:
     ap.add_argument("--backend", choices=("auto", "cupy", "numpy"), default="auto")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--arms", nargs="*", help="Optional subset of G6 arm labels.")
-    ap.add_argument("--n-iter", type=int, default=4, help="IIM fixed-point corrector passes.")
+    ap.add_argument("--n-iter", type=int, default=4, help="IIM fixed-point corrector passes (pinned to 4 in registered mode).")
     ap.add_argument(
         "--allow-registered-runs",
         action="store_true",
@@ -1853,6 +1871,12 @@ def main() -> int:
             file=sys.stderr,
         )
         raise SystemExit(2)
+    if args.mode == "registered" and args.n_iter != 4:
+        print(
+            f"[BLOCKED] Registered G6 mode pins n_iter=4 (got --n-iter {args.n_iter}).",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
 
     t_start = time.perf_counter()
     print("[G6 BVP] Solving independent Chebyshev spectral radial BVP (M=128, r_max=7.0)...", flush=True)
@@ -1860,7 +1884,7 @@ def main() -> int:
     print(f"[G6 BVP] max residual = {bvp['cheb_max_res']:.2e}", flush=True)
 
     xp = get_xp(args.backend)
-    e2c = run_g6_equation_to_code_audit(bvp, xp)
+    e2c = run_g6_equation_to_code_audit(bvp, xp, n_iter=args.n_iter)
     print(f"[G6 E2C] fidelity={e2c['equation_to_code_fidelity']} issues={e2c['issues']} rev={e2c['iim_time_reversibility_err']:.2e}", flush=True)
 
     if args.mode == "unit_test":
@@ -1877,23 +1901,36 @@ def main() -> int:
         return 0 if e2c["equation_to_code_fidelity"] else 1
 
     is_registered = args.mode == "registered"
+    expected_mode = "registered" if is_registered else "calibration"
     roster = G6_REGISTERED_ROSTER if is_registered else G6_CALIBRATION_ROSTER
 
-    if args.out.exists() and args.arms:
+    if args.out.exists():
         payload = json.loads(args.out.read_text(encoding="utf-8"))
+        existing_mode = payload.get("mode")
+        if existing_mode != expected_mode:
+            print(
+                f"[BLOCKED] Output file {args.out} has mode={existing_mode!r}, refusing to mix with mode={expected_mode!r}!",
+                file=sys.stderr,
+            )
+            raise SystemExit(2)
+        payload.setdefault("runs", {})
+        payload.setdefault("supplemental_repeats", {})
+        payload.setdefault("aborted_attempts", {})
     else:
         payload = {
             "schema_version": "m13_5_v1",
             "task": "M13.5",
             "auditor": "G6_independent_D6_Cholesky_Proca2_IIM_Cheb_SVD_GL",
-            "mode": "registered_v60" if is_registered else "calibration_internal",
+            "mode": expected_mode,
             "heldout_v_registered" if is_registered else "heldout_v_excluded": 0.60,
             "equation_to_code_fidelity": e2c["equation_to_code_fidelity"],
             "equation_to_code_audit": e2c,
             "runs": {},
+            "supplemental_repeats": {},
+            "aborted_attempts": {},
         }
 
-    if "p273_audit" not in payload or not args.arms:
+    if "p273_audit" not in payload:
         print("[G6 P273] Running independent SVD + Gauss-Legendre P273 cross-check...", flush=True)
         payload["p273_audit"] = evaluate_p273_g6_independent()
 
@@ -1906,7 +1943,14 @@ def main() -> int:
             xp, bvp, label, N, L, T, v_init, mag_sign,
             dt=DT_G6, n_iter=args.n_iter, allow_registered_runs=args.allow_registered_runs,
         )
-        payload["runs"][label] = rec
+        existing_rec = payload["runs"].get(label)
+        if is_registered and isinstance(existing_rec, dict) and existing_rec.get("summary", {}).get("complete") is True:
+            payload["supplemental_repeats"].setdefault(label, []).append(rec)
+            print(f"[FIRST-ATTEMPT RETAINED] {label} already completed; archived repeat in supplemental_repeats.", flush=True)
+        else:
+            if isinstance(existing_rec, dict):
+                payload["aborted_attempts"].setdefault(label, []).append(existing_rec)
+            payload["runs"][label] = rec
         args.out.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
     payload["total_wall_s"] = float(time.perf_counter() - t_start)
