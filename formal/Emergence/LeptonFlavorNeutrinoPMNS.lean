@@ -19,7 +19,8 @@ magnetized `T^2 / Z_2` orbifold:
    `L = E = (6, 1/2, 0, +)` (`M_H = 12`, `n_H = 7`), flux conservation (`6 + 6 = 12`, `6 + 0 = 6`),
    and exact electric neutrality `q_nu = T_3 + Y = 0` vs `q_e = -1`.
 2. Exact symmetric tridiagonal Yukawa determinant `det Y_e = -(a c^2 + b^2 d)` and hierarchical
-   nome scaling `-(1 * (sqrt 2 q^4)^2 + (sqrt 2 q)^2 * q^9) = -2 q^8 (1 + q^3)`.
+   leading-monomial texture determinant `-(1 * (q^4)^2 + q^2 * (2 q^9)) = -q^8 (1 + 2 q^3)`
+   (full Jacobi theta series gives `-q^8 (1 + 2 q^3 + 2 q^12 + O(q^24))`).
 3. Exact Koide ratio bounds `1/3 <= Q < 1` for positive lepton masses, with `Q = 1/3` iff all
    three masses are equal (proving hierarchy strictly forces `Q > 1/3`).
 4. Exact Type-I seesaw trace/determinant invariants (`m_+ + m_- = M_R`, `m_+ m_- = -m_D^2`),
@@ -64,11 +65,13 @@ theorem tridiagonal_charged_lepton_det (a b c d : ℝ) :
     a * (0 * d - c * c) - b * (b * d - c * 0) + 0 * (b * c - 0 * 0) = -(a * c ^ 2 + b ^ 2 * d) := by
   ring
 
-/-- Exact Jacobi-theta nome scaling of the `M_L = M_E = 6, M_H = 12` tridiagonal determinant:
-for `a = 1`, `b^2 = 2 q^2`, `c^2 = 2 q^8`, `d = q^9`, the determinant equals `-2 q^8 (1 + q^3)`,
-giving `m_e = |det Y_e| / (m_tau m_mu) ~ q^6 = exp(-2 pi Im(tau))`. -/
+/-- Exact determinant of the leading-monomial charged-lepton texture
+`a = 1`, `b = q`, `c = q^4`, `d = 2 q^9` (from `A = theta_0 = 1 + 2 q^36 + ...`,
+`B = theta_1 = q + q^25 + ...`, `C = theta_2 = q^4 + q^16 + ...`, `D = theta_3 = 2 q^9 + 2 q^81 + ...`):
+the leading-monomial determinant equals `-q^8 (1 + 2 q^3)` (full theta series: `-q^8 (1 + 2 q^3 + 2 q^12 + O(q^24))`),
+giving `m_e = |det Y_e| / (m_tau m_mu) ~ q^6 = exp(-2 pi Im(tau))` and `r_tau / r_mu^(3/2) -> 1`. -/
 theorem tridiagonal_hierarchical_electron_scaling (q : ℝ) :
-    -(1 * (2 * q ^ 8) + (2 * q ^ 2) * q ^ 9) = -2 * q ^ 8 * (1 + q ^ 3) := by
+    -(1 * (q ^ 4) ^ 2 + q ^ 2 * (2 * q ^ 9)) = -(q ^ 8) * (1 + 2 * q ^ 3) := by
   ring
 
 /-- Exact Koide ratio lower bound: for any positive square-root masses `x1, x2, x3 > 0`,

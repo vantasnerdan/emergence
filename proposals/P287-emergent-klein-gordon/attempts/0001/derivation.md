@@ -1,7 +1,7 @@
 # P287 Derivation: Emergent Klein–Gordon Dispersion & Nonlinear Self-Coupling Discriminator from One Nonlinear $\phi^4$ Wall Field
 
-**Target:** Fleet node `row-30-klein-gordon` (incorporating Marvin's exact analytic handoffs `entry_1544`, `entry_1545`, and `entry_1557`).  
-**Formal proof:** `formal/Emergence/EmergentKleinGordon.lean` (Lean 4.37.1, 14 explicit theorems / 30 theorem declarations, zero `sorry`, standard axioms only).  
+**Target:** Fleet node `row-30-klein-gordon` (incorporating Marvin's exact analytic handoffs `entry_1544`, `entry_1545`, and `entry_1557`).
+**Formal proof:** `formal/Emergence/EmergentKleinGordon.lean` (Lean 4.37.1, 14 explicit theorems / 30 theorem declarations, zero `sorry`, standard axioms only).
 **Reproducible code & evidence:**
 - Full 4+1D nonlinear PDE suite: `run_p287_nonlinear_wall.py` $\to$ `p287_nonlinear_wall_results.json`
 - Post-numeric blind symbolic discovery: `discover_p287_pysr.py` $\to$ `p287_pysr_results.json`
