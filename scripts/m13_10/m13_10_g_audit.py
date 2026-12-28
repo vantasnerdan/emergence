@@ -48,12 +48,14 @@ from scipy.linalg import eigh
 from scipy.optimize import brentq
 from scipy.special import roots_genlaguerre
 
-SCHEMA_VERSION = "m13_10_v1"
+SCHEMA_VERSION = "m13_10_v2"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 M_E_MEV = 0.51099895
 ALPHA_WALL_INV = 137.0350228963814
 ALPHA_WALL = 1.0 / ALPHA_WALL_INV
 RY_EV = 0.5 * (M_E_MEV * 1.0e6) * (ALPHA_WALL ** 2)
+LARMOR_T = 10.0
+HYD_R_MAX = 45.0
 
 AUDIT_CONFIG: dict[str, dict[str, Any]] = {
     "calibration": {"rk4_dt": 1.25e-3, "lag_n": 32, "cheb_p282": 100, "cheb_p259": 240, "numerov_h": 0.025},
@@ -77,20 +79,70 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     os.replace(tmp, path)
 
 
-def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> None:
+def _configs_equal(a: Any, b: dict[str, Any]) -> bool:
+    if not isinstance(a, dict) or set(a.keys()) != set(b.keys()):
+        return False
+    for k, bv in b.items():
+        av = a.get(k)
+        if isinstance(bv, float):
+            if not isinstance(av, (int, float)) or isinstance(av, bool):
+                return False
+            if abs(float(av) - bv) > 1e-12 * max(abs(float(av)), abs(bv), 1e-30):
+                return False
+        elif av != bv:
+            return False
+    return True
+
+
+def resolve_and_enforce_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> dict[str, Any]:
+    """Resolve effective discrete RK4, even Chebyshev P259, and Numerov grids FIRST, then refuse ANY held-out grid (exit 2)."""
+    dt_req = float(cfg["rk4_dt"])
+    h_req = float(cfg["numerov_h"])
+    if not (math.isfinite(dt_req) and dt_req > 0.0 and math.isfinite(h_req) and h_req > 0.0):
+        sys.stderr.write("[CONFIG ERROR — EXIT 2] rk4_dt and numerov_h must be finite and positive.\n")
+        sys.exit(2)
+    rk4_n_steps = int(round(LARMOR_T / dt_req))
+    numerov_N = int(round(HYD_R_MAX / h_req))
+    if rk4_n_steps < 1 or numerov_N < 20:
+        sys.stderr.write("[CONFIG ERROR — EXIT 2] Resolved rk4_n_steps or numerov_N out of range.\n")
+        sys.exit(2)
+    rk4_dt_eff = LARMOR_T / rk4_n_steps
+    numerov_h_eff = HYD_R_MAX / numerov_N
+
+    lag_n = int(cfg["lag_n"])
+    cheb_p282 = int(cfg["cheb_p282"])
+    cheb_p259_req = int(cfg["cheb_p259"])
+    if lag_n < 4 or cheb_p282 < 10 or cheb_p259_req < 10:
+        sys.stderr.write("[CONFIG ERROR — EXIT 2] lag_n/cheb orders out of range.\n")
+        sys.exit(2)
+    # _audit_p259_chebyshev forces even M (M + 1 if odd)! Resolve BEFORE guard!
+    cheb_p259_eff = cheb_p259_req + (cheb_p259_req % 2)
+
+    resolved: dict[str, Any] = {
+        "rk4_dt": dt_req,
+        "rk4_n_steps": rk4_n_steps,
+        "rk4_dt_eff": rk4_dt_eff,
+        "lag_n": lag_n,
+        "cheb_p282": cheb_p282,
+        "cheb_p259": cheb_p259_eff,
+        "numerov_h": h_req,
+        "numerov_N": numerov_N,
+        "numerov_h_eff": numerov_h_eff,
+    }
+
     violations: list[str] = []
     if mode == "registered":
         violations.append("--mode registered")
-    if abs(float(cfg["rk4_dt"]) - 0.5e-3) <= 1e-12:
-        violations.append(f"rk4_dt={cfg['rk4_dt']} == registered 0.5e-3")
-    if int(cfg["lag_n"]) == 48:
+    if rk4_n_steps == 20000 or abs(rk4_dt_eff - 0.5e-3) <= 1e-12:
+        violations.append(f"resolved rk4 grid (n_steps={rk4_n_steps}, dt_eff={rk4_dt_eff:g}) matches registered (20000, 5e-4)")
+    if lag_n == 48:
         violations.append("lag_n=48 == registered 48")
-    if int(cfg["cheb_p282"]) == 130:
+    if cheb_p282 == 130:
         violations.append("cheb_p282=130 == registered 130")
-    if int(cfg["cheb_p259"]) == 300:
-        violations.append("cheb_p259=300 == registered 300")
-    if abs(float(cfg["numerov_h"]) - 0.015) <= 1e-12:
-        violations.append(f"numerov_h={cfg['numerov_h']} == registered 0.015")
+    if cheb_p259_eff == 300:
+        violations.append(f"resolved cheb_p259={cheb_p259_eff} (req={cheb_p259_req}) == registered 300")
+    if numerov_N == 3000 or abs(numerov_h_eff - 0.015) <= 1e-12:
+        violations.append(f"resolved numerov grid (N={numerov_N}, h_eff={numerov_h_eff:g}) matches registered (3000, 0.015)")
 
     if violations and not allow_registered:
         sys.stderr.write(
@@ -99,6 +151,7 @@ def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[st
             "  Pass --allow-registered-runs ONLY after the M13.10 pre-registration PR merges.\n"
         )
         sys.exit(2)
+    return resolved
 
 
 def _cheb_lobatto_and_cc(M: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -162,8 +215,8 @@ def _p282_spectral_meta(M: int) -> dict[str, float]:
     }
 
 
-def _audit_row2(p282_meta: dict[str, float]) -> dict[str, Any]:
-    def solve_nr(inv_d: float, m_V: float) -> dict[str, float]:
+def _audit_row2(p282_meta: dict[str, float], cheb_p282: int) -> dict[str, Any]:
+    def solve_nr(inv_d: float, m_V: float) -> dict[str, Any]:
         log_tgt = math.log(M_E_MEV / inv_d)
         z = max(1.5, -log_tgt + math.log(2.0 * max(1.0, -log_tgt)))
         for _ in range(40):
@@ -173,20 +226,21 @@ def _audit_row2(p282_meta: dict[str, float]) -> dict[str, Any]:
             z -= step
             if abs(step) < 1e-15 * max(1.0, abs(z)):
                 break
-        return {"inv_d_MeV": inv_d, "z_e": z, "M_e_MeV": (z / math.tanh(z)) * inv_d, "m_V_MeV": m_V}
+        return {"solver_method": "log_newton", "inv_d_MeV": inv_d, "z_e": z, "M_e_MeV": (z / math.tanh(z)) * inv_d, "m_V_MeV": m_V}
 
     inv_d_272 = ((8.41 * 92.4) / 1.7813802426835852) / 5.020945798348426
+    p282_rec = solve_nr(p282_meta["inv_d_MeV"], 775.26)
+    p282_rec["cheb_p282"] = int(cheb_p282)
     return {
         "p272": solve_nr(inv_d_272, 8.41 * 92.4),
-        "p282": solve_nr(p282_meta["inv_d_MeV"], 775.26),
+        "p282": p282_rec,
     }
 
 
 def _audit_row5(cfg: dict[str, Any]) -> dict[str, Any]:
     g_1loop = 2.0 * (1.0 + ALPHA_WALL / (2.0 * math.pi))
-    T = 10.0
-    n_steps = int(round(T / float(cfg["rk4_dt"])))
-    dt = T / n_steps
+    n_steps = int(cfg["rk4_n_steps"])
+    dt = float(cfg["rk4_dt_eff"])
     B_vec = np.array([0.0, 0.0, 1.0])
     S = np.array([0.5, 0.0, 0.0])
     stride = max(1, n_steps // 200)
@@ -206,15 +260,24 @@ def _audit_row5(cfg: dict[str, Any]) -> dict[str, Any]:
     rs = [3.0, 6.0, 12.0, 24.0]
     bmags = [0.5 * g_1loop / (rv ** 3) for rv in rs]
     return {
-        "larmor_trace": {"t": ts, "Sx": sxs, "Sy": sys_, "Sz": szs},
+        "larmor_trace": {
+            "solver_method": "RK4",
+            "rk4_n_steps": n_steps,
+            "rk4_dt_eff": dt,
+            "t": ts,
+            "Sx": sxs,
+            "Sy": sys_,
+            "Sz": szs,
+        },
         "dipole_r": rs,
         "dipole_Bmag": bmags,
     }
 
 
-def _audit_row6(cfg: dict[str, Any]) -> dict[str, float]:
-    u_nodes, w_nodes = roots_genlaguerre(int(cfg["lag_n"]), 0.5)
-    out: dict[str, float] = {}
+def _audit_row6(cfg: dict[str, Any]) -> dict[str, Any]:
+    lag_n = int(cfg["lag_n"])
+    u_nodes, w_nodes = roots_genlaguerre(lag_n, 0.5)
+    out: dict[str, Any] = {"solver_method": "gauss_laguerre", "lag_n": lag_n}
     for sig in (1.0, 2.0, 4.0):
         r = sig * np.sqrt(u_nodes)
         integrand = (
@@ -255,7 +318,7 @@ def _audit_p282_chebyshev(M: int, p282_meta: dict[str, float], n_modes: int = 60
         if ck > 1e-14:
             masses.append(math.sqrt(float(ev[k])))
             weights.append(ck)
-    return {"cheb_M": int(M), "kk_masses": masses, "kk_weights": weights}
+    return {"solver_method": "chebyshev_lobatto_galerkin", "cheb_M": int(M), "kk_masses": masses, "kk_weights": weights}
 
 
 def _audit_p259_chebyshev(M: int, n_modes: int = 80) -> dict[str, Any]:
@@ -284,13 +347,12 @@ def _audit_p259_chebyshev(M: int, n_modes: int = 80) -> dict[str, Any]:
         if ck > 1e-12:
             masses.append(math.sqrt(float(ev[k])))
             weights.append(ck)
-    return {"cheb_M": int(M), "kk_masses": masses, "kk_weights": weights}
+    return {"solver_method": "chebyshev_lobatto_galerkin", "cheb_M": int(M), "kk_masses": masses, "kk_weights": weights}
 
 
-def _audit_row31_numerov(h: float) -> dict[str, float]:
-    R_max = 45.0
-    N = int(round(R_max / h))
-    h = R_max / N
+def _audit_row31_numerov(cfg: dict[str, Any]) -> dict[str, Any]:
+    N = int(cfg["numerov_N"])
+    h = float(cfg["numerov_h_eff"])
     r = np.arange(0, N + 1, dtype=np.float64) * h
     h2_12 = (h * h) / 12.0
 
@@ -328,7 +390,7 @@ def _audit_row31_numerov(h: float) -> dict[str, float]:
         u_right = u_in[m_idx + 1] / u_in_m
         return float(f[m_idx - 1] * u_left + f[m_idx + 1] * u_right - (12.0 - 10.0 * f[m_idx]))
 
-    levels: dict[str, float] = {}
+    levels: dict[str, Any] = {"solver_method": "numerov_shooting", "numerov_N": N, "numerov_h_eff": h}
     for l_ang, lbl in ((0, "s"), (1, "p"), (2, "d")):
         for idx in range(3 - l_ang):
             n_p = idx + l_ang + 1
@@ -420,14 +482,24 @@ def main(argv: list[str] | None = None) -> int:
     if args.numerov_h is not None:
         cfg["numerov_h"] = args.numerov_h
 
-    enforce_registered_interlock(args.mode, args.allow_registered_runs, cfg)
+    cfg = resolve_and_enforce_interlock(args.mode, args.allow_registered_runs, cfg)
 
     if args.out.is_file():
         doc = json.loads(args.out.read_text(encoding="utf-8"))
-        existing_mode = doc.get("metadata", {}).get("mode")
-        if existing_mode != args.mode:
+        em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
+        mismatch = (
+            not isinstance(doc, dict)
+            or doc.get("schema_version") != SCHEMA_VERSION
+            or em.get("task") != "M13.10"
+            or em.get("role") != "g_audit"
+            or em.get("mode") != args.mode
+            or em.get("commit_pin") != COMMIT_PIN
+            or not _configs_equal(em.get("audit_config"), cfg)
+        )
+        if mismatch:
             sys.stderr.write(
-                f"[MODE ISOLATION — EXIT 2] Refusing to mix mode={args.mode!r} into existing {args.out} (mode={existing_mode!r}).\n"
+                f"[RESUME ISOLATION — EXIT 2] Refusing to resume incompatible output file {args.out} "
+                f"(role={em.get('role')!r}, mode={em.get('mode')!r}, pin={em.get('commit_pin')!r}).\n"
             )
             return 2
         doc.setdefault("aborted_attempts", {})
@@ -456,19 +528,31 @@ def main(argv: list[str] | None = None) -> int:
     p282_meta = _p282_spectral_meta(int(cfg["cheb_p282"]))
     kk_pair: dict[str, Any] = {}
 
-    def _get_kk() -> dict[str, Any]:
+    def _ensure_kk() -> None:
         if not kk_pair:
             kk_pair["p282"] = _audit_p282_chebyshev(int(cfg["cheb_p282"]), p282_meta)
             kk_pair["p259"] = _audit_p259_chebyshev(int(cfg["cheb_p259"]))
+
+    def _get_r20() -> dict[str, Any]:
+        _ensure_kk()
+        return {
+            "p282_bulk_inv_e2": p282_meta["bulk_inv_e2"],
+            "p282_face_delta_inv_e2": p282_meta["face_delta_inv_e2"],
+            "p282": kk_pair["p282"],
+            "p259": kk_pair["p259"],
+        }
+
+    def _get_r23() -> dict[str, Any]:
+        _ensure_kk()
         return {"p282": kk_pair["p282"], "p259": kk_pair["p259"]}
 
     for rk, fn in (
-        ("row2", lambda: _audit_row2(p282_meta)),
+        ("row2", lambda: _audit_row2(p282_meta, int(cfg["cheb_p282"]))),
         ("row5", lambda: _audit_row5(cfg)),
         ("row6", lambda: _audit_row6(cfg)),
-        ("row20", _get_kk),
-        ("row23", _get_kk),
-        ("row31", lambda: _audit_row31_numerov(float(cfg["numerov_h"]))),
+        ("row20", _get_r20),
+        ("row23", _get_r23),
+        ("row31", lambda: _audit_row31_numerov(cfg)),
     ):
         _execute_row_with_checkpoint(
             doc,

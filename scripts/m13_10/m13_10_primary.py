@@ -53,7 +53,7 @@ from scipy.integrate import solve_ivp, trapezoid
 from scipy.linalg import eig_banded, eigh_tridiagonal
 from scipy.optimize import brentq
 
-SCHEMA_VERSION = "m13_10_v1"
+SCHEMA_VERSION = "m13_10_v2"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 M_E_MEV = 0.51099895
 ALPHA_WALL_INV = 137.0350228963814
@@ -69,6 +69,8 @@ HELD_OUT_P259_N = {601, 1201}
 HELD_OUT_HYD_N = {900, 1800}
 HELD_OUT_KAPLAN_XTOL = (1e-10, 1e-14)
 HELD_OUT_ODE_RTOL = (1e-10, 1e-13)
+KAPLAN_XTOL_FLOOR = 1e-14
+ODE_RTOL_FLOOR = 1e-13
 
 RUNG_CONFIG: dict[str, dict[str, Any]] = {
     "calibration": {
@@ -122,27 +124,69 @@ def _matches_any_float(val: float, targets: tuple[float, ...], rel_tol: float = 
     return any(abs(val - t) <= rel_tol * max(abs(t), 1e-30) for t in targets)
 
 
-def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> None:
+def _configs_equal(a: Any, b: dict[str, Any]) -> bool:
+    if not isinstance(a, dict) or set(a.keys()) != set(b.keys()):
+        return False
+    for k, bv in b.items():
+        av = a.get(k)
+        if isinstance(bv, list):
+            if not isinstance(av, list) or len(av) != len(bv):
+                return False
+            for x, y in zip(av, bv):
+                if abs(float(x) - float(y)) > 1e-12 * max(abs(float(x)), abs(float(y)), 1e-30):
+                    return False
+        elif av != bv:
+            return False
+    return True
+
+
+def resolve_primary_config(cfg: dict[str, Any]) -> dict[str, Any]:
+    """Single source of truth resolving effective discrete grids (e.g. odd p259_N) & tolerances."""
+    res: dict[str, Any] = {k: list(v) for k, v in cfg.items()}
+    for k in ("spin_N", "p282_N", "p259_N", "hyd_N"):
+        vals = [int(x) for x in res[k]]
+        if len(vals) != 2 or any(v < 4 for v in vals):
+            sys.stderr.write(f"[CONFIG ERROR — EXIT 2] {k} must be 2 integers >= 4 (got {vals}).\n")
+            sys.exit(2)
+        res[k] = vals
+    # _solve_p259_sech4_kk forces odd N (N + 1 if even) for exact y=0 center node! Resolve BEFORE guard!
+    res["p259_N"] = [v + (1 if v % 2 == 0 else 0) for v in res["p259_N"]]
+    for k in ("kaplan_xtol", "ode_rtol", "ode_atol"):
+        vals_f = [float(x) for x in res[k]]
+        if len(vals_f) != 2 or any((not math.isfinite(v)) or v <= 0.0 for v in vals_f):
+            sys.stderr.write(f"[CONFIG ERROR — EXIT 2] {k} must be 2 finite positive floats (got {vals_f}).\n")
+            sys.exit(2)
+        res[k] = vals_f
+    return res
+
+
+def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> dict[str, Any]:
+    """Resolve effective grids/tolerances FIRST, then refuse ANY held-out slot or sub-floor value (exit 2)."""
+    resolved = resolve_primary_config(cfg)
     violations: list[str] = []
     if mode == "registered":
         violations.append("--mode registered")
-    for idx, v in enumerate(cfg["spin_N"]):
+    for idx, v in enumerate(resolved["spin_N"]):
         if int(v) in HELD_OUT_SPIN_N:
             violations.append(f"spin_N[{idx}]={v} in held-out {sorted(HELD_OUT_SPIN_N)}")
-    for idx, v in enumerate(cfg["p282_N"]):
+    for idx, v in enumerate(resolved["p282_N"]):
         if int(v) in HELD_OUT_P282_N:
             violations.append(f"p282_N[{idx}]={v} in held-out {sorted(HELD_OUT_P282_N)}")
-    for idx, v in enumerate(cfg["p259_N"]):
+    for idx, v in enumerate(resolved["p259_N"]):
         if int(v) in HELD_OUT_P259_N:
-            violations.append(f"p259_N[{idx}]={v} in held-out {sorted(HELD_OUT_P259_N)}")
-    for idx, v in enumerate(cfg["hyd_N"]):
+            violations.append(f"resolved p259_N[{idx}]={v} in held-out {sorted(HELD_OUT_P259_N)}")
+    for idx, v in enumerate(resolved["hyd_N"]):
         if int(v) in HELD_OUT_HYD_N:
             violations.append(f"hyd_N[{idx}]={v} in held-out {sorted(HELD_OUT_HYD_N)}")
-    for idx, v in enumerate(cfg["kaplan_xtol"]):
-        if _matches_any_float(float(v), HELD_OUT_KAPLAN_XTOL):
+    for idx, v in enumerate(resolved["kaplan_xtol"]):
+        if v < KAPLAN_XTOL_FLOOR:
+            violations.append(f"kaplan_xtol[{idx}]={v:g} < floor {KAPLAN_XTOL_FLOOR:g}")
+        if _matches_any_float(v, HELD_OUT_KAPLAN_XTOL):
             violations.append(f"kaplan_xtol[{idx}]={v:g} in held-out {HELD_OUT_KAPLAN_XTOL}")
-    for idx, v in enumerate(cfg["ode_rtol"]):
-        if _matches_any_float(float(v), HELD_OUT_ODE_RTOL):
+    for idx, v in enumerate(resolved["ode_rtol"]):
+        if v < ODE_RTOL_FLOOR:
+            violations.append(f"ode_rtol[{idx}]={v:g} < floor {ODE_RTOL_FLOOR:g}")
+        if _matches_any_float(v, HELD_OUT_ODE_RTOL):
             violations.append(f"ode_rtol[{idx}]={v:g} in held-out {HELD_OUT_ODE_RTOL}")
 
     if violations and not allow_registered:
@@ -152,6 +196,7 @@ def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[st
             "  Pass --allow-registered-runs ONLY after the M13.10 pre-registration PR merges.\n"
         )
         sys.exit(2)
+    return resolved
 
 
 def _collect_lean_receipt(repo_root: Path | None) -> dict[str, Any]:
@@ -254,11 +299,18 @@ def _solve_p282_dirichlet(N: int) -> dict[str, float]:
     }
 
 
-def _solve_kaplan_brentq(inv_d_MeV: float, m_V_MeV: float, xtol: float) -> dict[str, float]:
+def _solve_kaplan_brentq(inv_d_MeV: float, m_V_MeV: float, xtol: float) -> dict[str, Any]:
     target = M_E_MEV / inv_d_MeV
-    z_e = float(brentq(lambda z: z / math.sinh(z) - target, 1.0, 20.0, xtol=xtol, rtol=1e-14))
+    z_e = float(brentq(lambda z: z / math.sinh(z) - target, 1.0, 20.0, xtol=xtol, rtol=KAPLAN_XTOL_FLOOR))
     M_e = (z_e / math.tanh(z_e)) * inv_d_MeV
-    return {"inv_d_MeV": inv_d_MeV, "z_e": z_e, "M_e_MeV": M_e, "m_V_MeV": m_V_MeV}
+    return {
+        "solver_method": "brentq",
+        "xtol": float(xtol),
+        "inv_d_MeV": inv_d_MeV,
+        "z_e": z_e,
+        "M_e_MeV": M_e,
+        "m_V_MeV": m_V_MeV,
+    }
 
 
 def _compute_row2(cfg: dict[str, Any], p282_meta: dict[str, float]) -> dict[str, Any]:
@@ -294,7 +346,15 @@ def _solve_larmor_dop853(g_val: float, rtol: float, atol: float, n_pts: int = 25
     sol = solve_ivp(lambda _t, S: g_val * np.cross(S, B_vec), (0.0, T), S0, method="DOP853", t_eval=t_eval, rtol=rtol, atol=atol)
     if not sol.success:
         raise RuntimeError(f"Larmor DOP853 failed: {sol.message}")
-    return {"t": sol.t.tolist(), "Sx": sol.y[0].tolist(), "Sy": sol.y[1].tolist(), "Sz": sol.y[2].tolist()}
+    return {
+        "solver_method": "DOP853",
+        "rtol": float(rtol),
+        "atol": float(atol),
+        "t": sol.t.tolist(),
+        "Sx": sol.y[0].tolist(),
+        "Sy": sol.y[1].tolist(),
+        "Sz": sol.y[2].tolist(),
+    }
 
 
 def _compute_row5(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -351,6 +411,7 @@ def _compute_row6(cfg: dict[str, Any]) -> dict[str, Any]:
     n1, n2 = int(cfg["spin_N"][0]), int(cfg["spin_N"][1])
     return {
         "disclosures": {"dirac_spin_density_inherited": True},
+        "solver_method": "fd4_cartesian_3d",
         "grid_R1_N": n1,
         "grid_R2_N": n2,
         "Jz_R1": {f"sigma_{s:.1f}": _belinfante_jz_3d(n1, s, 0.5) for s in (1.0, 2.0, 4.0)},
@@ -389,7 +450,7 @@ def _solve_p282_mixed_bc_kk(N: int, p282_meta: dict[str, float], n_modes: int = 
         if ck > 1e-14:
             masses.append(math.sqrt(float(ev[k])))
             weights.append(ck)
-    return {"N": int(N), "kk_masses": masses, "kk_weights": weights}
+    return {"solver_method": "tridiag_fd2", "N": int(N), "kk_masses": masses, "kk_weights": weights}
 
 
 def _solve_p259_sech4_kk(N: int, n_modes: int = 80) -> tuple[dict[str, Any], float]:
@@ -419,7 +480,7 @@ def _solve_p259_sech4_kk(N: int, n_modes: int = 80) -> tuple[dict[str, Any], flo
         if ck > 1e-12:
             masses.append(math.sqrt(float(evals[k])))
             weights.append(ck)
-    return {"N": int(N), "kk_masses": masses, "kk_weights": weights}, u1_sq_0
+    return {"solver_method": "pentadiag_fd4", "N": int(N), "kk_masses": masses, "kk_weights": weights}, u1_sq_0
 
 
 def _compute_rows_20_23(cfg: dict[str, Any], p282_meta: dict[str, float]) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
@@ -496,6 +557,7 @@ def _compute_row31(cfg: dict[str, Any], p259_kk: dict[str, Any], p282_kk: dict[s
 
     return {
         "disclosures": {"linear_4d_schrodinger_dirac_compat_disclosed": True},
+        "solver_method": "tridiag_fd2",
         "N_H_R1": nh1,
         "N_H_R2": nh2,
         "levels_R1": lev1,
@@ -609,14 +671,24 @@ def main(argv: list[str] | None = None) -> int:
     if args.ode_rtol2 is not None:
         cfg["ode_rtol"][1] = args.ode_rtol2
 
-    enforce_registered_interlock(args.mode, args.allow_registered_runs, cfg)
+    cfg = enforce_registered_interlock(args.mode, args.allow_registered_runs, cfg)
 
     if args.out.is_file():
         doc = json.loads(args.out.read_text(encoding="utf-8"))
-        existing_mode = doc.get("metadata", {}).get("mode")
-        if existing_mode != args.mode:
+        em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
+        mismatch = (
+            not isinstance(doc, dict)
+            or doc.get("schema_version") != SCHEMA_VERSION
+            or em.get("task") != "M13.10"
+            or em.get("role") != "primary"
+            or em.get("mode") != args.mode
+            or em.get("commit_pin") != COMMIT_PIN
+            or not _configs_equal(em.get("rungs"), cfg)
+        )
+        if mismatch:
             sys.stderr.write(
-                f"[MODE ISOLATION — EXIT 2] Refusing to mix mode={args.mode!r} into existing {args.out} (mode={existing_mode!r}).\n"
+                f"[RESUME ISOLATION — EXIT 2] Refusing to resume incompatible output file {args.out} "
+                f"(role={em.get('role')!r}, mode={em.get('mode')!r}, pin={em.get('commit_pin')!r}).\n"
             )
             return 2
         doc.setdefault("aborted_attempts", {})
