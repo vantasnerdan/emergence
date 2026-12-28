@@ -1,0 +1,142 @@
+id: P299
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@5f40992'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Post-numeric symbolic regression (PySR 2.7.3) and external comparator audits only:
+  no installed beta functions, screening lengths, logistic threshold curves, weak-rate fits,
+  or PDG spin-asymmetry signs are permitted. Lattice 3-point scalar response g_S = 1.022
+  (arXiv:1806.09006) is strictly compared without double-counting, and tree muon lifetime
+  benchmarks explicitly flag imported G_mu and missing QED radiative corrections.
+question: >-
+  On the P282/P290 warped 6D AdS_6 Dirac transfer matrix and P289/P298 chiral-soliton baryon
+  action (Wave 4D: row-23-running-coupling, row-24-weak-muon-decay, row-25-weak-beta-decay),
+  (1) does the exact signed-mass transfer determinant yield the full all-mode MOM beta function,
+  exact orientation area 4MS/(3 pi) = 2.05409206, and real-space pair-threshold decay length
+  hbar*c/(2 m_1) = 0.09155 fm; (2) do the timelike zeros of the same transfer matrix fix left-endpoint
+  weak residues, maximal (1-gamma_5) chirality, and unitary 3-body retarded memory-kernel decay; and
+  (3) what are the exact kinematic channel-reversal diagnostics (Hydrogen 1S capture vs free neutron
+  beta^-), Feynman-Hellmann scalar charge g_S, re-evaluated Noether g_A, and spin asymmetry A_beta?
+positive_objective: >-
+  Derive and verify without installed curves or hidden fits: (1) Row 23 overflow-free Riccati
+  log-IVP + tangent-ODE MOM beta function cross-checked against 2x2 matrix ODE (< 2e-12) and
+  explicit 120-mode Prufer KK sum (< 2e-6), exact all-scale orientation area 4MS/(3 pi) = 2.05409206
+  (reconstructed to 5e-7 with endpoint residual), large-q residual M a(S)/(8 pi q), 5D Weyl limit
+  (3/64) q int ds/a, and real-space alpha_V(r) pair-threshold scale hbar*c/(2 m_1) = 0.09155 fm
+  separated from massive-photon tree Yukawa terms; (2) Row 24 Wronskian endpoint residue identity
+  b_{n,left}^2 = 2/[a(-S)|D_M'(i lam_n)|] matching direct L^2 norms to < 3e-10 (b_0^2 = 2.75412),
+  universality violation for nondegenerate b_nu, exact 4D Dirac traces verifying LH chirality
+  (<cos theta> = -P_mu/9) vs RH flip (+P_mu/9) and mirrored vectorlike control (0), and exact
+  discretized Schrodinger (unitarity < 3e-14) + Volterra (< 9e-6) retarded 3-body evolution from
+  early Zeno t^2 loss to FGR Gamma = 2 pi J(m_mu); (3) Row 25 exact 3-threshold kinematic map
+  showing free neutron beta^- closed and Hydrogen 1S capture OPEN (Q = 0.64816 MeV; 0.648185 MeV at
+  rounded 0.0636) at P289 LB Delta = +0.06363 MeV and P290 m_e = 0.711804 MeV, honest conditional
+  singlet/triplet capture diagnostics (~4.5 yr / ~1696 yr at P283 g_A = 0.8209; triplet dark at
+  g_A = 1), exact Feynman-Hellmann g_S = 0.3560 (P282) / 0.3456 (P298) matching odd spurion reversal
+  to < 1e-9, re-evaluated Noether/PCAC g_A rising from 0.8209 -> 0.9523 at P298 kappa4 = 0.028995,
+  near-threshold plane-wave (7/2) vs point-Coulomb (3.0) beta^- scaling, and opposite-sign A_beta
+  (+0.09730 at P283, +0.02440 at P298 bare, vs -0.11947 at PDG g_A = 1.2754); plus blind PySR 2.7.3
+  discoveries and 22 machine-checked Lean 4.37.1 theorems with zero sorry.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1) in verify_p299.py; strict RFC-8259 JSON.
+  - Zero installed beta functions, screening lengths, weak-rate fits, or hand-installed A_beta signs.
+  - Exposing mutation controls: M -> -M orientation contrast, massive-photon Yukawa vs flat-photon running, nondegenerate b_nu universality violation, RH face flip & mirrored vectorlike chirality controls, binding-width gap control, triplet dark control at g_A = 1, odd mass-spurion reversal delta -> -delta, e = 0 EM isolation, and plane-wave vs point-Coulomb threshold controls.
+allowed_imports:
+  - Standard 4D Dirac trace algebra, 1-loop MOM vacuum polarization & Schwinger real-space Fourier transform, Fermi allowed weak kinematics & Sommerfeld-Fermi point-Coulomb factor, external MSbar lattice comparator (arXiv:1806.09006) strictly non-double-counted.
+candidates:
+  - id: A_unified_transfer_matrix_and_honest_weak_closure
+    description: >-
+      Unified P290 warped 5D Dirac transfer matrix governing both Row 23 all-mode MOM/real-space
+      running and Row 24 left-endpoint charged-current residues + retarded 3-body memory kernel,
+      paired with Row 25 exact kinematic channel-reversal audit, Feynman-Hellmann g_S, P298-updated
+      Noether g_A, and spin asymmetry A_beta.
+  - id: B_exposing_controls_and_sign_obstructions
+    description: >-
+      Exposing controls and honest diagnostic obstructions: M -> -M orientation flip, massive-photon
+      Yukawa vs flat-photon running, RH/mirrored chirality controls, nondegenerate b_nu universality
+      breaking, Hydrogen 1S instability at P289 LB Delta < P290 m_e, and positive A_beta sign for g_A < 1.
+uniqueness_evidence: null
+selection_criteria:
+  - Riccati log-IVP + tangent ODE matches 2x2 matrix tangent ODE to < 1e-10 and 120-mode Prufer KK sum + UV tail to < 1e-5; orientation area reconstructed to < 1e-6 of 4MS/(3 pi) = 2.05409206.
+  - Real-space heavy-mode running matches pair-threshold e-fold length hbar*c/(2 m_1) = 0.09155 fm to < 1% and short-r 5D Weyl slope to < 2%.
+  - Wronskian endpoint residues match direct L^2 norms to < 1e-9 across modes n=0..4 (b_0^2 = 2.75412); LH/RH/vectorlike 4D Dirac traces verify <cos theta>/P_mu = -1/9, +1/9, 0 identically.
+  - Retarded 3-body Schrodinger evolution satisfies unitarity to < 1e-12, matches direct Volterra solver to < 1e-5, resolves Zeno t^2 -> FGR linear transition, and extrapolates Gamma/G^2 -> 1 to < 0.5%.
+  - Feynman-Hellmann g_S matches odd mass-spurion reversal to < 1e-6 at e=0; PCAC vs direct Noether g_A matches to < 1e-6 across both P282 and P298 kappa4 (bare and L5+L8); plane-wave (7/2) and point-Coulomb (3.0) laws verified to < 2e-3.
+  - Blind PySR 2.7.3 recovers large-q 1/q residual, real-space -2 m_1 r pair exponent, and 3.5 vs 3.0 beta threshold exponents; Lean 4.37.1 formal/Emergence/RunningCouplingWeakDecays.lean builds with zero sorry and standard axioms only.
+candidate_universe:
+  scope: >-
+    Wave 4D closure across Rows 23, 24, and 25 on P282/P289/P290/P297/P298 backgrounds,
+    explicitly separating derived model predictions from boundary weak-interaction hypotheses,
+    imported G_mu tree benchmarks, and honest conditional diagnostic obstructions (Hydrogen 1S
+    capture opening at current Delta < m_e, model g_S deficit vs lattice 1.022, and model g_A < 1
+    giving positive A_beta).
+  frozen_from:
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+    - proposals/P283-flavor-alignment-and-gauged-currents/proposal.yaml
+  route_families:
+    - A_unified_transfer_matrix_and_honest_weak_closure
+    - B_exposing_controls_and_sign_obstructions
+  append_only_expansions: []
+license_registry:
+  - id: L1_row23_all_mode_running_and_real_space_alphaV
+    proposition: >-
+      The actual P290 warped 5D Dirac transfer matrix generates the full 1-loop MOM beta function
+      b_M(Q) (electron shoulder -> QED 2/(3 pi) plateau -> heavy KK shoulder at 1077.66 MeV -> 5D Weyl
+      (3/64) q int ds/a), exact all-scale orientation area 4MS/(3 pi) = 2.05409206, large-q residual
+      M a(S)/(8 pi q), and real-space heavy running length hbar*c/(2 m_1) = 0.09155 fm cleanly
+      separated from massive-photon tree Yukawa terms.
+    status: earned
+    evidence: proposals/P299-running-coupling-weak-decays/attempts/0001/results.json
+    earned_by: proposals/P299-running-coupling-weak-decays/attempts/0001/derivation.md
+  - id: L2_row24_endpoint_weak_residues_chirality_and_retarded_kernel
+    proposition: >-
+      Timelike zeros D_M(i lam_n) = 0 of the same transfer matrix fix left-endpoint residues
+      b_{n,left}^2 = 2/[a(-S)|D_M'(i lam_n)|] (b_0^2 = 2.75412), endpoint BC R(-S)=0 forces maximal
+      LH chirality (<cos theta> = -P_mu/9; reversed at +S, destroyed by mirroring), nondegenerate
+      b_nu breaks universality even for unitary U, and unitary 3-body retarded survival evolution
+      transitions cleanly from quadratic Zeno loss to linear FGR decay Gamma = 2 pi J(m_mu).
+    status: earned
+    evidence: proposals/P299-running-coupling-weak-decays/attempts/0001/results.json
+    earned_by: proposals/P299-running-coupling-weak-decays/attempts/0001/derivation.md
+  - id: L3_row25_kinematic_reversal_scalar_response_and_spin_asymmetry
+    proposition: >-
+      At P289 LB Delta = +0.06363 MeV and P290 m_e = 0.711804 MeV, free neutron beta^- is closed
+      while Hydrogen 1S capture is open (Q = 0.64816 MeV; conditional singlet ~4.5 yr / triplet
+      ~1696 yr at P283 g_A = 0.8209; triplet dark at g_A = 1); Feynman-Hellmann g_S = 0.3560 (P282)
+      / 0.3456 (P298) requires Delta g_S = +0.2520 to cross H stability (vs lattice g_S = 1.022);
+      P298 kappa4 raises Noether g_A from 0.8209 -> 0.9523 (still < 1, pulling A_beta from +0.09730
+      to +0.02440 right beside the g_A = 1 zero-crossing); and allowed free beta^- obeys exact
+      plane-wave (7/2) vs point-Coulomb (3.0) near-threshold scaling.
+    status: earned
+    evidence: proposals/P299-running-coupling-weak-decays/attempts/0001/results.json
+    earned_by: proposals/P299-running-coupling-weak-decays/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: row-23-running-coupling
+      positive_intent: Verify exact transfer-matrix MOM beta function, orientation area 4MS/(3 pi), and real-space pair-threshold running alpha_V(r).
+      requires: []
+      pass_licenses: [L1_row23_all_mode_running_and_real_space_alphaV]
+      status: established
+    - id: row-24-weak-muon-decay
+      positive_intent: Verify Wronskian endpoint residues, chirality controls, universality test, and unitary 3-body retarded memory-kernel decay.
+      requires: [L1_row23_all_mode_running_and_real_space_alphaV]
+      pass_licenses: [L2_row24_endpoint_weak_residues_chirality_and_retarded_kernel]
+      status: established
+    - id: row-25-weak-beta-decay
+      positive_intent: Audit exact kinematic channel reversal, Feynman-Hellmann g_S, P298-updated Noether g_A, allowed beta^- thresholds, and spin asymmetry A_beta.
+      requires: [L2_row24_endpoint_weak_residues_chirality_and_retarded_kernel]
+      pass_licenses: [L3_row25_kinematic_reversal_scalar_response_and_spin_asymmetry]
+      status: established
+route_frontier:
+  active_obligation: wave-4d-running-coupling-and-weak-decays
+  considered: [A_unified_transfer_matrix_and_honest_weak_closure, B_exposing_controls_and_sign_obstructions]
+  tried: [riccati-log-ivp-and-tangent-ode, kk-mode-sum-crosscheck, orientation-area-reconstruction, real-space-alphaV-pair-threshold, wronskian-endpoint-residues, dirac-chirality-traces, arrowhead-and-volterra-3body-decay, kinematic-channel-reversal-audit, feynman-hellmann-gS-and-p298-gA, pysr-blind-discovery, lean4-p299]
+  failure_generated: [hydrogen-1S-capture-open-at-p289-p290, model-gS-deficit-vs-lattice, positive-A-beta-sign-for-gA-lt-1, nondegenerate-bnu-universality-violation]
+  remaining: [derived-weak-gauge-completion-Gmu, 1-loop-baryon-corrections-to-gA-gt-1-and-gS, radiative-QED-corrections-to-muon-and-beta-decay]
+execution_state: complete
+objective_state: complete
