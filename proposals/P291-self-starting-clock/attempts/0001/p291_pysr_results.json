@@ -1,0 +1,157 @@
+{
+  "proposal": "P291",
+  "pysr_version": "2.7.3",
+  "runtime_seconds": 53.58852648176253,
+  "task_A_steady_intensity_N80": {
+    "description": "Blind PySR discovery of <J_+ J_->/N^2 vs x = w/Gamma on exact N=80 ordered window x in [0.05, 0.70]",
+    "n_points": 14,
+    "x_range": [
+      0.05,
+      0.7
+    ],
+    "analytic_thermodynamic_law": "0.5 * x * (1 - x) = 0.5*x - 0.5*x^2",
+    "best_equation": "(((x * -0.47770762) + 0.4817863) * x) + 0.0012849739",
+    "best_sympy": "x*(0.4817863 + x*(-0.47770762)) + 0.0012849739",
+    "best_complexity": 9,
+    "best_loss": 2.261734e-07,
+    "rmse_vs_N80_data": 0.00047558065190435127,
+    "rmse_vs_mean_field": 0.0017322797391081017,
+    "r2": 0.9997532362427223,
+    "ols_quadratic_fit": {
+      "c2": -0.47770878252058374,
+      "c1": 0.48178722898169063,
+      "c0": 0.0012848248684225014
+    },
+    "pareto_frontier": [
+      {
+        "complexity": 1,
+        "loss": 0.00091657264,
+        "score": 0.0,
+        "equation": "0.09537054",
+        "sympy_format": "0.0953705400000000"
+      },
+      {
+        "complexity": 3,
+        "loss": 0.0008362728,
+        "score": 0.04584322327058337,
+        "equation": "x * 0.22500141",
+        "sympy_format": "x*0.22500141"
+      },
+      {
+        "complexity": 5,
+        "loss": 0.00029689347,
+        "score": 0.5177907440271331,
+        "equation": "(x * 0.12350563) + 0.04905571",
+        "sympy_format": "x*0.12350563 + 0.04905571"
+      },
+      {
+        "complexity": 7,
+        "loss": 3.6199486e-07,
+        "score": 3.354749326871345,
+        "equation": "(0.48886195 - (x * 0.48584068)) * x",
+        "sympy_format": "x*(0.48886195 - 0.48584068*x)"
+      },
+      {
+        "complexity": 9,
+        "loss": 2.261734e-07,
+        "score": 0.23516402555569368,
+        "equation": "(((x * -0.47770762) + 0.4817863) * x) + 0.0012849739",
+        "sympy_format": "x*(0.4817863 + x*(-0.47770762)) + 0.0012849739"
+      }
+    ]
+  },
+  "task_B1_coherence_time_full_N8_80": {
+    "description": "Blind PySR discovery of Gamma*tau_c(N) vs N at w/Gamma=0.5 across full exact sweep N in [8, 80]",
+    "n_points": 10,
+    "N_range": [
+      8,
+      80
+    ],
+    "best_equation": "((n_emit * 0.005250121) - -0.46015036) * n_emit",
+    "best_sympy": "n_emit*(n_emit*0.005250121 - 1*(-0.46015036))",
+    "best_complexity": 7,
+    "best_loss": 0.12797947,
+    "r2": 0.9997151531979838,
+    "ols_linear_fit": {
+      "slope": 0.9148912393684867,
+      "intercept": -6.985062760579714
+    },
+    "pareto_frontier": [
+      {
+        "complexity": 1,
+        "loss": 126.29761,
+        "score": 0.0,
+        "equation": "n_emit",
+        "sympy_format": "n_emit"
+      },
+      {
+        "complexity": 3,
+        "loss": 11.167963,
+        "score": 1.2127959365006935,
+        "equation": "n_emit - 10.729879",
+        "sympy_format": "n_emit - 1*10.729879"
+      },
+      {
+        "complexity": 5,
+        "loss": 7.3433876,
+        "score": 0.20962448546780504,
+        "equation": "(n_emit + -7.634791) * 0.9148892",
+        "sympy_format": "(n_emit - 7.634791)*0.9148892"
+      },
+      {
+        "complexity": 7,
+        "loss": 0.12797947,
+        "score": 2.0248428402965706,
+        "equation": "((n_emit * 0.005250121) - -0.46015036) * n_emit",
+        "sympy_format": "n_emit*(n_emit*0.005250121 - 1*(-0.46015036))"
+      }
+    ]
+  },
+  "task_B2_coherence_time_superradiant_N32_80": {
+    "description": "Blind PySR discovery of linear superradiant scaling Gamma*tau_c(N) ~ a*N + b on N in [32, 80]",
+    "n_points": 7,
+    "N_range": [
+      32,
+      80
+    ],
+    "best_equation": "((n_emit * n_emit) * 0.009370571) + 11.712012",
+    "best_sympy": "n_emit*n_emit*0.009370571 + 11.712012",
+    "best_complexity": 7,
+    "best_loss": 0.8807092,
+    "r2": 0.9969331467274075,
+    "ols_linear_fit": {
+      "slope": 1.0566756049214818,
+      "intercept": -15.676832641587183
+    },
+    "pareto_frontier": [
+      {
+        "complexity": 1,
+        "loss": 158.47789,
+        "score": 0.0,
+        "equation": "n_emit",
+        "sympy_format": "n_emit"
+      },
+      {
+        "complexity": 3,
+        "loss": 2.1528823,
+        "score": 2.1494037696680968,
+        "equation": "n_emit + -12.503001",
+        "sympy_format": "n_emit - 12.503001"
+      },
+      {
+        "complexity": 5,
+        "loss": 1.330579,
+        "score": 0.24059668156767555,
+        "equation": "-15.676784 - (n_emit * -1.0566747)",
+        "sympy_format": "-(-1.0566747)*n_emit - 15.676784"
+      },
+      {
+        "complexity": 7,
+        "loss": 0.8807092,
+        "score": 0.2063209864183091,
+        "equation": "((n_emit * n_emit) * 0.009370571) + 11.712012",
+        "sympy_format": "n_emit*n_emit*0.009370571 + 11.712012"
+      }
+    ]
+  }
+}
