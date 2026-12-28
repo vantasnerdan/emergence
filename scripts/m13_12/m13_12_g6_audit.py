@@ -1294,13 +1294,36 @@ def main(argv: list[str] | None = None) -> int:
     else:
         g6_out["g6b_s_gauge_bvp"] = g6b_res
 
+    eq_launch = _utc_now_iso()
+    eq_attempt = str(uuid.uuid4())
+    existing_eq = g6_out.get("equation_to_code_audit")
+    is_first_eq = is_registered and not isinstance(existing_eq, dict)
+    if is_first_eq:
+        g6_out["equation_to_code_audit"] = {
+            "complete": False,
+            "incomplete": True,
+            "nonfinite_at": None,
+            "launch_utc": eq_launch,
+            "attempt_id": eq_attempt,
+            "equation_to_code_fidelity": False,
+            "uncorrected_bug_exposed": False,
+            "issues": ["placeholder_incomplete"],
+        }
+        _atomic_write_json(g6_path, g6_out)
     eq_audit = _run_g6_self_checks(g6b_res)
-    eq_audit["launch_utc"] = _utc_now_iso()
-    eq_audit["attempt_id"] = str(uuid.uuid4())
+    eq_audit["complete"] = True
+    eq_audit["incomplete"] = False
+    eq_audit["nonfinite_at"] = None
+    eq_audit["launch_utc"] = eq_launch
+    eq_audit["attempt_id"] = eq_attempt
     # Never overwrite equation_to_code_audit on retry in registered mode!
-    if is_registered and isinstance(g6_out.get("equation_to_code_audit"), dict):
-        g6_out["supplemental_repeats"].setdefault("equation_to_code_audit", []).append(eq_audit)
-        eq_audit = g6_out["equation_to_code_audit"]
+    if is_registered:
+        cur_eq = g6_out.get("equation_to_code_audit")
+        if is_first_eq and isinstance(cur_eq, dict) and cur_eq.get("attempt_id") == eq_attempt:
+            g6_out["equation_to_code_audit"] = eq_audit
+        else:
+            g6_out["supplemental_repeats"].setdefault("equation_to_code_audit", []).append(eq_audit)
+            eq_audit = g6_out["equation_to_code_audit"]
     else:
         g6_out["equation_to_code_audit"] = eq_audit
     g6_out["timings_s"] = {**timings_g6a, "g6b_cpu_s": dt_g6b, "total_wall_s": time.perf_counter() - t_total}

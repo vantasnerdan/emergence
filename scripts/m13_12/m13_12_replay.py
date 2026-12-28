@@ -918,10 +918,12 @@ def _check_primary_self_checks(sc: Any) -> list[str]:
     return errs
 
 
-def _check_g6_audit_meta(eq_audit: Any, *, require_cuda: bool, require_g6b_fd: bool) -> list[str]:
+def _check_g6_audit_meta(eq_audit: Any, *, require_cuda: bool, require_g6b_fd: bool) -> tuple[datetime | None, list[str]]:
     errs: list[str] = []
     if not isinstance(eq_audit, dict):
-        return ["g6_audit:missing_equation_to_code_audit"]
+        return None, ["g6_audit:missing_equation_to_code_audit"]
+    eq_dt, prov_errs = _check_run_provenance_fields(eq_audit, "equation_to_code_audit")
+    errs.extend(prov_errs)
     if eq_audit.get("uncorrected_bug_exposed") is not False:
         errs.append("g6_audit:uncorrected_bug_exposed_not_false")
     if eq_audit.get("equation_to_code_fidelity") is not True:
@@ -939,7 +941,7 @@ def _check_g6_audit_meta(eq_audit: Any, *, require_cuda: bool, require_g6b_fd: b
         fd_err = eq_audit.get("g6b_beltrami_vs_fd_rel_err")
         if not is_finite_num(fd_err) or float(fd_err) < 0.0 or float(fd_err) >= G6B_FD_REL_TOL:
             errs.append(f"g6_audit:invalid_g6b_fd_rel_err({fd_err})")
-    return errs
+    return eq_dt, errs
 
 
 def _check_lean_receipt(lean: Any, theorem_name: str) -> list[str]:
@@ -1145,7 +1147,8 @@ def evaluate_7a(
     if not isinstance(g6, dict):
         p2.append("7a_G6:missing_g6_payload")
     else:
-        p2.extend(_check_g6_audit_meta(g6.get("equation_to_code_audit"), require_cuda=True, require_g6b_fd=False))
+        eq_dt, eq_errs = _check_g6_audit_meta(g6.get("equation_to_code_audit"), require_cuda=True, require_g6b_fd=False)
+        p2.extend(eq_errs)
         g6_sol_sha = g6.get("solitons_npz_sha256")
         if not isinstance(g6_sol_sha, str) or not HEX64_RE.match(g6_sol_sha):
             p2.append("7a_G6:missing_solitons_npz_sha256")
@@ -1153,7 +1156,7 @@ def evaluate_7a(
             p2.append("7a_G6:solitons_npz_sha256_mismatch")
 
         g6_runs = g6.get("g6a_7a_runs")
-        g6_dts: dict[str, datetime | None] = {}
+        g6_dts: dict[str, datetime | None] = {"equation_to_code_audit": eq_dt}
         if not isinstance(g6_runs, dict):
             p2.append("7a_G6:missing_g6a_7a_runs")
         else:
@@ -1200,7 +1203,7 @@ def evaluate_7a(
                         p2.append(f"{gk}:phase_disagree_vs_R1({pdiff:.4e})")
                     if (g_err < limit_tol - EQ_EPS) != (p_err < limit_tol - EQ_EPS):
                         p2.append(f"{gk}:opposite_side_of_limit({limit_tol})")
-        p2.extend(audit_attempt_provenance(g6, g6_dts, set(ROSTER_7A_G6), prefix="g6_7a"))
+        p2.extend(audit_attempt_provenance(g6, g6_dts, set(ROSTER_7A_G6) | {"equation_to_code_audit"}, prefix="g6_7a"))
 
     return _resolve_verdict("7a", p1, p2, phys_fail), scalars
 
@@ -1333,7 +1336,8 @@ def evaluate_7b(
     if not isinstance(g6, dict):
         p2.append("7b_G6:missing_g6_payload")
     else:
-        p2.extend(_check_g6_audit_meta(g6.get("equation_to_code_audit"), require_cuda=True, require_g6b_fd=False))
+        eq_dt, eq_errs = _check_g6_audit_meta(g6.get("equation_to_code_audit"), require_cuda=True, require_g6b_fd=False)
+        p2.extend(eq_errs)
         g6_sol_sha = g6.get("solitons_npz_sha256")
         if not isinstance(g6_sol_sha, str) or not HEX64_RE.match(g6_sol_sha):
             p2.append("7b_G6:missing_solitons_npz_sha256")
@@ -1341,7 +1345,7 @@ def evaluate_7b(
             p2.append("7b_G6:solitons_npz_sha256_mismatch")
 
         g6_runs = g6.get("g6a_7b_runs")
-        g6_dts: dict[str, datetime | None] = {}
+        g6_dts: dict[str, datetime | None] = {"equation_to_code_audit": eq_dt}
         if not isinstance(g6_runs, dict):
             p2.append("7b_G6:missing_g6a_7b_runs")
         else:
@@ -1391,7 +1395,7 @@ def evaluate_7b(
                         pz_ok = abs(parsed[pk]["gamma"]) < ZERO_GAMMA_TOL - EQ_EPS
                         if gz_ok != pz_ok:
                             p2.append(f"{gk}:opposite_side_of_zero_gamma_limit")
-        p2.extend(audit_attempt_provenance(g6, g6_dts, set(ROSTER_7B_G6), prefix="g6_7b"))
+        p2.extend(audit_attempt_provenance(g6, g6_dts, set(ROSTER_7B_G6) | {"equation_to_code_audit"}, prefix="g6_7b"))
 
     return _resolve_verdict("7b", p1, p2, phys_fail), scalars
 
@@ -1410,6 +1414,9 @@ def _recompute_bracket_force(entry: Any, label: str, *, require_rstar_gt_one: bo
     r_hat = float(entry["R_hat"])
     if r_hat <= 0.0 or r_hat > 1e100:
         return None, [f"{label}:R_hat_out_of_range({r_hat})"]
+    v_reg = float(entry["V_reg"])
+    if abs(v_reg) > 1e100:
+        return None, [f"{label}:V_reg_out_of_range({v_reg})"]
     dR = float(entry["R_plus"]) - float(entry["R_minus"])
     dV = float(entry["V_plus"]) - float(entry["V_minus"])
     if abs(dR) < 1e-15 or not math.isfinite(dR) or not math.isfinite(dV):
@@ -1420,7 +1427,7 @@ def _recompute_bracket_force(entry: Any, label: str, *, require_rstar_gt_one: bo
     return {
         "r_star": r_star,
         "R_hat": r_hat,
-        "V_reg": float(entry["V_reg"]),
+        "V_reg": v_reg,
         "F_area": f_area,
     }, []
 
@@ -1555,7 +1562,8 @@ def evaluate_22a(
     if not isinstance(g6, dict):
         p2.append("22a_G6B:missing_g6_payload")
     else:
-        p2.extend(_check_g6_audit_meta(g6.get("equation_to_code_audit"), require_cuda=False, require_g6b_fd=True))
+        eq_dt, eq_errs = _check_g6_audit_meta(g6.get("equation_to_code_audit"), require_cuda=False, require_g6b_fd=True)
+        p2.extend(eq_errs)
         g6b = g6.get("g6b_s_gauge_bvp")
         g6b_dt: datetime | None = None
         if not isinstance(g6b, dict):
@@ -1585,6 +1593,10 @@ def evaluate_22a(
                     if r_hat_v <= 0.0 or r_hat_v > 1e100:
                         p2.append(f"{label}:pt[{idx}]:R_hat_out_of_range")
                         return None
+                    v_reg_v = float(pt["V_reg"])
+                    if abs(v_reg_v) > 1e100:
+                        p2.append(f"{label}:pt[{idx}]:V_reg_out_of_range")
+                        return None
                     s0_v = float(pt["s0"])
                     fb = float(pt["F_bvp"])
                     fd = float(pt["F_area_fd_check"])
@@ -1603,7 +1615,7 @@ def evaluate_22a(
                         p2.append(f"{label}:pt[{idx}]:F_bvp_vs_s0_tamper")
                     if abs(f_recomp - fd) / max(1e-12, abs(f_recomp)) >= G6B_FD_REL_TOL:
                         p2.append(f"{label}:pt[{idx}]:beltrami_vs_fd_mismatch")
-                    out.append({"R_hat": r_hat_v, "V_reg": float(pt["V_reg"]), "F_bvp": f_recomp})
+                    out.append({"R_hat": r_hat_v, "V_reg": v_reg_v, "F_bvp": f_recomp})
                 out.sort(key=lambda x: x["R_hat"])
                 for j, pt in enumerate(out):
                     if pt["F_bvp"] <= 0.0:
@@ -1651,14 +1663,20 @@ def evaluate_22a(
                     dv_prim = ir2_p[j]["V_reg"] - ir2_p[0]["V_reg"]
                     dv_bvp = matched_ir[j]["V_reg"] - matched_ir[0]["V_reg"]
                     diff = abs(dv_bvp - dv_prim)
-                    scalars[f"22a_G6B_dV_diff_{j}"] = diff
-                    if diff >= G6B_AREA_TOL - EQ_EPS:
-                        p2.append(f"22a_G6B:dV_mismatch_{j}({diff:.3e})")
+                    if not (math.isfinite(dv_prim) and math.isfinite(dv_bvp) and math.isfinite(diff)):
+                        p2.append(f"22a_G6B:dV_nonfinite_{j}")
+                    else:
+                        scalars[f"22a_G6B_dV_diff_{j}"] = diff
+                        if diff >= G6B_AREA_TOL - EQ_EPS:
+                            p2.append(f"22a_G6B:dV_mismatch_{j}({diff:.3e})")
                 for j in (0, 1, 2):
                     dv_p = c2_p[j]["V_reg"] - ir2_p[0]["V_reg"]
                     dv_b = matched_coul[j]["V_reg"] - matched_ir[0]["V_reg"]
-                    if abs(dv_b - dv_p) >= G6B_AREA_TOL - EQ_EPS:
-                        p2.append(f"22a_G6B:coul_dV_mismatch_{j}({abs(dv_b - dv_p):.3e})")
+                    diff_c = abs(dv_b - dv_p)
+                    if not (math.isfinite(dv_p) and math.isfinite(dv_b) and math.isfinite(diff_c)):
+                        p2.append(f"22a_G6B:coul_dV_nonfinite_{j}")
+                    elif diff_c >= G6B_AREA_TOL - EQ_EPS:
+                        p2.append(f"22a_G6B:coul_dV_mismatch_{j}({diff_c:.3e})")
 
                 for i, eps in enumerate(IR_EPS_GRID):
                     f_exact = 1.0 + 2.0 * eps + eps * eps
@@ -1694,8 +1712,11 @@ def evaluate_22a(
                 for j in range(1, len(matched_ads)):
                     dv_p = ads_sorted[j]["V_reg"] - ads_sorted[0]["V_reg"]
                     dv_b = matched_ads[j]["V_reg"] - matched_ads[0]["V_reg"]
-                    if abs(dv_b - dv_p) >= G6B_AREA_TOL - EQ_EPS:
-                        p2.append(f"22a_G6B_pure_ads:dV_mismatch_{j}({abs(dv_b - dv_p):.3e})")
+                    diff_a = abs(dv_b - dv_p)
+                    if not (math.isfinite(dv_p) and math.isfinite(dv_b) and math.isfinite(diff_a)):
+                        p2.append(f"22a_G6B_pure_ads:dV_nonfinite_{j}")
+                    elif diff_a >= G6B_AREA_TOL - EQ_EPS:
+                        p2.append(f"22a_G6B_pure_ads:dV_mismatch_{j}({diff_a:.3e})")
                 g_end = matched_ads[-1]
                 g_fmax_ok = g_end["F_bvp"] < PURE_ADS_FMAX_TOL - EQ_EPS
                 p_fmax_ok = ads_sorted[-1]["F_area"] < PURE_ADS_FMAX_TOL - EQ_EPS
@@ -1708,7 +1729,14 @@ def evaluate_22a(
                 elif (abs(g_tail - 1.0) < PURE_ADS_COUL_TOL - EQ_EPS) != (abs(p_tail - 1.0) < PURE_ADS_COUL_TOL - EQ_EPS):
                     p2.append("22a_G6B_pure_ads:opposite_side_coulomb_tail")
 
-        p2.extend(audit_attempt_provenance(g6, {"g6b_s_gauge_bvp": g6b_dt}, {"g6b_s_gauge_bvp"}, prefix="g6_22a"))
+        p2.extend(
+            audit_attempt_provenance(
+                g6,
+                {"g6b_s_gauge_bvp": g6b_dt, "equation_to_code_audit": eq_dt},
+                {"g6b_s_gauge_bvp", "equation_to_code_audit"},
+                prefix="g6_22a",
+            )
+        )
 
     return _resolve_verdict("22a", p1, p2, phys_fail), scalars
 
@@ -1770,19 +1798,37 @@ def evaluate_22b(primary: dict[str, Any], *, spec: dict[str, Any]) -> tuple[dict
         if bvp_init != expected_init:
             p1.append(f"{label}:bvp_init_nodes_mismatch({bvp_init} vs {expected_init})")
         bvp_tol = prof.get("bvp_tol")
-        if not is_finite_num(bvp_tol) or abs(float(bvp_tol) - expected_tol) > 1e-15 * max(1.0, expected_tol):
+        if not is_finite_num(bvp_tol) or float(bvp_tol) != float(expected_tol):
             p1.append(f"{label}:bvp_tol_mismatch({bvp_tol} vs {expected_tol})")
-        dens = (
-            0.5 * (ap / r) ** 2
-            + 0.5 * (fp**2)
-            + 0.5 * ((1.0 - a) ** 2) * (f**2) / (r**2)
-            + 0.125 * ((f**2 - 1.0) ** 2)
-        )
-        integ = _trapezoid_safe(r * dens, r)
+        if (
+            np.any(np.abs(f) > 1e50)
+            or np.any(np.abs(fp) > 1e50)
+            or np.any(np.abs(a) > 1e50)
+            or np.any(np.abs(ap) > 1e50)
+            or np.any(r > 1e50)
+        ):
+            p1.append(f"{label}:profile_magnitude_overflow")
+            return None
+        with np.errstate(over="ignore", invalid="ignore"):
+            dens = (
+                0.5 * (ap / r) ** 2
+                + 0.5 * (fp**2)
+                + 0.5 * ((1.0 - a) ** 2) * (f**2) / (r**2)
+                + 0.125 * ((f**2 - 1.0) ** 2)
+            )
+            r_dens = r * dens
+        if not np.all(np.isfinite(r_dens)):
+            p1.append(f"{label}:density_overflow")
+            return None
+        integ = _trapezoid_safe(r_dens, r)
         if integ is None:
             p1.append(f"{label}:integral_overflow")
             return None
-        return 2.0 * math.pi * integ
+        sigma_val = 2.0 * math.pi * integ
+        if not math.isfinite(sigma_val):
+            p1.append(f"{label}:sigma_2pi_overflow")
+            return None
+        return sigma_val
 
     if isinstance(data, dict):
         exp_m1, exp_m2 = spec["M_flux"]
@@ -1792,6 +1838,9 @@ def evaluate_22b(primary: dict[str, Any], *, spec: dict[str, Any]) -> tuple[dict
         if sig_m1 is not None and sig_m2 is not None:
             bog_err = abs(sig_m2 - math.pi) / math.pi
             mesh_err = abs(sig_m2 - sig_m1) / math.pi
+            if not (math.isfinite(bog_err) and math.isfinite(mesh_err)):
+                p1.append("22b:nonfinite_bog_or_mesh_err")
+                return _resolve_verdict("22b", p1, p2, phys_fail), scalars
             scalars["22b_sigma_dimless_M1"] = sig_m1
             scalars["22b_sigma_dimless_M2"] = sig_m2
             scalars["22b_bogomolnyi_rel_err"] = bog_err
@@ -2765,6 +2814,7 @@ def _make_clean_pair() -> tuple[dict[str, Any], dict[str, Any]]:
         "aborted_attempts": {},
         "supplemental_repeats": {},
         "equation_to_code_audit": {
+            **prov,
             "equation_to_code_fidelity": True,
             "uncorrected_bug_exposed": False,
             "cuda_checked": True,
@@ -3412,7 +3462,50 @@ def run_fixtures() -> int:
         r79b = evaluate_m13_12(p2, g2)
         check("79_missing_uncorrected_bug_exposed_rejected_p2", r79a, "7a", 2, VERDICT_P2, lambda r: r79b["targets"]["22a"]["priority"] == 2)
 
-    # 80. Outside toy context: verify frozen REGISTERED_SPEC constants match pre-registration verbatim (zero execution!)
+        # 80-83. D17 v4 consumer fixes (entry_1434):
+        # 80. equation_to_code_audit earlier repeat & bare abort demote ONLY 7a, 7b, 22a -> P2 (NOT 22b/C12/C18/C24/C25!)
+        p, g = _make_clean_pair()
+        eq_early = copy.deepcopy(g["equation_to_code_audit"])
+        eq_early["launch_utc"] = "2026-12-28T00:59:59Z"
+        g["supplemental_repeats"] = {"equation_to_code_audit": [eq_early]}
+        r80a = evaluate_m13_12(p, g)
+        p2, g2 = _make_clean_pair()
+        g2["aborted_attempts"] = {"equation_to_code_audit": [{"hardware_interruption_recovery": True}]}
+        r80b = evaluate_m13_12(p2, g2)
+        check(
+            "80_eq_audit_early_repeat_and_bare_abort_scoped_p2",
+            r80a, "7a", 2, VERDICT_P2,
+            lambda r: (
+                all(r["targets"][t]["priority"] == 2 for t in ("7a", "7b", "22a"))
+                and all(r["targets"][t]["priority"] == 3 for t in ("22b", "C12", "C18", "C24", "C25"))
+                and all(r80b["targets"][t]["priority"] == 2 for t in ("7a", "7b", "22a"))
+                and all(r80b["targets"][t]["priority"] == 3 for t in ("22b", "C12", "C18", "C24", "C25"))
+            ),
+        )
+
+        # 81. 22a V_reg = +1e308 vs -1e308 overflow guard -> local P1 (primary) / P2 (G6B), JSON-safe!
+        p, g = _make_clean_pair()
+        p["part_b_22a"]["ir_window_Q2"][0]["V_reg"] = -1e308
+        p["part_b_22a"]["ir_window_Q2"][1]["V_reg"] = 1e308
+        r81a = evaluate_m13_12(p, g)
+        p2, g2 = _make_clean_pair()
+        g2["g6b_s_gauge_bvp"]["matched_cigar_points"][3]["V_reg"] = -1e308
+        g2["g6b_s_gauge_bvp"]["matched_cigar_points"][4]["V_reg"] = 1e308
+        r81b = evaluate_m13_12(p2, g2)
+        strict_json_dumps(r81b)
+        check("81_22a_Vreg_pm1e308_overflow_guard_p1_p2", r81a, "22a", 1, VERDICT_P1, lambda r: r81b["targets"]["22a"]["priority"] == 2)
+
+        # 82. 22b fp = 8e152 integral overflow guard -> local P1, JSON-safe!
+        p, g = _make_clean_pair()
+        p["part_b_22b"]["flux_profile_M2"]["fp"][50] = 8e152
+        check("82_22b_fp_8e152_integral_overflow_guard_p1", evaluate_m13_12(p, g), "22b", 1, VERDICT_P1)
+
+        # 83. 22b bvp_tol exact literal equality rejects tol + 5e-16 -> local P1!
+        p, g = _make_clean_pair()
+        p["part_b_22b"]["flux_profile_M2"]["bvp_tol"] = _FIXTURE_TOY_SPEC["bvp_solve_specs"][1][1] + 5e-16
+        check("83_22b_bvp_tol_plus_5e_16_rejected_p1", evaluate_m13_12(p, g), "22b", 1, VERDICT_P1)
+
+    # 84. Outside toy context: verify frozen REGISTERED_SPEC constants match pre-registration verbatim (zero execution!)
     total += 1
     spec_ok = (
         _ACTIVE_SPEC_OVERRIDE is None
@@ -3431,9 +3524,9 @@ def run_fixtures() -> int:
     )
     if spec_ok:
         passed += 1
-        print(f"  [PASS] {'80_frozen_registered_spec_constants_verified':52s} [CFG] -> exact pre-reg match")
+        print(f"  [PASS] {'84_frozen_registered_spec_constants_verified':52s} [CFG] -> exact pre-reg match")
     else:
-        print(f"  [FAIL] {'80_frozen_registered_spec_constants_verified':52s} [CFG] -> mismatch: {REGISTERED_SPEC}")
+        print(f"  [FAIL] {'84_frozen_registered_spec_constants_verified':52s} [CFG] -> mismatch: {REGISTERED_SPEC}")
 
     print(f"\nM13.12 TARGETED FIXTURE SUITE: {passed}/{total} PASS")
     return 0 if passed == total else 1
@@ -3451,7 +3544,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--primary-json", type=Path, help="Explicit path to m13_12_primary_raw.json[.gz] (bound directly to receipt slot)")
     ap.add_argument("--g6-json", type=Path, help="Explicit path to m13_12_g6_raw.json[.gz] (bound directly to receipt slot)")
     ap.add_argument("--receipt-json", type=Path, help="Required SHA-256 receipt JSON verifying decompressed bytes, archive_commit & solver_pin")
-    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-12-pin-v3")
+    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-12-pin-v4")
     ap.add_argument("--summary-json", type=Path, help="Summary JSON to cross-check against recomputed verdicts, priorities, flags, gates, reasons, binding & scalars")
     ap.add_argument("--write-summary", type=Path, help="Write recomputed summary JSON to this path")
     ap.add_argument("--mode", choices=("registered", "calibration"), default="registered", help="Spec mode: registered (default) or calibration")
