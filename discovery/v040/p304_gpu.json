@@ -1,0 +1,13 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3070",
+  "cupy": "14.3.0",
+  "cuda": 12090,
+  "failures": [],
+  "refinement_reference": {
+    "truncated": 6.480776850192882e-05,
+    "overlap_translation": 1.5894230376289897e-10,
+    "former_negative_rayleigh": 0.000367970150300323,
+    "projected_low": 7.778071076103288e-08,
+    "free_s_wave_floor": 0.0
+  }
+}

@@ -2,7 +2,7 @@
 
 **A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399376.svg)](https://doi.org/10.5281/zenodo.25399376) [![Paper](https://img.shields.io/badge/Paper-Vantasner%20Journal-2b5c8f.svg)](https://vantasner.io/journal/shared-eft-window/)
 
-The current verification suite covers **53/53 proposals (`P254`–`P306`)**, **41 Lean 4.37.1 modules** (`1,387` checked theorem declarations, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **45 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
+The current verification suite covers **53/53 proposals (`P254`–`P306`)**, **41 Lean 4.37.1 modules** (`1,387` checked theorem declarations, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **46 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
 
 ---
 
@@ -101,6 +101,7 @@ The earlier work below describes a proposed shared infrared effective field theo
 * **Reviewed 31-Row `v0.3.0` Matrix (`P284`–`P302`, `attempts/0002/`):** [`memory/collab/proposals/v030-31-row-complete-audit.md`](memory/collab/proposals/v030-31-row-complete-audit.md)
 * **Independent Adversarial Review of `v0.3.0` (`P284`–`P302`):** [`memory/collab/proposals/v030-adversarial-review.md`](memory/collab/proposals/v030-adversarial-review.md)
 * [Connected v0.4.0 frontier calculations (P303–P306)](memory/collab/proposals/v040-frontiers-synthesis.md)
+* [Blind PySR and integral PySINDy results on v0.4.0](memory/collab/proposals/v040-blind-discovery.md) · [Opt-in replay](discovery/v040/README.md)
 
 ### Proposal ledger (`P254`–`P306`)
 
