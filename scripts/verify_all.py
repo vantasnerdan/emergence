@@ -27,6 +27,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 REVIEWED = {f"P{n}" for n in range(284, 303)}
 FRONTIERS = {f"P{n}" for n in range(303, 307)}
+CLOSURES = {"P307", "P308"}
 
 REQUIRED_PROPOSAL_KEYS = {
     "id",
@@ -59,10 +60,11 @@ def check_proposals() -> dict[str, str]:
         assert not missing, f"{p}: missing keys {sorted(missing)}"
         assert data.get("claims_proposed") == [], f"{p}: clean-slate emergence expects claims_proposed: []"
         pid = p.parent.name.split("-")[0]
-        if pid in REVIEWED | FRONTIERS:
+        if pid in REVIEWED | FRONTIERS | CLOSURES:
             assert data["id"] == pid and pid not in selections, f"Invalid proposal ID in {p}"
             selected = data.get("selected_attempt")
-            assert isinstance(selected, str) and selected.isdigit() and int(selected) >= 2, p
+            first = pid in CLOSURES and selected == "0001"
+            assert first or (isinstance(selected, str) and selected.isdigit() and int(selected) >= 2), p
             selections[pid] = selected
             attempt = p.parent / "attempts" / selected
             assert (attempt / "derivation.md").is_file() and any(attempt.glob("verify_*.py")), attempt
@@ -77,11 +79,11 @@ def check_proposals() -> dict[str, str]:
                     assert (ROOT / item[field]).is_file(), (p, item[field])
             for node in data["obligation_graph"]["nodes"]:
                 assert set(node["requires"] + node["pass_licenses"]) <= licenses, (p, node)
-            assert data["superseded_attempts"], p
+            assert bool(data["superseded_attempts"]) != first, p
             for old in data.get("superseded_attempts", []):
                 assert old["attempt"] != selected and (ROOT / old["evidence"]).is_file(), (p, old)
                 assert licenses.isdisjoint(old["withdrawn_licenses"]), (p, old)
-    missing_proposals = (REVIEWED | FRONTIERS) - selections.keys()
+    missing_proposals = (REVIEWED | FRONTIERS | CLOSURES) - selections.keys()
     assert not missing_proposals, f"Missing selected proposals: {missing_proposals}"
     print(f"[PASS] Proposal manifests valid: {len(proposals)} proposals")
     return selections
@@ -124,7 +126,8 @@ def compare_receipt(saved, replay, path: str) -> None:
     """Catch stale tables, including branch inputs. Physics gates live in the verifiers."""
     if type(saved) is not type(replay):
         raise ValueError(f"Receipt type mismatch at {path}")
-    if "P304-" in path and path.endswith((".gpu.device", ".gpu.cuda", ".gpu.cupy")):
+    if (("P304-" in path and path.endswith((".gpu.device", ".gpu.cuda", ".gpu.cupy"))) or
+            ("P307-" in path and path.endswith((".bulk.device", ".bulk.cupy")))):
         # The receipt identifies the reference host. A replay on another GPU
         # must run the same CuPy calculation and match its numerical results.
         if not replay:
@@ -144,7 +147,7 @@ def compare_receipt(saved, replay, path: str) -> None:
         # An absolute tolerance can hide the whole dark-energy density or
         # portal coupling. Preserve relative precision at these scales.
         floor = 0.0 if (path.endswith(("_s_inv", "_GeV4", ".ell", ".h_b", ".HLL_norm")) or
-                        ".transfer." in path or "P306-" in path) else 1e-10
+                        ".transfer." in path or "P306-" in path or "P308-" in path) else 1e-10
         if math.isfinite(saved) and math.isclose(saved, replay, rel_tol=1e-5, abs_tol=floor):
             return
         raise ValueError(f"Receipt mismatch at {path}: {saved} vs {replay}")
@@ -178,7 +181,7 @@ def replay_oracles(selections: dict[str, str], jobs: int = 1) -> int:
             path = Path(tmp) / rel
             pid = script.parents[2].name.split("-")[0]
             selected = selections.get(pid)
-            if pid in FRONTIERS:
+            if pid in FRONTIERS | CLOSURES:
                 (Path(tmp) / "scripts").mkdir()
                 shutil.copyfile(ROOT / "scripts/frontier_inputs.py", Path(tmp) / "scripts/frontier_inputs.py")
             if inputs is not None:
@@ -212,15 +215,20 @@ def replay_oracles(selections: dict[str, str], jobs: int = 1) -> int:
     # and feed only freshly checked upstream outputs into the selected P306.
     downstream, = [s for s in scripts if s.parents[2].name.startswith("P306-")
                    and s.parent.name == selections["P306"]]
-    groups = {}
+    groups, closures = {}, {}
     for script in scripts:
-        if script != downstream:
+        if script.parents[2].name.split("-")[0] in CLOSURES:
+            closures.setdefault(script.parents[2], []).append(script)
+        elif script != downstream:
             groups.setdefault(script.parents[2], []).append(script)
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         runs = pool.map(lambda group: [replay(s) for s in group], groups.values())
         fresh = dict(item for group in runs for item in group if item is not None)
     pid, output = replay(downstream, fresh)
     fresh[pid] = output
+    # Both follow-ups consume the same regenerated P303–P306 transfers.
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        list(pool.map(lambda group: [replay(s, fresh) for s in group], closures.values()))
     # The four follow-up tests use the new outputs in an isolated tree too.
     checks = ROOT / "memory/collab/proposals/v040-independent-checks.json"
     reports = json.loads(checks.read_text())
