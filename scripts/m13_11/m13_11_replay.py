@@ -950,24 +950,44 @@ def _evaluate_row11(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
         scalars["p283_max_J_CP"] = max_jcp
         scalars["p283_max_V_shift_Re_tau"] = max_v_shift
 
-    # Verify P278 fitted 3-lepton smooth-overlap comparator vs coincident s=0 control
+    # Verify P278 fitted 3-lepton smooth-overlap comparator vs coincident s=0 control (bind s_tau=0 & exp(-mu*s^2/4)!)
     comp = sec.get("p278_lepton_comparator")
     if not (isinstance(comp, dict) and comp.get("fitted_compat_only") is True):
         p1.append("missing_p278_lepton_comparator")
     else:
+        s_tau_c = safe_float(comp.get("s_tau_over_w"))
         s_mu_c = safe_float(comp.get("s_mu_over_w"))
         s_e_c = safe_float(comp.get("s_e_over_w"))
         ov_t = safe_float(comp.get("ov_abs_tau"))
         ov_m = safe_float(comp.get("ov_abs_mu"))
         ov_e = safe_float(comp.get("ov_abs_e"))
+        d_mu = safe_float(comp.get("displaced_mu_over_tau"))
+        d_e = safe_float(comp.get("displaced_e_over_tau"))
         c_mu = safe_float(comp.get("coincident_mu_over_tau"))
         c_e = safe_float(comp.get("coincident_e_over_tau"))
-        if any(v is None or v <= 0.0 for v in (s_mu_c, s_e_c, ov_t, ov_m, ov_e, c_mu, c_e)):
+        if (
+            s_tau_c is None
+            or abs(s_tau_c) > 1e-12
+            or any(v is None or v <= 0.0 for v in (s_mu_c, s_e_c, ov_t, ov_m, ov_e, d_mu, d_e, c_mu, c_e))
+        ):
             p1.append("bad_p278_lepton_comparator_fields")
         else:
-            assert s_mu_c is not None and s_e_c is not None and ov_t is not None and ov_m is not None and ov_e is not None and c_mu is not None and c_e is not None
-            if abs((ov_m / ov_t) - M_MU_OVER_M_TAU_PDG) > 1e-4 * M_MU_OVER_M_TAU_PDG or abs((ov_e / ov_t) - M_E_OVER_M_TAU_PDG) > 1e-4 * M_E_OVER_M_TAU_PDG:
-                p1.append("p278_lepton_displaced_ratio_mismatch")
+            assert s_mu_c is not None and s_e_c is not None and ov_t is not None and ov_m is not None and ov_e is not None
+            assert d_mu is not None and d_e is not None and c_mu is not None and c_e is not None
+            r_mu_act = ov_m / ov_t
+            r_e_act = ov_e / ov_t
+            r_mu_analytic = math.exp(-0.25 * MU_NU_REF * s_mu_c * s_mu_c)
+            r_e_analytic = math.exp(-0.25 * MU_NU_REF * s_e_c * s_e_c)
+            if (
+                not (s_e_c > s_mu_c > 0.0)
+                or abs(r_mu_act - M_MU_OVER_M_TAU_PDG) > 1e-4 * M_MU_OVER_M_TAU_PDG
+                or abs(r_e_act - M_E_OVER_M_TAU_PDG) > 1e-4 * M_E_OVER_M_TAU_PDG
+                or abs(r_mu_analytic - r_mu_act) > 1e-6 * r_mu_act
+                or abs(r_e_analytic - r_e_act) > 1e-6 * r_e_act
+                or abs(d_mu - r_mu_act) > 1e-10 * r_mu_act
+                or abs(d_e - r_e_act) > 1e-10 * r_e_act
+            ):
+                p1.append("p278_lepton_displaced_ratio_or_separation_mismatch")
             if abs(c_mu - 1.0) > 1e-12 or abs(c_e - 1.0) > 1e-12:
                 p1.append("p278_coincident_center_mut_fail")
 
@@ -1192,8 +1212,9 @@ def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
         if ov1 > 1e-4 or ov2 > 1e-4:
             p1.append(f"nu_overlap_equation_fail(R1={ov1:.3e},R2={ov2:.3e})")
 
-    # Verify coincident s=0 control from its actual archived (y_grid, fL, fN) profiles (production mapping!)
+    # Verify coincident s=0 control from its actual archived (y_grid, fL, fN) profiles (bind mu, uniform grid, ov_abs, & actual ratio to 1e-12!)
     cc = sec.get("coincident_control")
+    c_ov_recomputed: float | None = None
     if not isinstance(cc, dict):
         p1.append("missing_row9_coincident_control")
     else:
@@ -1201,12 +1222,18 @@ def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
         cfL = as_finite_array(cc.get("fL"), min_len=51)
         cfN = as_finite_array(cc.get("fN"), min_len=51)
         cs = safe_float(cc.get("s_over_w"))
+        c_mu = safe_float(cc.get("mu"))
+        c_ov_arch = safe_float(cc.get("ov_abs"))
+        exp_cy = np.linspace(-NU_Y_HALF, NU_Y_HALF, n2_e)
         if (
             cc.get("solver_method") != "brentq_trapezoid"
             or to_exact_int(cc.get("N")) != n2_e
             or cs is None or abs(cs) > 1e-12
+            or c_mu is None or abs(c_mu - MU_NU_REF) > 1e-12
+            or c_ov_arch is None or c_ov_arch <= 0.0
             or cy is None or cfL is None or cfN is None
             or not (len(cy) == len(cfL) == len(cfN) == n2_e)
+            or float(np.max(np.abs(cy - exp_cy))) > 1e-9
         ):
             p1.append("bad_row9_coincident_control")
         else:
@@ -1216,12 +1243,18 @@ def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
             c_ov = _trapz(c_H * cfL * cfN, cy)
             if c_nL is None or c_nN is None or c_ov is None or abs(c_nL - 1.0) > 1e-5 or abs(c_nN - 1.0) > 1e-5 or c_ov <= 0.0:
                 p1.append("row9_coincident_control_norm_fail")
-            elif ok2 and abs(c_ov / ov0_2 - 1.0) > 1e-6:
-                p1.append("row9_coincident_control_overlap_mismatch")
+            elif abs(c_ov_arch - c_ov) > 1e-12 * c_ov:
+                p1.append("row9_coincident_control_ov_abs_mismatch")
+            else:
+                c_ov_recomputed = c_ov
+                if ok2 and abs(c_ov / ov0_2 - 1.0) > 1e-12:
+                    p1.append(f"row9_coincident_control_overlap_ratio_fail({abs(c_ov / ov0_2 - 1.0):.3e})")
 
     mut_c = safe_float(sec.get("mutation_coincident_overlap_ratio"))
     if mut_c is None or abs(mut_c - 1.0) > 1e-12:
         p1.append("nu_coincident_center_mut_fail")
+    elif ok2 and c_ov_recomputed is not None and abs(mut_c - (c_ov_recomputed / ov0_2)) > 1e-12:
+        p1.append("nu_coincident_center_ratio_mismatch")
 
     def phys_preds(sv: float, sm: float) -> dict[str, bool]:
         return {"s_nu3_O1": 5.0 <= sv <= 10.5, "sum_mnu_planck": sm < 0.12}
@@ -2386,6 +2419,36 @@ def run_fixtures() -> int:
             r55["rows"]["row10"]["priority"] == 1 and r55["rows"]["row11"]["priority"] == 3 and r55["rows"]["row9"]["priority"] == 3 and len(js55) > 50,
         )
 
+        # 56. entry_1470: Row 9 coincident_control perturbed profile f*(1+1e-6*y^2) (ratio-1=-1.51e-7) & mu=0 both caught -> P1!
+        p_cp = copy.deepcopy(p0)
+        cy_arr = np.asarray(p_cp["runs"]["row9"]["coincident_control"]["y_grid"], dtype=np.float64)
+        f_pert = np.asarray(p_cp["runs"]["row9"]["coincident_control"]["fL"], dtype=np.float64) * (1.0 + 1.0e-6 * (cy_arr ** 2))
+        n_fp = _trapz(f_pert * f_pert, cy_arr)
+        assert n_fp is not None
+        f_pert = f_pert / math.sqrt(n_fp)
+        p_cp["runs"]["row9"]["coincident_control"]["fL"] = f_pert.tolist()
+        p_cp["runs"]["row9"]["coincident_control"]["fN"] = f_pert.tolist()
+        p_mu0 = copy.deepcopy(p0)
+        p_mu0["runs"]["row9"]["coincident_control"]["mu"] = 0.0
+        check(
+            "56_entry1470_row9_coinc_ctrl_perturb_and_mu0_caught_p1",
+            evaluate_m13_11(p_cp, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row9"]["priority"] == 1
+            and evaluate_m13_11(p_mu0, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row9"]["priority"] == 1,
+        )
+
+        # 57. entry_1470: Row 11 P278 swapped or equalized s_mu_over_w / s_e_over_w & nonzero s_tau_over_w caught -> P1!
+        p_sw = copy.deepcopy(p0)
+        c_sw = p_sw["runs"]["row11"]["p278_lepton_comparator"]
+        c_sw["s_mu_over_w"], c_sw["s_e_over_w"] = c_sw["s_e_over_w"], c_sw["s_mu_over_w"]
+        p_eq = copy.deepcopy(p0)
+        p_eq["runs"]["row11"]["p278_lepton_comparator"]["s_e_over_w"] = p_eq["runs"]["row11"]["p278_lepton_comparator"]["s_mu_over_w"]
+        p_st = copy.deepcopy(p0)
+        p_st["runs"]["row11"]["p278_lepton_comparator"]["s_tau_over_w"] = 0.1
+        check(
+            "57_entry1470_row11_p278_swapped_equal_or_nonzero_stau_caught_p1",
+            all(evaluate_m13_11(px, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1 for px in (p_sw, p_eq, p_st)),
+        )
+
     dt = time.perf_counter() - t0
     print(f"\nM13.11 Fixtures: {passed}/{total} PASS ({dt:.3f} s)")
     return 0 if passed == total else 1
@@ -2399,7 +2462,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--g-audit-json", "--audit-json", dest="g_audit_json", type=Path, help="Independent G_audit raw JSON(.gz) bound directly to receipt slot")
     ap.add_argument("--receipt-json", type=Path, help="Required SHA-256 receipt JSON verifying decompressed bytes, archive_commit & solver_pin")
     ap.add_argument("--summary-json", type=Path, help="Required summary JSON to cross-check (required unless --write-summary is given)")
-    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-11-pin-v3")
+    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-11-pin-v4")
     ap.add_argument("--mode", choices=("registered", "calibration"), default="registered", help="Verification rung mode")
     ap.add_argument("--prereg-merge-utc", type=str, default=None, help="Optional ISO-8601 UTC pre-registration merge floor")
     ap.add_argument("--write-summary", type=Path, default=None, help="Write recomputed summary JSON")
