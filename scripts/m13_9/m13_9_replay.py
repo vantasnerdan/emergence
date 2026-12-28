@@ -64,7 +64,7 @@ import zlib
 
 import numpy as np
 
-SCHEMA_VERSION = "m13_9_v2"
+SCHEMA_VERSION = "m13_9_v3"
 VERDICT_P1 = "INCONCLUSIVE — NUMERICS"
 VERDICT_P2 = "AUDIT CONFLICT — UNRESOLVED"
 VERDICT_P3 = "PASSES ON P274/P275 BENCHMARK (SUPPLIED-ACTION SCOPE)"
@@ -719,9 +719,34 @@ def _route_verdict(row: int, p1: list[str], p2: list[str], p4: list[str], scalar
     }
 
 
-def _fit_gem_omega_and_speed_drift(trace: Any, *, expected_len: int | None = None) -> tuple[bool, float, float, str]:
+def _fit_gem_omega_and_speed_drift(
+    trace: Any,
+    *,
+    expected_len: int | None = None,
+    expected_method: str | None = None,
+    expected_rtol: float | None = None,
+    expected_atol: float | None = None,
+    expected_rk4_n_steps: int | None = None,
+    expected_rk4_dt_eff: float | None = None,
+) -> tuple[bool, float, float, str]:
     if not isinstance(trace, dict):
         return False, 0.0, 0.0, "missing_gem_trace"
+    if expected_method is not None and trace.get("solver_method") != expected_method:
+        return False, 0.0, 0.0, f"gem_solver_method_mismatch(expected={expected_method})"
+    if expected_rtol is not None:
+        rt_v = safe_float(trace.get("rtol"))
+        if rt_v is None or abs(rt_v - expected_rtol) > 1e-12 * abs(expected_rtol):
+            return False, 0.0, 0.0, f"gem_rtol_mismatch(expected={expected_rtol:g})"
+    if expected_atol is not None:
+        at_v = safe_float(trace.get("atol"))
+        if at_v is None or abs(at_v - expected_atol) > 1e-12 * abs(expected_atol):
+            return False, 0.0, 0.0, f"gem_atol_mismatch(expected={expected_atol:g})"
+    if expected_rk4_n_steps is not None and to_exact_int(trace.get("rk4_n_steps")) != expected_rk4_n_steps:
+        return False, 0.0, 0.0, f"gem_rk4_n_steps_mismatch(expected={expected_rk4_n_steps})"
+    if expected_rk4_dt_eff is not None:
+        dt_v = safe_float(trace.get("rk4_dt_eff"))
+        if dt_v is None or abs(dt_v - expected_rk4_dt_eff) > 1e-12 * abs(expected_rk4_dt_eff):
+            return False, 0.0, 0.0, f"gem_rk4_dt_eff_mismatch(expected={expected_rk4_dt_eff:g})"
     ts = as_finite_array(trace.get("t"), min_len=21)
     vx = as_finite_array(trace.get("vx"), min_len=21)
     vy = as_finite_array(trace.get("vy"), min_len=21)
@@ -780,13 +805,17 @@ def _check_static_potential(r_raw: Any, phi_raw: Any, *, require_exact_endpoints
     return True, slope, attractive, "ok"
 
 
-def _evaluate_row26(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) -> dict[str, Any]:
+def _evaluate_row26(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], mode: str) -> dict[str, Any]:
     p1 = list(p1_init)
     p2 = list(p2_init)
     p4: list[str] = []
     scalars: dict[str, Any] = {}
     chi_ref = float(_ACTIVE_SPEC["chi_conf"])
     lam_ref = float(_ACTIVE_SPEC["lam_ratio"])
+    mode_rungs = _ACTIVE_SPEC["mode_rungs"][mode]
+    mode_aud = _ACTIVE_SPEC["mode_audit_config"][mode]
+    rt1_exp, rt2_exp = float(mode_rungs["ode_rtol"][0]), float(mode_rungs["ode_rtol"][1])
+    at1_exp, at2_exp = float(mode_rungs["ode_atol"][0]), float(mode_rungs["ode_atol"][1])
 
     if not isinstance(sec, dict):
         return _route_verdict(26, p1 + ["missing_row26"], p2, [], {})
@@ -842,8 +871,20 @@ def _evaluate_row26(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) 
         scalars["static_potential_slope"] = pot_slope
         scalars["static_potential_attractive"] = pot_attr
 
-    ok1, g1, drift1, msg1 = _fit_gem_omega_and_speed_drift(sec.get("gem_R1"), expected_len=int(_ACTIVE_SPEC["gem_n_r1"]))
-    ok2, g2, drift2, msg2 = _fit_gem_omega_and_speed_drift(sec.get("gem_R2"), expected_len=int(_ACTIVE_SPEC["gem_n_r2"]))
+    ok1, g1, drift1, msg1 = _fit_gem_omega_and_speed_drift(
+        sec.get("gem_R1"),
+        expected_len=int(_ACTIVE_SPEC["gem_n_r1"]),
+        expected_method="DOP853",
+        expected_rtol=rt1_exp,
+        expected_atol=at1_exp,
+    )
+    ok2, g2, drift2, msg2 = _fit_gem_omega_and_speed_drift(
+        sec.get("gem_R2"),
+        expected_len=int(_ACTIVE_SPEC["gem_n_r2"]),
+        expected_method="DOP853",
+        expected_rtol=rt2_exp,
+        expected_atol=at2_exp,
+    )
     if not ok1:
         p1.append(f"gem_R1:{msg1}")
     if not ok2:
@@ -877,7 +918,13 @@ def _evaluate_row26(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) 
                     p1.append(f"inverted_ratio_mutation_failed_to_expose({chi_mut:.3e})")
 
     # Require positive g = +2.0 on mutation_gem_g2 (rejects g = -2.0!)
-    okm, gm, _, msgm = _fit_gem_omega_and_speed_drift(sec.get("mutation_gem_g2"), expected_len=int(_ACTIVE_SPEC["gem_n_r1"]))
+    okm, gm, _, msgm = _fit_gem_omega_and_speed_drift(
+        sec.get("mutation_gem_g2"),
+        expected_len=int(_ACTIVE_SPEC["gem_n_r1"]),
+        expected_method="DOP853",
+        expected_rtol=rt2_exp,
+        expected_atol=at2_exp,
+    )
     if not okm:
         p1.append(f"mutation_gem_g2:{msgm}")
     else:
@@ -901,7 +948,12 @@ def _evaluate_row26(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) 
     if not isinstance(aud, dict):
         p2.append("missing_row26_g_audit")
     else:
-        oka, ga, drifta, msga = _fit_gem_omega_and_speed_drift(aud.get("gem_trace"))
+        oka, ga, drifta, msga = _fit_gem_omega_and_speed_drift(
+            aud.get("gem_trace"),
+            expected_method="RK4",
+            expected_rk4_n_steps=int(mode_aud["rk4_n_steps"]),
+            expected_rk4_dt_eff=float(mode_aud["rk4_dt_eff"]),
+        )
         ok_sa, slope_a, attr_a, msg_sa = _check_static_potential(aud.get("static_r"), aud.get("static_Phi"), require_exact_endpoints=False)
         chi_a_f = safe_float(aud.get("chi_conformal"))
         if chi_a_f is None:
@@ -954,9 +1006,25 @@ def _recompute_optics_from_raw(
     *,
     expected_len: int | None = None,
     expected_chi: float | None = None,
+    expected_method: str | None = None,
+    expected_rtol: float | None = None,
+    expected_atol: float | None = None,
+    expected_gl_order: int | None = None,
 ) -> tuple[bool, dict[str, float], str]:
     if not isinstance(rec, dict):
         return False, {}, "missing_optics_record"
+    if expected_method is not None and rec.get("solver_method") != expected_method:
+        return False, {}, f"optics_solver_method_mismatch(expected={expected_method})"
+    if expected_rtol is not None:
+        rt_v = safe_float(rec.get("rtol"))
+        if rt_v is None or abs(rt_v - expected_rtol) > 1e-12 * abs(expected_rtol):
+            return False, {}, f"optics_rtol_mismatch(expected={expected_rtol:g})"
+    if expected_atol is not None:
+        at_v = safe_float(rec.get("atol"))
+        if at_v is None or abs(at_v - expected_atol) > 1e-12 * abs(expected_atol):
+            return False, {}, f"optics_atol_mismatch(expected={expected_atol:g})"
+    if expected_gl_order is not None and to_exact_int(rec.get("gl_order")) != expected_gl_order:
+        return False, {}, f"optics_gl_order_mismatch(expected={expected_gl_order})"
     chi_f = safe_float(rec.get("chi"))
     GM_f = safe_float(rec.get("GM"))
     b_f = safe_float(rec.get("b_imp"))
@@ -990,8 +1058,10 @@ def _recompute_optics_from_raw(
         return False, {}, "nonpositive_optics_scale"
     if abs(GM_f - GM_OVER_B_REF) > 1e-12 or abs(b_f - B_IMP_REF) > 1e-12 or abs(m_fp - M_FP_REF) > 1e-14 or abs(Smax_f - S_MAX_REF) > 1e-9:
         return False, {}, "optics_anchor_mismatch"
-    if expected_chi is not None and abs(chi_f - expected_chi) > 1e-9 * max(abs(expected_chi), 1.0):
-        return False, {}, f"optics_chi_mismatch({chi_f}!={expected_chi})"
+    if expected_chi is not None:
+        chi_tol = 1e-9 * abs(expected_chi) if expected_chi != 0.0 else 1e-15
+        if abs(chi_f - expected_chi) > chi_tol:
+            return False, {}, f"optics_chi_mismatch({chi_f}!={expected_chi})"
 
     # Verify exact turning-point equation r_min * n(r_min) == b_imp
     mp0 = _metric_phi_psi(rmin_f, chi_f, GM_f, m_fp)
@@ -1053,11 +1123,16 @@ def _recompute_optics_from_raw(
     }, "ok"
 
 
-def _evaluate_row27(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) -> dict[str, Any]:
+def _evaluate_row27(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], mode: str) -> dict[str, Any]:
     p1 = list(p1_init)
     p2 = list(p2_init)
     p4: list[str] = []
     scalars: dict[str, Any] = {}
+    chi_ref = float(_ACTIVE_SPEC["chi_conf"])
+    mode_rungs = _ACTIVE_SPEC["mode_rungs"][mode]
+    mode_aud = _ACTIVE_SPEC["mode_audit_config"][mode]
+    rt1_exp, rt2_exp = float(mode_rungs["ode_rtol"][0]), float(mode_rungs["ode_rtol"][1])
+    at1_exp, at2_exp = float(mode_rungs["ode_atol"][0]), float(mode_rungs["ode_atol"][1])
 
     if not isinstance(sec, dict):
         return _route_verdict(27, p1 + ["missing_row27"], p2, [], {})
@@ -1066,14 +1141,28 @@ def _evaluate_row27(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) 
     if not (isinstance(disc, dict) and disc.get("supplied_bimetric_exterior_disclosed") is True):
         p1.append("missing_row27_disclosures")
 
-    ok1, d1, m1 = _recompute_optics_from_raw(sec.get("optics_R1"), expected_len=int(_ACTIVE_SPEC["optics_n_r1"]))
-    ok2, d2, m2 = _recompute_optics_from_raw(sec.get("optics_R2"), expected_len=int(_ACTIVE_SPEC["optics_n_r2"]))
+    ok1, d1, m1 = _recompute_optics_from_raw(
+        sec.get("optics_R1"),
+        expected_len=int(_ACTIVE_SPEC["optics_n_r1"]),
+        expected_chi=chi_ref,
+        expected_method="DOP853",
+        expected_rtol=rt1_exp,
+        expected_atol=at1_exp,
+    )
+    ok2, d2, m2 = _recompute_optics_from_raw(
+        sec.get("optics_R2"),
+        expected_len=int(_ACTIVE_SPEC["optics_n_r2"]),
+        expected_chi=chi_ref,
+        expected_method="DOP853",
+        expected_rtol=rt2_exp,
+        expected_atol=at2_exp,
+    )
     if not ok1:
         p1.append(f"optics_R1:{m1}")
     if not ok2:
         p1.append(f"optics_R2:{m2}")
     if ok1 and ok2:
-        if abs(d1["chi"] - d2["chi"]) > 1e-12:
+        if abs(d1["chi"] - d2["chi"]) > 1e-9 * abs(chi_ref):
             p1.append("optics_R1_R2_chi_mismatch")
         scalars.update({f"R2_{k}": v for k, v in d2.items()})
         dth_ref = safe_div(abs(d2["delta_theta"] - d1["delta_theta"]), abs(d2["delta_theta"]))
@@ -1089,7 +1178,14 @@ def _evaluate_row27(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) 
                 p1.append(f"optics_shapiro_refinement_fail({sh_ref:.3e})")
 
     # Control MUST be at chi == 1e6 (rejects nominal chi!)
-    okm, dm, mm = _recompute_optics_from_raw(sec.get("mutation_vdvz"), expected_chi=1.0e6)
+    okm, dm, mm = _recompute_optics_from_raw(
+        sec.get("mutation_vdvz"),
+        expected_len=int(_ACTIVE_SPEC["optics_n_r1"]),
+        expected_chi=1.0e6,
+        expected_method="DOP853",
+        expected_rtol=rt2_exp,
+        expected_atol=at2_exp,
+    )
     if not okm:
         p1.append(f"mutation_vdvz:{mm}")
     else:
@@ -1112,14 +1208,19 @@ def _evaluate_row27(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) 
             if not pv:
                 p4.append(f"{pk}_miss")
 
-    oka, da, ma = _recompute_optics_from_raw(aud)
+    oka, da, ma = _recompute_optics_from_raw(
+        aud,
+        expected_chi=chi_ref,
+        expected_method="gauss_legendre",
+        expected_gl_order=int(mode_aud["gl_order"]),
+    )
     if not oka:
         p2.append(f"row27_audit_invalid:{ma}")
     elif ok2 and p_preds is not None:
         scalars["audit_delta_theta"] = da["delta_theta"]
         scalars["audit_shapiro_excess"] = da["shapiro_excess"]
         scalars["audit_z_grav"] = da["z_grav"]
-        if abs(da["chi"] - d2["chi"]) > 1e-12:
+        if abs(da["chi"] - d2["chi"]) > 1e-9 * abs(chi_ref):
             p2.append("row27_audit_chi_mismatch")
         rel_th = safe_div(abs(da["delta_theta"] - d2["delta_theta"]), abs(d2["delta_theta"]))
         rel_sh = safe_div(abs(da["shapiro_excess"] - d2["shapiro_excess"]), abs(d2["shapiro_excess"]))
@@ -1207,24 +1308,31 @@ def _check_dm_bvp_from_raw_fields(
     e0_d = dV * (m_pi * m_pi) * (1.0 - np.cos(F))
     e4_d = 0.5 * kappa4 * 4.0 * math.pi * (2.0 * (Fp * Fp) * (sF * sF) + (sF ** 4) / (r * r))
     ew_kin_d = dV * 0.5 * (w0p * w0p)
-    ew_kin_num_d = dV * 0.5 * (w0p_num * w0p_num)
+    ew_kin_signed_res_d = dV * 0.5 * ((w0p - w0p_num) ** 2)
+    fp_signed_res_d = dV * 0.5 * ((Fp - Fp_num) ** 2)
     ew_mass_d = dV * 0.5 * (mV * mV) * (w0 * w0)
 
     E2 = _trapz(e2_d, r)
     E0 = _trapz(e0_d, r)
     E4 = _trapz(e4_d, r)
     Ew_kin = _trapz(ew_kin_d, r)
-    Ew_kin_num = _trapz(ew_kin_num_d, r)
+    Ew_kin_signed_res = _trapz(ew_kin_signed_res_d, r)
+    Fp_signed_res = _trapz(fp_signed_res_d, r)
     Ew_mass = _trapz(ew_mass_d, r)
-    if any(v is None for v in (E2, E0, E4, Ew_kin, Ew_kin_num, Ew_mass)):
+    if any(v is None for v in (E2, E0, E4, Ew_kin, Ew_kin_signed_res, Fp_signed_res, Ew_mass)):
         return False, 0.0, 0.0, 0.0, 0.0, "nonfinite_energy_integral"
-    assert E2 is not None and E0 is not None and E4 is not None and Ew_kin is not None and Ew_kin_num is not None and Ew_mass is not None
+    assert E2 is not None and E0 is not None and E4 is not None and Ew_kin is not None and Ew_kin_signed_res is not None and Fp_signed_res is not None and Ew_mass is not None
 
     M_tot = E2 + E0 + E4 + Ew_kin + Ew_mass
     if not math.isfinite(M_tot) or M_tot <= 0.0:
         return False, 0.0, 0.0, 0.0, 0.0, "nonpositive_mass"
-    if abs(Ew_kin - Ew_kin_num) / M_tot > 2e-3:
-        return False, 0.0, 0.0, 0.0, 0.0, "bvp_up_inconsistent_with_u"
+    # True SIGNED L^2 derivative residuals (catches sign-flip attacks like up -> 2*u/r - up!)
+    w0p_rel_res = safe_div(Ew_kin_signed_res, max(Ew_kin, 1e-12))
+    fp_rel_res = safe_div(Fp_signed_res, max(E2, 1e-12))
+    if w0p_rel_res is None or w0p_rel_res > 2e-3 or safe_div(Ew_kin_signed_res, M_tot) is None or (Ew_kin_signed_res / M_tot) > 2e-3:
+        return False, 0.0, 0.0, 0.0, 0.0, f"bvp_up_signed_residual_fail({w0p_rel_res})"
+    if fp_rel_res is None or fp_rel_res > 2e-3:
+        return False, 0.0, 0.0, 0.0, 0.0, f"bvp_Fp_signed_residual_fail({fp_rel_res})"
 
     # Also reject tampered optional cached Ew scalars if caller archived them
     for ck, cval in (("Ew_kin_abs", Ew_kin), ("Ew_mass_abs", Ew_mass)):
@@ -1644,8 +1752,13 @@ def _evaluate_row28(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
             p1.append(f"cosmo_c1_vacuum_mismatch({max(d1['vac_mismatch_c1'], d2['vac_mismatch_c1']):.3e})")
         if d1["max_chi_excess"] > 1e-15 or d2["max_chi_excess"] > 1e-15:
             p1.append(f"cosmo_chi_exceeds_eps({max(d1['max_chi_excess'], d2['max_chi_excess']):.3e})")
+        # Bind supplied c_GW_over_c == 1.0 across BOTH R1 and R2 rungs!
+        if abs(d1["c_GW_over_c"] - 1.0) > 1e-12 or abs(d2["c_GW_over_c"] - 1.0) > 1e-12:
+            p1.append(f"cosmo_supplied_c_GW_mismatch(R1={d1['c_GW_over_c']},R2={d2['c_GW_over_c']})")
+        if abs(d1["eps_alpha2"] - d2["eps_alpha2"]) > 1e-15:
+            p1.append("cosmo_R1_R2_eps_mismatch")
 
-    # Exact beta_1-only branch: w_DE(0) = -2/(2-Om), q0 = -1 + 3*Om/(2*(2-Om)), c0^2 = (1-Om)/(3*eps) > 1
+    # Exact beta_1-only branch (algebraic check): w_DE(0) = -2/(2-Om), q0 = -1 + 3*Om/(2*(2-Om)), c0^2 = (1-Om)/(3*eps) > 1, c0 = sqrt(c0^2)
     b1_chk = sec.get("beta1_only_crosscheck")
     if not isinstance(b1_chk, dict):
         p1.append("missing_beta1_crosscheck")
@@ -1653,22 +1766,27 @@ def _evaluate_row28(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
         w_b1 = safe_float(b1_chk.get("w_DE_0"))
         q_b1 = safe_float(b1_chk.get("q0"))
         c0_sq = safe_float(b1_chk.get("c0_sq"))
+        c0_v = safe_float(b1_chk.get("c0"))
         B_b1 = safe_float(b1_chk.get("B_beta1"))
-        if any(v is None for v in (w_b1, q_b1, c0_sq, B_b1)):
+        if any(v is None for v in (w_b1, q_b1, c0_sq, c0_v, B_b1)):
             p1.append("incomplete_beta1_crosscheck")
         else:
-            assert w_b1 is not None and q_b1 is not None and c0_sq is not None and B_b1 is not None
+            assert w_b1 is not None and q_b1 is not None and c0_sq is not None and c0_v is not None and B_b1 is not None
             w_ex = -2.0 / (2.0 - om_ref)
             q_ex = -1.0 + 3.0 * om_ref / (2.0 * (2.0 - om_ref))
             c0_sq_ex = (1.0 - om_ref) / (3.0 * chi_ref)
-            B_b1_ex = 3.0 * chi_ref * math.sqrt(c0_sq_ex)
+            c0_ex = math.sqrt(c0_sq_ex)
+            B_b1_ex = 3.0 * chi_ref * c0_ex
             scalars["beta1_q0"] = q_b1
             scalars["beta1_c0_sq"] = c0_sq
+            scalars["beta1_c0"] = c0_v
             if (
                 abs(w_b1 - w_ex) > 1e-6
                 or abs(q_b1 - q_ex) > 1e-6
                 or c0_sq <= 1.0
+                or c0_v <= 1.0
                 or abs(c0_sq - c0_sq_ex) > 1e-6 * c0_sq_ex
+                or abs(c0_v - c0_ex) > 1e-6 * c0_ex
                 or abs(B_b1 - B_b1_ex) > 1e-6 * B_b1_ex
             ):
                 p1.append("beta1_crosscheck_mismatch")
@@ -1727,7 +1845,7 @@ def _evaluate_row28(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
     oka, da, ma = _recompute_hr_history_analytic(aud)
     if not oka:
         p2.append(f"row28_audit_invalid:{ma}")
-    elif da["max_friedmann_res"] > 1e-9 or da["vac_mismatch_c1"] > 1e-12:
+    elif da["max_friedmann_res"] > 1e-9 or da["vac_mismatch_c1"] > 1e-12 or abs(da["c_GW_over_c"] - 1.0) > 1e-12:
         p2.append("row28_audit_integrity_fail")
     elif ok2 and p_preds is not None:
         scalars["audit_w_eff_0"] = da["w_eff_0"]
@@ -1784,8 +1902,8 @@ def evaluate_m13_9(
     a_runs = audit.get("runs") if isinstance(audit, dict) and isinstance(audit.get("runs"), dict) else {}
 
     rows = {
-        "row26": _evaluate_row26(p_runs.get("row26"), a_runs.get("row26"), p1_shared + p1_per_row["row26"], p2_global + p2_aud_per_row["row26"]),
-        "row27": _evaluate_row27(p_runs.get("row27"), a_runs.get("row27"), p1_shared + p1_per_row["row27"], p2_global + p2_aud_per_row["row27"]),
+        "row26": _evaluate_row26(p_runs.get("row26"), a_runs.get("row26"), p1_shared + p1_per_row["row26"], p2_global + p2_aud_per_row["row26"], mode),
+        "row27": _evaluate_row27(p_runs.get("row27"), a_runs.get("row27"), p1_shared + p1_per_row["row27"], p2_global + p2_aud_per_row["row27"], mode),
         "row19": _evaluate_row19(p_runs.get("row19"), a_runs.get("row19"), p1_shared + p1_per_row["row19"], p2_global + p2_aud_per_row["row19"], mode),
         "row28": _evaluate_row28(p_runs.get("row28"), a_runs.get("row28"), p1_shared + p1_per_row["row28"], p2_global + p2_aud_per_row["row28"], mode),
     }
@@ -1872,13 +1990,43 @@ def _bisect_pure(fn, a: float, b: float, tol: float = 1e-14, max_iter: int = 120
     return 0.5 * (a + b)
 
 
-def _make_gem_trace(g_val: float, B0: float = 1.0, n: int = 101, T: float = 20.0) -> dict[str, Any]:
+def _make_gem_trace(
+    g_val: float,
+    B0: float = 1.0,
+    n: int = 101,
+    T: float = 20.0,
+    *,
+    solver_method: str = "DOP853",
+    rtol: float | None = None,
+    atol: float | None = None,
+    rk4_n_steps: int | None = None,
+    rk4_dt_eff: float | None = None,
+) -> dict[str, Any]:
     ts = np.linspace(0.0, T, n)
     ang = g_val * B0 * ts
-    return {"B0": B0, "t": ts.tolist(), "vx": np.cos(ang).tolist(), "vy": (-np.sin(ang)).tolist()}
+    rec: dict[str, Any] = {"solver_method": solver_method, "B0": B0, "t": ts.tolist(), "vx": np.cos(ang).tolist(), "vy": (-np.sin(ang)).tolist()}
+    if rtol is not None:
+        rec["rtol"] = float(rtol)
+    if atol is not None:
+        rec["atol"] = float(atol)
+    if rk4_n_steps is not None:
+        rec["rk4_n_steps"] = int(rk4_n_steps)
+    if rk4_dt_eff is not None:
+        rec["rk4_dt_eff"] = float(rk4_dt_eff)
+    return rec
 
 
-def _make_optics_rec(chi: float, n_pts: int = 61, theta_bias: float = 0.0, shapiro_bias: float = 0.0) -> dict[str, Any]:
+def _make_optics_rec(
+    chi: float,
+    n_pts: int = 61,
+    theta_bias: float = 0.0,
+    shapiro_bias: float = 0.0,
+    *,
+    solver_method: str = "DOP853",
+    rtol: float | None = None,
+    atol: float | None = None,
+    gl_order: int | None = None,
+) -> dict[str, Any]:
     GM, b_imp, m_fp, S_max = GM_OVER_B_REF, B_IMP_REF, M_FP_REF, S_MAX_REF
 
     def n_of(r: float) -> float:
@@ -1898,7 +2046,8 @@ def _make_optics_rec(chi: float, n_pts: int = 61, theta_bias: float = 0.0, shapi
     mp1 = _metric_phi_psi(10.0 * b_imp, chi, GM, m_fp)
     mp2 = _metric_phi_psi(1000.0 * b_imp, chi, GM, m_fp)
     assert mp1 is not None and mp2 is not None
-    return {
+    rec: dict[str, Any] = {
+        "solver_method": solver_method,
         "chi": chi,
         "GM": GM,
         "b_imp": b_imp,
@@ -1912,6 +2061,13 @@ def _make_optics_rec(chi: float, n_pts: int = 61, theta_bias: float = 0.0, shapi
         "Phi_r1": mp1[0],
         "Phi_r2": mp2[0],
     }
+    if rtol is not None:
+        rec["rtol"] = float(rtol)
+    if atol is not None:
+        rec["atol"] = float(atol)
+    if gl_order is not None:
+        rec["gl_order"] = int(gl_order)
+    return rec
 
 
 def _make_raw_bvp_toy(
@@ -2100,16 +2256,16 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
                 "decoupled_delta_beta_123": [0.0, 0.0, 0.0],
                 "static_r": r_stat,
                 "static_Phi": phi_stat,
-                "gem_R1": _make_gem_trace(4.0, n=GEM_N_R1),
-                "gem_R2": _make_gem_trace(4.0, n=GEM_N_R2),
+                "gem_R1": _make_gem_trace(4.0, n=GEM_N_R1, rtol=rungs["ode_rtol"][0], atol=rungs["ode_atol"][0]),
+                "gem_R2": _make_gem_trace(4.0, n=GEM_N_R2, rtol=rungs["ode_rtol"][1], atol=rungs["ode_atol"][1]),
                 "mutation_inverted_Lambda_ratio": 1.0 / lam_t,
-                "mutation_gem_g2": _make_gem_trace(2.0, n=GEM_N_R1),
+                "mutation_gem_g2": _make_gem_trace(2.0, n=GEM_N_R1, rtol=rungs["ode_rtol"][1], atol=rungs["ode_atol"][1]),
             }, 10),
             "row27": _wrap_run({
                 "disclosures": {"supplied_bimetric_exterior_disclosed": True},
-                "optics_R1": _make_optics_rec(chi_t, n_pts=OPTICS_N_R1),
-                "optics_R2": _make_optics_rec(chi_t, n_pts=OPTICS_N_R2),
-                "mutation_vdvz": _make_optics_rec(1.0e6, n_pts=OPTICS_N_R1),
+                "optics_R1": _make_optics_rec(chi_t, n_pts=OPTICS_N_R1, rtol=rungs["ode_rtol"][0], atol=rungs["ode_atol"][0]),
+                "optics_R2": _make_optics_rec(chi_t, n_pts=OPTICS_N_R2, rtol=rungs["ode_rtol"][1], atol=rungs["ode_atol"][1]),
+                "mutation_vdvz": _make_optics_rec(1.0e6, n_pts=OPTICS_N_R1, rtol=rungs["ode_rtol"][1], atol=rungs["ode_atol"][1]),
             }, 11),
             "row19": _wrap_run({
                 "disclosures": {
@@ -2167,8 +2323,15 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
         "aborted_attempts": {},
         "supplemental_repeats": {},
         "runs": {
-            "row26": _wrap_run({"chi_conformal": chi_t, "gem_trace": _make_gem_trace(4.0, n=121), "static_r": r_stat_a, "static_Phi": phi_stat_a}, 20),
-            "row27": _wrap_run(_make_optics_rec(chi_t, n_pts=61), 21),
+            "row26": _wrap_run({
+                "chi_conformal": chi_t,
+                "gem_trace": _make_gem_trace(
+                    4.0, n=121, solver_method="RK4", rk4_n_steps=int(aud_cfg["rk4_n_steps"]), rk4_dt_eff=float(aud_cfg["rk4_dt_eff"])
+                ),
+                "static_r": r_stat_a,
+                "static_Phi": phi_stat_a,
+            }, 20),
+            "row27": _wrap_run(_make_optics_rec(chi_t, n_pts=61, solver_method="gauss_legendre", gl_order=int(aud_cfg["gl_order"])), 21),
             "row19": _wrap_run({
                 "p272": _make_raw_bvp_toy("p272", int(aud_cfg["bvp_out_N"]), lam=0.40, cheb_M=int(aud_cfg["cheb_M"])),
                 "p282": _make_raw_bvp_toy("p282", int(aud_cfg["bvp_out_N"]), lam=0.42, cheb_M=int(aud_cfg["cheb_M"])),
@@ -2207,7 +2370,8 @@ def run_fixtures() -> int:
 
         # 03. Row 26 negative g = -2.0 mutation rejected!
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-        p["runs"]["row26"]["mutation_gem_g2"] = _make_gem_trace(-2.0, n=GEM_N_R1)
+        rt2_c, at2_c = _ACTIVE_SPEC["mode_rungs"]["calibration"]["ode_rtol"][1], _ACTIVE_SPEC["mode_rungs"]["calibration"]["ode_atol"][1]
+        p["runs"]["row26"]["mutation_gem_g2"] = _make_gem_trace(-2.0, n=GEM_N_R1, rtol=rt2_c, atol=at2_c)
         check("03_row26_rejects_negative_g_minus_2_p1", evaluate_m13_9(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row26"]["priority"] == 1)
 
         # 04. Row 26 missing audit chi_conformal -> P2 (never borrows primary chi!)
@@ -2235,7 +2399,10 @@ def run_fixtures() -> int:
 
         # 08. Row 26 audit GEM disagree -> P2 scoped
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-        a["runs"]["row26"]["gem_trace"] = _make_gem_trace(4.0 + 2.0e-5, n=121)
+        aud_cal = _ACTIVE_SPEC["mode_audit_config"]["calibration"]
+        a["runs"]["row26"]["gem_trace"] = _make_gem_trace(
+            4.0 + 2.0e-5, n=121, solver_method="RK4", rk4_n_steps=int(aud_cal["rk4_n_steps"]), rk4_dt_eff=float(aud_cal["rk4_dt_eff"])
+        )
         r = evaluate_m13_9(p, a, mode="calibration", expected_pin=SYNTH_PIN)
         check("08_row26_audit_gem_disagree_p2", r["rows"]["row26"]["priority"] == 2 and r["rows"]["row27"]["priority"] == 3)
 
@@ -2252,7 +2419,7 @@ def run_fixtures() -> int:
 
         # 11. Row 27 vDVZ control with nominal chi (not 1e6) rejected -> P1!
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-        p["runs"]["row27"]["mutation_vdvz"] = _make_optics_rec(float(_ACTIVE_SPEC["chi_conf"]), n_pts=OPTICS_N_R1)
+        p["runs"]["row27"]["mutation_vdvz"] = _make_optics_rec(float(_ACTIVE_SPEC["chi_conf"]), n_pts=OPTICS_N_R1, rtol=rt2_c, atol=at2_c)
         check("11_row27_vdvz_nominal_chi_rejected_p1", evaluate_m13_9(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row27"]["priority"] == 1)
 
         # 12. Row 27 R2 copied into R1 rejected -> P1!
@@ -2262,23 +2429,25 @@ def run_fixtures() -> int:
 
         # 13. Row 27 audit boundary 1e-6 on deflection
         p, a1 = copy.deepcopy(p0), copy.deepcopy(a0)
-        a1["runs"]["row27"] = _wrap_run(_make_optics_rec(float(_ACTIVE_SPEC["chi_conf"]), n_pts=61, theta_bias=0.95e-6), 21)
+        gl_cal = int(aud_cal["gl_order"])
+        a1["runs"]["row27"] = _wrap_run(_make_optics_rec(float(_ACTIVE_SPEC["chi_conf"]), n_pts=61, theta_bias=0.95e-6, solver_method="gauss_legendre", gl_order=gl_cal), 21)
         a2 = copy.deepcopy(a0)
-        a2["runs"]["row27"] = _wrap_run(_make_optics_rec(float(_ACTIVE_SPEC["chi_conf"]), n_pts=61, theta_bias=1.15e-6), 21)
+        a2["runs"]["row27"] = _wrap_run(_make_optics_rec(float(_ACTIVE_SPEC["chi_conf"]), n_pts=61, theta_bias=1.15e-6, solver_method="gauss_legendre", gl_order=gl_cal), 21)
         check(
             "13_row27_audit_boundary_1e-6",
             evaluate_m13_9(p, a1, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row27"]["priority"] == 3
             and evaluate_m13_9(p, a2, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row27"]["priority"] == 2,
         )
 
-        # 14. Row 27 honest negative Cassini -> P4
+        # 14. Row 27 honest negative at FIXED spec chi (agreed light deflection miss -> P4!)
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-        chi_bad = 6.0e-5
-        p["runs"]["row27"]["optics_R1"] = _make_optics_rec(chi_bad, n_pts=OPTICS_N_R1)
-        p["runs"]["row27"]["optics_R2"] = _make_optics_rec(chi_bad, n_pts=OPTICS_N_R2)
-        a["runs"]["row27"] = _wrap_run(_make_optics_rec(chi_bad, n_pts=61), 21)
+        chi_fix = float(_ACTIVE_SPEC["chi_conf"])
+        rt1_c, at1_c = _ACTIVE_SPEC["mode_rungs"]["calibration"]["ode_rtol"][0], _ACTIVE_SPEC["mode_rungs"]["calibration"]["ode_atol"][0]
+        p["runs"]["row27"]["optics_R1"] = _make_optics_rec(chi_fix, n_pts=OPTICS_N_R1, theta_bias=5.0e-5, rtol=rt1_c, atol=at1_c)
+        p["runs"]["row27"]["optics_R2"] = _make_optics_rec(chi_fix, n_pts=OPTICS_N_R2, theta_bias=5.0e-5, rtol=rt2_c, atol=at2_c)
+        a["runs"]["row27"] = _wrap_run(_make_optics_rec(chi_fix, n_pts=61, theta_bias=5.0e-5, solver_method="gauss_legendre", gl_order=gl_cal), 21)
         r = evaluate_m13_9(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-        check("14_row27_clean_cassini_negative_p4", r["rows"]["row27"]["priority"] == 4 and "cassini_gamma_miss" in r["rows"]["row27"]["p4_reasons"])
+        check("14_row27_clean_deflection_negative_p4", r["rows"]["row27"]["priority"] == 4 and "light_deflection_gr_miss" in r["rows"]["row27"]["p4_reasons"])
 
         # 15. Row 19 moving 0.4 between Ew_kin and Ew_mass (cached or field-tampered) caught -> P1!
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
@@ -2448,10 +2617,11 @@ def run_fixtures() -> int:
 
         # 36. Per-predicate opposite-side straddle on Row 28 -> P2
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-        p["runs"]["row28"]["cosmo_R1"]["c_GW_over_c"] = 1.05
-        p["runs"]["row28"]["cosmo_R2"]["c_GW_over_c"] = 1.05
-        a["runs"]["row28"]["eps_alpha2"] = 1e-4
-        check("36_per_predicate_opposite_side_p2", evaluate_m13_9(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row28"]["priority"] == 2)
+        with _fixture_toy_spec_ctx(chi_conf=1.0e-4):
+            ca_strad, _, _, _ = _make_toy_cosmo(analytic_audit=True)
+        a["runs"]["row28"] = _wrap_run(ca_strad, 23)
+        r_36 = evaluate_m13_9(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("36_per_predicate_opposite_side_p2", r_36["rows"]["row28"]["priority"] == 2 and any("opposite_side" in s for s in r_36["rows"]["row28"]["p2_reasons"]))
 
         # 37. Strict RFC-8259 duplicate key & NaN rejection
         dup_ok = nan_ok = False
@@ -2634,6 +2804,71 @@ def run_fixtures() -> int:
                 rc_mj = main(["--primary-json", str(bad_js), "--g-audit-json", str(a_path), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--mode", "calibration", "--write-summary", str(tdp / "unused2.json")])
             check("50_corrupt_gzip_and_malformed_primary_clean_exit", rc_gz != 0 and rc_mj != 0 and strict_json_loads(buf8.getvalue())["verdict"] == VERDICT_P1 and strict_json_loads(buf9.getvalue())["verdict"] == VERDICT_P1)
 
+        # 51. Row 27 unmixed chi = 0.0 on R1/R2/audit rejected -> P1! (entry_1438 #2)
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row27"]["optics_R1"] = _make_optics_rec(0.0, n_pts=OPTICS_N_R1, rtol=rt1_c, atol=at1_c)
+        p["runs"]["row27"]["optics_R2"] = _make_optics_rec(0.0, n_pts=OPTICS_N_R2, rtol=rt2_c, atol=at2_c)
+        a["runs"]["row27"] = _wrap_run(_make_optics_rec(0.0, n_pts=61, solver_method="gauss_legendre", gl_order=gl_cal), 21)
+        r51 = evaluate_m13_9(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("51_row27_unmixed_chi_zero_rejected_p1", r51["rows"]["row27"]["priority"] == 1 and all(r51["rows"][k]["priority"] == 3 for k in ("row26", "row19", "row28")))
+
+        # 52. Row 27 wrong nominal chi = 9e-6 (spec 5e-6) on R1/R2/audit rejected -> P1! (entry_1438 #2)
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row27"]["optics_R1"] = _make_optics_rec(9.0e-6, n_pts=OPTICS_N_R1, rtol=rt1_c, atol=at1_c)
+        p["runs"]["row27"]["optics_R2"] = _make_optics_rec(9.0e-6, n_pts=OPTICS_N_R2, rtol=rt2_c, atol=at2_c)
+        a["runs"]["row27"] = _wrap_run(_make_optics_rec(9.0e-6, n_pts=61, solver_method="gauss_legendre", gl_order=gl_cal), 21)
+        r52 = evaluate_m13_9(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("52_row27_wrong_nominal_chi_9e-6_rejected_p1", r52["rows"]["row27"]["priority"] == 1 and all(r52["rows"][k]["priority"] == 3 for k in ("row26", "row19", "row28")))
+
+        # 53. Row 27 audit-only chi mismatch (primary at spec 5e-6, audit at 9e-6) -> P2 scoped! (entry_1438 #2)
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        a["runs"]["row27"] = _wrap_run(_make_optics_rec(9.0e-6, n_pts=61, solver_method="gauss_legendre", gl_order=gl_cal), 21)
+        r53 = evaluate_m13_9(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("53_row27_audit_only_chi_mismatch_p2", r53["rows"]["row27"]["priority"] == 2 and all(r53["rows"][k]["priority"] == 3 for k in ("row26", "row19", "row28")))
+
+        # 54. Row 19 signed derivative flip attack (p272_R1.up -> 2*u/r - up) caught -> P1! (entry_1440)
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        rec_bvp = p["runs"]["row19"]["p272_R1"]
+        r_arr = np.asarray(rec_bvp["r"], dtype=np.float64)
+        u_arr = np.asarray(rec_bvp["u"], dtype=np.float64)
+        up_arr = np.asarray(rec_bvp["up"], dtype=np.float64)
+        rec_bvp["up"] = (2.0 * u_arr / r_arr - up_arr).tolist()
+        r54 = evaluate_m13_9(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("54_row19_signed_up_flip_2u_over_r_minus_up_caught_p1", r54["rows"]["row19"]["priority"] == 1 and all(r54["rows"][k]["priority"] == 3 for k in ("row26", "row27", "row28")))
+
+        # 55. Row 28 single R1 c_GW_over_c = 0 AND beta1 c0 = 0 alongside c0^2 > 1 both rejected -> P1! (entry_1440)
+        p_gw, a_gw = copy.deepcopy(p0), copy.deepcopy(a0)
+        p_gw["runs"]["row28"]["cosmo_R1"]["c_GW_over_c"] = 0.0
+        p_c0, a_c0 = copy.deepcopy(p0), copy.deepcopy(a0)
+        p_c0["runs"]["row28"]["beta1_only_crosscheck"]["c0"] = 0.0
+        r55a = evaluate_m13_9(p_gw, a_gw, mode="calibration", expected_pin=SYNTH_PIN)
+        r55b = evaluate_m13_9(p_c0, a_c0, mode="calibration", expected_pin=SYNTH_PIN)
+        check("55_row28_r1_c_gw_zero_and_c0_zero_rejected_p1", r55a["rows"]["row28"]["priority"] == 1 and r55b["rows"]["row28"]["priority"] == 1)
+
+        # 56. Metadata-only relabel to registered on unchanged calibration payload rejected across ALL 4 rows! (entry_1440)
+        p_rel, a_rel = copy.deepcopy(p0), copy.deepcopy(a0)
+        p_rel["metadata"]["mode"] = "registered"
+        p_rel["metadata"]["rungs"] = copy.deepcopy(_ACTIVE_SPEC["mode_rungs"]["registered"])
+        a_rel["metadata"]["mode"] = "registered"
+        a_rel["metadata"]["audit_config"] = copy.deepcopy(_ACTIVE_SPEC["mode_audit_config"]["registered"])
+        r56 = evaluate_m13_9(p_rel, a_rel, mode="registered", expected_pin=SYNTH_PIN)
+        check("56_metadata_only_relabel_to_registered_rejected_all_rows", all(r56["rows"][k]["priority"] == 1 for k in ALL_ROWS))
+
+        # 57. Row 26/27 per-run audit rk4_n_steps / gl_order mismatch -> P2 scoped! (entry_1440)
+        p_m1, a_m1 = copy.deepcopy(p0), copy.deepcopy(a0)
+        a_m1["runs"]["row26"]["gem_trace"]["rk4_n_steps"] = 40000
+        p_m2, a_m2 = copy.deepcopy(p0), copy.deepcopy(a0)
+        a_m2["runs"]["row27"]["gl_order"] = 64
+        r57a = evaluate_m13_9(p_m1, a_m1, mode="calibration", expected_pin=SYNTH_PIN)
+        r57b = evaluate_m13_9(p_m2, a_m2, mode="calibration", expected_pin=SYNTH_PIN)
+        check(
+            "57_row26_27_audit_only_method_order_mismatch_p2",
+            r57a["rows"]["row26"]["priority"] == 2
+            and r57a["rows"]["row27"]["priority"] == 3
+            and r57b["rows"]["row27"]["priority"] == 2
+            and r57b["rows"]["row26"]["priority"] == 3,
+        )
+
     dt = time.perf_counter() - t0
     print(f"\nM13.9 Fixtures: {passed}/{total} PASS ({dt:.3f} s)")
     return 0 if passed == total else 1
@@ -2647,7 +2882,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--g-audit-json", "--audit-json", dest="g_audit_json", type=Path, help="Independent G_audit raw JSON(.gz) bound directly to receipt slot")
     ap.add_argument("--receipt-json", type=Path, help="Required SHA-256 receipt JSON verifying decompressed bytes, archive_commit & solver_pin")
     ap.add_argument("--summary-json", type=Path, help="Required summary JSON to cross-check (required unless --write-summary is given)")
-    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-9-pin-v2")
+    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-9-pin-v3")
     ap.add_argument("--mode", choices=("registered", "calibration"), default="registered", help="Verification rung mode")
     ap.add_argument("--prereg-merge-utc", type=str, default=None, help="Optional ISO-8601 UTC pre-registration merge floor")
     ap.add_argument("--write-summary", type=Path, default=None, help="Write recomputed summary JSON")

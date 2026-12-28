@@ -55,7 +55,7 @@ import numpy as np
 from scipy.integrate import solve_bvp, solve_ivp
 from scipy.optimize import brentq
 
-SCHEMA_VERSION = "m13_9_v2"
+SCHEMA_VERSION = "m13_9_v3"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 CHI_CONF = (12.0 / 10.0) / (420.0 ** 2)
 GM_REF = 2.0e-6
@@ -72,6 +72,9 @@ HELD_OUT_BVP_N = {400, 800}
 HELD_OUT_ODE_RTOL = (1e-10, 1e-13)
 HELD_OUT_COSMO_XTOL = (1e-11, 1e-15)
 HELD_OUT_COSMO_DZ = (1e-4, 1e-5)
+COSMO_RTOL_FLOOR = 1e-15
+COSMO_CENTRAL_BRENT_XTOL = 1e-20
+COSMO_MISSING_C2_BRENT_XTOL = 1e-20
 
 RUNG_CONFIG: dict[str, dict[str, Any]] = {
     "calibration": {
@@ -143,8 +146,24 @@ def _configs_equal(a: Any, b: dict[str, Any]) -> bool:
     return True
 
 
+def resolve_cosmo_tolerances(xtol_raw: float) -> dict[str, float]:
+    """Single source of truth resolving requested cosmo_xtol -> effective Brent tolerances."""
+    req = float(xtol_raw)
+    if not (math.isfinite(req) and req > 0.0):
+        sys.stderr.write(f"[CONFIG ERROR — EXIT 2] cosmo_xtol must be finite and positive (got {xtol_raw!r}).\n")
+        sys.exit(2)
+    eff_rtol = max(req, COSMO_RTOL_FLOOR)
+    return {
+        "requested": req,
+        "central_brent_xtol": COSMO_CENTRAL_BRENT_XTOL,
+        "central_brent_rtol": eff_rtol,
+        "missing_c2_brent_xtol": COSMO_MISSING_C2_BRENT_XTOL,
+        "missing_c2_brent_rtol": eff_rtol,
+    }
+
+
 def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> None:
-    """Crossed-slot exit-2 CLI interlock refusing registered mode or held-out values in EITHER slot."""
+    """Crossed-slot & resolved-floor exit-2 CLI interlock refusing registered mode or held-out values in EITHER slot."""
     violations: list[str] = []
     if mode == "registered":
         violations.append("--mode registered")
@@ -155,8 +174,19 @@ def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[st
         if _matches_any_float(float(rt), HELD_OUT_ODE_RTOL):
             violations.append(f"ode_rtol[{idx}]={rt:g} in held-out {HELD_OUT_ODE_RTOL}")
     for idx, xt in enumerate(cfg["cosmo_xtol"]):
-        if _matches_any_float(float(xt), HELD_OUT_COSMO_XTOL):
-            violations.append(f"cosmo_xtol[{idx}]={xt:g} in held-out {HELD_OUT_COSMO_XTOL}")
+        res_tol = resolve_cosmo_tolerances(float(xt))
+        if res_tol["requested"] < COSMO_RTOL_FLOOR:
+            violations.append(
+                f"cosmo_xtol[{idx}]={res_tol['requested']:g} < floor {COSMO_RTOL_FLOOR:g} "
+                f"(resolves to protected central_brent_rtol={res_tol['central_brent_rtol']:g})"
+            )
+        if _matches_any_float(res_tol["requested"], HELD_OUT_COSMO_XTOL) or _matches_any_float(
+            res_tol["central_brent_rtol"], HELD_OUT_COSMO_XTOL
+        ):
+            violations.append(
+                f"cosmo_xtol[{idx}]={res_tol['requested']:g} (resolved rtol={res_tol['central_brent_rtol']:g}) "
+                f"in held-out {HELD_OUT_COSMO_XTOL}"
+            )
     for idx, dz in enumerate(cfg["cosmo_dz"]):
         if _matches_any_float(float(dz), HELD_OUT_COSMO_DZ):
             violations.append(f"cosmo_dz[{idx}]={dz:g} in held-out {HELD_OUT_COSMO_DZ}")
@@ -245,7 +275,15 @@ def _solve_gem_dop853(g_gem: float, B0: float, rtol: float, atol: float, n_pts: 
     )
     if not sol.success:
         raise RuntimeError(f"GEM DOP853 failed: {sol.message}")
-    return {"B0": B0, "t": sol.t.tolist(), "vx": sol.y[0].tolist(), "vy": sol.y[1].tolist()}
+    return {
+        "solver_method": "DOP853",
+        "rtol": float(rtol),
+        "atol": float(atol),
+        "B0": B0,
+        "t": sol.t.tolist(),
+        "vx": sol.y[0].tolist(),
+        "vy": sol.y[1].tolist(),
+    }
 
 
 def _compute_row26(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -348,6 +386,9 @@ def _solve_optics_dop853(chi_val: float, rtol: float, atol: float, n_pts: int = 
     phi_r1, _ = phi_psi(10.0 * b_imp)
     phi_r2, _ = phi_psi(1000.0 * b_imp)
     return {
+        "solver_method": "DOP853",
+        "rtol": float(rtol),
+        "atol": float(atol),
         "chi": chi_val,
         "GM": GM,
         "b_imp": b_imp,
@@ -470,13 +511,15 @@ def _solve_hr_cosmo(xtol: float, dz: float) -> dict[str, Any]:
         c = 1.0 - u
         return 3.0 * (c + r_val * c * c)
 
-    rel_t = max(float(xtol), 1e-15)
-    u0 = float(brentq(lambda u: bg_over_B_u(u) / bf_over_B_u(u) - ODE0, 1e-12, 1.0 - 1e-6, xtol=1e-20, rtol=rel_t))
+    tol_spec = resolve_cosmo_tolerances(xtol)
+    xt_b = tol_spec["central_brent_xtol"]
+    rt_b = tol_spec["central_brent_rtol"]
+    u0 = float(brentq(lambda u: bg_over_B_u(u) / bf_over_B_u(u) - ODE0, 1e-12, 1.0 - 1e-6, xtol=xt_b, rtol=rt_b))
     B_val = 3.0 / bf_over_B_u(u0)
 
     def solve_u(z: float) -> float:
         rho_z = 3.0 * OMEGA_M0 * ((1.0 + z) ** 3)
-        return float(brentq(lambda u: B_val * (bf_over_B_u(u) - bg_over_B_u(u)) - rho_z, 1e-15, 1.0 - 1e-8, xtol=1e-20, rtol=rel_t))
+        return float(brentq(lambda u: B_val * (bf_over_B_u(u) - bg_over_B_u(u)) - rho_z, 1e-15, 1.0 - 1e-8, xtol=xt_b, rtol=rt_b))
 
     return {
         "eps_alpha2": eps,
@@ -485,6 +528,8 @@ def _solve_hr_cosmo(xtol: float, dz: float) -> dict[str, Any]:
         "Omega_m0": OMEGA_M0,
         "c_GW_over_c": 1.0,
         "bare_beta_034": [0.0, 0.0, 0.0],
+        "brent_xtol": xt_b,
+        "brent_rtol": rt_b,
         "dz": dz,
         "z_grid": list(REDSHIFTS),
         "u_grid": [solve_u(z) for z in REDSHIFTS],
@@ -522,8 +567,15 @@ def _compute_row28(cfg: dict[str, Any]) -> dict[str, Any]:
         c = 1.0 - u
         return 3.0 * (c + r_fixed * c * c)
 
+    mc2_tol = resolve_cosmo_tolerances(xt2)
     u10_noc2 = float(
-        brentq(lambda u: B_fixed * (bf_u(u) / ((1.0 - u) ** 2) - bg_u(u)) - rho_ctrl, 1e-15, 1.0 - 1e-8, xtol=xt2, rtol=1e-14)
+        brentq(
+            lambda u: B_fixed * (bf_u(u) / ((1.0 - u) ** 2) - bg_u(u)) - rho_ctrl,
+            1e-15,
+            1.0 - 1e-8,
+            xtol=mc2_tol["missing_c2_brent_xtol"],
+            rtol=mc2_tol["missing_c2_brent_rtol"],
+        )
     )
 
     return {
@@ -547,6 +599,8 @@ def _compute_row28(cfg: dict[str, Any]) -> dict[str, Any]:
             "z": z_ctrl,
             "r_fixed": r_fixed,
             "B_fixed": B_fixed,
+            "brent_xtol": mc2_tol["missing_c2_brent_xtol"],
+            "brent_rtol": mc2_tol["missing_c2_brent_rtol"],
             "u_exact": c2["u_grid"][-1],
             "u_missing_c2": u10_noc2,
         },

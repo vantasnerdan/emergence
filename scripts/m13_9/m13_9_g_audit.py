@@ -48,7 +48,7 @@ from typing import Any
 import numpy as np
 from numpy.polynomial.legendre import leggauss
 
-SCHEMA_VERSION = "m13_9_v2"
+SCHEMA_VERSION = "m13_9_v3"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 CHI_CONF = (12.0 / 10.0) / (420.0 ** 2)
 GM_REF = 2.0e-6
@@ -160,7 +160,15 @@ def _audit_row26(cfg: dict[str, Any]) -> dict[str, Any]:
     phi_stat = -(GM_REF / r_stat) * (1.0 + (4.0 / 3.0) * CHI_CONF * np.exp(-M_FP_REF * r_stat)) / (1.0 + (4.0 / 3.0) * CHI_CONF)
     return {
         "chi_conformal": CHI_CONF,
-        "gem_trace": {"B0": 1.0, "t": ts, "vx": vxs, "vy": vys},
+        "gem_trace": {
+            "solver_method": "RK4",
+            "rk4_n_steps": int(n_steps),
+            "rk4_dt_eff": float(dt),
+            "B0": 1.0,
+            "t": ts,
+            "vx": vxs,
+            "vy": vys,
+        },
         "static_r": r_stat.tolist(),
         "static_Phi": phi_stat.tolist(),
     }
@@ -250,6 +258,8 @@ def _audit_row27(cfg: dict[str, Any]) -> dict[str, Any]:
     phi_r1, _ = phi_psi(10.0 * b_imp)
     phi_r2, _ = phi_psi(1000.0 * b_imp)
     return {
+        "solver_method": "gauss_legendre",
+        "gl_order": int(cfg["gl_order"]),
         "chi": chi_val,
         "GM": GM,
         "b_imp": b_imp,
