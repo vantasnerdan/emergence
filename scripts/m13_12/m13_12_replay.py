@@ -85,12 +85,13 @@ STANDARD_LEAN_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
-UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE)
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", re.IGNORECASE)
 ISO8601_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$")
 
 # Strict metadata-only recovery allowlist for aborted_attempts entries
 ALLOWED_ABORTED_KEYS = {
     "hardware_interruption_recovery",
+    "hardware_interruption_evidence",
     "reason",
     "launch_utc",
     "attempt_id",
@@ -161,6 +162,7 @@ REGISTERED_SPEC: dict[str, Any] = {
     "Q_wilson": (32, 64),
     "coul_rstar": (2.0, 2.2, 2.4),
     "M_flux": (1500, 3000),
+    "bvp_solve_specs": ((300, 1e-9), (600, 1e-11)),
     "sl_N": (200, 400),
     "Q_weak": (1501, 3001),
 }
@@ -184,6 +186,7 @@ CALIBRATION_SPEC: dict[str, Any] = {
     "Q_wilson": (24, 48),
     "coul_rstar": (2.1, 2.3, 2.5),
     "M_flux": (500, 2000),
+    "bvp_solve_specs": ((200, 1e-8), (400, 1e-10)),
     "sl_N": (120, 240),
     "Q_weak": (501, 2001),
 }
@@ -208,6 +211,7 @@ _FIXTURE_TOY_SPEC: dict[str, Any] = {
     "Q_wilson": (12, 20),
     "coul_rstar": (1.75, 1.85, 1.95),
     "M_flux": (120, 240),
+    "bvp_solve_specs": ((120, 1e-7), (240, 1e-9)),
     "sl_N": (140, 280),
     "Q_weak": (401, 801),
 }
@@ -484,62 +488,67 @@ def audit_attempt_provenance(
     errs: list[str] = []
 
     aborted = payload.get("aborted_attempts")
-    if aborted is not None:
-        if not isinstance(aborted, dict):
-            errs.append(f"{prefix}:aborted_attempts_not_dict")
-        else:
-            for label, entries in aborted.items():
-                if label not in watched_labels:
+    if not isinstance(aborted, dict):
+        errs.append(f"{prefix}:aborted_attempts_missing_or_not_dict")
+    else:
+        for label, entries in aborted.items():
+            if label not in watched_labels:
+                continue
+            if not isinstance(entries, list):
+                errs.append(f"{prefix}:aborted_attempts_entries_not_list:{label}")
+                continue
+            for idx, ent in enumerate(entries):
+                if not isinstance(ent, dict):
+                    errs.append(f"{prefix}:aborted_attempts_entry_not_dict:{label}[{idx}]")
                     continue
-                if not isinstance(entries, list):
-                    errs.append(f"{prefix}:aborted_attempts_entries_not_list:{label}")
-                    continue
-                for idx, ent in enumerate(entries):
-                    if not isinstance(ent, dict):
-                        errs.append(f"{prefix}:aborted_attempts_entry_not_dict:{label}[{idx}]")
-                        continue
-                    extra_keys = sorted(set(ent.keys()) - ALLOWED_ABORTED_KEYS)
-                    if extra_keys:
-                        errs.append(f"{prefix}:aborted_attempts_disallowed_payload_keys:{label}[{idx}]({extra_keys})")
-                    if ent.get("hardware_interruption_recovery") is not True:
-                        errs.append(f"{prefix}:aborted_attempts_missing_hw_recovery_flag:{label}[{idx}]")
-                    if ent.get("nonfinite_at") is not None:
-                        errs.append(f"{prefix}:aborted_attempts_has_nonfinite:{label}[{idx}]")
-                    if ent.get("complete") is True:
-                        errs.append(f"{prefix}:aborted_attempts_complete_true:{label}[{idx}]")
-                    for arr_k in ("panel_integrals_re", "panel_integrals_im", "series"):
-                        arr_v = ent.get(arr_k)
-                        if isinstance(arr_v, list) and len(arr_v) > 0:
-                            errs.append(f"{prefix}:aborted_attempts_has_numerical_data:{label}[{idx}]")
-                        elif arr_v is not None and not isinstance(arr_v, list):
-                            errs.append(f"{prefix}:aborted_attempts_malformed_data:{label}[{idx}]")
-                    if "launch_utc" in ent and parse_utc_iso8601(ent["launch_utc"]) is None:
-                        errs.append(f"{prefix}:aborted_attempts_invalid_launch_utc:{label}[{idx}]")
-                    if "attempt_id" in ent and (not isinstance(ent["attempt_id"], str) or not UUID_RE.match(ent["attempt_id"])):
-                        errs.append(f"{prefix}:aborted_attempts_invalid_uuid:{label}[{idx}]")
+                extra_keys = sorted(set(ent.keys()) - ALLOWED_ABORTED_KEYS)
+                if extra_keys:
+                    errs.append(f"{prefix}:aborted_attempts_disallowed_payload_keys:{label}[{idx}]({extra_keys})")
+                if ent.get("hardware_interruption_recovery") is not True:
+                    errs.append(f"{prefix}:aborted_attempts_missing_hw_recovery_flag:{label}[{idx}]")
+                if ent.get("complete") is not False:
+                    errs.append(f"{prefix}:aborted_attempts_complete_not_false:{label}[{idx}]")
+                if ent.get("nonfinite_at") is not None:
+                    errs.append(f"{prefix}:aborted_attempts_has_nonfinite:{label}[{idx}]")
+                ev = ent.get("hardware_interruption_evidence")
+                if not isinstance(ev, str) or len(ev.strip()) == 0:
+                    errs.append(f"{prefix}:aborted_attempts_missing_hw_evidence:{label}[{idx}]")
+                if parse_utc_iso8601(ent.get("launch_utc")) is None:
+                    errs.append(f"{prefix}:aborted_attempts_missing_or_invalid_launch_utc:{label}[{idx}]")
+                ab_aid = ent.get("attempt_id")
+                if not isinstance(ab_aid, str) or not UUID_RE.match(ab_aid):
+                    errs.append(f"{prefix}:aborted_attempts_missing_or_invalid_uuid:{label}[{idx}]")
+                for arr_k in ("panel_integrals_re", "panel_integrals_im", "series"):
+                    arr_v = ent.get(arr_k)
+                    if isinstance(arr_v, list) and len(arr_v) > 0:
+                        errs.append(f"{prefix}:aborted_attempts_has_numerical_data:{label}[{idx}]")
+                    elif arr_v is not None and not isinstance(arr_v, list):
+                        errs.append(f"{prefix}:aborted_attempts_malformed_data:{label}[{idx}]")
 
     repeats = payload.get("supplemental_repeats")
-    if repeats is not None:
-        if not isinstance(repeats, dict):
-            errs.append(f"{prefix}:supplemental_repeats_not_dict")
-        else:
-            for label, entries in repeats.items():
-                if label not in watched_labels:
+    if not isinstance(repeats, dict):
+        errs.append(f"{prefix}:supplemental_repeats_missing_or_not_dict")
+    else:
+        for label, entries in repeats.items():
+            if label not in watched_labels:
+                continue
+            if not isinstance(entries, list):
+                errs.append(f"{prefix}:supplemental_repeats_entries_not_list:{label}")
+                continue
+            scored_dt = scored_dts.get(label)
+            for idx, ent in enumerate(entries):
+                if not isinstance(ent, dict):
+                    errs.append(f"{prefix}:supplemental_repeat_not_dict:{label}[{idx}]")
                     continue
-                if not isinstance(entries, list):
-                    errs.append(f"{prefix}:supplemental_repeats_entries_not_list:{label}")
-                    continue
-                scored_dt = scored_dts.get(label)
-                for idx, ent in enumerate(entries):
-                    if not isinstance(ent, dict):
-                        errs.append(f"{prefix}:supplemental_repeat_not_dict:{label}[{idx}]")
-                        continue
-                    rep_utc = ent.get("launch_utc")
-                    rep_dt = parse_utc_iso8601(rep_utc)
-                    if rep_dt is None:
-                        errs.append(f"{prefix}:supplemental_repeat_invalid_launch_utc:{label}[{idx}]")
-                    elif scored_dt is not None and rep_dt <= scored_dt:
-                        errs.append(f"{prefix}:supplemental_repeat_not_after_scored:{label}[{idx}]({rep_utc})")
+                rep_utc = ent.get("launch_utc")
+                rep_dt = parse_utc_iso8601(rep_utc)
+                if rep_dt is None:
+                    errs.append(f"{prefix}:supplemental_repeat_invalid_launch_utc:{label}[{idx}]")
+                elif scored_dt is not None and rep_dt <= scored_dt:
+                    errs.append(f"{prefix}:supplemental_repeat_not_after_scored:{label}[{idx}]({rep_utc})")
+                rep_aid = ent.get("attempt_id")
+                if not isinstance(rep_aid, str) or not UUID_RE.match(rep_aid):
+                    errs.append(f"{prefix}:supplemental_repeat_invalid_uuid:{label}[{idx}]")
 
     return errs
 
@@ -913,8 +922,8 @@ def _check_g6_audit_meta(eq_audit: Any, *, require_cuda: bool, require_g6b_fd: b
     errs: list[str] = []
     if not isinstance(eq_audit, dict):
         return ["g6_audit:missing_equation_to_code_audit"]
-    if eq_audit.get("uncorrected_bug_exposed") is True:
-        errs.append("g6_audit:uncorrected_bug_exposed")
+    if eq_audit.get("uncorrected_bug_exposed") is not False:
+        errs.append("g6_audit:uncorrected_bug_exposed_not_false")
     if eq_audit.get("equation_to_code_fidelity") is not True:
         errs.append("g6_audit:equation_to_code_fidelity_false")
     issues = eq_audit.get("issues")
@@ -934,7 +943,7 @@ def _check_g6_audit_meta(eq_audit: Any, *, require_cuda: bool, require_g6b_fd: b
 
 
 def _check_lean_receipt(lean: Any, theorem_name: str) -> list[str]:
-    """Verify live Lean 4.37.1 receipt & exact recorded axiom sets (never trust a bare boolean!)."""
+    """Verify live Lean 4.37.1 receipt & theorem-local axiom set (zero TypeError on non-strings, isolated per theorem!)."""
     errs: list[str] = []
     if not isinstance(lean, dict):
         return [f"lean:{theorem_name}:missing"]
@@ -944,8 +953,6 @@ def _check_lean_receipt(lean: Any, theorem_name: str) -> list[str]:
         errs.append(f"lean:{theorem_name}:toolchain_mismatch({lean.get('lean_toolchain')})")
     if lean.get("verified_live") is not True or to_exact_int(lean.get("returncode")) != 0:
         errs.append(f"lean:{theorem_name}:not_verified_live")
-    if lean.get("zero_custom_axioms") is not True:
-        errs.append(f"lean:{theorem_name}:custom_axioms_not_cleared")
     theorems = lean.get("verified_theorems")
     if not isinstance(theorems, list) or theorem_name not in theorems:
         errs.append(f"lean:{theorem_name}:theorem_not_listed")
@@ -953,9 +960,13 @@ def _check_lean_receipt(lean: Any, theorem_name: str) -> list[str]:
     if not isinstance(tax, dict) or not isinstance(tax.get(theorem_name), list) or len(tax[theorem_name]) == 0:
         errs.append(f"lean:{theorem_name}:missing_theorem_axioms")
     else:
-        bad_ax = [a for a in tax[theorem_name] if a not in STANDARD_LEAN_AXIOMS]
-        if bad_ax:
-            errs.append(f"lean:{theorem_name}:nonstandard_axioms({bad_ax})")
+        ax_list = tax[theorem_name]
+        if not all(isinstance(a, str) for a in ax_list):
+            errs.append(f"lean:{theorem_name}:nonstring_axiom_entry")
+        else:
+            bad_ax = [a for a in ax_list if a not in STANDARD_LEAN_AXIOMS]
+            if bad_ax:
+                errs.append(f"lean:{theorem_name}:nonstandard_axioms({bad_ax})")
     return errs
 
 
@@ -1396,18 +1407,19 @@ def _recompute_bracket_force(entry: Any, label: str, *, require_rstar_gt_one: bo
         return None, [f"{label}:r_star_not_gt_1({r_star})"]
     if not require_rstar_gt_one and r_star <= 0.0:
         return None, [f"{label}:r_star_nonpositive({r_star})"]
-    if float(entry["R_hat"]) <= 0.0:
-        return None, [f"{label}:nonpositive_R_hat"]
+    r_hat = float(entry["R_hat"])
+    if r_hat <= 0.0 or r_hat > 1e100:
+        return None, [f"{label}:R_hat_out_of_range({r_hat})"]
     dR = float(entry["R_plus"]) - float(entry["R_minus"])
     dV = float(entry["V_plus"]) - float(entry["V_minus"])
-    if abs(dR) < 1e-15:
-        return None, [f"{label}:zero_dR_bracket"]
+    if abs(dR) < 1e-15 or not math.isfinite(dR) or not math.isfinite(dV):
+        return None, [f"{label}:zero_or_nonfinite_dR_bracket"]
     f_area = dV / dR
-    if not math.isfinite(f_area):
-        return None, [f"{label}:nonfinite_F_area"]
+    if not math.isfinite(f_area) or abs(f_area) > 1e100:
+        return None, [f"{label}:nonfinite_or_huge_F_area"]
     return {
         "r_star": r_star,
-        "R_hat": float(entry["R_hat"]),
+        "R_hat": r_hat,
         "V_reg": float(entry["V_reg"]),
         "F_area": f_area,
     }, []
@@ -1453,7 +1465,7 @@ def evaluate_22a(
         pure_ads = data.get("pure_ads_control")
         if not all(isinstance(x, list) for x in (ir_q1, ir_q2, coul_q1, coul_q2, pure_ads)):
             p1.append("22a:missing_raw_tables")
-        elif len(ir_q1) != 3 or len(ir_q2) != 3 or len(coul_q1) != 3 or len(coul_q2) != 3 or len(pure_ads) < 6:
+        elif len(ir_q1) != 3 or len(ir_q2) != 3 or len(coul_q1) != 3 or len(coul_q2) != 3 or len(pure_ads) != 6:
             p1.append("22a:wrong_table_lengths")
         else:
             for i in range(3):
@@ -1493,6 +1505,9 @@ def evaluate_22a(
                 p1.append(f"22a_coul[{i}]:r_star_mismatch")
             ratio_q1 = (c1_p[i]["R_hat"] ** 2) * c1_p[i]["F_area"] / C_ADS_EXACT
             ratio_q2 = (c2_p[i]["R_hat"] ** 2) * c2_p[i]["F_area"] / C_ADS_EXACT
+            if not (math.isfinite(ratio_q1) and math.isfinite(ratio_q2)):
+                p1.append(f"22a_coul[{i}]:nonfinite_coulomb_ratio")
+                continue
             if abs(ratio_q2 - ratio_q1) >= 1e-7 - EQ_EPS:
                 p1.append(f"22a_coul[{i}]:Q1_Q2_conv_fail({abs(ratio_q2 - ratio_q1):.3e})")
             exact_fin = _finite_u_cigar_coulomb_ratio(rstar_exp, u_uv=u_uv)
@@ -1514,12 +1529,15 @@ def evaluate_22a(
                 p1.append(f"22a_pure_ads:non_monotone_at_{j}")
         f_ads_max = ads_sorted[-1]["F_area"]
         coul_ads_max = (ads_sorted[-1]["R_hat"] ** 2) * f_ads_max / C_ADS_EXACT
-        scalars["22a_pure_ads_F_at_Rmax"] = f_ads_max
-        scalars["22a_pure_ads_coul_at_Rmax"] = coul_ads_max
-        if f_ads_max >= PURE_ADS_FMAX_TOL - EQ_EPS:
-            p1.append(f"22a_pure_ads:false_confinement({f_ads_max:.4f})")
-        if abs(coul_ads_max - 1.0) >= PURE_ADS_COUL_TOL - EQ_EPS:
-            p1.append(f"22a_pure_ads:coulomb_tail_fail({coul_ads_max:.4f})")
+        if not math.isfinite(coul_ads_max):
+            p1.append("22a_pure_ads:nonfinite_coul_at_Rmax")
+        else:
+            scalars["22a_pure_ads_F_at_Rmax"] = f_ads_max
+            scalars["22a_pure_ads_coul_at_Rmax"] = coul_ads_max
+            if f_ads_max >= PURE_ADS_FMAX_TOL - EQ_EPS:
+                p1.append(f"22a_pure_ads:false_confinement({f_ads_max:.4f})")
+            if abs(coul_ads_max - 1.0) >= PURE_ADS_COUL_TOL - EQ_EPS:
+                p1.append(f"22a_pure_ads:coulomb_tail_fail({coul_ads_max:.4f})")
 
         # Physical IR confinement predicates (G2B -> P4 if cleanly missed)
         for i, eps in enumerate(IR_EPS_GRID):
@@ -1547,14 +1565,14 @@ def evaluate_22a(
             p2.extend(g6b_prov)
             if not is_finite_num(g6b.get("U_uv")) or abs(float(g6b["U_uv"]) - u_uv) > 1e-12:
                 p2.append(f"22a_G6B:U_uv_mismatch({g6b.get('U_uv')} vs {u_uv})")
-            if g6b.get("uncorrected_bug_exposed") is True:
-                p2.append("22a_G6B:uncorrected_bug_exposed")
+            if g6b.get("uncorrected_bug_exposed") is not False:
+                p2.append("22a_G6B:uncorrected_bug_exposed_not_false")
             if g6b.get("equation_to_code_fidelity") is not True:
                 p2.append("22a_G6B:equation_to_code_fidelity_false")
 
-            def _parse_g6b_pts(pts_raw: Any, label: str, min_n: int, *, pure_ads_flag: bool) -> list[dict[str, float]] | None:
-                if not isinstance(pts_raw, list) or len(pts_raw) < min_n:
-                    p2.append(f"{label}:missing_points")
+            def _parse_g6b_pts(pts_raw: Any, label: str, exact_n: int, *, pure_ads_flag: bool) -> list[dict[str, float]] | None:
+                if not isinstance(pts_raw, list) or len(pts_raw) != exact_n:
+                    p2.append(f"{label}:wrong_point_count({len(pts_raw) if isinstance(pts_raw, list) else None} vs {exact_n})")
                     return None
                 out: list[dict[str, float]] = []
                 for idx, pt in enumerate(pts_raw):
@@ -1562,6 +1580,10 @@ def evaluate_22a(
                         is_finite_num(pt.get(k)) for k in ("R_hat", "s0", "V_reg", "F_bvp", "F_area_fd_check")
                     ):
                         p2.append(f"{label}:pt[{idx}]:invalid")
+                        return None
+                    r_hat_v = float(pt["R_hat"])
+                    if r_hat_v <= 0.0 or r_hat_v > 1e100:
+                        p2.append(f"{label}:pt[{idx}]:R_hat_out_of_range")
                         return None
                     s0_v = float(pt["s0"])
                     fb = float(pt["F_bvp"])
@@ -1581,7 +1603,7 @@ def evaluate_22a(
                         p2.append(f"{label}:pt[{idx}]:F_bvp_vs_s0_tamper")
                     if abs(f_recomp - fd) / max(1e-12, abs(f_recomp)) >= G6B_FD_REL_TOL:
                         p2.append(f"{label}:pt[{idx}]:beltrami_vs_fd_mismatch")
-                    out.append({"R_hat": float(pt["R_hat"]), "V_reg": float(pt["V_reg"]), "F_bvp": f_recomp})
+                    out.append({"R_hat": r_hat_v, "V_reg": float(pt["V_reg"]), "F_bvp": f_recomp})
                 out.sort(key=lambda x: x["R_hat"])
                 for j, pt in enumerate(out):
                     if pt["F_bvp"] <= 0.0:
@@ -1599,18 +1621,31 @@ def evaluate_22a(
             ads_g6 = _parse_g6b_pts(g6b.get("matched_pure_ads_points"), "22a_G6B_pure_ads", 6, pure_ads_flag=True)
 
             if cigar_g6 is not None and len(ir2_p) == 3 and len(c2_p) == 3:
+                used_cigar_idx: set[int] = set()
                 matched_ir = []
                 for ir_pt in ir2_p:
-                    best = min(cigar_g6, key=lambda x: abs(x["R_hat"] - ir_pt["R_hat"]))
-                    if abs(best["R_hat"] - ir_pt["R_hat"]) > 1e-6:
+                    best_i = min(range(len(cigar_g6)), key=lambda idx: abs(cigar_g6[idx]["R_hat"] - ir_pt["R_hat"]))
+                    best = cigar_g6[best_i]
+                    if abs(best["R_hat"] - ir_pt["R_hat"]) > 1e-12:
                         p2.append(f"22a_G6B:unmatched_ir_R_hat({ir_pt['R_hat']:.6f})")
+                    used_cigar_idx.add(best_i)
                     matched_ir.append(best)
                 matched_coul = []
                 for c_pt in c2_p:
-                    best = min(cigar_g6, key=lambda x: abs(x["R_hat"] - c_pt["R_hat"]))
-                    if abs(best["R_hat"] - c_pt["R_hat"]) > 1e-6:
+                    best_i = min(range(len(cigar_g6)), key=lambda idx: abs(cigar_g6[idx]["R_hat"] - c_pt["R_hat"]))
+                    best = cigar_g6[best_i]
+                    if abs(best["R_hat"] - c_pt["R_hat"]) > 1e-12:
                         p2.append(f"22a_G6B:unmatched_coul_R_hat({c_pt['R_hat']:.6f})")
+                    used_cigar_idx.add(best_i)
                     matched_coul.append(best)
+                if len(used_cigar_idx) != 6:
+                    p2.append("22a_G6B:cigar_not_1to1_bijection")
+
+                # Shared-side parity on IR delta_R_decade between primary and G6B!
+                p_dR_dec = ir2_p[2]["R_hat"] - ir2_p[1]["R_hat"]
+                g_dR_dec = matched_ir[2]["R_hat"] - matched_ir[1]["R_hat"]
+                if (abs(g_dR_dec - LN10_OVER_SQRT5) < IR_DECADE_TOL - EQ_EPS) != (abs(p_dR_dec - LN10_OVER_SQRT5) < IR_DECADE_TOL - EQ_EPS):
+                    p2.append("22a_G6B:opposite_side_ir_decade_growth")
 
                 for j in (1, 2):
                     dv_prim = ir2_p[j]["V_reg"] - ir2_p[0]["V_reg"]
@@ -1634,6 +1669,9 @@ def evaluate_22a(
                 for i in range(3):
                     g_rat = (matched_coul[i]["R_hat"] ** 2) * matched_coul[i]["F_bvp"] / C_ADS_EXACT
                     p_rat = (c2_p[i]["R_hat"] ** 2) * c2_p[i]["F_area"] / C_ADS_EXACT
+                    if not (math.isfinite(g_rat) and math.isfinite(p_rat)):
+                        p2.append(f"22a_G6B:nonfinite_coul_ratio_{i}")
+                        continue
                     if (abs(g_rat - 1.0) < COUL_REL_TOL - EQ_EPS) != (abs(p_rat - 1.0) < COUL_REL_TOL - EQ_EPS):
                         p2.append(f"22a_G6B:opposite_side_coul_3pct_{i}")
                     # Shared finite-U parity (1e-6) on G6B Coulomb ratios!
@@ -1641,25 +1679,33 @@ def evaluate_22a(
                         if (abs(g_rat - exact_fin_list[i]) < COUL_RATIO_TOL - EQ_EPS) != (abs(p_rat - exact_fin_list[i]) < COUL_RATIO_TOL - EQ_EPS):
                             p2.append(f"22a_G6B:opposite_side_coul_finiteU_{i}")
 
-            if ads_g6 is not None and len(ads_sorted) >= 6:
+            if ads_g6 is not None and len(ads_sorted) == 6:
+                used_ads_idx: set[int] = set()
                 matched_ads = []
                 for a_pt in ads_sorted:
-                    best = min(ads_g6, key=lambda x: abs(x["R_hat"] - a_pt["R_hat"]))
-                    if abs(best["R_hat"] - a_pt["R_hat"]) > 1e-6:
+                    best_i = min(range(len(ads_g6)), key=lambda idx: abs(ads_g6[idx]["R_hat"] - a_pt["R_hat"]))
+                    best = ads_g6[best_i]
+                    if abs(best["R_hat"] - a_pt["R_hat"]) > 1e-12:
                         p2.append(f"22a_G6B_pure_ads:unmatched_R_hat({a_pt['R_hat']:.6f})")
+                    used_ads_idx.add(best_i)
                     matched_ads.append(best)
+                if len(used_ads_idx) != 6:
+                    p2.append("22a_G6B_pure_ads:not_1to1_bijection")
                 for j in range(1, len(matched_ads)):
                     dv_p = ads_sorted[j]["V_reg"] - ads_sorted[0]["V_reg"]
                     dv_b = matched_ads[j]["V_reg"] - matched_ads[0]["V_reg"]
                     if abs(dv_b - dv_p) >= G6B_AREA_TOL - EQ_EPS:
                         p2.append(f"22a_G6B_pure_ads:dV_mismatch_{j}({abs(dv_b - dv_p):.3e})")
-                g_fmax_ok = ads_g6[-1]["F_bvp"] < PURE_ADS_FMAX_TOL - EQ_EPS
+                g_end = matched_ads[-1]
+                g_fmax_ok = g_end["F_bvp"] < PURE_ADS_FMAX_TOL - EQ_EPS
                 p_fmax_ok = ads_sorted[-1]["F_area"] < PURE_ADS_FMAX_TOL - EQ_EPS
                 if g_fmax_ok != p_fmax_ok:
                     p2.append("22a_G6B_pure_ads:opposite_side_Fmax")
-                g_tail = (ads_g6[-1]["R_hat"] ** 2) * ads_g6[-1]["F_bvp"] / C_ADS_EXACT
+                g_tail = (g_end["R_hat"] ** 2) * g_end["F_bvp"] / C_ADS_EXACT
                 p_tail = (ads_sorted[-1]["R_hat"] ** 2) * ads_sorted[-1]["F_area"] / C_ADS_EXACT
-                if (abs(g_tail - 1.0) < PURE_ADS_COUL_TOL - EQ_EPS) != (abs(p_tail - 1.0) < PURE_ADS_COUL_TOL - EQ_EPS):
+                if not (math.isfinite(g_tail) and math.isfinite(p_tail)):
+                    p2.append("22a_G6B_pure_ads:nonfinite_coulomb_tail")
+                elif (abs(g_tail - 1.0) < PURE_ADS_COUL_TOL - EQ_EPS) != (abs(p_tail - 1.0) < PURE_ADS_COUL_TOL - EQ_EPS):
                     p2.append("22a_G6B_pure_ads:opposite_side_coulomb_tail")
 
         p2.extend(audit_attempt_provenance(g6, {"g6b_s_gauge_bvp": g6b_dt}, {"g6b_s_gauge_bvp"}, prefix="g6_22a"))
@@ -1683,10 +1729,12 @@ def evaluate_22b(primary: dict[str, Any], *, spec: dict[str, Any]) -> tuple[dict
 
     p1.extend(audit_attempt_provenance(primary, {"part_b_22b": prim_dt}, {"part_b_22b"}, prefix="primary_22b"))
 
-    def _integrate_flux_profile(prof: Any, label: str, expected_len: int) -> tuple[float | None, int | None]:
+    def _integrate_flux_profile(
+        prof: Any, label: str, expected_len: int, expected_init: int, expected_tol: float
+    ) -> float | None:
         if not isinstance(prof, dict):
             p1.append(f"{label}:missing")
-            return None, None
+            return None
         r = _as_float_array(prof.get("r"), min_len=50)
         f = _as_float_array(prof.get("f"), min_len=50)
         fp = _as_float_array(prof.get("fp"), min_len=50)
@@ -1694,25 +1742,36 @@ def evaluate_22b(primary: dict[str, Any], *, spec: dict[str, Any]) -> tuple[dict
         ap = _as_float_array(prof.get("ap"), min_len=50)
         if any(x is None for x in (r, f, fp, a, ap)):
             p1.append(f"{label}:invalid_arrays")
-            return None, None
+            return None
         if not (len(r) == len(f) == len(fp) == len(a) == len(ap)):
             p1.append(f"{label}:length_mismatch")
-            return None, None
+            return None
         if len(r) != expected_len:
             p1.append(f"{label}:mesh_len_mismatch({len(r)} vs {expected_len})")
         if np.any(r <= 0.0) or np.any(np.diff(r) <= 0.0):
             p1.append(f"{label}:invalid_r_grid")
-            return None, None
+            return None
         kappa = prof.get("kappa_GL")
         if not is_finite_num(kappa) or abs(float(kappa) - 1.0) > 1e-12:
             p1.append(f"{label}:kappa_GL_not_1")
-            return None, None
+            return None
+        # Check BOTH inner Robin BCs (r*f' - f = 0, r*a' - 2*a = 0 at r_min) AND strict outer BCs!
+        r0 = float(r[0])
+        if r0 > 1e-2 or float(f[0]) < 0.0 or float(f[0]) >= 0.05 or abs(r0 * float(fp[0]) - float(f[0])) > 1e-2:
+            p1.append(f"{label}:inner_robin_f_bc_mismatch")
+            return None
+        if float(a[0]) < 0.0 or float(a[0]) >= 0.05 or abs(r0 * float(ap[0]) - 2.0 * float(a[0])) > 1e-2:
+            p1.append(f"{label}:inner_robin_a_bc_mismatch")
+            return None
         if abs(float(f[-1]) - 1.0) > 1e-2 or abs(float(a[-1]) - 1.0) > 1e-2:
             p1.append(f"{label}:asymptotic_bc_mismatch")
-            return None, None
+            return None
         bvp_init = to_exact_int(prof.get("bvp_init_nodes"))
-        if bvp_init is None or bvp_init < 100:
-            p1.append(f"{label}:missing_or_invalid_bvp_init_nodes")
+        if bvp_init != expected_init:
+            p1.append(f"{label}:bvp_init_nodes_mismatch({bvp_init} vs {expected_init})")
+        bvp_tol = prof.get("bvp_tol")
+        if not is_finite_num(bvp_tol) or abs(float(bvp_tol) - expected_tol) > 1e-15 * max(1.0, expected_tol):
+            p1.append(f"{label}:bvp_tol_mismatch({bvp_tol} vs {expected_tol})")
         dens = (
             0.5 * (ap / r) ** 2
             + 0.5 * (fp**2)
@@ -1722,15 +1781,14 @@ def evaluate_22b(primary: dict[str, Any], *, spec: dict[str, Any]) -> tuple[dict
         integ = _trapezoid_safe(r * dens, r)
         if integ is None:
             p1.append(f"{label}:integral_overflow")
-            return None, bvp_init
-        return 2.0 * math.pi * integ, bvp_init
+            return None
+        return 2.0 * math.pi * integ
 
     if isinstance(data, dict):
         exp_m1, exp_m2 = spec["M_flux"]
-        sig_m1, init_m1 = _integrate_flux_profile(data.get("flux_profile_M1"), "22b_M1", exp_m1)
-        sig_m2, init_m2 = _integrate_flux_profile(data.get("flux_profile_M2"), "22b_M2", exp_m2)
-        if init_m1 is not None and init_m2 is not None and init_m2 <= init_m1:
-            p1.append(f"22b:bvp_init_mesh_not_refined({init_m1}->{init_m2})")
+        (exp_i1, exp_t1), (exp_i2, exp_t2) = spec["bvp_solve_specs"]
+        sig_m1 = _integrate_flux_profile(data.get("flux_profile_M1"), "22b_M1", exp_m1, exp_i1, exp_t1)
+        sig_m2 = _integrate_flux_profile(data.get("flux_profile_M2"), "22b_M2", exp_m2, exp_i2, exp_t2)
         if sig_m1 is not None and sig_m2 is not None:
             bog_err = abs(sig_m2 - math.pi) / math.pi
             mesh_err = abs(sig_m2 - sig_m1) / math.pi
@@ -1839,6 +1897,12 @@ def evaluate_c12(primary: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any
                 except Exception:
                     p1.append("C12:malformed_cubic_drop_witness")
 
+            if "shifted_Y_L" in muts:
+                try:
+                    if Fraction(str(muts["shifted_Y_L"])) != Fraction(-1, 3):
+                        p1.append("C12:conflicting_shifted_Y_L_field")
+                except Exception:
+                    p1.append("C12:malformed_shifted_Y_L_field")
             sw = muts.get("shifted_Y_L_witness")
             if not isinstance(sw, dict):
                 p1.append("C12:missing_shifted_Y_L_witness")
@@ -1851,7 +1915,7 @@ def evaluate_c12(primary: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any
                     qp_s = Fraction(str(sw["Q_p"]))
                     qn_s = Fraction(str(sw["Q_n"]))
                     if (
-                        yl_s == y_l
+                        yl_s != Fraction(-1, 3)
                         or yq_s != -yl_s / 3
                         or qu_s != Fraction(1, 2) + yq_s
                         or qd_s != Fraction(-1, 2) + yq_s
@@ -1950,6 +2014,7 @@ def evaluate_c18(primary: dict[str, Any], *, spec: dict[str, Any]) -> tuple[dict
             p1.append("C18:invalid_meson_inputs")
         else:
             m_pi_f, m_k_f, m_rho_f, m_ks_f = float(m_pi), float(m_k), float(m_rho), float(m_kstar)
+            anchor_ok = True
             for lbl, val, exp in (
                 ("m_pi_MeV", m_pi_f, M_PI_ISO_MEV),
                 ("m_K_MeV", m_k_f, M_K_PDG_MEV),
@@ -1958,25 +2023,27 @@ def evaluate_c18(primary: dict[str, Any], *, spec: dict[str, Any]) -> tuple[dict
             ):
                 if abs(val - exp) > 1e-9:
                     p1.append(f"C18:pdg_anchor_mismatch:{lbl}({val} vs {exp})")
-            m_eta8_sq = (4.0 * m_k_f**2 - m_pi_f**2) / 3.0
-            if m_eta8_sq <= 0.0:
-                phys_fail.append("C18:negative_m_eta8_sq")
-            else:
-                m_eta8 = math.sqrt(m_eta8_sq)
-                gmo_res = abs(4.0 * m_k_f**2 - 3.0 * m_eta8**2 - m_pi_f**2)
-                eta_err = abs(m_eta8 - M_ETA_PDG_MEV) / M_ETA_PDG_MEV
-                m_phi = 2.0 * m_ks_f - m_rho_f
-                phi_err = abs(m_phi - M_PHI_PDG_MEV) / M_PHI_PDG_MEV
-                scalars["C18_m_eta8_MeV"] = m_eta8
-                scalars["C18_eta_rel_err"] = eta_err
-                scalars["C18_m_phi_MeV"] = m_phi
-                scalars["C18_phi_rel_err"] = phi_err
-                if gmo_res > 1e-8:
-                    phys_fail.append(f"C18:gmo_residual_nonzero({gmo_res:.3e})")
-                if eta_err >= 0.04 - EQ_EPS:
-                    phys_fail.append(f"C18:eta_err_too_large({eta_err:.4f})")
-                if phi_err >= 0.02 - EQ_EPS:
-                    phys_fail.append(f"C18:phi_err_too_large({phi_err:.4f})")
+                    anchor_ok = False
+            if anchor_ok:
+                m_eta8_sq = (4.0 * m_k_f**2 - m_pi_f**2) / 3.0
+                if m_eta8_sq <= 0.0:
+                    phys_fail.append("C18:negative_m_eta8_sq")
+                else:
+                    m_eta8 = math.sqrt(m_eta8_sq)
+                    gmo_res = abs(4.0 * m_k_f**2 - 3.0 * m_eta8**2 - m_pi_f**2)
+                    eta_err = abs(m_eta8 - M_ETA_PDG_MEV) / M_ETA_PDG_MEV
+                    m_phi = 2.0 * m_ks_f - m_rho_f
+                    phi_err = abs(m_phi - M_PHI_PDG_MEV) / M_PHI_PDG_MEV
+                    scalars["C18_m_eta8_MeV"] = m_eta8
+                    scalars["C18_eta_rel_err"] = eta_err
+                    scalars["C18_m_phi_MeV"] = m_phi
+                    scalars["C18_phi_rel_err"] = phi_err
+                    if gmo_res > 1e-8:
+                        phys_fail.append(f"C18:gmo_residual_nonzero({gmo_res:.3e})")
+                    if eta_err >= 0.04 - EQ_EPS:
+                        phys_fail.append(f"C18:eta_err_too_large({eta_err:.4f})")
+                    if phi_err >= 0.02 - EQ_EPS:
+                        phys_fail.append(f"C18:phi_err_too_large({phi_err:.4f})")
 
     return _resolve_verdict("C18", p1, p2, phys_fail), scalars
 
@@ -2174,11 +2241,14 @@ def evaluate_c25(primary: dict[str, Any], *, spec: dict[str, Any]) -> tuple[dict
                     p1.append("C25:missing_p282_classical_gA_disclosure")
                 else:
                     g_cl = float(p282_disc["g_A_p282"])
-                    tau_cl, ae_cl = _beta_obs(g_cl)
-                    scalars["C25_p282_classical_tau_n_s"] = tau_cl
-                    scalars["C25_p282_classical_A_e"] = ae_cl
-                    if abs(g_cl - G_A_P282_CLASSICAL) > 1e-9 or ae_cl <= 0.0 or p282_disc.get("wrong_sign_disclosed") is not True:
-                        p1.append(f"C25:p282_classical_gA_disclosure_incomplete(gA={g_cl},Ae={ae_cl:.4f})")
+                    if abs(g_cl - G_A_P282_CLASSICAL) > 1e-9 or p282_disc.get("wrong_sign_disclosed") is not True:
+                        p1.append(f"C25:p282_classical_gA_disclosure_incomplete(gA={g_cl})")
+                    else:
+                        tau_cl, ae_cl = _beta_obs(g_cl)
+                        scalars["C25_p282_classical_tau_n_s"] = tau_cl
+                        scalars["C25_p282_classical_A_e"] = ae_cl
+                        if ae_cl <= 0.0:
+                            p1.append(f"C25:p282_classical_gA_sign_fail(Ae={ae_cl:.4f})")
 
                 g_a_ref = data.get("g_A_pdg_ref")
                 if not is_finite_num(g_a_ref) or abs(float(g_a_ref) - G_A_PDG) > 1e-9:
@@ -2401,22 +2471,32 @@ def _make_synthetic_linear_bracket(r_star: float, r_hat: float, v_reg: float, f_
     }
 
 
-def _make_synthetic_flux_profile(n_pts: int, *, init_nodes: int) -> dict[str, Any]:
-    """Purely synthetic analytic Gaussian-bump profile integrating to pi (ZERO BPS ODE solver!)."""
-    r = np.linspace(0.01, 10.0, n_pts, dtype=np.float64)
-    f = np.ones_like(r)
-    a = np.ones_like(r)
-    ap = np.zeros_like(r)
-    g = np.exp(-r * r)
-    raw_i = float(np.trapezoid(r * 0.5 * g * g, r)) if hasattr(np, "trapezoid") else float(np.trapz(r * 0.5 * g * g, r))
-    # Normalize so 2*pi * int r * 0.5 * fp^2 dr == pi (exact to machine precision!)
-    c_scale = math.sqrt(0.5 / raw_i)
-    fp = c_scale * g
+def _make_synthetic_flux_profile(n_pts: int, *, init_nodes: int, bvp_tol: float) -> dict[str, Any]:
+    """Purely synthetic analytic profile satisfying BOTH inner Robin BCs, outer BCs, and pi integral (ZERO BPS solver!)."""
+    t = np.linspace(0.0, 1.0, n_pts, dtype=np.float64)
+    r = 1e-4 + (16.0 - 1e-4) * (np.sinh(3.5 * t) / np.sinh(3.5))
+    k = 0.85
+    f = np.tanh(k * r)
+    a = 1.0 - np.exp(-0.4 * r * r)
+    ap = 0.8 * r * np.exp(-0.4 * r * r)
+    rest = 0.5 * (ap / r) ** 2 + 0.5 * ((1.0 - a) * f / r) ** 2 + 0.125 * ((f * f - 1.0) ** 2)
+    i_rest = _trapezoid_safe(r * rest, r)
+    assert i_rest is not None
+    fp0 = (k / (np.cosh(k * r) ** 2)) * np.exp(-2.0 * r * r)
+    bump = (r**3) * np.exp(-0.8 * r * r)
+    aa = _trapezoid_safe(r * 0.5 * bump * bump, r)
+    bb = _trapezoid_safe(r * fp0 * bump, r)
+    cc_0 = _trapezoid_safe(r * 0.5 * fp0 * fp0, r)
+    assert aa is not None and bb is not None and cc_0 is not None
+    cc = cc_0 + i_rest - 0.5
+    c_scale = (-bb + math.sqrt(bb * bb - 4.0 * aa * cc)) / (2.0 * aa)
+    fp = fp0 + c_scale * bump
     return {
         "kappa_GL": 1.0,
         "M_points": n_pts,
         "bvp_init_nodes": init_nodes,
         "bvp_final_nodes": init_nodes,
+        "bvp_tol": bvp_tol,
         "r": r.tolist(),
         "f": f.tolist(),
         "fp": fp.tolist(),
@@ -2561,10 +2641,11 @@ def _make_clean_pair() -> tuple[dict[str, Any], dict[str, Any]]:
         f_exact_s0 = math.exp(2.0 * s0_a)
         g6b_ads.append({"R_hat": row["R_hat"], "s0": s0_a, "V_reg": row["V_reg"] + 2e-8, "F_bvp": f_exact_s0, "F_area_fd_check": f_exact_s0 + 1e-9})
 
-    # Part B 22b: Purely synthetic analytic Gaussian profiles on toy M = (120, 240)
+    # Part B 22b: Purely synthetic analytic profiles on toy M = (120, 240)
     m1_t, m2_t = spec["M_flux"]
-    flux_m1 = _make_synthetic_flux_profile(m1_t, init_nodes=300)
-    flux_m2 = _make_synthetic_flux_profile(m2_t, init_nodes=600)
+    (bi1, bt1), (bi2, bt2) = spec["bvp_solve_specs"]
+    flux_m1 = _make_synthetic_flux_profile(m1_t, init_nodes=bi1, bvp_tol=bt1)
+    flux_m2 = _make_synthetic_flux_profile(m2_t, init_nodes=bi2, bvp_tol=bt2)
 
     # Part C 24 & 25: Disjoint toy grids Q = (201, 401)
     q1_w, q2_w = spec["Q_weak"]
@@ -2637,7 +2718,6 @@ def _make_clean_pair() -> tuple[dict[str, Any], dict[str, Any]]:
             "exposing_mutations": {
                 "drop_u1_cubed_loses_uniqueness": True,
                 "cubic_drop_witness": {"Y_Q": "1/6", "Y_u_c": "0", "Y_d_c": "-1/3"},
-                "shifted_Y_L": "-1/3",
                 "shifted_Y_L_witness": {
                     "Y_L": "-1/3",
                     "Y_Q": "1/9",
@@ -2980,8 +3060,12 @@ def run_fixtures() -> int:
         check("43_22b_flux_tube_bogomolnyi_fail_p1", evaluate_m13_12(p, g), "22b", 1, VERDICT_P1)
 
         p, g = _make_clean_pair()
-        p["part_b_22b"]["flux_profile_M2"]["bvp_init_nodes"] = 300
-        check("44_22b_bvp_init_mesh_not_refined_p1", evaluate_m13_12(p, g), "22b", 1, VERDICT_P1)
+        p["part_b_22b"]["flux_profile_M2"]["bvp_init_nodes"] = 121
+        p2, g2 = _make_clean_pair()
+        p2["part_b_22b"]["flux_profile_M2"]["bvp_tol"] = 1.0
+        r44a = evaluate_m13_12(p, g)
+        r44b = evaluate_m13_12(p2, g2)
+        check("44_22b_bvp_frozen_init_and_tol_enforced_p1", r44a, "22b", 1, VERDICT_P1, lambda r: r44b["targets"]["22b"]["priority"] == 1)
 
         p, g = _make_clean_pair()
         p["part_b_22b"]["g_dual"] = 5.0
@@ -3046,7 +3130,8 @@ def run_fixtures() -> int:
         p["aborted_attempts"] = {
             "7a_R2_rot_2pi": [{
                 "hardware_interruption_recovery": True,
-                "reason": "GPU ECC reset before step 1",
+                "hardware_interruption_evidence": "NVIDIA ECC uncorrectable reset dmesg 00:50:12Z before step 1",
+                "complete": False,
                 "launch_utc": "2026-12-28T00:50:00Z",
                 "attempt_id": SYNTH_UUID_1,
                 "panel_integrals_re": [],
@@ -3054,6 +3139,7 @@ def run_fixtures() -> int:
         }
         rep_later = copy.deepcopy(p["part_a_7a"]["runs"]["7a_R2_rot_2pi"])
         rep_later["launch_utc"] = "2026-12-28T02:00:00Z"
+        rep_later["attempt_id"] = SYNTH_UUID_2
         p["supplemental_repeats"] = {"7a_R2_rot_2pi": [rep_later]}
         check("57_valid_hw_aborted_and_later_repeat_p3", evaluate_m13_12(p, g), "7a", 3, VERDICT_P3_BENCH)
 
@@ -3230,7 +3316,103 @@ def run_fixtures() -> int:
         r67_cal = evaluate_m13_12(p_cal, g_cal, mode="registered")
         check("67_dupkey_malformed_nan_inf_and_cal_reject_p1", r67, "7a", 1, VERDICT_P1, lambda r: nan_rej and inf_rej and dup_rej and r67_cal["targets"]["7a"]["priority"] == 1)
 
-    # 68. Outside toy context: verify frozen REGISTERED_SPEC constants match pre-registration verbatim (zero execution!)
+        # 68-79. D17 v3 hardening fixtures (entry_1421 & entry_1422):
+        # 68. 22a R_hat = 1e200 overflow guard on primary coulomb & G6B pure-AdS -> local P1 / P2 (NO OverflowError!)
+        p, g = _make_clean_pair()
+        p["part_b_22a"]["coulomb_window_Q2"][0]["R_hat"] = 1e200
+        r68a = evaluate_m13_12(p, g)
+        p2, g2 = _make_clean_pair()
+        g2["g6b_s_gauge_bvp"]["matched_pure_ads_points"][0]["R_hat"] = 1e200
+        r68b = evaluate_m13_12(p2, g2)
+        check("68_22a_Rhat_1e200_overflow_guard_p1_p2", r68a, "22a", 1, VERDICT_P1, lambda r: r68b["targets"]["22a"]["priority"] == 2)
+
+        # 69. C18 m_K = 1e200 & m_Kstar = 1e308 overflow guard -> local P1 (NO OverflowError!)
+        p, g = _make_clean_pair()
+        p["part_c_18"]["m_K_MeV"] = 1e200
+        r69a = evaluate_m13_12(p, g)
+        p2, g2 = _make_clean_pair()
+        p2["part_c_18"]["m_Kstar_MeV"] = 1e308
+        r69b = evaluate_m13_12(p2, g2)
+        check("69_c18_mK_1e200_mKstar_1e308_no_overflow_p1", r69a, "C18", 1, VERDICT_P1, lambda r: r69b["targets"]["C18"]["priority"] == 1)
+
+        # 70. C25 g_A_p282 = 1e200 overflow guard -> local P1 (NO OverflowError!)
+        p, g = _make_clean_pair()
+        p["part_c_25"]["p282_classical_gA_disclosure"]["g_A_p282"] = 1e200
+        check("70_c25_gA_p282_1e200_no_overflow_p1", evaluate_m13_12(p, g), "C25", 1, VERDICT_P1)
+
+        # 71. Lean theorem_axioms = [{}] non-string rejected without TypeError -> P2
+        p, g = _make_clean_pair()
+        p["lean_receipt"]["theorem_axioms"]["Emergence.Pack4StrongWeakFlavor.anomaly_forces_fractional_quark_hypercharges"] = [{}]
+        check("71_lean_nonstring_axiom_dict_no_typeerror_p2", evaluate_m13_12(p, g), "C12", 2, VERDICT_P2)
+
+        # 72. Theorem-local Lean scoping: custom axiom on C12 demotes ONLY C12, NOT 7a/7b/C18/C25!
+        p, g = _make_clean_pair()
+        p["lean_receipt"]["zero_custom_axioms"] = False
+        p["lean_receipt"]["theorem_axioms"]["Emergence.Pack4StrongWeakFlavor.anomaly_forces_fractional_quark_hypercharges"] = ["propext", "bad_c12_ax"]
+        p["lean_receipt"]["verified_theorems"].remove("Emergence.Pack4StrongWeakFlavor.anomaly_forces_fractional_quark_hypercharges")
+        check(
+            "72_lean_theorem_local_scoping_c12_only_p2",
+            evaluate_m13_12(p, g), "C12", 2, VERDICT_P2,
+            lambda r: all(r["targets"][t]["priority"] == 3 for t in ("7a", "7b", "C18", "C25")),
+        )
+
+        # 73. 22a G6B appended 7th pure-AdS tail point rejected -> P2
+        p, g = _make_clean_pair()
+        extra_pt = copy.deepcopy(g["g6b_s_gauge_bvp"]["matched_pure_ads_points"][-1])
+        extra_pt["R_hat"] += 5.0
+        extra_pt["s0"] = 0.5 * math.log(C_ADS_EXACT / (extra_pt["R_hat"] ** 2))
+        extra_pt["F_bvp"] = math.exp(2.0 * extra_pt["s0"])
+        extra_pt["F_area_fd_check"] = extra_pt["F_bvp"]
+        g["g6b_s_gauge_bvp"]["matched_pure_ads_points"].append(extra_pt)
+        check("73_22a_g6b_appended_7th_tail_point_rejected_p2", evaluate_m13_12(p, g), "22a", 2, VERDICT_P2)
+
+        # 74. 22a G6B delta_R_decade straddle (primary inside 1e-3, G6 outside 1e-3) -> P2
+        p, g = _make_clean_pair()
+        p["part_b_22a"]["ir_window_Q2"][2]["R_hat"] = p["part_b_22a"]["ir_window_Q2"][1]["R_hat"] + LN10_OVER_SQRT5 + 0.0009996
+        p["part_b_22a"]["pure_ads_control"][-1]["R_hat"] = p["part_b_22a"]["ir_window_Q2"][2]["R_hat"]
+        g["g6b_s_gauge_bvp"]["matched_cigar_points"][-1]["R_hat"] = p["part_b_22a"]["ir_window_Q2"][1]["R_hat"] + LN10_OVER_SQRT5 + 0.0010004
+        g["g6b_s_gauge_bvp"]["matched_pure_ads_points"][-1]["R_hat"] = p["part_b_22a"]["pure_ads_control"][-1]["R_hat"]
+        check("74_22a_g6b_delta_R_decade_straddle_rejected_p2", evaluate_m13_12(p, g), "22a", 2, VERDICT_P2)
+
+        # 75. 22b inner Robin BC violation (a[0] -> 2 - a[0]) rejected -> P1
+        p, g = _make_clean_pair()
+        p["part_b_22b"]["flux_profile_M2"]["a"][0] = 2.0 - p["part_b_22b"]["flux_profile_M2"]["a"][0]
+        check("75_22b_inner_robin_bc_a0_tamper_rejected_p1", evaluate_m13_12(p, g), "22b", 1, VERDICT_P1)
+
+        # 76. C12 contradictory shifted_Y_L_witness (Y_L=0 tuple) rejected -> P1
+        p, g = _make_clean_pair()
+        p["part_c_12"]["exposing_mutations"]["shifted_Y_L_witness"] = {
+            "Y_L": "0", "Y_Q": "0", "Q_u": "1/2", "Q_d": "-1/2", "Q_p": "1/2", "Q_n": "-1/2"
+        }
+        check("76_c12_contradictory_shifted_YL_witness_p1", evaluate_m13_12(p, g), "C12", 1, VERDICT_P1)
+
+        # 77. Bare aborted_attempts (missing evidence/complete/uuid/utc) & missing dicts rejected -> P1
+        p, g = _make_clean_pair()
+        p["aborted_attempts"] = {"7a_R2_rot_2pi": [{"hardware_interruption_recovery": True}]}
+        r77a = evaluate_m13_12(p, g)
+        p2, g2 = _make_clean_pair()
+        p2.pop("aborted_attempts")
+        r77b = evaluate_m13_12(p2, g2)
+        check("77_bare_or_missing_aborted_attempts_rejected_p1", r77a, "7a", 1, VERDICT_P1, lambda r: r77b["targets"]["7a"]["priority"] == 1)
+
+        # 78. supplemental_repeats with invalid UUID attempt_id='x' rejected -> P1
+        p, g = _make_clean_pair()
+        rep_bad = copy.deepcopy(p["part_a_7a"]["runs"]["7a_R2_rot_2pi"])
+        rep_bad["launch_utc"] = "2026-12-28T02:00:00Z"
+        rep_bad["attempt_id"] = "x"
+        p["supplemental_repeats"] = {"7a_R2_rot_2pi": [rep_bad]}
+        check("78_supplemental_repeat_bad_uuid_rejected_p1", evaluate_m13_12(p, g), "7a", 1, VERDICT_P1)
+
+        # 79. Missing uncorrected_bug_exposed (None) rejected on BOTH eq_audit & G6B -> P2
+        p, g = _make_clean_pair()
+        g["equation_to_code_audit"].pop("uncorrected_bug_exposed")
+        r79a = evaluate_m13_12(p, g)
+        p2, g2 = _make_clean_pair()
+        g2["g6b_s_gauge_bvp"].pop("uncorrected_bug_exposed")
+        r79b = evaluate_m13_12(p2, g2)
+        check("79_missing_uncorrected_bug_exposed_rejected_p2", r79a, "7a", 2, VERDICT_P2, lambda r: r79b["targets"]["22a"]["priority"] == 2)
+
+    # 80. Outside toy context: verify frozen REGISTERED_SPEC constants match pre-registration verbatim (zero execution!)
     total += 1
     spec_ok = (
         _ACTIVE_SPEC_OVERRIDE is None
@@ -3243,14 +3425,15 @@ def run_fixtures() -> int:
         and REGISTERED_SPEC["Q_wilson"] == (32, 64)
         and REGISTERED_SPEC["coul_rstar"] == (2.0, 2.2, 2.4)
         and REGISTERED_SPEC["M_flux"] == (1500, 3000)
+        and REGISTERED_SPEC["bvp_solve_specs"] == ((300, 1e-9), (600, 1e-11))
         and REGISTERED_SPEC["sl_N"] == (200, 400)
         and REGISTERED_SPEC["Q_weak"] == (1501, 3001)
     )
     if spec_ok:
         passed += 1
-        print(f"  [PASS] {'68_frozen_registered_spec_constants_verified':52s} [CFG] -> exact pre-reg match")
+        print(f"  [PASS] {'80_frozen_registered_spec_constants_verified':52s} [CFG] -> exact pre-reg match")
     else:
-        print(f"  [FAIL] {'68_frozen_registered_spec_constants_verified':52s} [CFG] -> mismatch: {REGISTERED_SPEC}")
+        print(f"  [FAIL] {'80_frozen_registered_spec_constants_verified':52s} [CFG] -> mismatch: {REGISTERED_SPEC}")
 
     print(f"\nM13.12 TARGETED FIXTURE SUITE: {passed}/{total} PASS")
     return 0 if passed == total else 1
@@ -3268,7 +3451,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--primary-json", type=Path, help="Explicit path to m13_12_primary_raw.json[.gz] (bound directly to receipt slot)")
     ap.add_argument("--g6-json", type=Path, help="Explicit path to m13_12_g6_raw.json[.gz] (bound directly to receipt slot)")
     ap.add_argument("--receipt-json", type=Path, help="Required SHA-256 receipt JSON verifying decompressed bytes, archive_commit & solver_pin")
-    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-12-pin-v2")
+    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-12-pin-v3")
     ap.add_argument("--summary-json", type=Path, help="Summary JSON to cross-check against recomputed verdicts, priorities, flags, gates, reasons, binding & scalars")
     ap.add_argument("--write-summary", type=Path, help="Write recomputed summary JSON to this path")
     ap.add_argument("--mode", choices=("registered", "calibration"), default="registered", help="Spec mode: registered (default) or calibration")
