@@ -26,7 +26,7 @@ Machine-checked theorems for `P285` (Fleet node `row-21-lorentz-covariance`):
    - `mag_drop` (`sigma = 0`): `F_perp(0) = gamma(v)^2 * F_perp(1)`
    - `mag_flip` (`sigma = -1`): `F_perp(-1) = gamma(v)^2 * (1 + v^2) * F_perp(1)`
    with strict ordering `F_perp(1) < F_perp(0) < F_perp(-1)` for `0 < |v| < 1`, `E0 > 0`.
-5. Subluminal Skyrme hyperbolicity margin `eta < v^2 -> eta < 1` and P273/P282 5D N=1 BPS wall
+5. Conditional margin `eta ≤ v^2 -> eta < 1` (the PDE criterion is supplied separately) and P273/P282 5D N=1 BPS wall
    exponential sequestering bound `M_mess * d >= 14 -> exp(-M_mess * d) < 10^(-6)`.
 -/
 
@@ -160,9 +160,9 @@ theorem magnetic_pinch_controls_strict_ordering {v E0 : ℝ}
   constructor <;> linarith
 
 /-- Subluminal Skyrme hyperbolicity margin: whenever `|v| < 1` and the boosted
-all-direction invariant satisfies `eta < v^2`, the PDE remains strictly hyperbolic (`eta < 1`). -/
+all-direction invariant satisfies `eta ≤ v^2`, it lies below one. -/
 theorem subluminal_skyrme_hyperbolicity_margin {v eta : ℝ}
-    (hv : |v| < 1) (heta : eta < v ^ 2) :
+    (hv : |v| < 1) (heta : eta ≤ v ^ 2) :
     eta < 1 := by
   have hpos : 0 < 1 - v ^ 2 := one_sub_sq_pos hv
   linarith

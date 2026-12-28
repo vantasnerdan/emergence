@@ -12,10 +12,10 @@ import Mathlib.Tactic.Ring
 /-!
 # P297: Charged-Lepton Mass Hierarchy, Light Neutral Neutrinos, and Large-Angle PMNS Mixing
 
-Machine-checked algebraic and trigonometric theorems for `P297` (`row-09-lepton-hierarchy`,
-`row-10-neutrinos`, `row-11-pmns-mixing`) on the `P282` warped `AdS_6` stereoma and `P283`
+Machine-checked algebraic and trigonometric theorems for `P297` (`row-09-neutrinos`,
+`row-10-pmns-mixing`, `row-11-lepton-hierarchy`) on the `P282` warped `AdS_6` stereoma and `P283`
 magnetized `T^2 / Z_2` orbifold:
-1. Exact Abe-Kobayashi-Ohki topological `N_gen = 3` index counts for the lepton bundle
+1. Arithmetic evaluations of the supplied orbifold index formula for the lepton bundle
    `L = E = (6, 1/2, 0, +)` (`M_H = 12`, `n_H = 7`), flux conservation (`6 + 6 = 12`, `6 + 0 = 6`),
    and exact electric neutrality `q_nu = T_3 + Y = 0` vs `q_e = -1`.
 2. Exact symmetric tridiagonal Yukawa determinant `det Y_e = -(a c^2 + b^2 d)` and hierarchical
@@ -35,6 +35,13 @@ magnetized `T^2 / Z_2` orbifold:
 -/
 
 namespace Emergence.LeptonFlavorNeutrinoPMNS
+
+/-- If flat copies give Dᵢⱼ = vᵢ yⱼ, the seesaw is the outer product
+    -vᵢ vⱼ c with c = yᵀ R⁻¹ y. Every two by two minor vanishes even
+    for complex couplings, independently of the heavy sector. -/
+theorem flat_copy_seesaw_minor {K : Type*} [CommRing K] (vi vj vk vl c : K) :
+    (-vi * vk * c) * (-vj * vl * c) - (-vi * vl * c) * (-vj * vk * c) = 0 := by
+  ring
 
 /-- Exact Abe-Kobayashi-Ohki `T^2 / Z_2` Atiyah-Singer 3-generation index counts for the lepton
 bundle `L = E = (6, 1/2, 0, +)` (`M_H = 12` has `7` even modes), plus the `M = 4, 5, 7, 8`

@@ -4,103 +4,45 @@ status: active
 campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@5f40992'
-source_baseline: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
 canonical_issue: "252"
-comparators_blinded_until: >-
-  Not applicable (advances Fleet node row-07-spin-half-statistics: literal 5D WZW 5-form
-  verification of fermionic spin-1/2 double cover and two-core exchange sign (-1)^(N_c B) = -1
-  directly on converged 3D-relaxed P282 solitons vs polar/even-B/even-N_c controls).
-question: >-
-  Does literal 5D Wess-Zumino-Witten 5-form integration over D^2 x R^3 on unconstrained
-  3D-relaxed P282 solitons (kappa4 = 0.018927, g_omega = 8.6884, m_V = 8.3903, m_pi = 1.5105)
-  reproduce the exact fermionic sign exp(i N_c Gamma_WZW) = (-1)^(N_c B) = -1 for both
-  2*pi spatial rotation and physical two-core B=1+1 exchange, independent of homotopy filling,
-  while every bosonic/trivial control (4*pi, B=2 deuteron, B=0 polar, backtrack, N_c=2) returns +1?
-positive_objective: >-
-  Derive and verify the 5D WZW functional Gamma_WZW = (-i / 240 pi^2) int_{D^2 x R^3} Tr[(U^dag dU)^5]
-  on P282 via: (1) complete analytic homotopy-invariance, spin-statistics parity B === B^2 (mod 2),
-  and radial-truncation/grid-convergence derivations; (2) RTX 3070 3D GPU relaxation of B=1 (48^3,
-  64^3, 80^3) and B=2 (64^3, 80^3) P282 solitons (|virial| < 2e-4, |B_tet - B| < 1e-4) plus 19
-  literal 5D SU(3)/SU(4) WZW integrals covering 2*pi rotation (Gamma/pi = +1.000153, independent
-  deformed and (1,3)-block fillings), two-core exchange (Gamma/pi = +1.000007, altfill +3.000019),
-  and all exposing controls; (3) fast standalone CPU oracle verifying the exact 1D P282 radial WZW
-  identity to < 1e-12 and archived GPU invariants; and (4) 14 machine-checked Lean 4.37.1 theorems
-  in formal/Emergence/WZWSpinHalfStatistics.lean with zero sorry.
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The SU(2) collar contributes zero. Phase equivalence does not identify a real lift.
+    withdrawn_licenses: [L1_literal_5d_wzw_3d_p282_gpu, L2_analytic_cpu_and_lean4_wzw_spin_statistics]
+    evidence: proposals/P284-wzw-spin-half-statistics/attempts/0001/results.json
+question: How does the exchange phase depend on core degree and filling?
 claims_proposed: []
-invariants:
-  - Single-thread BLAS pinned; deterministic FP64; exact CUDA-vs-CPU 5-form kernel agreement (< 1e-15).
-  - Purely real 5D WZW action (|Im(Gamma_WZW)| < 1e-15 across all 19 GPU integrals) and strict antipode clearance min(1 + q_rel0) > 1.66 > 0.20.
-  - Exposing controls: polar B=0 loop (Gamma/pi = -9.4e-5 -> +1), 4*pi double rotation (+1), B=2 deuteron rotation (Gamma/pi = +3.998 -> +1), N_c=2 bosonic control (+1), contractible exchange backtrack (6.5e-15 -> +1), time reversal (Gamma + Gamma_rev = 1.1e-14), and asymmetric deformed B=1 soliton (L2 = 0.481 -> -1).
 allowed_imports:
-  - Witten 1983 5D Wess-Zumino-Witten current-algebra functional, Finkelstein-Rubinstein 1968 homotopy spin-statistics, P282 NEC-exact stereoma soliton parameters.
+  - B=1 and B=2 compact cores on the P282 background.
 candidates:
-  - id: A_literal_5d_wzw_fermionic_double_cover_on_p282
-    description: >-
-      Literal 5D SU(3)/SU(4) WZW 5-form integration with geodesic Lie-algebra Maurer-Cartan currents
-      on 3D-relaxed P282 solitons yielding Gamma/pi -> 1.000 (exp(i N_c Gamma) = -1 for N_c=3, B=1)
-      under both 2*pi rotation and two-core exchange, confirmed filling-independent across independent
-      disk fillings and formally proved in Lean 4.37.1.
-  - id: B_bosonic_and_trivial_exposing_controls
-    description: >-
-      Exposing mutation controls verifying that 4*pi rotation, B=2 deuteron, B=0 polar field,
-      contractible backtrack exchange, and N_c=2 even-color all collapse the phase to +1.
-uniqueness_evidence: null
-selection_criteria:
-  - 3D P282 B=1 (48^3, 64^3, 80^3) and B=2 (64^3, 80^3) relaxations achieve |virial| < 1e-3 and |B_tet - B| < 1e-3, matching 1D BVP energy to < 2e-4.
-  - Literal 5D WZW 2*pi rotation (Gamma/pi = +1.000153) and two-core exchange (Gamma/pi = +1.000007) both yield exp(i N_c Gamma) = -1 to < 2e-3 (rotation) and < 1e-4 (exchange), with independent fillings confirming homotopy invariance (deformed cap diff 1.05e-5; (1,3)-block shift -2.0003; exchange altfill shift +2.00001).
-  - All exposing controls (B=0 polar, 4*pi, B=2 deuteron, N_c=2, backtrack, time reversal, asymmetric B=1) pass their exact sign and magnitude bounds.
-  - Exact 1D P282 radial WZW identity Gamma[F]/pi = 1 holds to < 1e-12 in verify_p284.py (< 5 s CPU runtime).
-  - Machine-checked Lean 4.37.1 theorems (14 declarations) in formal/Emergence/WZWSpinHalfStatistics.lean build with zero sorry, zero warnings, and standard axioms only.
+  - id: filling_parity
+    description: The two-core test separates a change of degree from a repeated exchange. The phase agrees with the rotation parity for the sampled fillings.
 candidate_universe:
-  scope: >-
-    Advances Fleet node row-07-spin-half-statistics directly on P282's NEC-exact 3D solitons,
-    replacing integer-sign-only checks with literal 5D WZW 5-form integration, multi-filling
-    homotopy invariance verification, and complete complex-exponential Lean 4 proofs.
+  scope: B=1 and B=2 compact cores on the P282 background.
   frozen_from:
     - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
-    - proposals/P277-baryons-spin-deuteron-mesons/proposal.yaml
-  route_families:
-    - A_literal_5d_wzw_fermionic_double_cover_on_p282
-    - B_bosonic_and_trivial_exposing_controls
-  append_only_expansions: []
+  route_families: [filling_parity]
+  append_only_expansions: ['0002']
 license_registry:
-  - id: L1_literal_5d_wzw_3d_p282_gpu
-    proposition: >-
-      On unconstrained 3D-relaxed P282 solitons (N=80^3: E1 = 14.55965 f_pi, B_tet = 1.000042,
-      virial = -7.94e-5; B2 torus E2 = 27.85336 f_pi, binding 116.97 MeV), literal 5D WZW
-      integration yields Gamma/pi = +1.000153 (2*pi rotation, independent fillings confirm
-      homotopy invariance) and Gamma/pi = +1.000007 (two-core exchange, altfill shift +2.00001),
-      giving exp(i N_c Gamma) = -1 for (N_c=3, B=1) and +1 across all bosonic/polar controls.
+  - id: L3_filling_parity
+    proposition: The two-core test separates a change of degree from a repeated exchange. The phase agrees with the rotation parity for the sampled fillings.
     status: earned
-    evidence: proposals/P284-wzw-spin-half-statistics/attempts/0001/p284_gpu_results.json
-    earned_by: proposals/P284-wzw-spin-half-statistics/attempts/0001/derivation.md
-  - id: L2_analytic_cpu_and_lean4_wzw_spin_statistics
-    proposition: >-
-      The 1D P282 radial WZW identity Gamma[F]/pi = 1 holds to < 1e-12 with cubic Yukawa tail
-      scaling exp(-3 m_pi R_cut), and 14 Lean 4.37.1 theorems in Emergence.WZWSpinHalfStatistics
-      formally prove WZW phase quantization, filling independence, the spin-statistics parity
-      link exp(i N_c pi B) = exp(i N_c pi B^2), odd-N_c fermionic double cover, bosonic controls,
-      and spherical WZW antiderivative with standard axioms only.
-    status: earned
-    evidence: proposals/P284-wzw-spin-half-statistics/attempts/0001/results.json
-    earned_by: proposals/P284-wzw-spin-half-statistics/attempts/0001/derivation.md
+    evidence: proposals/P284-wzw-spin-half-statistics/attempts/0002/results.json
+    earned_by: proposals/P284-wzw-spin-half-statistics/attempts/0002/derivation.md
 obligation_graph:
   nodes:
-    - id: row-07-literal-5d-wzw-gpu
-      positive_intent: Relax 3D P282 solitons and evaluate literal 5D SU(3)/SU(4) WZW 5-form integrals for 2*pi rotation, two-core exchange, independent fillings, and exposing controls on RTX 3070.
+    - id: row-07-spin-half-statistics
+      positive_intent: How does the exchange phase depend on core degree and filling?
       requires: []
-      pass_licenses: [L1_literal_5d_wzw_3d_p282_gpu]
-      status: established
-    - id: row-07-analytic-and-lean4-closure
-      positive_intent: Verify exact 1D P282 WZW radial identity (< 1e-12), archived GPU invariants, and 14 Lean 4.37.1 spin-statistics theorems.
-      requires: [L1_literal_5d_wzw_3d_p282_gpu]
-      pass_licenses: [L2_analytic_cpu_and_lean4_wzw_spin_statistics]
+      pass_licenses: [L3_filling_parity]
       status: established
 route_frontier:
-  active_obligation: row-07-spin-half-statistics
-  considered: [A_literal_5d_wzw_fermionic_double_cover_on_p282, B_bosonic_and_trivial_exposing_controls]
-  tried: [spectral-lbfgs-3d-p282-relaxation, literal-5d-su3-wzw-rotation, independent-homotopy-fillings, literal-5d-su4-wzw-exchange, 1d-radial-bvp-wzw-oracle, lean4-wzw-spin-half]
-  failure_generated: [pre-asymptotic-N48-core-aliasing]
-  remaining: []
+  active_obligation: global-extension-of-collar-for-arbitrary-fields
+  considered: [filling_parity]
+  tried: [filling_parity]
+  failure_generated: [literal-lift-confusion, backtrack, alternate-filling]
+  remaining: [global-extension-of-collar-for-arbitrary-fields]
 execution_state: complete
-objective_state: complete
+objective_state: open

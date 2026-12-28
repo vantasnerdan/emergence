@@ -21,13 +21,14 @@ and Compact-Rotor Gauss-Law Charge Quantization
 Machine-checked theorems advancing Fleet nodes `row-02-electron-rest-energy`,
 `row-20-coulomb-force`, and `row-01-charge-quantization` on the `P282` warped 6D `AdS_6`
 soliton metric:
-1. Warped 5D Dirac exponential mass suppression `m_0 = U exp(-2 M S) / I(M)` and sign-flip
+1. Fixed-normalization algebra for the asymptotic mass `m_0 = U exp(-2 M S) / I(M)` and sign-flip
    asymmetry `exp(-2 M S) / exp(2 M S) = exp(-4 M S)`.
-2. Exact Gel'fand-Yaglom determinant ratio `F_+(0) / F_-(0) = exp(-2 A) = exp(-4 M S)`
+2. Algebra after substitution of the endpoint solutions `F_+(0) / F_-(0) = exp(-2 A) = exp(-4 M S)`
    and 1-loop UV-finite relative electromagnetic threshold `Delta(alpha^-1) = 2 A / (3 pi) = 4 M S / (3 pi)`.
 3. Exact chirality norm balance `m * (||L||^2 - ||R||^2) = 0 -> ||L||^2 = ||R||^2 = 1/2`
    for any massive (`m != 0`) unit-normalized Dirac eigenmode with opposite boundary projectors.
-4. Exact oriented-edge interior cancellation for compact-rotor integer Gauss's law on ANY
+4. The integer unit in the color completion is e/3. Electron units require zero triality.
+   Exact oriented-edge interior cancellation for compact-rotor integer Gauss's law on ANY
    finite graph and ANY finite region `Omega`: `sum_{v in Omega} (div E)_v = Phi_{dOmega} in Z`.
 5. Exact `2 pi`-periodicity of every integer-spectrum characteristic function and of the
    50/50 bi-localized electron counting function `chi_deloc(lam) = (1 + exp(i lam)) / 2`

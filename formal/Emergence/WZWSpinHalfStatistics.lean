@@ -52,7 +52,7 @@ theorem wzw_rotation_phase_quantization (N_c B : ℤ) :
     ring
   rw [harg, exp_int_mul_pi_I]
 
-/-- Exact WZW phase quantization for two-core exchange (`Γ_WZW = π * B^2`):
+/-- Exchange phase using the representative `π * B^2` modulo `2π`:
 `exp(i * N_c * (π * B^2)) = (-1)^(N_c * B^2)` for all `N_c, B : ℤ`. -/
 theorem wzw_exchange_phase_quantization (N_c B : ℤ) :
     Complex.exp (Complex.I * ((N_c : ℂ) * ((Real.pi : ℂ) * ((B ^ 2 : ℤ) : ℂ)))) =

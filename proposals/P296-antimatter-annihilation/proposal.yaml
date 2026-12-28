@@ -3,121 +3,47 @@ schema_version: 2
 status: active
 campaign_type: discovery
 target_kind: mechanism_selection
-base_release: 'emergence@5f409928'
-source_baseline: 'emergence@5f409928'
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
 canonical_issue: "252"
-comparators_blinded_until: >-
-  Not applicable (Debt-free closure of row-08-antimatter on the actual P282 v0.2.1 + P290
-  background: combining RTX 3070 3D hadronic soliton-antisoliton annihilation vs same-sign
-  rebound, exact 5D warped Dirac charge conjugation and e+e- -> 2gamma/3gamma selection rules,
-  blind PySR 2.7.3 symbolic law discovery, and 20 machine-checked Lean 4.37.1 theorems).
-question: >-
-  On the actual P282 (v0.2.1) UV-capped 6D AdS_6 soliton background (a(s) = cosh^{2/5}(5s/2),
-  kappa_4 = 0.018927, g_omega = 8.6884, m_V = 8.3903, m_pi = 1.5105) and P290 warped Dirac
-  sector (m_e = 0.711804 MeV), do BOTH pillars of antimatter hold cleanly without fitted
-  parameters: (1) 3D hadronic B=+1/-1 soliton-antisoliton annihilation into propagating
-  pion+Proca radiation vs elastic B=+1/+1 rebound and exact B=-1 mirror degeneracy, and
-  (2) exact 5D warped charge conjugation C_5 yielding m_{e+}=m_{e-}, q_{e+}=-q_{e-},
-  mu_{e+}=-mu_{e-}, P(e-e+)=-1, exact positronium C-parity 2gamma/3gamma selection rules,
-  exact Dirac e+e- -> 2gamma cross-sections, and UV-finite P282 KK corrections?
-positive_objective: >-
-  Establish debt-free row-08-antimatter closure across four independent verification pillars:
-  (1) RTX 3070 3D GPU evolutions on P282's exact pi+E_4+omega action across 64^3, 80^3, and
-  dt/2 halving confirming exact B=+1/-1 annihilation (H_core/H_0 = 0.96%, W_2/H_0 = 98.44%,
-  |B_L| < 6e-8, Parseval 99.93% propagating pion+Proca waves), elastic B=+1/+1 rebound
-  (deg=[+2,+2,+2], d=1.20->0.54->2.50, E_abs/H_0=0.07%), and exact B=-1 mirror degeneracy
-  (dM/M=0.0, max|rho_B+rho_Bbar|=0.0); (2) exact 5D warped charge conjugation C_5 = i gamma^2
-  psi^*(x,-s) verifying |m_{e+}-m_{e-}|/m_e = 0.0 < 1e-14, exact positronium C-parity
-  2gamma/3gamma selection and rate ratio 1113.90, exact SymPy+quadrature Dirac e+e- -> 2gamma
-  cross-section (err <= 3.5e-16 across beta in [0.05, 0.99]), and UV-finite P282 KK sum
-  1.09e-6 ((m_e/m_rho)^2 = 8.43e-7); (3) blind PySR 2.7.3 discovery recovering Dirac's 1/(2 beta)
-  threshold (ho R^2 = 0.9999996), ln(2 gamma)-1/2 scaling (ho R^2 = 0.99999999, const err 0.077%),
-  3D core-energy radiative exit (ho R^2 = 0.99979), and Gompertz half-space baryon collapse
-  at t_ann = 2.042 (ho R^2 = 0.99884); and (4) 20 named Lean 4.37.1 theorems (33 declarations)
-  in formal/Emergence/AntimatterAnnihilation.lean (zero sorry, standard axioms only).
-claims_proposed: []
-invariants:
-  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1); deterministic verification oracle (< 10s) and strict RFC-8259 JSON output (allow_nan=False).
-  - Exposing controls explicitly verified: B=+1/+1 same-sign rebound (deg=+2 preserved, zero annihilation), isolated B=-1 exact mirror identity (dM/M=0.0), naive 4D C without s -> -s reflection (1508.5x mass split), +1% asymmetric bulk mass M_+ != M_- (7.99% mass split), and flipped photon C-sign (forbids all ortho-positronium photon decays).
-  - Honest scope note documented: transient 4D Skyrme quartic hyperbolicity crossing (eta_max = 2.87 on 80^3) during violent core overlap in the truncated 4D L_4 EFT is UV-completed cleanly in the strictly hyperbolic 5D parent YM+CS (collab/openwave-m13-4-1-p282) with identical annihilation-to-radiation outcome.
-allowed_imports:
-  - P282 UV-capped 6D AdS_6 soliton antipodal metric a(s) = cosh^{2/5}(5s/2) and derived hadronic constants (kappa_4, g_omega, m_V, m_pi), P290 warped 5D Dirac Prufer reduction, tree-level Dirac QED trace for e+e- -> 2gamma, positronium C-parity and Ore-Powell 3gamma rate.
-candidates:
-  - id: A_p282_p290_dual_pillar_antimatter
-    description: >-
-      Unified antimatter closure on P282 + P290: hadronic C_B soliton-antisoliton annihilation
-      into propagating pion+Proca radiation alongside 5D warped Dirac C_5 electron-positron
-      degeneracy, positronium C-parity selection, Dirac 2gamma cross-section, and UV-finite KK bound.
-  - id: B_same_sign_and_C_breaking_controls
-    description: >-
-      Exposing controls: B=+1/+1 same-sign repulsive rebound, naive 4D C without antipodal
-      reflection, +1% bulk-mass asymmetry M_+ != M_-, and flipped photon C-parity.
-uniqueness_evidence: null
-selection_criteria:
-  - RTX 3070 3D GPU verification across 64^3, 80^3, and dt/2 halving showing H_core/H_0 < 2%, W_2/H_0 > 95%, |B_L| < 1e-5, Parseval prop_band_frac > 99%, exact B=+1/+1 rebound with deg=+2, and exact B=-1 mirror degeneracy (dM/M < 1e-10).
-  - Exact 4x4 Weyl Dirac C_5 algebra, warped BVP |m_{e+}-m_{e-}|/m_e < 1e-14, exact Dirac e+e- -> 2gamma quadrature match (< 1e-12), positronium C-parity selection & rate ratio, and UV-finite P282 KK tower sum (< 2e-6).
-  - Blind PySR 2.7.3 discovery on both Dirac cross-section scaling and 3D GPU annihilation curves with holdout R^2 > 0.998.
-  - Machine-checked Lean 4.37.1 proofs in formal/Emergence/AntimatterAnnihilation.lean with zero sorry, zero warnings, and standard axioms only.
-candidate_universe:
-  scope: >-
-    Clean-slate row-08-antimatter closure covering both hadronic topological antimatter (P282)
-    and leptonic 5D warped Dirac antimatter (P290) with zero fitted parameters.
-  frozen_from:
-    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
-  route_families:
-    - A_p282_p290_dual_pillar_antimatter
-    - B_same_sign_and_C_breaking_controls
-  append_only_expansions: []
-license_registry:
-  - id: L1_hadronic_3d_annihilation_and_rebound_gpu
-    proposition: >-
-      On P282's exact pi+E_4+omega action, RTX 3070 3D evolutions across 64^3, 80^3, and dt/2
-      confirm exact B=+1/-1 annihilation (H_core/H_0 = 0.96%, W_2/H_0 = 98.44%, Parseval 99.93%
-      propagating pion+Proca waves), elastic B=+1/+1 rebound (deg=+2 preserved), and exact
-      B=-1 mirror degeneracy (dM/M = 0.0, max|rho_B + rho_Bbar| = 0.0).
-    status: earned
-    evidence: proposals/P296-antimatter-annihilation/attempts/0001/p296_gpu_results.json
-    earned_by: proposals/P296-antimatter-annihilation/attempts/0001/derivation.md
-  - id: L2_warped_dirac_C5_positronium_and_kk_bound
-    proposition: >-
-      Exact 5D warped charge conjugation C_5 psi(x,s) = i gamma^2 psi^*(x,-s) on P282+P290
-      enforces |m_{e+}-m_{e-}|/m_e < 1e-14, q_{e+}=-q_{e-}, mu_{e+}=-mu_{e-}, P(e-e+)=-1,
-      exact positronium 2gamma/3gamma C-parity selection (rate ratio 1113.90), exact Dirac
-      e+e- -> 2gamma cross-section (err <= 3.5e-16), and UV-finite KK sum 1.09e-6.
-    status: earned
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The collision crossed the diagnostic threshold. The previous equal-mass Lean statement defined both sides identically.
+    withdrawn_licenses: [L1_hadronic_3d_annihilation_and_rebound_gpu, L2_warped_dirac_C5_positronium_and_kk_bound, L3_blind_pysr_and_lean4_antimatter_closure]
     evidence: proposals/P296-antimatter-annihilation/attempts/0001/results.json
-    earned_by: proposals/P296-antimatter-annihilation/attempts/0001/derivation.md
-  - id: L3_blind_pysr_and_lean4_antimatter_closure
-    proposition: >-
-      Blind PySR 2.7.3 recovers Dirac 1/(2 beta) threshold, ln(2 gamma)-1/2 scaling (ho R^2 =
-      0.99999999), 3D core-energy exit (ho R^2 = 0.99979), and Gompertz half-space baryon
-      collapse (ho R^2 = 0.99884), backed by 20 named Lean 4.37.1 theorems (33 declarations,
-      zero sorry, standard axioms only) in formal/Emergence/AntimatterAnnihilation.lean.
+question: What is checked by the discrete shell work and the warped radial transformation?
+claims_proposed: []
+allowed_imports:
+  - P290 even warp and archived P282 finite grids. Positronium selection rules are conditional on C parity.
+candidates:
+  - id: radial_symmetry_and_shell_work
+    description: The radial reflection exchanges the components and preserves the eigenvalue and boundary conditions. Archived shell work reaches 98.44 percent on the 80 grid with a diagnostic crossing.
+candidate_universe:
+  scope: P290 even warp and archived P282 finite grids. Positronium selection rules are conditional on C parity.
+  frozen_from:
+    - proposals/P290-warped-dirac-and-charge/proposal.yaml
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+  route_families: [radial_symmetry_and_shell_work]
+  append_only_expansions: ['0002']
+license_registry:
+  - id: L4_radial_symmetry_and_shell_work
+    proposition: The radial reflection exchanges the components and preserves the eigenvalue and boundary conditions. Archived shell work reaches 98.44 percent on the 80 grid with a diagnostic crossing.
     status: earned
-    evidence: proposals/P296-antimatter-annihilation/attempts/0001/p296_pysr_results.json
-    earned_by: formal/Emergence/AntimatterAnnihilation.lean
+    evidence: proposals/P296-antimatter-annihilation/attempts/0002/results.json
+    earned_by: proposals/P296-antimatter-annihilation/attempts/0002/derivation.md
 obligation_graph:
   nodes:
-    - id: hadronic-3d-soliton-antisoliton-annihilation
-      positive_intent: Verify 3D B=+1/-1 annihilation vs B=+1/+1 rebound and B=-1 mirror identity on P282.
+    - id: row-08-antimatter
+      positive_intent: What is checked by the discrete shell work and the warped radial transformation?
       requires: []
-      pass_licenses: [L1_hadronic_3d_annihilation_and_rebound_gpu]
-      status: established
-    - id: warped-dirac-positron-and-positronium
-      positive_intent: Verify 5D C_5 positron degeneracy, e+e- -> 2gamma/3gamma selection & xsec, and UV-finite KK bound.
-      requires: []
-      pass_licenses: [L2_warped_dirac_C5_positronium_and_kk_bound]
-      status: established
-    - id: blind-pysr-and-lean4-formalization
-      positive_intent: Verify blind PySR 2.7.3 symbolic laws and Lean 4.37.1 formal theorems with zero sorry.
-      requires: [L1_hadronic_3d_annihilation_and_rebound_gpu, L2_warped_dirac_C5_positronium_and_kk_bound]
-      pass_licenses: [L3_blind_pysr_and_lean4_antimatter_closure]
+      pass_licenses: [L4_radial_symmetry_and_shell_work]
       status: established
 route_frontier:
-  active_obligation: row-08-antimatter-closure
-  considered: [A_p282_p290_dual_pillar_antimatter, B_same_sign_and_C_breaking_controls]
-  tried: [rtx3070-p282-3d-annihilation, rtx3070-p282-3d-rebound, warped-dirac-C5-bvp, dirac-2gamma-trace-quadrature, p282-kk-tower-sum, blind-pysr-2.7.3, lean4-antimatter-proofs]
-  failure_generated: [naive-4d-C-1508x-split, asymmetric-bulk-mass-split, flipped-photon-C-violation, 4d-skyrme-transient-eta-artifact]
-  remaining: [5d-parent-ym-cs-uv-completion-for-strictly-hyperbolic-annihilation-already-verified-in-m13-4-1]
+  active_obligation: continuum-hyperbolicity-and-parent-radiation
+  considered: [radial_symmetry_and_shell_work]
+  tried: [radial_symmetry_and_shell_work]
+  failure_generated: [wrong-reflection, corrupted-charge, same-sign-rebound]
+  remaining: [continuum-hyperbolicity-and-parent-radiation]
 execution_state: complete
-objective_state: complete
+objective_state: open

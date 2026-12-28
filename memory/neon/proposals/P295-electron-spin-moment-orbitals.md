@@ -14,8 +14,10 @@ tags:
 - pysr
 category: proposals
 confidence: exploratory
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P295-electron-spin-moment-orbitals/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P295 (Wave 4B: Warped `P290` Electron Magnetic Moment, Finite-Width Belinfante Spin, and All-KK Hydrogen Contact-Shift Diagnostic)
 

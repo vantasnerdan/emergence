@@ -16,8 +16,10 @@ tags:
 - lean4
 category: proposals
 confidence: exploratory
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P286-ads6-confinement/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P286 (Row 22 Strong Confinement on `P282`'s 6D $\mathrm{AdS}_6$ Soliton Cigar)
 

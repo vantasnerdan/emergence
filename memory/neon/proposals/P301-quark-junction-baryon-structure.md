@@ -17,8 +17,10 @@ tags:
 - lean4
 category: proposals
 confidence: verified
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P301-quark-junction-baryon-structure/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P301 (Wave 5B: Quark CS-Junction & Y-Geometry + Baryon Bound-State Closure)
 

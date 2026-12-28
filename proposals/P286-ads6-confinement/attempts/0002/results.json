@@ -1,0 +1,104 @@
+{
+  "proposal": "P286",
+  "attempt": "0002",
+  "screening": {
+    "force_decay_rate_L_gt_4": 2.2365485644484746,
+    "shared_rate": {
+      "fixed_second_exponent": null,
+      "mu": 2.2995541402576793,
+      "train_relative_rms": 0.000467842300503572
+    },
+    "holdout_indices_1_mod_3": {
+      "fixed_second_exponent": null,
+      "mu": 2.314001627140934,
+      "train_relative_rms": 0.00047645611249135813,
+      "holdout_relative_rms": 0.0004742172432813949
+    },
+    "fixed_rate_mutations": [
+      {
+        "fixed_second_exponent": 1.9,
+        "mu": 1.8999999832499888,
+        "train_relative_rms": 0.0006549994282594383
+      },
+      {
+        "fixed_second_exponent": 2.1,
+        "mu": 2.1000000182834837,
+        "train_relative_rms": 0.0005602445286933905
+      }
+    ]
+  },
+  "charmonium": {
+    "sigma_matched_GeV2": 0.18648744313811644,
+    "cornell": [
+      {
+        "R_GeV_inv": 18.0,
+        "h_GeV_inv": 0.01498751040799334,
+        "levels_minus_2mc_MeV": [
+          412.4903135545879,
+          1031.9381482807073
+        ],
+        "gap_MeV": 619.4478347261195
+      },
+      {
+        "R_GeV_inv": 36.0,
+        "h_GeV_inv": 0.00749375520399667,
+        "levels_minus_2mc_MeV": [
+          412.49086765752827,
+          1031.9440413756972
+        ],
+        "gap_MeV": 619.453173718169
+      }
+    ],
+    "coulomb_scan": [
+      {
+        "R_GeV_inv": 18.0,
+        "h_GeV_inv": 0.01498751040799334,
+        "levels_minus_2mc_MeV": [
+          -75.85343278186252,
+          6.3618359809263
+        ],
+        "gap_MeV": 82.21526876278882
+      },
+      {
+        "R_GeV_inv": 36.0,
+        "h_GeV_inv": 0.01498751040799334,
+        "levels_minus_2mc_MeV": [
+          -76.03156257602939,
+          -18.218748676064045
+        ],
+        "gap_MeV": 57.81281389996534
+      },
+      {
+        "R_GeV_inv": 72.0,
+        "h_GeV_inv": 0.01498751040799334,
+        "levels_minus_2mc_MeV": [
+          -76.03157149015962,
+          -19.007759505346527
+        ],
+        "gap_MeV": 57.02381198481309
+      },
+      {
+        "R_GeV_inv": 144.0,
+        "h_GeV_inv": 0.01498751040799334,
+        "levels_minus_2mc_MeV": [
+          -76.03157149010767,
+          -19.00797321838281
+        ],
+        "gap_MeV": 57.02359827172486
+      }
+    ],
+    "coulomb_fine": {
+      "R_GeV_inv": 144.0,
+      "h_GeV_inv": 0.00749375520399667,
+      "levels_minus_2mc_MeV": [
+        -76.03189287035867,
+        -19.007993304394915
+      ],
+      "gap_MeV": 57.02389956596376
+    },
+    "coulomb_exact_levels_MeV": [
+      -76.032,
+      -19.008
+    ]
+  }
+}

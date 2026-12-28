@@ -29,9 +29,9 @@ advancing Marvin's `entry_1598`–`1600`):
    potentials `W² - W' = μ² (1 - 2 sech²)` and `W² + W' = μ²`.
 3. **Equal-charge neutral bilinear `U(1)` gauge invariance & transition gap:**
    Exact complex phase cancellation `exp(-i q α) * exp(i q α) = 1`, exact chiral norm
-   balance `‖L_e‖² = ‖R_e‖²` for opposite chiral boundary conditions, protected gap
+   balance after integration by parts `‖L_e‖² = ‖R_e‖²` for opposite chiral boundary conditions, protected gap
    `m₀ - 0 = m₀`, and clean spectator-lift shift `m₀ - E_g`.
-4. **Exact finite-`N` Lindblad energy ledger:** Exact operator energy balance
+4. **Exact finite-`N` Lindblad energy ledger:** Scalar identities for a supplied energy balance
    `d⟨H⟩/dt = m₀ [w (N/2 - ⟨J_z⟩) - (Γ/N) ⟨J_+ J_-⟩]`, steady-state power balance,
    and exact inter-emitter coherence decomposition `⟨J_+ J_-⟩ = (⟨J_z⟩ + N/2) + N(N-1) C_ij`.
 5. **Mean-field phase/amplitude split & Routh–Hurwitz stability:** Polar splitting
@@ -42,7 +42,7 @@ advancing Marvin's `entry_1598`–`1600`):
    fixed point above threshold `w ≥ Γ`.
 6. **Real rotating-frame regression symmetry & dispersive frequency pulling:**
    Purely real rotating-frame envelope `E(τ) ∈ ℝ` implies zero imaginary part and exact
-   frequency-reflection symmetry `S(m₀ + δ) = S(m₀ - δ)` (zero frequency pulling), whereas
+   frequency-reflection symmetry `S(m₀ + δ) = S(m₀ - δ)` (which permits a symmetric doublet), whereas
    dispersive exchange `H_disp = χ (Γ/N) J_z²` commutes with `q = 0` (leaving intensity
    invariant) while shifting `q = -1` by `q (n_e - n_g) = -(n_e - n_g)`.
 -/
@@ -345,7 +345,7 @@ theorem real_rotating_envelope_zero_imag (m₀ τ E : ℝ) :
     rw [hz, Complex.exp_zero, one_mul]
   exact ⟨hmul, by rw [hmul]; simp⟩
 
-/-- Exact frequency-reflection symmetry around `m₀` (zero frequency pulling):
+/-- Exact frequency-reflection symmetry around `m₀` for a supplied real envelope.
 a purely real rotating-frame envelope `E(τ)` produces an even Fourier integrand
 `cos((m₀ + δ - m₀) τ) E(τ) = cos((m₀ - δ - m₀) τ) E(τ)` for every detuning `δ` and lag `τ`. -/
 theorem real_envelope_zero_frequency_pulling (m₀ δ τ E : ℝ) :

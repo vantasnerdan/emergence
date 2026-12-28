@@ -2,7 +2,7 @@
 
 **A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399376.svg)](https://doi.org/10.5281/zenodo.25399376) [![Paper](https://img.shields.io/badge/Paper-Vantasner%20Journal-2b5c8f.svg)](https://vantasner.io/journal/shared-eft-window/)
 
-Machine-checked Lean 4.37.1 proofs (**18 modules, 686 checked theorem declarations**, zero `sorry`, strictly standard axioms) and **30/30 reproducible Python/SymPy/SciPy verification oracles** (accompanied by archived 3D/4D RTX 3070 CuPy PDE benchmark scripts and receipts) covering the five-stage continuum EFT mainline, OpenWave M13 matrix workspaces (`P275`–`P279`), NEC-clean single-metric unification (`P280`, `P282`), and zero-fit gauged-current / aligned-flavor predictions (`P281`, `P283`). *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact.)*
+The current verification suite covers **49 proposals** and **37 Lean modules**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected corrections for P284–P302. The [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records the release findings, including failed predictions, fits and conditional results. The published Zenodo baseline remains at tag `v0.1.0`.
 
 ---
 
@@ -10,7 +10,7 @@ Machine-checked Lean 4.37.1 proofs (**18 modules, 686 checked theorem declaratio
 
 Building a coherent path from a pre-Lorentzian bulk substrate to 4D chiral gauge matter, stable localized quantum clocks, and linearized general relativity typically breaks down once sectors are coupled—chiral anomalies, soliton collapse, vDVZ/Boulware–Deser spin-2 ghosts, stress-tensor mismatches, and preferred-frame Lorentz shifts usually invalidate separate toy models when assembled together.
 
-This repository demonstrates—through **machine-checked Lean 4 proofs** and **reproducible symbolic and numerical verification**—that all five stages coexist inside a single, mutually consistent infrared effective field theory (EFT) window:
+The earlier work below describes a proposed shared infrared effective field theory (EFT) window. The results have distinct assumptions and benchmark parameters. Their compatibility across all 31 rows remains open.
 
 * **Chiral gauge matter and dual-stereoma wall-to-soliton unification (`P254`–`P263`, `P272`):** A smooth finite-thickness wall traps a minimal anomaly-free 5-Weyl chiral spectrum (`{1, 5, -7, -8, 9}`) and a gapped 4D $U(1)$ photon. On the dual-stereoma slab (`P272`), bulk $SU(2)$ Wilson-line $A_y$ zero modes emerge as the 4D pion ($f_\pi^2 = 4/(g_5^2 I_0)$) with an induced YM Skyrme $E_4$ term ($\kappa_4 = 0.01733$, $r_{\mathrm{rms}} = 0.459\ \mathrm{fm}$, $M_{\mathrm{cl}} = 1267.5\ \mathrm{MeV}$), a vectorlike 4D electron ($m_e = 0.511\ \mathrm{MeV}$ on the same hadronic slab), and a robust conformal Sakharov weight $C_R = 2 N_D - 8 = +10$ ($+14$ minimal).
 * **Localized matter and a non-rigid sub-pion rotating clock (`P264`, `P266`, `P268`, `P271`):** The massive-vector $B=1$ soliton defeats Derrick and volume-preserving shear universally ($d^2 H/dt^2 > 2 E_2$), passes static 3D grand-spin $K=0..3$ stability, and persists in unconstrained 3D GPU free evolution (`collab/openwave-m13-2`–`m13-5`). [P271](proposals/P271-nonrigid-rotating-clock/attempts/0001/branch.md) resolves the non-rigid sub-pion rotating branch ($\Omega_h = 0.93505 < m_\pi = 1$) and neutral WZW portal, verified dynamically in 3D GPU evolution (`M13.5`).
@@ -133,7 +133,8 @@ python3 -m venv .venv
 .venv/bin/python scripts/verify_all.py
 ```
 
-* `--quick` checks proposal manifests and documentation frontmatter.
+* `--quick` checks proposal manifests, documentation frontmatter and the integrity of the archived P284–P302 JSON files. Run `.venv/bin/python scripts/test_verify_all.py` for negative tests of evidence handling.
+* For P284–P302, `HISTORICAL` labels replays of superseded attempts. The runner compares regenerated results for the selected attempts against committed receipts. A pass can reproduce a counterexample. GPU simulations and discovery searches use archived data during ordinary verification. See the [P284 GPU instructions](proposals/P284-wzw-spin-half-statistics/attempts/0002/derivation.md) for the separate exchange replay.
 * Full verification runs standalone oracles in isolated temporary directories, replays [`scripts/verify_marvin_sympy.py`](scripts/verify_marvin_sympy.py), checks coverage and builds Lean with the axiom audit. For P271 it checks the branch and the analytic response controls separately. To evolve the coupled modes and compute the radiated signal on the **same** profile, follow the [profile replay](proposals/P271-nonrigid-rotating-clock/attempts/0001/derivation.md#replay).
 * To verify only the Lean 4 proofs:
 

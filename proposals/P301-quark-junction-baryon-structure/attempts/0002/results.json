@@ -1,0 +1,9 @@
+{
+  "integrated_mixed_metric": 0.5206007496207142,
+  "I3_means": {
+    "main_fixed_q05_relaxed_perturbed": 0.5,
+    "control1_imposed_above_threshold_Om_1p15_mpi": 5.655790318600935,
+    "control2_missing_toroidal_omega": 0.5,
+    "control3_static_seed_unrelaxed": 0.5
+  }
+}

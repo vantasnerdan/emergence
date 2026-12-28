@@ -16,8 +16,10 @@ tags:
 - lean4
 category: proposals
 confidence: exploratory
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P299-running-coupling-weak-decays/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P299 (Wave 4D: Running Coupling, Weak Muon Decay & Neutron Beta / Hydrogen Capture)
 

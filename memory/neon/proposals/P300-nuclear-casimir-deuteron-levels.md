@@ -16,8 +16,10 @@ tags:
 - lean4
 category: proposals
 confidence: high
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P300 (Wave 5A: 1-Loop Pion Casimir, Quantum Deuteron, & Nuclear Levels)
 

@@ -12,6 +12,9 @@ import Mathlib.Tactic.Ring
 /-!
 # P286 (Row 22): 6D AdS_6 Holographic Wilson Loop & ANO Dual-Superconductor Confinement
 
+Attempt 0002 separates the asymptotic force decay rate from a bulk glueball
+eigenvalue. The algebra here supplies no identification with a glueball.
+
 Machine-checked theorems for `P286` on `P282`'s UV-capped vacuum 6D Einstein `AdS_6` soliton cigar:
 1. **Beltrami first integral & IR area-law lower bound:**
    For `a(s) > 0`, `H = a^3 / sqrt(a^2 + s'^2) > 0`, `H <= a^2` (equality iff `s' = 0`),
@@ -336,5 +339,27 @@ theorem cornell_slope_force_sandwich {alpha sigma C L : ℝ}
   rw [h1]
   have hc : 0 < alpha / L ^ 2 := by positivity
   exact ⟨by linarith, by linarith⟩
+
+/-- For the Coulomb spectrum E_n = -m a²/(2 n²) relative to threshold,
+both S levels are negative and their difference is 3 m a²/8. -/
+theorem coulomb_control_levels {m a : ℝ} (hm : 0 < m) (ha : 0 < a) :
+    let e := fun n : ℝ => -(m * a ^ 2) / (2 * n ^ 2)
+    e 1 < e 2 ∧ e 2 < 0 ∧ e 2 - e 1 = 3 * m * a ^ 2 / 8 := by
+  dsimp only
+  have hp : 0 < m * a ^ 2 := by positivity
+  have gap : -(m * a ^ 2) / (2 * (2 : ℝ) ^ 2) - -(m * a ^ 2) / (2 * (1 : ℝ) ^ 2) =
+      3 * m * a ^ 2 / 8 := by ring
+  refine ⟨?_, ?_, gap⟩
+  · apply sub_pos.mp
+    rw [gap]
+    positivity
+  · exact div_neg_of_neg_of_pos (neg_neg_of_pos hp) (by positivity)
+
+/-- When the fitted and fixed rates agree, the two linearized columns
+are alpha times the same exponential and the exponential itself.
+Every pair of rows has a vanishing minor, regardless of sample positions. -/
+theorem coincident_rate_minor (alpha e1 e2 : ℝ) :
+    (alpha * e1) * e2 - (alpha * e2) * e1 = 0 := by
+  ring
 
 end Emergence.AdS6Confinement

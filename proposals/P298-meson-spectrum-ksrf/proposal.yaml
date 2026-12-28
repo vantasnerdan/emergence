@@ -4,115 +4,45 @@ status: active
 campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@5f40992'
-source_baseline: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
 canonical_issue: "252"
-comparators_blinded_until: >-
-  Not applicable (row-18-mesons: implementing and independently auditing Marvin's exact
-  entries 1653, 1657, 1658, 1659, 1660 on P282's NEC-exact UV-capped 6D AdS_6 soliton
-  stereoma, fixing the sole coupling parameter c_bar strictly from ONE independent radiative-pion
-  input F_A(0) = 0.0119 / 0.0117 with zero fit to rho -> pi pi).
-question: >-
-  Can the single tangential curvature shift tr(F_{mu nu}^2) -> tr(calF_{mu nu}^2) with
-  calF_{mu nu} = F_{mu nu} + i a^2 c(s) [F_{mu s}, F_{nu s}] and transgression profile
-  c(s) = c_bar B(s)/P(s) = (3/2) c_bar X(s) resolve the minimal P282 KSRF-II >= 3/2 floor
-  using ONE independent radiative-pion input F_A(0), close the exact spectral-vs-local
-  Parseval sum rule for kappa_{4,new}, audit the joined 1D P282 baryon BVP shift honestly,
-  and separate strong SU(3) GMO mesons (Delta S = 0) from weak Delta S = 1 Lambda^0 -> p pi^-?
-positive_objective: >-
-  Establish exact machine-precision agreement (< 1e-9) across all three independent routes
-  (external-source axial-gauge L_9/L_10 functional, on-shell transverse rho -> pi pi third
-  variation, and 60-mode Sturm-Liouville Parseval sum rule) on P282 (r_UV = 10), yielding
-  KSRF-II = 0.9850 (0.9913 unconstrained), Gamma(rho -> pi pi) = 149.17 MeV (148.22 MeV
-  vs PDG 147.4 +/- 0.8 MeV), Delta <r_pi^2> = +0.0762 fm^2, kappa_{4,new} = 0.028995 with
-  rho-pole saturation 99.48% (exposing 34.72% violation if old kappa_4 = 0.018927 is kept),
-  joined-model 1D baryon audit, SU(3) GMO + separate weak Lambda^0 -> p pi^-, PySR 2.7.3
-  blind symbolic recovery, and 17 zero-sorry Lean 4.37.1 theorems in
-  formal/Emergence/MesonSpectrumAndKSRF.lean.
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The profile and shifted external source must accompany any use of the matched couplings.
+    withdrawn_licenses: [L1_tangential_shift_three_route_ksrf_parseval, L2_joined_baryon_su3_weak_and_formal_audit]
+    evidence: proposals/P298-meson-spectrum-ksrf/attempts/0001/results.json
+question: Does the axial input select a unique width and a complete baryon current?
 claims_proposed: []
-invariants:
-  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1); exact P282 AdS_6 metric a(s) = cosh^{2/5}(5s/2), r_UV = 10, S = 2.579843.
-  - Quadratic meson spectrum (m_rho, m_{a1} = 1302.6 MeV, m_{rho'} = 1846.0 MeV), f_pi, L_10, and 5D CS g_omega = 8.6883 are identically invariant under the O(A^2) tangential curvature shift.
-  - Exact Parseval identity 4 f_pi^4 sum_{n even} (g_n^{new})^2 / m_n^4 == kappa_{4,new} = (1/g_5^2) int Y^2 ds to < 1e-12 across 60 KK modes.
-  - All four exposing mutation controls (c=0 minimal P282, constant c(s)=c_bar at same F_A, reversed sign c -> -c, and inconsistent old-kappa_4 port) explicitly verified.
-  - Strong tangential curvature shift conserves strangeness (Delta S = 0); Lambda^0 -> p pi^- is cleanly separated as a weak Delta S = 1 Fermi insertion with exact 2-body kinematics and Delta I = 1/2 ratio 2:1.
 allowed_imports:
-  - P282 UV-capped vacuum 6D Einstein AdS_6 soliton 5D antipodal diameter probe YM+CS reduction, Gasser-Leutwyler O(p^4) chiral perturbation theory matching, PIBETA radiative pion axial form factor F_A(0), SU(3) GMOR/GMO chiral mass breaking, and Fermi Delta S = 1 nonleptonic hyperon decay kinematics.
+  - Tree-level tangential shift, source radius and pole sum with explicit profile choice.
 candidates:
-  - id: A_transgression_tangential_curvature_shift
-    description: >-
-      Tangential curvature shift calF_{mu nu} = F_{mu nu} + i a^2 c(s) [F_{mu s}, F_{nu s}]
-      with baryon-transgression profile c(s) = c_bar B(s)/P(s) = (3/2) c_bar X(s) on P282,
-      calibrated strictly by one independent radiative-pion input F_A(0) = 0.0119 (0.0117
-      unconstrained), accompanied by consistent Parseval kappa_{4,new} = 0.028995 propagation
-      and clean strong/weak separation for SU(3) mesons and Lambda^0 -> p pi^-.
-  - id: B_mutation_and_inconsistent_port_controls
-    description: >-
-      Exposing controls: c = 0 minimal P282 (F_A = 0, KSRF-II = 1.5013, Gamma = 97.87 MeV),
-      constant c(s) = c_bar at same F_A (distinct KSRF-II = 1.0494 exposing profile dependence),
-      reversed sign c -> -c (F_A < 0, KSRF-II = 2.5623), and inconsistent port pairing shifted
-      g_{rho pi pi} = 5.9778 with old kappa_4 = 0.018927 (34.72% Parseval violation).
-uniqueness_evidence: null
-selection_criteria:
-  - Agreement < 1e-9 across external-source axial-gauge functional (Route a), on-shell transverse rho -> pi pi third variation (Route b), and 60-mode Sturm-Liouville Parseval sum rule (Route c).
-  - Zero-fit prediction of KSRF-II = 0.9850 (0.9913 unconstrained) and Gamma(rho -> pi pi) = 149.17 MeV (148.22 MeV unconstrained) from PIBETA F_A(0) alone, with all four mutation controls exposing failure modes.
-  - Honest joined-model 1D P282 baryon BVP comparison at kappa_{4,new} = 0.028995 vs old kappa_4 = 0.018927 (never silently inheriting old baryon outputs).
-  - Exact SU(3) GMO/GMOR verification, honest flavor-symmetric vector-octet degeneracy disclosure, and separate weak Delta S = 1 Lambda^0 -> p pi^- kinematics and Delta I = 1/2 ratio.
-  - Blind PySR 2.7.3 symbolic recovery of g_{rho pi pi}(F_A), kappa_{4,new}(F_A), and (1 - 4 r^2)^(3/2) phase space, plus zero-sorry, zero-warning Lean 4.37.1 proofs in formal/Emergence/MesonSpectrumAndKSRF.lean.
+  - id: profile_dependence
+    description: The transgression profile with F_A=0.0119 gives 149.17 MeV and kappa4=0.028995. The constant profile at the same input gives 140.02 MeV. The old kappa4 violates the new pole bound.
 candidate_universe:
-  scope: >-
-    Row 18 mesons debt resolution on P282's NEC-exact UV-capped 6D AdS_6 stereoma: resolves
-    the minimal 5D YM KSRF-II >= 3/2 floor via a single gauge-covariant tangential curvature
-    shift while closing the Parseval spectral-vs-local sum rule and auditing coupled baryon
-    and SU(3)/weak hyperon sectors without hidden parameter fits.
+  scope: Tree-level tangential shift, source radius and pole sum with explicit profile choice.
   frozen_from:
     - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
-    - proposals/P283-flavor-alignment-and-gauged-currents/proposal.yaml
-  route_families:
-    - A_transgression_tangential_curvature_shift
-    - B_mutation_and_inconsistent_port_controls
-  append_only_expansions: []
+  route_families: [profile_dependence]
+  append_only_expansions: ['0002']
 license_registry:
-  - id: L1_tangential_shift_three_route_ksrf_parseval
-    proposition: >-
-      On P282 (r_UV = 10, S = 2.579843, a(s) = cosh^{2/5}(5s/2)), replacing tr(F_{mu nu}^2)
-      with tr(calF_{mu nu}^2) at c(s) = (3/2) c_bar X(s) and fixing c_bar = 0.11143 solely from
-      PIBETA F_A(0) = 0.0119 yields exact three-route agreement (< 1e-9), KSRF-II = 0.9850
-      (0.9913 at F_A = 0.0117), Gamma(rho -> pi pi) = 149.17 MeV (148.22 MeV),
-      Delta <r_pi^2> = +0.0762 fm^2, and exact 60-mode Parseval closure kappa_{4,new} = 0.028995
-      (rel err 4.91e-15, rho-pole saturation 99.48%) while leaving m_rho, m_{a1}, m_{rho'},
-      f_pi, L_10, and g_omega unchanged.
+  - id: L3_profile_dependence
+    proposition: The transgression profile with F_A=0.0119 gives 149.17 MeV and kappa4=0.028995. The constant profile at the same input gives 140.02 MeV. The old kappa4 violates the new pole bound.
     status: earned
-    evidence: proposals/P298-meson-spectrum-ksrf/attempts/0001/results.json
-    earned_by: proposals/P298-meson-spectrum-ksrf/attempts/0001/derivation.md
-  - id: L2_joined_baryon_su3_weak_and_formal_audit
-    proposition: >-
-      Consistent propagation of kappa_{4,new} = 0.028995 into the 1D P282 baryon BVP shifts
-      Delta-N from 392.3 -> 307.7 MeV (-21.6%), g_A from 0.821 -> 0.952 (+16.0%), r_p from
-      0.696 -> 0.723 fm (+3.9%), M_cl from 1345.3 -> 1497.3 MeV (+11.3%), and mu_p/mu_n from
-      -1.443 -> -1.300; SU(3) GMOR satisfies exact GMO (4 m_K^2 = 3 m_{eta_8}^2 + m_pi^2)
-      with vector-octet degeneracy disclosed and weak Delta S = 1 Lambda^0 -> p pi^- cleanly
-      separated (p* = 100.58 MeV, Delta I = 1/2 ratio = 2); PySR 2.7.3 blindly recovers all
-      three scaling laws and 17 Lean 4.37.1 theorems compile with zero sorry and zero warnings.
-    status: earned
-    evidence: proposals/P298-meson-spectrum-ksrf/attempts/0001/pysr_p298_receipt.json
-    earned_by: proposals/P298-meson-spectrum-ksrf/attempts/0001/derivation.md
+    evidence: proposals/P298-meson-spectrum-ksrf/attempts/0002/results.json
+    earned_by: proposals/P298-meson-spectrum-ksrf/attempts/0002/derivation.md
 obligation_graph:
   nodes:
-    - id: ksrf-three-route-parseval-closure
-      positive_intent: Verify exact three-route equivalence, KSRF-II resolution from F_A(0), Parseval sum rule, and all four mutation controls.
+    - id: row-18-mesons
+      positive_intent: Does the axial input select a unique width and a complete baryon current?
       requires: []
-      pass_licenses: [L1_tangential_shift_three_route_ksrf_parseval]
-      status: established
-    - id: joined-baryon-su3-weak-pysr-lean
-      positive_intent: Audit coupled baryon BVP shift, SU(3) GMO + weak Lambda^0 separation, blind PySR recovery, and formal Lean 4 proofs.
-      requires: [L1_tangential_shift_three_route_ksrf_parseval]
-      pass_licenses: [L2_joined_baryon_su3_weak_and_formal_audit]
+      pass_licenses: [L3_profile_dependence]
       status: established
 route_frontier:
-  active_obligation: row-18-mesons-debt-free-closure
-  considered: [A_transgression_tangential_curvature_shift, B_mutation_and_inconsistent_port_controls]
-  tried: [axial-gauge-source-functional, onshell-rho-pipi-third-variation, sl60-parseval-sum-rule, joined-p282-baryon-bvp, su3-gmo-and-weak-lambda, pysr-blind-discovery, lean4-meson-ksrf]
-  failure_generated: [minimal-p282-ksrf2-floor, constant-c-profile-dependence, neg-c-wrong-sign, inconsistent-old-kappa4-parseval-violation]
-  remaining: [nlo-chiral-loop-renormalization-for-pion-radius, bulk-strange-quark-mass-for-vector-octet-splitting, semiclassical-casimir-shift-for-baryon-mass]
+  active_obligation: microscopic-profile-selection
+  considered: [profile_dependence]
+  tried: [profile_dependence]
+  failure_generated: [constant-profile, old-kappa4]
+  remaining: [microscopic-profile-selection, gauged-baryon-current]
 execution_state: complete
-objective_state: complete
+objective_state: open

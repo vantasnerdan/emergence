@@ -14,8 +14,10 @@ tags:
 - lean4
 category: proposals
 confidence: verified
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P291-self-starting-clock/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P291 (Self-Starting Collective Clock on the Warped P282 Dirac Gap)
 

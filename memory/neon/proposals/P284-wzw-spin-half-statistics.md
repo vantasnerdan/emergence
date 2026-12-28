@@ -14,8 +14,10 @@ tags:
 - lean4
 category: proposals
 confidence: high
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P284-wzw-spin-half-statistics/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P284 (Row 7: Literal 5D WZW $720^\circ$ Rotation & Two-Core Exchange Sign on 3D `P282` Solitons)
 

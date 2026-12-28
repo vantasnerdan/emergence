@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 /-!
 # P302 (`row-04-particle-stability`): Unified Dynamical & Topological Particle Stability
 
-Machine-checked theorems closing BOTH fundamental stable matter sectors and the joined
+Conditional conservation lemmas, scaling identities and a massless-neutrino
 Hydrogen stability boundary:
 1. Exact Derrick–Hobart scaling energy `E(λ) = E₂ λ + E₄ / λ + E₆ / λ³ + E₀ λ³`:
    - exact first derivative `E'(λ) = E₂ - E₄ / λ² - 3 E₆ / λ⁴ + 3 E₀ λ²`,
@@ -243,41 +243,66 @@ theorem wrong_sign_k4_negative_curvature {E4 lam : ℝ} (h4 : E4 < 0) (hl : 0 < 
   simp only [mul_zero, zero_mul, zero_div, add_zero]
   exact h1
 
-/-- Helper lemma: a list of integer-charged particles whose every entry has charge `0`
-has total charge `0`. -/
-theorem list_charge_sum_zero {xs : List (ℝ × ℤ)} (hzero : ∀ p ∈ xs, p.2 = 0) :
-    (xs.map Prod.snd).sum = 0 := by
+
+/-- A state carries its own mass and conserved integer. The spectrum must include
+the parent. The lightest-state hypothesis is a separate physical input. -/
+structure Spectrum (State : Type*) where
+  mass : State → ℝ
+  number : State → ℤ
+  parent : State
+
+theorem list_charge_sum_zero {State : Type*} (number : State → ℤ)
+    {xs : List State} (hzero : ∀ p ∈ xs, number p = 0) :
+    (xs.map number).sum = 0 := by
   induction xs with
   | nil => simp
   | cons hd tl ih =>
-    simp only [List.map_cons, List.sum_cons]
-    have hhd : hd.2 = 0 := hzero hd (List.mem_cons_self ..)
-    have htl : (tl.map Prod.snd).sum = 0 := ih (fun p hp => hzero p (List.mem_cons_of_mem hd hp))
-    omega
+    have hhd := hzero hd (List.mem_cons_self ..)
+    have htl := ih (fun p hp => hzero p (List.mem_cons_of_mem hd hp))
+    simp only [List.map_cons, List.sum_cons, hhd, htl, add_zero]
 
-/-- Theorem 15: Exact charge-conservation stability of the lightest unit-charged warped electron
-(`Q = -1`): if every strictly lighter state (`m < m_e`) carries zero charge (`Q = 0`), then NO
-decay `e⁻ → ∑ X_k` into strictly lighter states can conserve `Q = -1`. -/
-theorem electron_charge_conservation_stability {m_e : ℝ}
-    (hlight : ∀ m : ℝ, ∀ q : ℤ, m < m_e → q = 0)
-    (daughters : List (ℝ × ℤ))
-    (hlighter : ∀ p ∈ daughters, p.1 < m_e) :
-    (daughters.map Prod.snd).sum ≠ (-1 : ℤ) := by
-  have hz : (daughters.map Prod.snd).sum = 0 :=
-    list_charge_sum_zero (fun p hp => hlight p.1 p.2 (hlighter p hp))
-  omega
+/-- Conditional charge exclusion in a specified spectrum of asymptotic states. -/
+theorem electron_charge_conservation_stability {State : Type*} (s : Spectrum State)
+    (hq : s.number s.parent = -1)
+    (hlight : ∀ p, s.mass p < s.mass s.parent → s.number p = 0)
+    (daughters : List State) (hlighter : ∀ p ∈ daughters, s.mass p < s.mass s.parent) :
+    (daughters.map s.number).sum ≠ s.number s.parent := by
+  rw [list_charge_sum_zero s.number (fun p hp => hlight p (hlighter p hp)), hq]
+  norm_num
 
-/-- Theorem 16: Exact baryon-number conservation stability of the lightest `B = 1` baryon (proton):
-if every strictly lighter state (`m < m_p`) carries `B = 0`, then NO decay `p → ∑ X_k` into
-strictly lighter states can conserve `B = 1`. -/
-theorem proton_baryon_conservation_stability {m_p : ℝ}
-    (hlight : ∀ m : ℝ, ∀ b : ℤ, m < m_p → b = 0)
-    (daughters : List (ℝ × ℤ))
-    (hlighter : ∀ p ∈ daughters, p.1 < m_p) :
-    (daughters.map Prod.snd).sum ≠ (1 : ℤ) := by
-  have hz : (daughters.map Prod.snd).sum = 0 :=
-    list_charge_sum_zero (fun p hp => hlight p.1 p.2 (hlighter p hp))
-  omega
+/-- Conditional baryon exclusion under the analogous spectral premise. -/
+theorem proton_baryon_conservation_stability {State : Type*} (s : Spectrum State)
+    (hb : s.number s.parent = 1)
+    (hlight : ∀ p, s.mass p < s.mass s.parent → s.number p = 0)
+    (daughters : List State) (hlighter : ∀ p ∈ daughters, s.mass p < s.mass s.parent) :
+    (daughters.map s.number).sum ≠ s.number s.parent := by
+  rw [list_charge_sum_zero s.number (fun p hp => hlight p (hlighter p hp)), hb]
+  norm_num
+
+/-- Two-state witness with a massive parent and a massless daughter. -/
+noncomputable def twoLevel (q daughter : ℤ) : Spectrum Bool where
+  parent := true
+  mass := fun p => if p then 1 else 0
+  number := fun p => if p then q else daughter
+
+example : ([false].map (twoLevel (-1) 0).number).sum ≠ (twoLevel (-1) 0).number true := by
+  apply electron_charge_conservation_stability (twoLevel (-1) 0) rfl
+  · intro p
+    cases p <;> simp [twoLevel]
+  · simp [twoLevel]
+
+example : ([false].map (twoLevel 1 0).number).sum ≠ (twoLevel 1 0).number true := by
+  apply proton_baryon_conservation_stability (twoLevel 1 0) rfl
+  · intro p
+    cases p <;> simp [twoLevel]
+  · simp [twoLevel]
+
+/-- A same-charge zero-energy reference invalidates the premise. -/
+example : ¬ ∀ p, (twoLevel (-1) (-1)).mass p < (twoLevel (-1) (-1)).mass true →
+    (twoLevel (-1) (-1)).number p = 0 := by
+  intro h
+  have bad := h false (by simp [twoLevel])
+  norm_num [twoLevel] at bad
 
 /-- Theorem 17: Fixed-`I₃` pion-radiation stability ceiling: whenever `I₃ < m_π Λ` with `Λ > 0`,
 the nucleon rotational frequency `Ω_q = I₃ / Λ` lies strictly below the pion mass `m_π`. -/

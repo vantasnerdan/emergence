@@ -4,129 +4,62 @@ status: active
 campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@5f40992'
-source_baseline: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
 canonical_issue: "252"
-comparators_blinded_until: >-
-  Not applicable (row-04-particle-stability: unified topological, spectral, and real-time
-  dynamical stability closure across BOTH fundamental stable matter sectors—the B=1 baryon
-  soliton on P282/P298 and the warped-Dirac electron on P282/P290—plus an honest joined-model
-  audit of the bound Hydrogen 1S stability boundary from P299).
-question: >-
-  Are BOTH fundamental stable matter sectors of the unified P282/P298/P290 stereoma—the B=1
-  baryon soliton and the warped-Dirac electron—rigorously stabilized topologically, spectrally,
-  and dynamically against collapse, linear instabilities, finite-amplitude perturbations, and
-  charge/baryon-destroying decays, and what exact kinematic boundary governs bound Hydrogen 1S
-  stability?
-positive_objective: >-
-  Deliver debt-free, zero-handwaving stability closure across BOTH sectors:
-  (1) B=1 baryon soliton on P282 (kappa_4 = 0.01892715) and P298 (kappa_4 = 0.02899526): exact
-  Derrick virial E_2 + 3 E_pi = E_4 + K_w + 3 M_w (< 1e-7), exact baryon winding B = 1.000000,
-  strict convexity E''(1) > 0, zero negative modes in both the K=0 breathing Hessian (R=8, 10
-  continuum box-floor check) and K=1 dipole Hessian (exact translational zero mode overlap
-  > 0.999999 separated >540x from p-wave continuum), unforced real-time symplectic Velocity
-  Verlet stability over T = 40.5 for +/-5% perturbations (dE/E < 1.1e-6, dB < 1.7e-8), plus
-  exposing Derrick collapse (k4=g_w=0) and wrong-sign (k4<0) blowup controls;
-  (2) Warped-Dirac electron on P282 AdS_6 metric (a(s)=cosh^{2/5}(5s/2), S=2.579843): opposite-face
-  chiral index protection (m_0 = 0.711804 MeV, m_1 = 1077.66 MeV, KK gap 1514.0x), exact
-  4D spatial lattice compact-rotor Gauss integer cancellation, counting-function split obstruction
-  (gap = 2.0), and exposing M -> -M sign-flip control (1508.5x ground-mass jump);
-  (3) Honest joined-model audit distinguishing individual proton (Omega_q = 102.55 MeV [P298] /
-  130.77 MeV [P282] < m_pi = 139.57 MeV) and electron stability from bound Hydrogen 1S capture
-  (Delta_np > m_e - B_H, requiring P299 scalar-response shift Delta g_S > +0.2520 beyond bare P289 LB);
-  (4) Blind PySR 2.7.3 post-numeric symbolic discovery and 20 machine-checked Lean 4.37.1 theorems
-  in formal/Emergence/UnifiedParticleStability.lean with zero sorry.
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: Decay hypotheses quantified over arbitrary charges at every mass. The orbital labels were swapped and radial evolution omitted spatial Proca dynamics.
+    withdrawn_licenses: [L1_baryon_soliton_topological_spectral_realtime_stability, L2_warped_electron_chiral_charge_stability, L3_pysr_and_lean4_unified_stability_closure]
+    evidence: proposals/P302-unified-particle-stability/attempts/0001/results.json
+question: Which perturbation sectors and decay channels have actual stability evidence?
 claims_proposed: []
-invariants:
-  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1); deterministic verification under 12 s.
-  - Exact Derrick virial residual < 1e-7, K=0 and K=1 Hessians free of negative modes, unforced symplectic Verlet dE/E < 1e-5 and dB < 1e-5 over T >= 40.
-  - Exposing controls (Derrick collapse k4=g_w=0, wrong-sign k4<0 ghost/negative-mode/blowup, warped bulk-mass sign flip M->-M) explicitly verified.
-  - Lean 4.37.1 proof module formal/Emergence/UnifiedParticleStability.lean compiles with zero sorry, zero warnings, and standard axioms [propext, Classical.choice, Quot.sound] only.
 allowed_imports:
-  - P282 NEC-exact UV-capped 6D AdS_6 cigar metric and derived couplings (kappa_4 = 0.01892715, g_w = 8.68833).
-  - P298 KSRF-II consistent Skyrme coupling (kappa_4 = 0.02899526).
-  - P290 warped 5D Dirac Prufer equation, compact-rotor Gauss law, and counting-function discriminator.
-  - P289 / P299 baryon isospin splitting and Hydrogen 1S capture boundary diagnostics.
+  - P282 and P298 quartic benchmarks with fixed g_omega, instantaneous Yukawa exchange and a specified particle spectrum.
 candidates:
   - id: A_unified_topological_spectral_dynamical_stability
-    description: >-
-      Simultaneous topological, spectral (positive K=0/K=1 Hessians, 1514x warped KK gap),
-      real-time symplectic nonlinear stability, and discrete conservation protection across BOTH
-      the B=1 Skyrme-omega baryon soliton (P282 & P298) and the warped-Dirac electron (P290),
-      paired with an explicit bound Hydrogen 1S boundary audit (P299).
+    description: Compare radial and translation-sector modes with their free floors.
   - id: B_destabilized_mutation_controls
-    description: >-
-      Exposing controls proving each stabilizing mechanism is necessary: removing quartic+vector
-      stabilization (k4=0, g_w=0) triggers Derrick collapse in t=0.286; flipping Skyrme sign
-      (k4=-k4_P282) induces kinetic ghosts, 19 negative Hessian modes, and real-time blowup in
-      t=0.026; flipping bulk Dirac mass M -> -M destroys the light chiral mode (1508.5x mass jump).
-uniqueness_evidence: null
-selection_criteria:
-  - Exact B=1 radial BVP, virial (< 1e-7), strict convexity E''(1) > 0, zero negative K=0 and K=1 Hessian modes, and unforced symplectic Verlet evolution (T=40.5, dE/E < 1e-5, dB < 1e-5) on BOTH P282 and P298.
-  - Exact warped-Dirac KK gap (1514.0x at M=m_rho/U), compact-rotor Gauss integer cancellation, counting-function split obstruction (gap=2.0), and M->-M sign-flip control (1508.5x jump).
-  - Honest joined-model Hydrogen 1S boundary audit separating isolated proton/electron stability from Delta_np > m_e - B_H (Delta g_S > +0.2520).
-  - Blind PySR 2.7.3 symbolic discovery saved in p302_pysr_results.json and >= 16 Lean 4.37.1 theorems in formal/Emergence/UnifiedParticleStability.lean with zero sorry.
+    description: Swap angular assignments and admit a same-charge zero-energy reference.
 candidate_universe:
-  scope: >-
-    Row 04 particle stability closure across the B=1 hadronic soliton sector (P282, P298),
-    the warped-Dirac leptonic sector (P290, P295), and the joined Hydrogen 1S boundary (P289, P299).
+  scope: Two static blocks, radial evolution and conditional conservation lemmas.
   frozen_from:
+    - proposals/P290-warped-dirac-and-charge/proposal.yaml
+    - proposals/P291-self-starting-clock/proposal.yaml
+    - proposals/P298-meson-spectrum-ksrf/proposal.yaml
+    - proposals/P299-running-coupling-weak-decays/proposal.yaml
     - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
     - proposals/P283-flavor-alignment-and-gauged-currents/proposal.yaml
-  route_families:
-    - A_unified_topological_spectral_dynamical_stability
-    - B_destabilized_mutation_controls
-  append_only_expansions: []
+  route_families: [A_unified_topological_spectral_dynamical_stability, B_destabilized_mutation_controls]
+  append_only_expansions: ['0002']
 license_registry:
-  - id: L1_baryon_soliton_topological_spectral_realtime_stability
-    proposition: >-
-      On both P282 (kappa_4=0.01892715) and P298 (kappa_4=0.02899526), the B=1 Skyrme-omega
-      soliton satisfies exact Derrick virial balance (< 1e-7), strict convexity E''(1) > 0,
-      zero negative modes in K=0 breathing and K=1 dipole Hessians (with exact translational zero
-      mode overlap > 0.999999), and unforced symplectic Verlet stability over T=40.5 (+/-5% radial
-      perturbations, dE/E < 1.1e-6, dB < 1.7e-8), while k4=g_w=0 collapses and k4<0 blows up.
+  - id: L4_partial_wave_floors
+    proposition: The K=0 radial block tracks the orbital-one floor. The translation block has an orbital-zero continuum channel.
     status: earned
-    evidence: proposals/P302-unified-particle-stability/attempts/0001/results.json
-    earned_by: proposals/P302-unified-particle-stability/attempts/0001/derivation.md
-  - id: L2_warped_electron_chiral_charge_stability
-    proposition: >-
-      On P282's warped AdS_6 metric (S=2.579843), the warped-Dirac electron ground state
-      (m_0 = 0.711804 MeV) is protected by opposite-face chiral BCs with a 1514.0x KK gap to
-      m_1 = 1077.66 MeV, exact compact-rotor Gauss integer cancellation, and a 2.0 counting-function
-      split obstruction, while M -> -M destroys the light mode (1508.5x jump to 1073.73 MeV).
+    evidence: proposals/P302-unified-particle-stability/attempts/0002/results.json
+    earned_by: proposals/P302-unified-particle-stability/attempts/0002/derivation.md
+  - id: L5_conditional_decay
+    proposition: Charge and baryon exclusion require an independently justified lightest-state premise. A lighter same-charge flavor violates it.
     status: earned
-    evidence: proposals/P302-unified-particle-stability/attempts/0001/results.json
-    earned_by: proposals/P302-unified-particle-stability/attempts/0001/derivation.md
-  - id: L3_pysr_and_lean4_unified_stability_closure
-    proposition: >-
-      Blind PySR 2.7.3 symbolic regression rediscovers both the Derrick energy curve (minimum at
-      lam=1, E''(1)>0) and the warped exponential KK protection law, and 20 machine-checked Lean 4.37.1
-      theorems in formal/Emergence/UnifiedParticleStability.lean prove Derrick convexity, collapse
-      no-go, AM-GM coercivity, discrete Q/B decay prohibitions, and the Hydrogen 1S boundary.
-    status: earned
-    evidence: proposals/P302-unified-particle-stability/attempts/0001/p302_pysr_results.json
-    earned_by: formal/Emergence/UnifiedParticleStability.lean
+    evidence: formal/Emergence/UnifiedParticleStability.lean
+    earned_by: proposals/P302-unified-particle-stability/attempts/0002/derivation.md
 obligation_graph:
   nodes:
-    - id: sector1-baryon-stability
-      positive_intent: Prove topological, spectral (K=0, K=1), and unforced real-time Verlet stability of the B=1 baryon soliton on P282 and P298 with exposing collapse and wrong-sign controls.
+    - id: row-04-particle-stability
+      positive_intent: Compare radial and translation-sector modes with their free floors.
       requires: []
-      pass_licenses: [L1_baryon_soliton_topological_spectral_realtime_stability]
+      pass_licenses: [L4_partial_wave_floors]
       status: established
-    - id: sector2-warped-electron-stability
-      positive_intent: Prove opposite-face chiral index protection, 1514x KK gap, Gauss integer cancellation, and split obstruction of the warped-Dirac electron with M->-M control.
+    - id: decay-exclusion
+      positive_intent: Exhibit charged parents and neutral daughters, then test the same-charge reference.
       requires: []
-      pass_licenses: [L2_warped_electron_chiral_charge_stability]
-      status: established
-    - id: sector3-joined-audit-pysr-lean4
-      positive_intent: Document honest P299 Hydrogen 1S boundary, run blind PySR 2.7.3 discovery, and machine-check 20 Lean 4.37.1 theorems.
-      requires: [L1_baryon_soliton_topological_spectral_realtime_stability, L2_warped_electron_chiral_charge_stability]
-      pass_licenses: [L3_pysr_and_lean4_unified_stability_closure]
+      pass_licenses: [L5_conditional_decay]
       status: established
 route_frontier:
-  active_obligation: row-04-particle-stability-closure
+  active_obligation: row-04-unrestricted-stability
   considered: [A_unified_topological_spectral_dynamical_stability, B_destabilized_mutation_controls]
-  tried: [derrick-virial-convexity, k0-k1-fem-hessians, separable-canonical-verlet-pde, warped-prufer-gauss-obstruction, pysr-blind-discovery, lean4-unified-stability]
-  failure_generated: [derrick-collapse-k4-0-gw-0, wrong-sign-k4-ghost-and-blowup, bulk-mass-sign-flip-zero-mode-loss, bare-p289-hydrogen-1s-capture-gap]
-  remaining: [close-bound-hydrogen-1s-capture-via-scalar-response-Delta-gS-gt-0p2520]
+  tried: [orbital-floor-reassignment, explicit-spectrum-witnesses, derrick-virial-convexity, k0-k1-fem-hessians, separable-canonical-verlet-pde, warped-prufer-gauss-obstruction, pysr-blind-discovery, lean4-unified-stability]
+  failure_generated: [same-charge-reference, swapped-box-floors, derrick-collapse-k4-0-gw-0, wrong-sign-k4-ghost-and-blowup, bulk-mass-sign-flip-zero-mode-loss, bare-p289-hydrogen-1s-capture-gap]
+  remaining: [other-parity-and-higher-grand-spin, coupled-proca-evolution, lightest-charged-spectrum, bound-hydrogen-capture]
 execution_state: complete
-objective_state: complete
+objective_state: open

@@ -10,7 +10,7 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 
 /-!
-# P289: Baryon Isospin Mass Ordering Audit, Exact `I2 = 2π/f_π` Scaling, and Consistent SU(3) EM Self-Energy
+# P289: Strange inertia normalization and conditional isospin ordering
 
 Machine-checked algebraic theorems for `P289` (`row-14-baryons-mass-ordering`):
 1. Exact tree-level `L_5 + L_8` pseudoscalar meson matching and kaon isospin derivative
@@ -33,6 +33,14 @@ Machine-checked algebraic theorems for `P289` (`row-14-baryons-mass-ordering`):
 -/
 
 namespace Emergence.BaryonIsospinOrdering
+
+/-- For a fixed electromagnetic prescription an interval for the two
+    omitted variance energies gives this sign certificate. Lower bounds
+    on both variances alone do not give the proton upper bound needed here. -/
+theorem ordering_with_omitted_variance {base vn vp nLower pUpper : ℝ}
+    (hn : nLower ≤ vn) (hp : vp ≤ pUpper) (hgap : pUpper < base + nLower) :
+    0 < base + vn - vp := by
+  linarith
 
 /-- Exact tree-level `L_5 + L_8` kaon squared-mass slope at `x = b`:
 given `1 + ℓ (b - a) = R` and `b + β b^2 = R m_K^2`, the derivative of

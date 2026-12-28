@@ -4,128 +4,50 @@ status: active
 campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@5f40992'
-source_baseline: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
 canonical_issue: "252"
-comparators_blinded_until: >-
-  Not applicable (advancing Fleet nodes row-26-gravity-newton-gem and row-27-gravity-local-metric
-  via Marvin's exact UV-finite two-face induced Einstein gravity construction in entries 1608-1610,
-  all-real-W universal upper bound, TT graviton exchange, Newton/GEM, and gamma_PPN = 1 geodesic optics).
-question: >-
-  Can the same P282/P290 UV-capped 6D AdS_6 warped interval host a positive-norm, UV-finite,
-  attractive two-face induced Einstein-Hilbert term (with zero bare G, zero bare R, zero chosen
-  Planck cutoff, and zero negative-norm ghosts), prove an exact all-real-W universal upper bound
-  0 < F[W] <= 7*zeta(3)/(4*L^2), derive TT graviton exchange, Newton/GEM, and gamma_PPN = 1
-  geodesic optics, and honestly quantify the resulting GeV-slab Planck hierarchy gap?
-positive_objective: >-
-  Establish UV-finite attractive two-face induced Einstein gravity on the P282/P290 conformal
-  interval (S = 2.57984297, L = 2.30746108, U = 413.24690455 MeV) using four positive-norm real
-  KK spin packages (RR/DD: 1 Dirac + 4 real conformal scalars; RD/DR: 2 x [1 Dirac + 1 massive
-  Stueckelberg Proca + 1 real conformal scalar]) that cancel flat-vacuum a_0 mode-by-mode
-  (4-4=0, 3+1-4=0) and cancel all bulk and single-face Seeley-DeWitt C_R UV divergences
-  (+2, +2, -2, -2); prove the exact Gelfand-Yaglom transfer integral F = int_0^oo d(p^2) ln(1 + 1/(B C))
-  and all-real-W universal bound 0 < F <= 7*zeta(3)/(4 L^2) (M_red ceiling = 11.9340 MeV;
-  rho-matched M_red = 0.1201361 MeV, G = 2.75685 MeV^-2; electron-matched M_red = 0.0884431 MeV);
-  verify weak-field TT shear q^2 response, conserved-source exchange, Newton/GEM (-grad Phi - 4 v x curl V),
-  and gamma_PPN = 1 null-geodesic light deflection, Shapiro delay, and redshift; formalize in
-  Lean 4.37.1 and perform blind symbolic law discovery via PySR 2.7.3.
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The original statement overstated the formal scope of the continuum integral and combined fixed and moving radion limits.
+    withdrawn_licenses: [L1_uv_finite_two_face_induced_einstein_and_universal_bound, L2_weak_field_tt_newton_gem_and_gamma1_optics, L3_pysr_symbolic_law_discovery]
+    evidence: proposals/P292-two-face-induced-gravity/attempts/0001/results.json
+question: Which part of the two-face ceiling is formalized, and when is the metric response Einsteinian?
 claims_proposed: []
-invariants:
-  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1) and Kahan compensated reductions.
-  - Exact mode-by-mode flat a_0 = 0 and bulk/single-face C_R = 0 cancellations with zero negative-norm ghosts.
-  - Exact transfer determinant det(T) = A D - B C = 1 and pointwise Cauchy bound B(p) C(p) >= sinh^2(p L).
-  - Direct TT shear q^2 response and conserved-source tensor exchange (not a supplied Poisson kernel), yielding exact gamma_PPN = 1 and GEM factor -4.
-  - Exposing controls (sector sign-flip antigravity, unmatched-field eps^{-3/2} UV blowup, scalar-only zero light bending & Newtonian gamma=0 50% deficit, and 8 non-constant random W(s) profiles strictly obeying the universal bound).
 allowed_imports:
-  - P282/P290 UV-capped 6D AdS_6 soliton antipodal diameter probe geometry a(s) = cosh^{2/5}(5s/2), S = 0.4 asinh(sqrt(1e5 - 1)), U = 413.24690455 MeV.
-  - Standard 4D Seeley-DeWitt heat-kernel coefficients for Dirac, conformal scalar, and Stueckelberg massive Proca fields on a single shared auxiliary 4D metric/tetrad.
+  - Equal-mass spin packages, a shared auxiliary metric and fixed separation.
 candidates:
-  - id: A_uv_finite_two_face_induced_einstein_gravity
-    description: >-
-      Four positive-norm real KK spin packages on the P282/P290 interval coupled to one shared
-      auxiliary 4D metric/tetrad (zero bare G, zero bare R, zero chosen Planck cutoff, zero
-      negative-norm subtractors), generating a UV-finite attractive Einstein-Hilbert term
-      M_ind^2 = U^2 F / (48 pi^2) bounded universally by 7*zeta(3)/(4 L^2), leading to single-metric
-      linearized GR (gamma_PPN = 1, exact 4 GM/b lensing, Shapiro delay, and GEM -4 v x curl V).
-  - id: B_exposing_controls_and_mutations
-    description: >-
-      Exposing controls: flipped sector weights (-2,-2,+2,+2 -> repulsive antigravity G < 0),
-      unmatched Proca/scalar spectrum (restores a_0 != 0 and eps^{-3/2} bulk UV blowup),
-      scalar-only gravity (zero null light bending) and Newtonian gamma=0 (-50% deficit),
-      plus 8 arbitrary non-constant W(s) profiles verifying the all-real-W upper bound.
-uniqueness_evidence: null
-selection_criteria:
-  - Exact reproduction of Marvin's entries 1608-1610 to >= 10 digits with n=112 vs n=224 quadrature convergence (< 1e-13 relative drift) and flat W=0 Poisson-resummed heat-kernel agreement (< 1e-11).
-  - Exact verification of all-real-W Cauchy bound BC >= sinh^2(p L) across benchmarks and 8 non-constant profiles W(s).
-  - Exact SymPy TT shear q^2 response (<L_EH^(2)>/eps^2 = M_red^2 (w^2 - k^2)/8, zero q^0 cosmological mass), conserved-source exchange ratio 2 (vs 0 scalar-only), GEM factor -4, and numerical null-geodesic light deflection (< 1e-5) and Shapiro delay (< 1e-4) at gamma_PPN = 1.
-  - Machine-checked Lean 4.37.1 proofs in formal/Emergence/TwoFaceInducedGravity.lean with zero sorry and standard axioms only.
-  - Blind PySR 2.7.3 symbolic law discovery recovering F(0, L) = c/L^2 (with c = 7*zeta(3)/4) and the exponential localization suppression law ln(F(M)/F(0)) vs M.
+  - id: fixed_radion_EH
+    description: The engineered leading determinant has the analytic flat ceiling. Finite quadrature limits preserve its product inequality. Newton and GEM with gamma=1 refer to fixed separation.
 candidate_universe:
-  scope: >-
-    Advances row-26-gravity-newton-gem and row-27-gravity-local-metric with a completely UV-finite,
-    positive-norm, single-metric two-face induced Einstein gravity mechanism on the P282/P290 slab,
-    while explicitly documenting open scope boundaries: (1) engineered KK multiplet equal-eigenmass
-    postulate, (2) promotion of one shared auxiliary 4D metric/tetrad (not yet derived from a single
-    microscopic embedding displacement), and (3) the ~20-22 order-of-magnitude GeV-slab Planck
-    hierarchy gap proved rigorously by the universal ceiling M_red <= 11.9340 MeV per package.
+  scope: Equal-mass spin packages, a shared auxiliary metric and fixed separation.
   frozen_from:
     - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
-    - proposals/P275-induced-gravity-dm-cosmology/proposal.yaml
-  route_families:
-    - A_uv_finite_two_face_induced_einstein_gravity
-    - B_exposing_controls_and_mutations
-  append_only_expansions: []
+  route_families: [fixed_radion_EH]
+  append_only_expansions: ['0002']
 license_registry:
-  - id: L1_uv_finite_two_face_induced_einstein_and_universal_bound
-    proposition: >-
-      Four positive-norm real KK spin packages on the P282/P290 interval cancel flat a_0 and all
-      bulk/single-face C_R UV divergences identically, yielding the UV-finite attractive Einstein
-      coefficient M_ind^2 = U^2 F / (48 pi^2) > 0 with universal all-real-W upper bound
-      0 < F[W] <= 7*zeta(3)/(4 L^2) (M_red ceiling = 11.9340 MeV; M_rho -> 0.1201361 MeV;
-      M_e -> 0.0884431 MeV), machine-checked in Lean 4.37.1 and numerically verified in Python.
+  - id: L4_fixed_radion_EH
+    proposition: The engineered leading determinant has the analytic flat ceiling. Finite quadrature limits preserve its product inequality. Newton and GEM with gamma=1 refer to fixed separation.
     status: earned
-    evidence: proposals/P292-two-face-induced-gravity/attempts/0001/results.json
-    earned_by: proposals/P292-two-face-induced-gravity/attempts/0001/derivation.md
-  - id: L2_weak_field_tt_newton_gem_and_gamma1_optics
-    proposition: >-
-      Analytic continuation of the induced single-metric Einstein-Hilbert term produces a massless
-      TT shear q^2 response, conserved-source exchange proportional to (T_{mu nu} T'^{mu nu} - T T'/2)/(M_red^2 k^2),
-      attractive Newton constant G = 1/(8 pi M_red^2), equal static potentials h_{00} = h_{ij} = -2 Phi
-      (gamma_PPN = 1), GEM gravitomagnetic acceleration -grad Phi - 4 v x curl V, and exact GR
-      null-geodesic light deflection (4 GM/b), Shapiro delay, and gravitational redshift, sharply
-      separated from sign-flip, unmatched-field, and scalar-only exposing controls.
-    status: earned
-    evidence: proposals/P292-two-face-induced-gravity/attempts/0001/results.json
-    earned_by: proposals/P292-two-face-induced-gravity/attempts/0001/derivation.md
-  - id: L3_pysr_symbolic_law_discovery
-    proposition: >-
-      Blind PySR 2.7.3 symbolic regression on DOP853 transfer-matrix sweeps independently recovers
-      the exact inverse-square flat-slab law F(0, L) = c / L^2 with c matching 7*zeta(3)/4 and
-      extracts the exponential localization suppression law ln(F(M)/F(0)) vs M on the P282 slab.
-    status: earned
-    evidence: proposals/P292-two-face-induced-gravity/attempts/0001/p292_pysr_results.json
-    earned_by: proposals/P292-two-face-induced-gravity/attempts/0001/derivation.md
+    evidence: proposals/P292-two-face-induced-gravity/attempts/0002/results.json
+    earned_by: proposals/P292-two-face-induced-gravity/attempts/0002/derivation.md
 obligation_graph:
   nodes:
-    - id: uv-finite-two-face-induced-gravity
-      positive_intent: Derive and verify UV-finite attractive two-face induced Einstein gravity and the all-real-W universal upper bound.
+    - id: row-26-gravity-newton-gem
+      positive_intent: Which part of the two-face ceiling is formalized, and when is the metric response Einsteinian?
       requires: []
-      pass_licenses: [L1_uv_finite_two_face_induced_einstein_and_universal_bound]
+      pass_licenses: [L4_fixed_radion_EH]
       status: established
-    - id: tt-newton-gem-gamma1-optics
-      positive_intent: Verify TT q^2 shear response, conserved-source exchange, Newton/GEM (row-26), and gamma_PPN = 1 geodesic optics (row-27).
-      requires: [L1_uv_finite_two_face_induced_einstein_and_universal_bound]
-      pass_licenses: [L2_weak_field_tt_newton_gem_and_gamma1_optics]
-      status: established
-    - id: pysr-transfer-law-discovery
-      positive_intent: Blindly discover the flat-slab 1/L^2 law and localization suppression law from ODE sweeps using PySR 2.7.3.
-      requires: [L1_uv_finite_two_face_induced_einstein_and_universal_bound]
-      pass_licenses: [L3_pysr_symbolic_law_discovery]
+    - id: row-27-gravity-local-metric
+      positive_intent: Which part of the two-face ceiling is formalized, and when is the metric response Einsteinian?
+      requires: []
+      pass_licenses: [L4_fixed_radion_EH]
       status: established
 route_frontier:
-  active_obligation: row-26-row-27-uv-finite-two-face-induced-gravity
-  considered: [A_uv_finite_two_face_induced_einstein_gravity, B_exposing_controls_and_mutations]
-  tried: [spin-package-uv-cancellation, gelfand-yaglom-transfer-ode, poisson-resummed-heat-kernel, cauchy-universal-bound, tt-shear-sympy, null-geodesic-optics, lean4-formalization, pysr-symbolic-discovery]
-  failure_generated: [sign-flip-antigravity, unmatched-proca-eps-3-2-uv-blowup, scalar-only-zero-light-bending, newtonian-gamma0-50pct-deficit, gev-slab-planck-hierarchy-gap]
-  remaining: [microscopic-origin-of-auxiliary-4d-metric-from-embedding, microscopic-derivation-of-equal-eigenmass-kk-multiplet, 20-order-planck-hierarchy-scale-mechanism, higher-curvature-nonlocal-matching]
+  active_obligation: microscopic-package-origin
+  considered: [fixed_radion_EH]
+  tried: [fixed_radion_EH]
+  failure_generated: [one-sided-transfer-rescaling, unmatched-spin-package]
+  remaining: [microscopic-package-origin, empirical-Planck-scale]
 execution_state: complete
-objective_state: complete
+objective_state: open
