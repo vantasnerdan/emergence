@@ -11,6 +11,23 @@ from verify_all import ROOT, check_evidence, compare_receipt
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_exact_vector_and_channel_weights(self):
+        attempt, = ROOT.glob("proposals/P307-*/attempts/0001")
+        sys.path.insert(0, str(attempt))
+        try:
+            import beta
+        finally:
+            sys.path.pop(0)
+        tree = beta.decay(1.29333236, 1.275, 1.)
+        self.assertAlmostEqual(tree["tau_s"], 899.662363, places=5)
+        self.assertEqual(beta.decay(beta.me, 1.)["rate_s_inv"], 0.)
+        with self.assertRaises(AssertionError):
+            beta.decay(1.293, 1., 1.01)
+
+    def test_tiny_oscillator_receipt(self):
+        with self.assertRaisesRegex(ValueError, "Omega_osc"):
+            compare_receipt(1.55e-37, 0., "P308-test.warm.Omega_osc")
+
     def test_gravity_and_flavor_change_relic_inputs(self):
         """Exercise the actual P306 sources on changed P303 and P305 branches."""
         attempt, = ROOT.glob("proposals/P306-*/attempts/0002")

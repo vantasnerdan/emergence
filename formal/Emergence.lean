@@ -41,6 +41,8 @@ public import Emergence.PlanckScaleSeparation
 public import Emergence.BaryonCoreClosure
 public import Emergence.HiggsAxisSelection
 public import Emergence.WeakCompletionDMRelic
+public import Emergence.UnifiedB1BoundState
+public import Emergence.DynamicalVacuumProtection
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -85,6 +87,8 @@ import all Emergence.PlanckScaleSeparation
 import all Emergence.BaryonCoreClosure
 import all Emergence.HiggsAxisSelection
 import all Emergence.WeakCompletionDMRelic
+import all Emergence.UnifiedB1BoundState
+import all Emergence.DynamicalVacuumProtection
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -266,3 +270,14 @@ run_cmd do
 #print axioms Emergence.HiggsAxisSelection.boundary_link_unique
 #print axioms Emergence.HiggsAxisSelection.ckm_quartet
 #print axioms Emergence.HiggsAxisSelection.gram_moments
+#print axioms Emergence.UnifiedB1BoundState.secular_factorization
+#print axioms Emergence.UnifiedB1BoundState.flow_balance
+#print axioms Emergence.UnifiedB1BoundState.no_valence_cusp
+#print axioms Emergence.UnifiedB1BoundState.spectator_elimination
+#print axioms Emergence.UnifiedB1BoundState.unit_rate
+#print axioms Emergence.DynamicalVacuumProtection.affine_response
+#print axioms Emergence.DynamicalVacuumProtection.source_hessian
+#print axioms Emergence.DynamicalVacuumProtection.relative_flux
+#print axioms Emergence.DynamicalVacuumProtection.cap_density
+#print axioms Emergence.DynamicalVacuumProtection.driven_scaling
+#print axioms Emergence.DynamicalVacuumProtection.cap_limit
