@@ -18,6 +18,7 @@ public import Emergence.SingleMetricStereoma
 public import Emergence.ZeroFitPredictions
 public import Emergence.NECCleanStereoma
 public import Emergence.FlavorAlignmentAndCurrents
+public import Emergence.MesonSpectrumAndKSRF
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -39,6 +40,7 @@ import all Emergence.SingleMetricStereoma
 import all Emergence.ZeroFitPredictions
 import all Emergence.NECCleanStereoma
 import all Emergence.FlavorAlignmentAndCurrents
+import all Emergence.MesonSpectrumAndKSRF
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -93,3 +95,7 @@ run_cmd do
 #print axioms Emergence.NECCleanStereoma.uv_cap_extrinsic_anisotropy_pos
 #print axioms Emergence.FlavorAlignmentAndCurrents.minimally_gauged_muV_exceeds_rotor
 #print axioms Emergence.FlavorAlignmentAndCurrents.jarlskog_diagonal_phase_cancellation
+#print axioms Emergence.MesonSpectrumAndKSRF.delta_L9_exact_and_L10_unchanged
+#print axioms Emergence.MesonSpectrumAndKSRF.ksrf2_strict_monotonicity_in_cbar
+#print axioms Emergence.MesonSpectrumAndKSRF.parseval_rho_pole_lower_bound
+#print axioms Emergence.MesonSpectrumAndKSRF.lambda_weak_deltaI_half_ratio_and_asymmetry
