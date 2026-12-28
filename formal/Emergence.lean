@@ -254,3 +254,15 @@ run_cmd do
 #print axioms Emergence.WeakCompletionDMRelic.ladder_commutator
 #print axioms Emergence.WeakCompletionDMRelic.longitudinal_current
 #print axioms Emergence.WeakCompletionDMRelic.entropy_jacobian
+#print axioms Emergence.WeakCompletionDMRelic.affine_vacuum_shift
+#print axioms Emergence.WeakCompletionDMRelic.pressure_contrast
+#print axioms Emergence.PlanckScaleSeparation.shell_floor
+#print axioms Emergence.PlanckScaleSeparation.derivative_gap
+#print axioms Emergence.BaryonCoreClosure.pair_obstruction
+#print axioms Emergence.BaryonCoreClosure.tail_positive
+#print axioms Emergence.BaryonCoreClosure.finite_matching_ambiguity
+#print axioms Emergence.WeakCompletionDMRelic.paired_cut
+#print axioms Emergence.WeakCompletionDMRelic.thermal_broken
+#print axioms Emergence.HiggsAxisSelection.boundary_link_unique
+#print axioms Emergence.HiggsAxisSelection.ckm_quartet
+#print axioms Emergence.HiggsAxisSelection.gram_moments

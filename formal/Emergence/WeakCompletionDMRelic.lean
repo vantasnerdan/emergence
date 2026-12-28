@@ -113,4 +113,86 @@ theorem calibrated_portal {a initial target : ℝ}
   field_simp
   ring
 
+/-! Degenerate partners. The trace weights count zero-point modes. A cut
+instead sums positive probabilities into distinct final states. -/
+
+/-- Spin trace for a scalar Majorana bilinear reduced using the mass shell. -/
+theorem scalar_spin_trace {s m dot : ℝ} (hs : s = 2 * m ^ 2 + 2 * dot) :
+    4 * (dot - m ^ 2) = 2 * (s - 4 * m ^ 2) := by
+  rw [hs]
+  ring
+
+/-- The mass derivative is fixed by the squared-mass portal. -/
+theorem mass_vertex {M : ℝ → ℝ} {x y c : ℝ}
+    (hd : HasDerivAt M y x) (hp : 0 < M x)
+    (hs : HasDerivAt (fun u => M u * M u) c x) :
+    y = c / (2 * M x) := by
+  have h : y * M x + M x * y = c := (hd.mul hd).unique hs
+  rw [eq_div_iff (by positivity)]
+  linarith
+
+/-- Two real triplets and one Majorana triplet. Both cuts include the
+same identical-pair divisor. The common amplitude may depend on s. -/
+theorem paired_cut {m : ℝ} (hm : 0 < m) (s A : ℝ) :
+    2 * A ^ 2 + 2 * (s - 4 * m ^ 2) * (A / (2 * m)) ^ 2 =
+      s / (2 * m ^ 2) * A ^ 2 := by
+  field_simp
+  ring
+
+/-- A common nonnegative shift preserves the two-body gap for unequal
+incoming masses when a single vacuum floor controls all incoming states. -/
+theorem shifted_cut {s a b pole floor t : ℝ}
+    (ha : floor + t ≤ a ^ 2) (hb : floor + t ≤ b ^ 2)
+    (hab : floor + t ≤ a * b) (ht : 0 ≤ t)
+    (hp : pole < 4 * floor) (hs : (a + b) ^ 2 ≤ s) :
+    0 < s - (pole + t) := by
+  nlinarith
+
+/-- The linearized thermal free energy on the broken branch is globally
+minimized by the stated radial solution in the squared field coordinate. -/
+theorem thermal_broken {lam v t : ℝ} (hl : 0 < lam) (y : ℝ) :
+    lam / 4 * (y - v) ^ 2 + t / 2 * (y - v) =
+      lam / 4 * (y - (v - t / lam)) ^ 2 - t ^ 2 / (4 * lam) := by
+  field_simp
+  ring
+
+/-- Above the transition every positive squared field has higher energy. -/
+theorem thermal_restored {lam v t y : ℝ} (hl : 0 < lam)
+    (ht : lam * v ≤ t) (hy : 0 < y) :
+    lam / 4 * v ^ 2 - t / 2 * v < lam / 4 * (y - v) ^ 2 + t / 2 * (y - v) := by
+  nlinarith [mul_le_mul_of_nonneg_right ht hy.le, mul_pos hl (sq_pos_of_pos hy)]
+
+/-- With common filter probability p the invisible Z fraction and
+muon amplitude fraction coincide, independent of light flavor rotations. -/
+theorem common_projection {p : ℝ} :
+    Real.sqrt (p ^ 2 * p ^ 2) = 3 * p ^ 2 / 3 := by
+  rw [← sq, Real.sqrt_sq (sq_nonneg p)]
+  ring
+
+end Emergence.WeakCompletionDMRelic
+
+namespace Emergence.WeakCompletionDMRelic
+
+/-- A finite-volume constraint absorbs an arbitrary constant and slope of the
+matter potential via translations of its two global multipliers. The change
+of the full action is independent of volume, local displacement and scale. -/
+theorem affine_vacuum_shift (vol u L P W q a b C : ℝ) (hu : 0 < u) :
+    -vol * ((L-u*a) + (P-u*b)*q + u*(W+a+b*q)) + C*(L-u*a)/u =
+    (-vol*(L+P*q+u*W) + C*L/u) - C*a := by
+  field_simp
+  ring
+
+/-- One global multiplier cannot cancel a nonzero slope while the
+gravitating value obeys the homogeneous trace constraint. -/
+theorem trace_only_pressure (u slope : ℝ) (hu : 0 < u) (hs : slope ≠ 0) :
+    u * slope ≠ 0 := mul_ne_zero hu.ne' hs
+
+/-- For two regions, a global pressure multiplier removes the weighted mean
+and retains the local force contrast. -/
+theorem pressure_contrast (u p q a b P : ℝ) (ha : 0 < a) (hb : 0 < b)
+    (hp : (a+b)*P = -u*(a*p+b*q)) :
+    P + u*p = u*b*(p-q)/(a+b) ∧ P + u*q = u*a*(q-p)/(a+b) := by
+  have hn : a+b ≠ 0 := (add_pos ha hb).ne'
+  constructor <;> rw [eq_div_iff hn] <;> linarith
+
 end Emergence.WeakCompletionDMRelic

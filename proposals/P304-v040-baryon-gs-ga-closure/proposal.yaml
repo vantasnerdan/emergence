@@ -5,7 +5,12 @@ campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@a737c4e'
 source_baseline: 'emergence@a737c4e'
-selected_attempt: '0001'
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The chiral limit and a single low-frequency fluctuation block left finite currents, recoil and the determinant undetermined.
+    evidence: proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/results.json
+    withdrawn_licenses: []
 question: >-
   Can one description satisfy both weak thresholds and the axial sign,
   and does the truncated pion instability survive coupled response?
@@ -14,6 +19,7 @@ allowed_imports:
   - P289 matched hedgehog and finite rotor, P298 shifted action and pion slope.
   - P301 spin-flavor quantization and independent scalar string-arm hypothesis.
   - P299 quark mass spurion and electron pole, P297 conditional neutrino spectrum.
+  - P300 nucleon mass as a comparator for the two absolute mass bounds.
 candidates:
   - id: source
     description: Static finite-transfer correction on the original rotor.
@@ -23,8 +29,14 @@ candidates:
     description: Retain the soliton and couple the octet phase to the rotating light vector.
   - id: coupled
     description: Recompute the K=1 stiffness with temporal and spatial vector response.
+  - id: finite
+    description: Solve the two light source masses separately and test the recoil floor.
+  - id: steiner
+    description: Remove center-of-mass motion exactly in a spinless relativistic Y string.
+  - id: determinant
+    description: Resolve both pion parities with the dynamical Proca propagator and test regulator and finite-part dependence.
 candidate_universe:
-  scope: Tree-level sources, distinct-pair EM and the electric K=1 sector.
+  scope: Tree sources, distinct-pair EM, two core Hamiltonians and the regulated pion plus light omega loop.
   frozen_from:
     - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
     - proposals/P289-baryon-isospin-ordering/proposal.yaml
@@ -35,8 +47,11 @@ candidate_universe:
     - proposals/P300-nuclear-casimir-deuteron-levels/proposal.yaml
     - proposals/P301-quark-junction-baryon-structure/proposal.yaml
     - proposals/P302-unified-particle-stability/proposal.yaml
-  route_families: [source, core, eta, coupled]
-  append_only_expansions: []
+  route_families: [source, core, eta, coupled, finite, steiner, determinant]
+  append_only_expansions:
+    - attempt: '0002'
+      reason: Separate the core mass obstruction from the question of regulator-independent soliton mass.
+      added: [finite, steiner, determinant]
 license_registry:
   - id: L1_source
     proposition: Static projected EM shifts while zero-transfer axial and scalar charges stay fixed.
@@ -58,6 +73,21 @@ license_registry:
     status: earned
     evidence: proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/results.json
     earned_by: proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/derivation.md
+  - id: L5_finite
+    proposition: Finite scalar arms satisfy the transition Ward identity and still clear free beta threshold at unit scalar matching.
+    status: earned
+    evidence: proposals/P304-v040-baryon-gs-ga-closure/attempts/0002/results.json
+    earned_by: proposals/P304-v040-baryon-gs-ga-closure/attempts/0002/derivation.md
+  - id: L6_mass
+    proposition: Both the arm recoil prescription and the spinless pure Y string at the specified tension exceed the P300 mass input.
+    status: earned
+    evidence: proposals/P304-v040-baryon-gs-ga-closure/attempts/0002/results.json
+    earned_by: proposals/P304-v040-baryon-gs-ga-closure/attempts/0002/derivation.md
+  - id: L7_loop
+    proposition: The tested radial spaces pass all angular stability checks, while the meson inputs leave a finite soliton mass ambiguity at one loop.
+    status: earned
+    evidence: proposals/P304-v040-baryon-gs-ga-closure/attempts/0002/results.json
+    earned_by: proposals/P304-v040-baryon-gs-ga-closure/attempts/0002/derivation.md
 obligation_graph:
   nodes:
     - id: source-invariance
@@ -80,11 +110,21 @@ obligation_graph:
       requires: []
       pass_licenses: [L4_coupled]
       status: established
+    - id: finite-current-and-mass
+      positive_intent: Test whether the successful weak signs coexist with viable absolute mass.
+      requires: [L2_core]
+      pass_licenses: [L5_finite, L6_mass]
+      status: established
+    - id: spectral-matching
+      positive_intent: Test the full angular decomposition at fixed radial resolution and identifiability of the one-loop mass.
+      requires: [L4_coupled]
+      pass_licenses: [L7_loop]
+      status: established
 route_frontier:
-  active_obligation: v040-baryon-gs-ga-closure
-  considered: [source, core, eta, coupled]
-  tried: [rotor, radial-dirac, octet-response, coupled-galerkin]
-  failure_generated: [axial-deficit, excess-core-mass, frozen-omega, double-counted-winding]
-  remaining: [core-exterior-matching, unrestricted-fluctuations, renormalized-determinant]
+  active_obligation: joint-mass-and-current
+  considered: [source, core, eta, coupled, finite, steiner, determinant]
+  tried: [rotor, radial-dirac, octet-response, coupled-galerkin, finite-source, recoil, steiner, proca-determinant]
+  failure_generated: [axial-deficit, excess-core-mass, frozen-omega, double-counted-winding, ultraviolet-sensitivity]
+  remaining: [joint-mass-and-current, microscopic-finite-part-matching, continuum-stability]
 execution_state: complete
 objective_state: open

@@ -5,7 +5,12 @@ campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@a737c4e'
 source_baseline: 'emergence@a737c4e'
-selected_attempt: '0001'
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The calibrated light branch retained an excessive charm mass and zero quark CP violation, an unresolved sign choice and a hard threshold failure.
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0001/derivation.md
+    withdrawn_licenses: []
 question: Can a common magnetic clock and a sterile link support the P297 flavor axes after coupling all four doublet sectors?
 claims_proposed: []
 allowed_imports: [P283, P289, P297, P299]
@@ -16,6 +21,10 @@ candidates:
     description: Finite-range magnetic link with explicit soft breaking and thresholds.
   - id: sterile_link
     description: Three-site sterile sector with a dynamical real matrix order parameter.
+  - id: linked_quarks
+    description: An oriented sterile boundary and a relative quark rotation with three matched angles and a shared phase.
+  - id: gram_completion
+    description: A one-loop test of complementary charged Yukawa tensors with three heavy thresholds.
 candidate_universe:
   scope: Fixed torus and explicit four-dimensional effective potential through two excited Landau levels, tested through level four.
   frozen_from:
@@ -23,8 +32,12 @@ candidate_universe:
     - proposals/P289-baryon-isospin-ordering/proposal.yaml
     - proposals/P297-lepton-neutrino-pmns/proposal.yaml
     - proposals/P299-running-coupling-weak-decays/proposal.yaml
-  route_families: [local, hop, sterile_link]
-  append_only_expansions: []
+    - proposals/P305-v040-higgs-axis-selection/attempts/0001/results.json
+  route_families: [local, hop, sterile_link, linked_quarks, gram_completion]
+  append_only_expansions:
+    - attempt: '0002'
+      reason: Test the unprotected direction and the failed charm and mixing outputs of the original textures.
+      added: [linked_quarks, gram_completion]
 license_registry:
   - id: L1_conditional_axes
     proposition: The matched hop potential selects the specified axes to within three parts in ten million in the tested truncation.
@@ -36,6 +49,21 @@ license_registry:
     status: earned
     evidence: proposals/P305-v040-higgs-axis-selection/attempts/0001/results.json
     earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0001/derivation.md
+  - id: L3_oriented_phase
+    proposition: A boundary source on every clock eigenspace selects the positive link and permits a basis-independent shared phase given the fitted Majorana operator.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0002/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md
+  - id: L4_matched_quarks
+    proposition: With matched quark masses and mixing angles, the chosen phase link supports opposite nonzero CP invariants in the two sectors and a stable scalar minimum.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0002/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md
+  - id: L5_spectral_test
+    proposition: The chosen positive Gram completion cancels the one-loop directional term in the infinite-cutoff limit but fails the finite-cutoff shape test after a small mass detuning.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0002/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md
 obligation_graph:
   nodes:
     - id: spectrum
@@ -48,11 +76,26 @@ obligation_graph:
       requires: [L1_conditional_axes]
       pass_licenses: [L2_sterile_rank]
       status: established
+    - id: orientation
+      positive_intent: Distinguish a physical phase from a sterile basis convention.
+      requires: [L2_sterile_rank]
+      pass_licenses: [L3_oriented_phase]
+      status: established
+    - id: flavor
+      positive_intent: Solve the coupled mass and axis system including complex quark mixing and confront the residuals.
+      requires: [L1_conditional_axes, L3_oriented_phase]
+      pass_licenses: [L4_matched_quarks]
+      status: established
+    - id: threshold
+      positive_intent: Quantify sensitivity of the matched solution to a directional one-loop threshold.
+      requires: [L4_matched_quarks]
+      pass_licenses: [L5_spectral_test]
+      status: established
 route_frontier:
   active_obligation: ultraviolet-matching
-  considered: [local, hop, sterile_link]
-  tried: [local, hop, sterile_link]
-  failure_generated: [local-oscillator-mixing, unsuppressed-threshold, inverted-light-quarks, common-copy-rank, single-vev-rank]
-  remaining: [ultraviolet-matching, sterile-origin, quark-hierarchy, CKM-CP]
+  considered: [local, hop, sterile_link, linked_quarks, gram_completion]
+  tried: [local, hop, sterile_link, linked_quarks, gram_completion]
+  failure_generated: [local-oscillator-mixing, unsuppressed-threshold, inverted-light-quarks, common-copy-rank, single-vev-rank, unlinked-CP, detuned-threshold, lepton-poles, individual-CKM]
+  remaining: [ultraviolet-matching, sterile-origin, flavor-parameter-origin, pole-mass-conversion]
 execution_state: complete
 objective_state: open

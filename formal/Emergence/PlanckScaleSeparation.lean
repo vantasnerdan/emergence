@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -86,5 +87,47 @@ theorem positive_pencil {c D z massSq : ℝ} (hc : 0 < c) (hD : 0 < D)
 before the mode projection. -/
 theorem composition_difference (s₁ s₂ v w source : ℝ) :
     2*(s₁*v-w)*source - 2*(s₂*v-w)*source = 2*((s₁-s₂)*v)*source := by ring
+
+/-- Curvature weights with X conformal. Matching each interacting pair
+and the residual RR package fixes both extra real-scalar couplings. -/
+theorem matched_curvatures (y spectator : ℝ) :
+    (1-6*y + 1 = 0 ∧ 1-6*spectator + 1 = 2) ↔
+    (y = 1/3 ∧ spectator = 0) := by
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
+
+/-- The two scalar rates and Majorana spin sum with a shared
+mass-squared vertex give strictly more than twice the one-scalar rate. -/
+theorem inclusive_rate {m s : ℝ} (hm : 0 < m) (hs : 4*m^2 < s) :
+    2 + 2*(s-4*m^2)/(2*m)^2 = s/(2*m^2) ∧ 2 < s/(2*m^2) := by
+  constructor
+  · field_simp
+    ring
+  · rw [lt_div_iff₀ (by positivity)]
+    linarith
+
+/-- Contribution of a nonzero opposite-sign pair in the finite-volume
+derivative determinant after static matching. -/
+theorem derivative_gap {k : ℝ} (hk : k ≠ 0) (hh : k^2 < 1) :
+    0 < -(Real.log ((1-k)*(1+k)))/4 := by
+  have lo : 0 < (1-k)*(1+k) := by nlinarith
+  have hi : (1-k)*(1+k) < 1 := by nlinarith [sq_pos_of_ne_zero hk]
+  exact div_pos (neg_pos.mpr (Real.log_neg lo hi)) (by norm_num)
+
+/-- A uniform lower bound on the two-loop Euclidean integrand.
+M, H, K, P, Q are squared masses and momenta, Q = |p+k|². -/
+theorem shell_floor {M H K P Q : ℝ}
+    (hm : 0 < M) (hh : 0 ≤ H) (hk : M ≤ K)
+    (hp : 0 ≤ P) (hp' : P ≤ M) (hq : 0 ≤ Q) (hq' : Q ≤ 9*M) :
+    M/(M+H)/(20*M^2) ≤ K/(K+H)/((P+M)*(Q+M)) := by
+  have hk' := lt_of_lt_of_le hm hk
+  have h : M/(M+H) ≤ K/(K+H) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_right hk hh]
+  have hd : (P+M)*(Q+M) ≤ 20*M^2 := by
+    calc
+      _ ≤ (2*M)*(10*M) :=
+        mul_le_mul (by linarith) (by linarith) (by positivity) (by positivity)
+      _ = _ := by ring
+  exact div_le_div₀ (by positivity) h (by positivity) hd
 
 end Emergence.PlanckScaleSeparation

@@ -62,8 +62,7 @@ def check_proposals() -> dict[str, str]:
         if pid in REVIEWED | FRONTIERS:
             assert data["id"] == pid and pid not in selections, f"Invalid proposal ID in {p}"
             selected = data.get("selected_attempt")
-            minimum = 2 if pid in REVIEWED else 1
-            assert isinstance(selected, str) and selected.isdigit() and int(selected) >= minimum, p
+            assert isinstance(selected, str) and selected.isdigit() and int(selected) >= 2, p
             selections[pid] = selected
             attempt = p.parent / "attempts" / selected
             assert (attempt / "derivation.md").is_file() and any(attempt.glob("verify_*.py")), attempt
@@ -78,8 +77,7 @@ def check_proposals() -> dict[str, str]:
                     assert (ROOT / item[field]).is_file(), (p, item[field])
             for node in data["obligation_graph"]["nodes"]:
                 assert set(node["requires"] + node["pass_licenses"]) <= licenses, (p, node)
-            if pid in REVIEWED:
-                assert data["superseded_attempts"], p
+            assert data["superseded_attempts"], p
             for old in data.get("superseded_attempts", []):
                 assert old["attempt"] != selected and (ROOT / old["evidence"]).is_file(), (p, old)
                 assert licenses.isdisjoint(old["withdrawn_licenses"]), (p, old)
@@ -145,7 +143,7 @@ def compare_receipt(saved, replay, path: str) -> None:
         # capture rates of order 1e-12 / s. Compare those in relative units.
         # An absolute tolerance can hide the whole dark-energy density or
         # portal coupling. Preserve relative precision at these scales.
-        floor = 0.0 if (path.endswith(("_s_inv", "_GeV4", ".ell")) or
+        floor = 0.0 if (path.endswith(("_s_inv", "_GeV4", ".ell", ".h_b", ".HLL_norm")) or
                         ".transfer." in path or "P306-" in path) else 1e-10
         if math.isfinite(saved) and math.isclose(saved, replay, rel_tol=1e-5, abs_tol=floor):
             return
@@ -154,7 +152,8 @@ def compare_receipt(saved, replay, path: str) -> None:
         raise ValueError(f"Receipt mismatch at {path}: {saved} vs {replay}")
 
 
-def replay_oracles(selections: dict[str, str]) -> int:
+def replay_oracles(selections: dict[str, str], jobs: int = 1) -> int:
+    from concurrent.futures import ThreadPoolExecutor
     # Limit BLAS before importing any numerical packages, even on threaded hosts.
     os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     from verify_marvin_sympy import CHECKS, main as replay_symbolic
@@ -167,8 +166,8 @@ def replay_oracles(selections: dict[str, str]) -> int:
                          f"unknown {sorted(covered - expected)}")
 
     replay_symbolic()
-    fresh = {}
-    for script in scripts:
+
+    def replay(script, inputs=None):
         t0 = time.perf_counter()
         rel = script.relative_to(ROOT)
         # Preserve companion data and cross-proposal paths. Every process gets
@@ -182,11 +181,11 @@ def replay_oracles(selections: dict[str, str]) -> int:
             if pid in FRONTIERS:
                 (Path(tmp) / "scripts").mkdir()
                 shutil.copyfile(ROOT / "scripts/frontier_inputs.py", Path(tmp) / "scripts/frontier_inputs.py")
-            if pid == "P306":
+            if inputs is not None:
                 # Run downstream physics against the newly computed inputs.
                 # Each upstream replay has already passed its own comparison.
                 for upstream in sorted(FRONTIERS - {pid}):
-                    name, contents = fresh[upstream]
+                    name, contents = inputs[upstream]
                     (Path(tmp) / name).write_text(contents)
             compare = script.parent.name == selected
             receipt = path.with_name("results.json")
@@ -197,7 +196,7 @@ def replay_oracles(selections: dict[str, str]) -> int:
                 compare_receipt(json.loads(script.with_name("results.json").read_text()),
                                 json.loads(receipt.read_text()), str(rel))
                 if pid in FRONTIERS:
-                    fresh[pid] = (rel.with_name("results.json"), receipt.read_text())
+                    output = (rel.with_name("results.json"), receipt.read_text())
         dt = time.perf_counter() - t0
         if proc.returncode != 0:
             print(f"[FAIL] {rel} (exit {proc.returncode}, {dt:.2f}s)")
@@ -206,6 +205,21 @@ def replay_oracles(selections: dict[str, str]) -> int:
             raise SystemExit(proc.returncode)
         historical = selected is not None and not compare
         print(f"[{'HISTORICAL' if historical else 'PASS'}] {rel} ({dt:.2f}s)")
+        if compare and pid in FRONTIERS:
+            return pid, output
+
+    # Parallelize independent subprocesses. Serialize GPU attempts by proposal
+    # and feed only freshly checked upstream outputs into the selected P306.
+    downstream, = [s for s in scripts if s.parents[2].name.startswith("P306-")
+                   and s.parent.name == selections["P306"]]
+    groups = {}
+    for script in scripts:
+        if script != downstream:
+            groups.setdefault(script.parents[2], []).append(script)
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        runs = pool.map(lambda group: [replay(s) for s in group], groups.values())
+        fresh = dict(item for group in runs for item in group if item is not None)
+    replay(downstream, fresh)
     print(f"[PASS] Python oracles covered {len(covered)}/{len(expected)} proposals")
     return len(scripts) + len(CHECKS)
 
@@ -229,14 +243,17 @@ def build_proofs() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Verify emergence manifests, docs, Python oracles and Lean proofs.")
     parser.add_argument("--quick", action="store_true", help="Check manifests, frontmatter and archived evidence.")
+    parser.add_argument("--jobs", type=int, default=1, help="Independent proposal replays in parallel.")
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
     if not __debug__:
         parser.error("Python optimization disables verification assertions; run without -O or PYTHONOPTIMIZE.")
     selections = check_proposals()
     check_memory_docs()
     check_evidence(ROOT)
     if not args.quick:
-        replay_oracles(selections)
+        replay_oracles(selections, args.jobs)
         build_proofs()
 
 

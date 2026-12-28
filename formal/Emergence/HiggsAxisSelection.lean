@@ -63,4 +63,38 @@ theorem leakage_bound {e g d s : ℝ} (gap : d < g) (response : g * e ≤ s + d 
   rw [le_div_iff₀ (sub_pos.mpr gap)]
   linarith
 
+/-- A boundary vector with nonzero projections on every clock eigenspace
+fixes a commuting link, including all relative column signs. -/
+theorem boundary_link_unique {n : Type*} [Fintype n] [DecidableEq n]
+    (k s : n → ℝ) (hk : Function.Injective k) (hs : ∀ i, s i ≠ 0)
+    (C : Matrix n n ℝ) (h : Matrix.diagonal k * C = C * Matrix.diagonal k)
+    (hb : C.mulVec s = s) : C = 1 := by
+  have off (i j : n) (hne : i ≠ j) : C i j = 0 :=
+    link_off_diagonal k C h i j (fun e => hne (hk e))
+  ext i j
+  by_cases hij : i = j
+  · subst j
+    have hi := congrFun hb i
+    change ∑ j, C i j * s j = s i at hi
+    rw [Finset.sum_eq_single i] at hi
+    · rw [Matrix.one_apply_eq]
+      exact mul_right_cancel₀ (hs i) (by rw [hi, one_mul])
+    · intro j _ hji
+      rw [off i j (Ne.symm hji), zero_mul]
+    · simp
+  · rw [off i j hij, Matrix.one_apply_ne hij]
+
+/-- Imaginary part of the us,cb,ub*,cs* quartet in standard CKM angles.
+Here x and y are the real and imaginary phase components. -/
+theorem ckm_quartet (s c t d u e x y : ℝ) :
+    s * e * (t * e) * u * (y * (c*d - s*t*u*x) + x * (s*t*u*y)) =
+      s*c*t*d*u*e^2*y := by ring
+
+/-- Spectral weights for the charged Gram. A common term, linear mass
+term, and x log x term cancel at squared masses 0,1,2,4. The next
+moment survives, so a finite cutoff can leave a directional residue. -/
+theorem gram_moments (z a b c : ℝ) :
+    z - 4*(z+a+c) + 4*(z+2*a+2*b+4*c) - (z+4*a+8*b+16*c) = -4*c := by
+  ring
+
 end Emergence.HiggsAxisSelection

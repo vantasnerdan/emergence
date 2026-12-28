@@ -13,4 +13,5 @@ paper/*.log
 paper/*.out
 paper/*.toc
 paper/*.pdf
+!paper/frontiers-v040.pdf
 paper/*.tar.gz

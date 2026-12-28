@@ -13,10 +13,9 @@ from verify_all import ROOT, check_evidence, compare_receipt
 class EvidenceTests(unittest.TestCase):
     def test_gravity_and_flavor_change_relic_inputs(self):
         """Exercise the actual P306 sources on changed P303 and P305 branches."""
-        attempt, = ROOT.glob("proposals/P306-*/attempts/0001")
+        attempt, = ROOT.glob("proposals/P306-*/attempts/0002")
         sys.path.insert(0, str(attempt))
-        from verify_p306 import scalar_data, thermal_history, transmission, weak
-        from feedback import check_spurion, load
+        from verify_p306_v2 import scalar_data, thermal_history, transmission, weak, check_spurion, load
         from frontier_inputs import B_CHI
 
         gravity, scalar = load("P303"), load("P305")
@@ -32,7 +31,7 @@ class EvidenceTests(unittest.TestCase):
             transmission(g | {"L_chi": original["L"]})
 
         _, tower = weak(h, load("P304")["weak_inputs"])
-        nominal = load("P306")["relic"]["thermal"]["Omega_h2_c1"]
+        nominal = load("P306")["paired"]["thermal"]["Omega_h2_c1"]
         for updated in (g | {"D_GeV2": gravity["geometry"]["round_M_red_GeV"]**2},
                         g | {"L_chi": original["L"], "V_swap_GeV4": original["V_GeV4"]}):
             # Radiation domination implies Y proportional to sqrt(D) exp(-b L).
@@ -44,8 +43,13 @@ class EvidenceTests(unittest.TestCase):
             self.assertAlmostEqual(actual/(nominal*ratio), 1.0, places=9)
 
     def test_frontier_handoffs(self):
+        for attempt in ("0001", "0002"):
+            with self.subTest(attempt=attempt):
+                self.check_handoffs(attempt)
+
+    def check_handoffs(self, attempt):
         def result(pid):
-            path, = ROOT.glob(f"proposals/{pid}-*/attempts/0001/results.json")
+            path, = ROOT.glob(f"proposals/{pid}-*/attempts/{attempt}/results.json")
             return json.loads(path.read_text())
 
         # Exact identity for the stored transfers catches branch drift below
@@ -54,6 +58,15 @@ class EvidenceTests(unittest.TestCase):
         upstream = weak["upstream"]
         self.assertEqual(gravity["transfer"], upstream["P303"])
         self.assertEqual(baryons["weak_inputs"], upstream["P304"])
+        if attempt == "0002":
+            self.assertEqual(gravity["partners"], upstream["P303_partners"])
+            self.assertEqual(baryons["weak_inputs_finite"], upstream["P304_finite"])
+            for key in ("ckm_re", "ckm_im", "ckm_J"):
+                self.assertEqual(scalar["flavor"][key], upstream["P305"][key])
+            paired = weak["paired"]
+            c = paired["c_matched"]
+            self.assertEqual(c, weak["global_response"]["paired_c"])
+            self.assertAlmostEqual(c**2 * paired["thermal"]["Omega_h2_c1"], .12, places=12)
         self.assertEqual(gravity["geometry"]["b"], weak["inputs"]["b"])
         for key, value in scalar["transfer"].items():
             if key != "mixing":
@@ -103,6 +116,8 @@ class EvidenceTests(unittest.TestCase):
 
     def test_small_frontier_scales_are_resolved(self):
         for name, scale in (("P303.transfer.V_swap_GeV4", 2.53e-47),
+                            ("P303.partners.h_b", 4.626e-12),
+                            ("P305.scalar.HLL_norm", 1.348e-11),
                             ("P306-weak.portal", 4.62e-12)):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "mismatch"):
                 compare_receipt(scale, 0.0, name)
