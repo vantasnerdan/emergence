@@ -1,0 +1,120 @@
+{
+  "proposal": "P287",
+  "title": "Emergent Klein-Gordon Dispersion & Nonlinear Self-Coupling Discriminator from One Nonlinear Phi^4 Wall Field",
+  "runtime_seconds": 4.193820946849883,
+  "sympy_exact": {
+    "kink_ode_exact": true,
+    "darboux_factorization_exact": true,
+    "eigenmodes_L_h0_0_L_h1_3_exact": true,
+    "norm_h0": "4/3",
+    "norm_h1": "2/3",
+    "c2_exact": "9*pi/16",
+    "c2_float": 1.7671458676442586,
+    "c3_exact": "12/35",
+    "c3_float": 0.34285714285714286,
+    "quadratic_forcing_total_norm_sq": "16/7",
+    "quadratic_forcing_h1_proj_sq": "27*pi**2/128",
+    "quadratic_forcing_bound_fraction": 0.9108179842802191,
+    "quadratic_forcing_continuum_leakage_fraction": 0.08918201571978086,
+    "second_harmonic_ode_exact": true
+  },
+  "static_hessian_convergence": {
+    "scan": [
+      {
+        "Y_over_w": 12.0,
+        "du": 0.09999999999999964,
+        "Ny": 241,
+        "wall_res": 2.270406085358445e-14,
+        "lam0": -3.485742507867414e-14,
+        "lam1": 2.99849083022019,
+        "lam1_err": -0.0015091697798101933,
+        "lam2_continuum_floor": 4.021821524113208
+      },
+      {
+        "Y_over_w": 12.0,
+        "du": 0.05000000000000071,
+        "Ny": 481,
+        "wall_res": 1.2087016161717833e-13,
+        "lam0": -1.6462513390502562e-13,
+        "lam1": 2.999624431506129,
+        "lam1_err": -0.00037556849387110347,
+        "lam2_continuum_floor": 4.022214879069365
+      },
+      {
+        "Y_over_w": 12.0,
+        "du": 0.025000000000000355,
+        "Ny": 961,
+        "wall_res": 5.329084327277974e-13,
+        "lam0": 3.678656032116171e-13,
+        "lam1": 2.999906215376682,
+        "lam1_err": -9.378462331799398e-05,
+        "lam2_continuum_floor": 4.022312381947646
+      },
+      {
+        "Y_over_w": 16.0,
+        "du": 0.09999999999999964,
+        "Ny": 321,
+        "wall_res": 2.7237760658049837e-14,
+        "lam0": 1.1831655120075564e-14,
+        "lam1": 2.9984908293238073,
+        "lam1_err": -0.001509170676192717,
+        "lam2_continuum_floor": 4.011352341809897
+      },
+      {
+        "Y_over_w": 16.0,
+        "du": 0.05000000000000071,
+        "Ny": 641,
+        "wall_res": 8.359979375427429e-14,
+        "lam0": 8.410646317633366e-14,
+        "lam1": 2.9996244306026534,
+        "lam1_err": -0.0003755693973466201,
+        "lam2_continuum_floor": 4.011635249274088
+      },
+      {
+        "Y_over_w": 16.0,
+        "du": 0.025000000000000355,
+        "Ny": 1281,
+        "wall_res": 4.628240870183076e-13,
+        "lam0": -4.57490057661904e-13,
+        "lam1": 2.9999062144709194,
+        "lam1_err": -9.378552908057003e-05,
+        "lam2_continuum_floor": 4.011705227317849
+      }
+    ],
+    "convergence_ratio_010_to_005": 4.01836097659498,
+    "convergence_ratio_005_to_0025": 4.004584979753766,
+    "bound_state_Y12_vs_Y16_diff": 9.034755166226205e-10,
+    "continuum_floor_drop_Y12_to_Y16": 0.010579629795277157
+  },
+  "nonlinear_1p1d_evolution_and_discriminator": {
+    "symmetry_reduction": "1+1D k=0 normal-direction reduction of 4+1D parent nonlinear wall PDE",
+    "omega_1_0": 1.731959419703922,
+    "omega_1_0_rel_err_vs_sqrt3": 5.276280843249554e-05,
+    "omega_bulk_0": 1.9999957870747413,
+    "omega_bulk_0_rel_err_vs_2": 2.1064626293254562e-06,
+    "ratio_omega1_sq_over_bulk_sq": 0.7499240172457934,
+    "ratio_rel_err_vs_3_over_4": 0.00010131033894215473,
+    "discriminator_rel_rms_e005": 0.000414226250795851,
+    "discriminator_rel_rms_e010": 0.0005530990088326455,
+    "linear_kg_control_max_abs": 0.0,
+    "initial_kick_fit": {
+      "c1": 2.9999063069289047,
+      "c2": 1.7671945211646363,
+      "c3": 0.3428571429195557,
+      "rel_err_c1": 3.1231023698434036e-05,
+      "rel_err_c2": 2.753226050461718e-05,
+      "rel_err_c3": 1.8203748693620034e-10
+    }
+  },
+  "archived_4p1d_and_pysr_audit": {
+    "mode": "in_repo_full_audit",
+    "checked_archived_files": true,
+    "full_4p1d_max_gap_rel_err_w1": 9.128539313163486e-05,
+    "full_4p1d_max_gap_rel_err_multi_w": 9.128539312819317e-05,
+    "pysr_1d_equation": "sqrt(square(k_eff) + 2.9997540028833027)",
+    "pysr_1d_heldout_312_rel_err": 7.809908679289878e-07,
+    "pysr_2d_equation": "sqrt(square(k_eff) + (2.9997578865560497 / square(w)))",
+    "pysr_2d_heldout_w05_max_rel_err": 5.290924893336178e-06,
+    "pysindy_transient_c2_rel_err": 6.083446995627681e-05
+  }
+}
