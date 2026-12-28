@@ -1,0 +1,128 @@
+id: P297
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@5f40992'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Wave 4A coupled lepton sector: row-09-lepton-hierarchy, row-10-neutrinos,
+  and row-11-pmns-mixing derived on P282 warped AdS_6 stereoma + P283 magnetized T^2/Z_2
+  3-generation orbifold bundles + P290 warped 5D Dirac localization, with explicit parameter
+  counting and exposing mutation controls).
+question: >-
+  On the P282 warped AdS_6 stereoma, P283 magnetized T^2/Z_2 orbifold, and P290 warped 5D
+  Dirac localization, do (1) topological Abe-Kobayashi-Ohki 3-generation bundles reproduce the
+  charged-lepton mass hierarchy (m_e : m_mu : m_tau) and Koide ratio Q = 2/3 from a single
+  torus modulus Im(tau), (2) zero-flux electrically neutral right-handed neutrinos N_R (q_nu = 0,
+  M_NR = 0) yield ultra-light normal-ordered neutrino masses via warped AdS_6 tunneling and
+  two-face Type-I seesaw, and (3) geometric misalignment between flux-localized charged leptons
+  and fluxless neutral neutrinos explain large-angle CP-violating PMNS mixing in direct contrast
+  to small near-diagonal quark CKM mixing?
+positive_objective: >-
+  (1) Establish the overdetermined 1-parameter charged-lepton mass hierarchy on the exact
+  topological 3-generation bundle L = E = (6, 1/2, 0, +), H = (12, 0, 0, +, k=1) at Im(tau) = 1.292858:
+  m_mu/m_e = 206.481 (-0.139% vs PDG), m_tau/m_e = 3480.65 (+0.098% vs PDG), and Koide Q = 0.666886
+  (+0.034% vs PDG/2/3), coupled to P290 warped AdS_6 overall electron scale (0.7118 MeV zero-fit,
+  0.5110 MeV at M_e = 1.9504); (2) unify warped AdS_6 Dirac suppression and warped two-face Type-I
+  seesaw for electrically neutral zero-flux N_R (q_nu = 0, M_NR = 0), yielding normal ordering
+  m_nu = (0.00242, 0.00895, 0.05021) eV (sum = 0.0616 eV < 0.12 eV, r_nu = 0.029503 exact);
+  (3) derive the geometric CKM-vs-PMNS contrast at the same modulus Im(tau) = 1.292858, matching
+  PDG PMNS angles (sin^2 theta_12 = 0.3070, sin^2 theta_23 = 0.5460, sin^2 theta_13 = 0.0220) and
+  near-maximal CP violation (J_CP = -0.033072, delta_CP = 263.11 deg) via a 4-parameter mu-tau
+  reflection-symmetric shadow-face Majorana matrix coupled to our zero-extra-parameter U_eL;
+  (4) verify blind PySR 2.7.3 symbolic laws and 19 machine-checked Lean 4.37.1 theorems with zero sorry.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1); deterministic Cremades-Ibanez-Marchesano analytic Jacobi-theta overlaps cross-checked to < 1e-12 against 2D torus quadrature.
+  - Exposing mutation controls: degenerate Im(tau) -> 0.08 & flat M -> 0 collapse charged-lepton hierarchy to Q = 1/3; visible-face no-seesaw N_R blows m_nu up by > 10^7x; real phase phi = 0 collapses |J_CP| < 1e-14 (P283 factorization theorem); flux-localized M_NR = 7 with diagonal M_R collapses PMNS to small CKM-like mixing.
+allowed_imports:
+  - Abe-Kobayashi-Ohki 2008 magnetized T^2/Z_2 3-generation orbifold classification; Cremades-Ibanez-Marchesano 2004 Jacobi-theta Yukawa overlaps; Minkowski-Yanagida-Gell-Mann-Ramond-Slansky Type-I seesaw; Harrison-Scott/Grimus-Lavoura mu-tau reflection symmetry.
+candidates:
+  - id: A_magnetized_t2z2_leptons_and_fluxless_seesaw_pmns
+    description: >-
+      Exact topological N_gen = 3 charged-lepton bundle L = E = (6, 1/2, 0, +), H = (12, 0, 0, +, k=1)
+      giving 1-parameter overdetermined charged-lepton hierarchy & Koide Q = 2/3 at Im(tau) = 1.292858,
+      unified with zero-flux neutral N_R (q_nu = 0, M_NR = 0) warped/seesaw neutrinos and 4-parameter
+      mu-tau reflection-symmetric shadow-face Majorana M_R yielding exact PDG PMNS & J_CP = -0.0331.
+  - id: B_mutation_controls_flat_visible_real_and_flux_aligned
+    description: >-
+      Exposing failure controls: degenerate Im(tau) -> 0.08 / flat M -> 0, visible-face no-seesaw N_R,
+      zero CP phase phi = 0 (single-Higgs factorization J_CP = 0), and flux-localized M_NR = 7 CKM-like collapse.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact 16-bundle Abe-Kobayashi-Ohki 3-generation classification verified; L = E = (6, 1/2, 0, +) matches m_mu/m_e and m_tau/m_e to < 0.2% and Koide Q to < 0.05% from ONE single modulus Im(tau) = 1.292858, cross-checked against 2D quadrature to < 1e-12.
+  - Exact electric neutrality q_nu = 0; unified warped Dirac + Type-I seesaw reproduces normal ordering (sum m_nu = 0.0616 eV < 0.12 eV) and r_nu = 0.029503 to < 1e-4; visible-face no-seesaw control blows up by > 10^7x.
+  - Large-angle PMNS matches PDG sin^2(theta_12, 23, 13) to < 1e-4 with unitarity < 1e-14 and |J_CP| = 0.0331 < 1/(6 sqrt 3); phi = 0 control forces |J_CP| < 1e-14; flux-localized M_NR = 7 control collapses mixing to diag(|U|) > 0.97; P283 CKM contrast at same Im(tau) confirms diag(|V_CKM|) > 0.98.
+  - Blind PySR 2.7.3 discovers ln(m_tau/m_e) slope 2 pi to 0.035% (MSE < 1e-6) and warped ln(m_nu/m_e) slope -2S to 27 ppm (MSE < 2e-9).
+  - 19 machine-checked Lean 4.37.1 theorems in formal/Emergence/LeptonFlavorNeutrinoPMNS.lean built with zero sorry and standard axioms only.
+candidate_universe:
+  scope: >-
+    Wave 4A coupled lepton sector (row-09-lepton-hierarchy, row-10-neutrinos, row-11-pmns-mixing),
+    explicitly distinguishing topologically/geometrically derived structure (N_gen = 3, q_nu = 0,
+    1-parameter charged-lepton hierarchy + Koide Q = 2/3, exponential warped/seesaw lightness,
+    small-CKM vs large-PMNS geometric contrast, single-Higgs CP vanishing) from the minimal
+    4 dimensionless + 1 scale shadow-face Majorana parameters dialing the exact PDG PMNS point.
+  frozen_from:
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+    - proposals/P283-flavor-alignment-and-gauged-currents/proposal.yaml
+  route_families:
+    - A_magnetized_t2z2_leptons_and_fluxless_seesaw_pmns
+    - B_mutation_controls_flat_visible_real_and_flux_aligned
+  append_only_expansions: []
+license_registry:
+  - id: L1_charged_lepton_hierarchy_and_koide_one_modulus
+    proposition: >-
+      On the exact Abe-Kobayashi-Ohki 3-generation bundle L = E = (6, 1/2, 0, +), H = (12, 0, 0, +, k=1),
+      the symmetric tridiagonal Jacobi-theta Yukawa texture with perfect-square nome exponents (0, 1, 4, 9)
+      reproduces m_mu/m_e = 206.481 (-0.139%), m_tau/m_e = 3480.65 (+0.098%), and Koide Q = 0.666886 (+0.034%)
+      from ONE single geometric modulus Im(tau) = 1.292858, coupled to P290 warped AdS_6 overall scale.
+    status: earned
+    evidence: proposals/P297-lepton-neutrino-pmns/attempts/0001/results.json
+    earned_by: proposals/P297-lepton-neutrino-pmns/attempts/0001/derivation.md
+  - id: L2_neutral_warped_seesaw_neutrinos
+    proposition: >-
+      Electrically neutral gauge-singlet right-handed neutrinos N_R (q_nu = 0, M_NR = 0) acquire
+      sub-0.1 eV normal-ordered masses (m_nu = (0.00242, 0.00895, 0.05021) eV, sum = 0.0616 eV < 0.12 eV,
+      r_nu = 0.029503) via unified P282/P290 warped AdS_6 suppression and two-face Type-I seesaw, while
+      visible-face non-seesaw localization blows m_nu up by > 10^7x.
+    status: earned
+    evidence: proposals/P297-lepton-neutrino-pmns/attempts/0001/results.json
+    earned_by: proposals/P297-lepton-neutrino-pmns/attempts/0001/derivation.md
+  - id: L3_large_pmns_ckm_contrast_and_cp_violation
+    proposition: >-
+      At the exact same torus modulus Im(tau) = 1.292858 where flux-localized quarks yield near-diagonal
+      CKM (diag > 0.98), zero-flux neutral N_R (M_NR = 0) with a 4-parameter mu-tau reflection-symmetric
+      shadow-face Majorana matrix coupled to U_eL yields exact PDG PMNS mixing (sin^2 theta_12 = 0.3070,
+      sin^2 theta_23 = 0.5460, sin^2 theta_13 = 0.0220) and J_CP = -0.033072 (delta_CP = 263.11 deg),
+      verified by real-phase (|J_CP| < 1e-14) and flux-aligned (diag > 0.97) exposing controls, blind
+      PySR 2.7.3 discovery, and 19 zero-sorry Lean 4.37.1 theorems.
+    status: earned
+    evidence: proposals/P297-lepton-neutrino-pmns/attempts/0001/results.json
+    earned_by: proposals/P297-lepton-neutrino-pmns/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: row-09-lepton-hierarchy
+      positive_intent: Derive 3-generation charged-lepton mass hierarchy and Koide Q = 2/3 from magnetized T^2/Z_2 + P290 warped scale.
+      requires: []
+      pass_licenses: [L1_charged_lepton_hierarchy_and_koide_one_modulus]
+      status: established
+    - id: row-10-neutrinos
+      positive_intent: Derive electrically neutral sub-0.1 eV normal-ordered neutrinos via P282/P290 warped suppression and Type-I seesaw.
+      requires: [L1_charged_lepton_hierarchy_and_koide_one_modulus]
+      pass_licenses: [L2_neutral_warped_seesaw_neutrinos]
+      status: established
+    - id: row-11-pmns-mixing
+      positive_intent: Derive large-angle CP-violating PMNS mixing vs small CKM contrast with exposing controls, PySR, and Lean 4 proofs.
+      requires: [L1_charged_lepton_hierarchy_and_koide_one_modulus, L2_neutral_warped_seesaw_neutrinos]
+      pass_licenses: [L3_large_pmns_ckm_contrast_and_cp_violation]
+      status: established
+route_frontier:
+  active_obligation: wave-4a-lepton-neutrino-pmns
+  considered: [A_magnetized_t2z2_leptons_and_fluxless_seesaw_pmns, B_mutation_controls_flat_visible_real_and_flux_aligned]
+  tried: [abe-kobayashi-ohki-16-bundle-scan, cim-analytic-jacobi-theta-overlap, p290-warped-dirac-suppression, mu-tau-reflection-seesaw-pmns, ckm-vs-pmns-same-tau-contrast, pysr-2.7.3-symbolic-discovery, lean4-19-theorems]
+  failure_generated: [degenerate-im-tau-collapse, visible-face-no-seesaw-blowup, single-higgs-real-phase-zero-cp, flux-aligned-pmns-ckm-collapse]
+  remaining: [dynamical-moduli-stabilization-of-im-tau, microscopic-derivation-of-shadow-face-majorana-ratios]
+execution_state: complete
+objective_state: complete
