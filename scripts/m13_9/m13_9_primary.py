@@ -1,26 +1,29 @@
 #!/usr/bin/env python3
 """
-M13.9 Primary Pure-CPU Solver
+M13.9 Primary Pure-CPU Solver (pin v2)
 (Rows 26, 27, 19, 28 on pinned v0.2.1 @ 5f409928a37a2bb99b100a798d293ae198895e66).
 
 Implements:
 - Row 26: Visible-face bimetric mixing chi=b/a, 4x4 ADM double-coupling Hessian,
           6D Lorentz saddle det, decoupled 1-loop counterterm Vandermonde check,
-          static weak-field 1/r potential, DOP853 GEM precession (R1/R2) + mutations.
+          static weak-field 1/r potential, DOP853 GEM precession (R1/R2, a = -grad Phi + 4 v x B_g)
+          + exact reciprocal-ratio (420.0) & positive g=+2.0 mutations.
 - Row 27: Cancellation-free DOP853 null-geodesic light deflection, Shapiro delay,
-          and gravitational redshift (R1/R2) + exposing vDVZ (chi=1e6) mutation.
+          and signed gravitational redshift (R1: 61 pts, R2: 81 pts) + exposing vDVZ (chi=1e6) mutation.
 - Row 19: Radial B_-=1 shadow-soliton BVP (scipy.integrate.solve_bvp) on both P272
-          and P282 parameters across R1/R2 meshes + Bullet Cluster & 10 MeV control.
+          and P282 parameters across R1/R2 meshes, archiving raw (r, F, Fp, u, up) for
+          exact raw energy & Derrick reconstruction + exact 10 MeV (0.010 GeV) control.
 - Row 28: Shared c_dS=1 zero-bare-Lambda Hassan-Rosen FLRW history in u=1-c (R1/R2)
-          via brentq + beta_1-only cross-check + detuned-r & Attempt 0001 mutations.
+          via brentq + exact beta_1-only branch (q0 = -1 + 3*Om/(2*(2-Om)), c0^2 > 1)
+          + off-shell detuned r=-0.6 sign test & fixed-r missing-c^2 control at z=10.
 
 Hardening:
 - Single-thread BLAS pinned before NumPy/SciPy import.
 - Crossed-slot exit-2 CLI interlocks refusing --mode registered and ANY registered
   mesh/tolerance value in EITHER slot without --allow-registered-runs.
 - Crash-safe atomic pre-arm placeholder checkpointing (tmp -> flush -> fsync -> os.replace)
-  + strict mode isolation + unconditional § 2 first-attempt retention (retries go strictly
-  to supplemental_repeats; metadata-only aborted_attempts only on evidenced hardware recovery).
+  + strict resume identity/config verification (exit 2 on mismatch) + unconditional § 2
+  first-attempt retention (supplemental_repeats & metadata-only aborted_attempts).
 - Live Lean 4.37.1 axiom verification via `lake env lean Emergence.lean` (never hardcoded).
 """
 from __future__ import annotations
@@ -49,10 +52,10 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.integrate import solve_bvp, solve_ivp, trapezoid
+from scipy.integrate import solve_bvp, solve_ivp
 from scipy.optimize import brentq
 
-SCHEMA_VERSION = "m13_9_v1"
+SCHEMA_VERSION = "m13_9_v2"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 CHI_CONF = (12.0 / 10.0) / (420.0 ** 2)
 GM_REF = 2.0e-6
@@ -61,6 +64,9 @@ M_FP_REF = 1.0e-8
 S_MAX_REF = 1000.0
 OMEGA_M0 = 0.315
 REDSHIFTS = [0.0, 0.5, 1.0, 2.0, 5.0, 10.0]
+
+P272_SOLITON = {"m_pi": 139.57 / 92.4, "mV": 8.41, "g_w": 7.84510, "kappa4": 0.0173318}
+P282_SOLITON = {"m_pi": 139.57 / 92.4, "mV": 775.26 / 92.4, "g_w": 8.68835, "kappa4": 0.0189271}
 
 HELD_OUT_BVP_N = {400, 800}
 HELD_OUT_ODE_RTOL = (1e-10, 1e-13)
@@ -119,6 +125,22 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
 
 def _matches_any_float(val: float, targets: tuple[float, ...], rel_tol: float = 1e-9) -> bool:
     return any(abs(val - t) <= rel_tol * max(abs(t), 1e-30) for t in targets)
+
+
+def _configs_equal(a: Any, b: dict[str, Any]) -> bool:
+    if not isinstance(a, dict) or set(a.keys()) != set(b.keys()):
+        return False
+    for k, bv in b.items():
+        av = a.get(k)
+        if isinstance(bv, list):
+            if not isinstance(av, list) or len(av) != len(bv):
+                return False
+            for x, y in zip(av, bv):
+                if abs(float(x) - float(y)) > 1e-12 * max(abs(float(x)), abs(float(y)), 1e-30):
+                    return False
+        elif av != bv:
+            return False
+    return True
 
 
 def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> None:
@@ -210,6 +232,7 @@ def _collect_lean_receipt(repo_root: Path | None) -> dict[str, Any]:
 
 
 def _solve_gem_dop853(g_gem: float, B0: float, rtol: float, atol: float, n_pts: int = 201, T: float = 20.0) -> dict[str, Any]:
+    # Metric ds^2 = -(1+2 Phi) dt^2 + 8 (A_g . dx) dt + (1-2 Psi) dx^2 => a = -grad Phi + g_GEM v x B_g
     t_eval = np.linspace(0.0, T, n_pts)
     sol = solve_ivp(
         lambda t, y: [g_gem * B0 * y[1], -g_gem * B0 * y[0]],
@@ -257,14 +280,14 @@ def _compute_row26(cfg: dict[str, Any]) -> dict[str, Any]:
         "decoupled_delta_beta_123": db_123,
         "static_r": r_stat.tolist(),
         "static_Phi": phi_stat.tolist(),
-        "gem_R1": _solve_gem_dop853(4.0, 1.0, rt1, at1, n_pts=101),
-        "gem_R2": _solve_gem_dop853(4.0, 1.0, rt2, at2, n_pts=201),
-        "mutation_inverted_Lambda_ratio": 350.0,
-        "mutation_gem_g2": _solve_gem_dop853(2.0, 1.0, rt2, at2, n_pts=101),
+        "gem_R1": _solve_gem_dop853(4.0, 1.0, rt1, at1, n_pts=101, T=20.0),
+        "gem_R2": _solve_gem_dop853(4.0, 1.0, rt2, at2, n_pts=201, T=20.0),
+        "mutation_inverted_Lambda_ratio": 420.0,
+        "mutation_gem_g2": _solve_gem_dop853(2.0, 1.0, rt2, at2, n_pts=101, T=20.0),
     }
 
 
-def _solve_optics_dop853(chi_val: float, rtol: float, atol: float) -> dict[str, Any]:
+def _solve_optics_dop853(chi_val: float, rtol: float, atol: float, n_pts: int = 81) -> dict[str, Any]:
     GM, b_imp, m_fp, S_max = GM_REF, B_IMP_REF, M_FP_REF, S_MAX_REF
     c_phi = GM / (1.0 + (4.0 / 3.0) * chi_val)
     w_phi = (4.0 / 3.0) * chi_val
@@ -286,10 +309,7 @@ def _solve_optics_dop853(chi_val: float, rtol: float, atol: float) -> dict[str, 
     def n2_diff_over_dr(r: float, dr: float) -> float:
         ph, ps = phi_psi(r)
         A = 1.0 + 2.0 * ph
-        if dr > 0.0:
-            expm_ratio = em0 * math.expm1(-m_fp * dr) / dr
-        else:
-            expm_ratio = -m_fp * em0
+        expm_ratio = em0 * math.expm1(-m_fp * dr) / dr if dr > 0.0 else -m_fp * em0
         dphi_dr = -c_phi * (w_phi * expm_ratio / r - (1.0 + w_phi * em0) / (r * r_min))
         dpsi_dr = -c_phi * (w_psi * expm_ratio / r - (1.0 + w_psi * em0) / (r * r_min))
         return (-2.0 * dpsi_dr * A0 - 2.0 * B0 * dphi_dr) / (A * A0)
@@ -305,7 +325,7 @@ def _solve_optics_dop853(chi_val: float, rtol: float, atol: float) -> dict[str, 
         denom = b_imp * b_imp + (r_min * r_min) * n2_over_c2
         return [b_imp / math.sqrt(denom)]
 
-    th_eval = np.linspace(0.0, 0.5 * math.pi, 81)
+    th_eval = np.linspace(0.0, 0.5 * math.pi, n_pts)
     sol_th = solve_ivp(rhs_theta, (0.0, 0.5 * math.pi), [0.0], method="DOP853", t_eval=th_eval, rtol=rtol, atol=atol)
     if not sol_th.success:
         raise RuntimeError(f"Optics theta ODE failed: {sol_th.message}")
@@ -320,7 +340,7 @@ def _solve_optics_dop853(chi_val: float, rtol: float, atol: float) -> dict[str, 
         dt_ds = n2 / math.sqrt(denom_over_s2)
         return [dt_ds - 1.0]
 
-    s_eval = np.linspace(0.0, S_max, 81)
+    s_eval = np.linspace(0.0, S_max, n_pts)
     sol_sh = solve_ivp(rhs_shapiro, (0.0, S_max), [0.0], method="DOP853", t_eval=s_eval, rtol=rtol, atol=atol)
     if not sol_sh.success:
         raise RuntimeError(f"Optics Shapiro ODE failed: {sol_sh.message}")
@@ -331,6 +351,7 @@ def _solve_optics_dop853(chi_val: float, rtol: float, atol: float) -> dict[str, 
         "chi": chi_val,
         "GM": GM,
         "b_imp": b_imp,
+        "m_fp": m_fp,
         "r_min": r_min,
         "S_max": S_max,
         "theta_grid": sol_th.t.tolist(),
@@ -347,13 +368,14 @@ def _compute_row27(cfg: dict[str, Any]) -> dict[str, Any]:
     at1, at2 = cfg["ode_atol"]
     return {
         "disclosures": {"supplied_bimetric_exterior_disclosed": True},
-        "optics_R1": _solve_optics_dop853(CHI_CONF, rt1, at1),
-        "optics_R2": _solve_optics_dop853(CHI_CONF, rt2, at2),
-        "mutation_vdvz": _solve_optics_dop853(1.0e6, rt2, at2),
+        "optics_R1": _solve_optics_dop853(CHI_CONF, rt1, at1, n_pts=61),
+        "optics_R2": _solve_optics_dop853(CHI_CONF, rt2, at2, n_pts=81),
+        "mutation_vdvz": _solve_optics_dop853(1.0e6, rt2, at2, n_pts=61),
     }
 
 
-def _solve_soliton_bvp(m_pi: float, mV: float, g_w: float, kappa4: float, N_out: int) -> dict[str, Any]:
+def _solve_soliton_bvp(params: dict[str, float], N_out: int) -> dict[str, Any]:
+    m_pi, mV, g_w, kappa4 = params["m_pi"], params["mV"], params["g_w"], params["kappa4"]
     r_min, R_max = 1.0e-3, 7.0
     c_coup = g_w / (2.0 * math.pi ** 2)
     r_mesh = np.geomspace(r_min, R_max, N_out)
@@ -404,30 +426,22 @@ def _solve_soliton_bvp(m_pi: float, mV: float, g_w: float, kappa4: float, N_out:
     t = np.linspace(0.0, 1.0, N_out)
     r = r_min + (R_max - r_min) * (0.04 * t + 0.96 * (t ** 3))
     F, Fp, u, up = sol.sol(r)
-    w0 = u / r
-    w0p = (r * up - u) / (r * r)
-    sF = np.sin(F)
-    dV = 4.0 * math.pi * (r * r)
-    e2_d = dV * 0.5 * (Fp * Fp + 2.0 * (sF * sF) / (r * r))
-    e0_d = dV * (m_pi * m_pi) * (1.0 - np.cos(F))
-    e4_d = 0.5 * kappa4 * 4.0 * math.pi * (2.0 * (Fp * Fp) * (sF * sF) + (sF ** 4) / (r * r))
-    ew_kin = float(trapezoid(dV * 0.5 * (w0p * w0p), r))
-    ew_mass = float(trapezoid(dV * 0.5 * (mV * mV) * (w0 * w0), r))
     return {
         "N_grid": int(N_out),
+        "m_pi": m_pi,
+        "mV": mV,
+        "g_w": g_w,
+        "kappa4": kappa4,
         "r": r.tolist(),
         "F": F.tolist(),
-        "e2_density": e2_d.tolist(),
-        "e0_density": e0_d.tolist(),
-        "e4_density": e4_d.tolist(),
-        "Ew_kin_abs": ew_kin,
-        "Ew_mass_abs": ew_mass,
+        "Fp": Fp.tolist(),
+        "u": u.tolist(),
+        "up": up.tolist(),
     }
 
 
 def _compute_row19(cfg: dict[str, Any]) -> dict[str, Any]:
     n1, n2 = int(cfg["bvp_N"][0]), int(cfg["bvp_N"][1])
-    m_pi = 139.57 / 92.4
     return {
         "disclosures": {
             "linear_f_matter_repulsion_disclosed": True,
@@ -435,10 +449,10 @@ def _compute_row19(cfg: dict[str, Any]) -> dict[str, Any]:
             "halo_profile_derived": False,
         },
         "Q_EM_shadow": 0,
-        "p272_R1": _solve_soliton_bvp(m_pi, 8.41, 7.84510, 0.0173318, n1),
-        "p272_R2": _solve_soliton_bvp(m_pi, 8.41, 7.84510, 0.0173318, n2),
-        "p282_R1": _solve_soliton_bvp(m_pi, 775.26 / 92.4, 8.68835, 0.0189271, n1),
-        "p282_R2": _solve_soliton_bvp(m_pi, 775.26 / 92.4, 8.68835, 0.0189271, n2),
+        "p272_R1": _solve_soliton_bvp(P272_SOLITON, n1),
+        "p272_R2": _solve_soliton_bvp(P272_SOLITON, n2),
+        "p282_R1": _solve_soliton_bvp(P282_SOLITON, n1),
+        "p282_R2": _solve_soliton_bvp(P282_SOLITON, n2),
         "mutation_light_fpi_GeV": 0.01,
     }
 
@@ -456,12 +470,13 @@ def _solve_hr_cosmo(xtol: float, dz: float) -> dict[str, Any]:
         c = 1.0 - u
         return 3.0 * (c + r_val * c * c)
 
-    u0 = float(brentq(lambda u: bg_over_B_u(u) / bf_over_B_u(u) - ODE0, 1e-12, 1.0 - 1e-6, xtol=xtol, rtol=1e-14))
+    rel_t = max(float(xtol), 1e-15)
+    u0 = float(brentq(lambda u: bg_over_B_u(u) / bf_over_B_u(u) - ODE0, 1e-12, 1.0 - 1e-6, xtol=1e-20, rtol=rel_t))
     B_val = 3.0 / bf_over_B_u(u0)
 
     def solve_u(z: float) -> float:
         rho_z = 3.0 * OMEGA_M0 * ((1.0 + z) ** 3)
-        return float(brentq(lambda u: B_val * (bf_over_B_u(u) - bg_over_B_u(u)) - rho_z, 1e-15, 1.0 - 1e-8, xtol=xtol, rtol=1e-14))
+        return float(brentq(lambda u: B_val * (bf_over_B_u(u) - bg_over_B_u(u)) - rho_z, 1e-15, 1.0 - 1e-8, xtol=1e-20, rtol=rel_t))
 
     return {
         "eps_alpha2": eps,
@@ -481,20 +496,60 @@ def _solve_hr_cosmo(xtol: float, dz: float) -> dict[str, Any]:
 def _compute_row28(cfg: dict[str, Any]) -> dict[str, Any]:
     xt1, xt2 = cfg["cosmo_xtol"]
     dz1, dz2 = cfg["cosmo_dz"]
+    c1 = _solve_hr_cosmo(xt1, dz1)
+    c2 = _solve_hr_cosmo(xt2, dz2)
+
+    # Exact beta_1-only (r=0) branch: y = Om(1+z)^3 + (1-Om)/y => w_DE(0) = -2/(2-Om), q0 = -1 + 3*Om/(2*(2-Om)), c0^2 = (1-Om)/(3*eps) > 1
     w_b1 = -2.0 / (2.0 - OMEGA_M0)
-    q_b1 = -1.0 + 3.0 * OMEGA_M0 / (2.0 - OMEGA_M0)
-    c_ds_0001 = (1.0 / (3.0 * CHI_CONF)) ** 0.25
+    q_b1 = -1.0 + 3.0 * OMEGA_M0 / (2.0 * (2.0 - OMEGA_M0))
+    c0_sq_b1 = (1.0 - OMEGA_M0) / (3.0 * CHI_CONF)
+    c0_b1 = math.sqrt(c0_sq_b1)
+    B_b1 = 3.0 * CHI_CONF * c0_b1
+
+    # Missing-c^2 control away from c = 1 (at z = 10) holding the SAME tuned r and B fixed:
+    # Correct: B*(bf(u) - bg(u)) = rho(10); Missing c^2: B*(bf(u)/(1-u)^2 - bg(u)) = rho(10)
+    eps = CHI_CONF
+    r_fixed = c2["r_beta2_over_beta1"]
+    B_fixed = c2["B_val"]
+    z_ctrl = 10.0
+    rho_ctrl = 3.0 * OMEGA_M0 * ((1.0 + z_ctrl) ** 3)
+
+    def bf_u(u: float) -> float:
+        c = 1.0 - u
+        return (u + eps * (2.0 - 3.0 * u)) / (eps * c * (1.0 - eps))
+
+    def bg_u(u: float) -> float:
+        c = 1.0 - u
+        return 3.0 * (c + r_fixed * c * c)
+
+    u10_noc2 = float(
+        brentq(lambda u: B_fixed * (bf_u(u) / ((1.0 - u) ** 2) - bg_u(u)) - rho_ctrl, 1e-15, 1.0 - 1e-8, xtol=xt2, rtol=1e-14)
+    )
+
     return {
         "disclosures": {
             "r_tuning_disclosed": True,
             "flrw_perturbation_health_open_disclosed": True,
             "coupled_f_dm_distinct_branch_disclosed": True,
+            "c_GW_unity_supplied_disclosed": True,
         },
-        "cosmo_R1": _solve_hr_cosmo(xt1, dz1),
-        "cosmo_R2": _solve_hr_cosmo(xt2, dz2),
-        "beta1_only_crosscheck": {"w_DE_0": w_b1, "q0": q_b1},
+        "cosmo_R1": c1,
+        "cosmo_R2": c2,
+        "beta1_only_crosscheck": {
+            "w_DE_0": w_b1,
+            "q0": q_b1,
+            "c0_sq": c0_sq_b1,
+            "c0": c0_b1,
+            "B_beta1": B_b1,
+        },
         "mutation_detuned_r": -0.6,
-        "mutation_attempt0001_c_dS": c_ds_0001,
+        "mutation_missing_c2_z10": {
+            "z": z_ctrl,
+            "r_fixed": r_fixed,
+            "B_fixed": B_fixed,
+            "u_exact": c2["u_grid"][-1],
+            "u_missing_c2": u10_noc2,
+        },
     }
 
 
@@ -513,7 +568,6 @@ def _execute_row_with_checkpoint(
 
     if isinstance(existing, dict):
         if existing.get("complete") is True:
-            # Unconditional § 2 first-attempt retention: NEVER overwrite scored run; append to supplemental_repeats
             t0 = _utc_now()
             payload = compute_fn()
             entry = {
@@ -545,7 +599,6 @@ def _execute_row_with_checkpoint(
             runs.pop(row_key, None)
             _atomic_write_json(out_path, doc)
         else:
-            # Preserve incomplete first attempt untouched; place retry strictly in supplemental_repeats
             t0 = _utc_now()
             payload = compute_fn()
             entry = {
@@ -560,7 +613,6 @@ def _execute_row_with_checkpoint(
             _atomic_write_json(out_path, doc)
             return
 
-    # Fresh first attempt: pre-arm atomic placeholder BEFORE compute
     att_id = str(uuid.uuid4())
     t_launch = _utc_now()
     runs[row_key] = {
@@ -624,10 +676,20 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.out.is_file():
         doc = json.loads(args.out.read_text(encoding="utf-8"))
-        existing_mode = doc.get("metadata", {}).get("mode")
-        if existing_mode != args.mode:
+        em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
+        mismatch = (
+            not isinstance(doc, dict)
+            or doc.get("schema_version") != SCHEMA_VERSION
+            or em.get("task") != "M13.9"
+            or em.get("role") != "primary"
+            or em.get("mode") != args.mode
+            or em.get("commit_pin") != COMMIT_PIN
+            or not _configs_equal(em.get("rungs"), cfg)
+        )
+        if mismatch:
             sys.stderr.write(
-                f"[MODE ISOLATION — EXIT 2] Refusing to mix mode={args.mode!r} into existing {args.out} (mode={existing_mode!r}).\n"
+                f"[RESUME ISOLATION — EXIT 2] Refusing to resume incompatible output file {args.out} "
+                f"(role={em.get('role')!r}, mode={em.get('mode')!r}, pin={em.get('commit_pin')!r}).\n"
             )
             return 2
         doc.setdefault("aborted_attempts", {})

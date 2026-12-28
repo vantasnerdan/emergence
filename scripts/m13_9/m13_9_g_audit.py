@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
 """
-M13.9 Clean-Room Independent 2nd-Route G_audit Solver
+M13.9 Clean-Room Independent 2nd-Route G_audit Solver (pin v2)
 (Rows 26, 27, 19, 28 on pinned v0.2.1 @ 5f409928a37a2bb99b100a798d293ae198895e66).
 
 Independent 2nd numerical routes (zero shared solver code with primary):
-- Row 26: Classical fixed-step RK4 GEM integrator + independent log-spaced static potential.
+- Row 26: Classical fixed-step RK4 GEM integrator (a = -grad Phi + 4 v x B_g)
+          + independent log-spaced static potential + explicit chi_conformal.
 - Row 27: Composite 64-point Gauss-Legendre quadrature (zero solve_ivp!) for light deflection
-          and cancellation-free Shapiro delay + closed-form redshift.
+          and cancellation-free Shapiro delay + signed gravitational redshift.
 - Row 19: Chebyshev-Gauss-Lobatto spectral collocation + damped Newton-Raphson BVP solver
-          (zero scipy.integrate.solve_bvp!) for both P272 and P282 B_-=1 shadow solitons.
-- Row 28: Analytic-derivative Newton-Raphson solver on the cubic u = 1 - c equation
-          (zero brentq!) + independent analytic w_eff cross-check.
+          (zero scipy.integrate.solve_bvp!) for both P272 and P282 B_-=1 shadow solitons,
+          archiving raw (r, F, Fp, u, up) + exact 10 MeV (0.010 GeV) control.
+- Row 28: Analytic-derivative Newton-Raphson solver on u = 1 - c (zero brentq!)
+          + exact implicit analytic derivative u'(z) = rho'(z)/(F_u - G_u) and
+          w_eff(z) = -1 + (1+z) G_u u' / (3 G) (ZERO finite-difference stencil!).
 
 Hardening:
 - Single-thread BLAS pinned before NumPy import.
-- Crossed-slot exit-2 CLI interlocks refusing --mode registered and ANY registered
-  audit grid/order/step value without --allow-registered-runs.
-- Crash-safe atomic pre-arm placeholder checkpointing + strict mode isolation +
-  unconditional § 2 first-attempt retention (supplemental_repeats & metadata-only aborted_attempts).
+- Resolved-grid exit-2 CLI interlocks computing n_steps = round(20 / rk4_dt) and
+  dt_eff = 20 / n_steps FIRST, blocking near-registered values such as dt = 0.000500001!
+- Crash-safe atomic pre-arm placeholder checkpointing + strict resume role/pin/config
+  isolation (exit 2 on mismatch) + unconditional § 2 first-attempt retention.
 """
 from __future__ import annotations
 
@@ -45,7 +48,7 @@ from typing import Any
 import numpy as np
 from numpy.polynomial.legendre import leggauss
 
-SCHEMA_VERSION = "m13_9_v1"
+SCHEMA_VERSION = "m13_9_v2"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 CHI_CONF = (12.0 / 10.0) / (420.0 ** 2)
 GM_REF = 2.0e-6
@@ -54,20 +57,20 @@ M_FP_REF = 1.0e-8
 S_MAX_REF = 1000.0
 OMEGA_M0 = 0.315
 REDSHIFTS = [0.0, 0.5, 1.0, 2.0, 5.0, 10.0]
+GEM_T = 20.0
+
+P272_SOLITON = {"m_pi": 139.57 / 92.4, "mV": 8.41, "g_w": 7.84510, "kappa4": 0.0173318}
+P282_SOLITON = {"m_pi": 139.57 / 92.4, "mV": 775.26 / 92.4, "g_w": 8.68835, "kappa4": 0.0189271}
 
 AUDIT_CONFIG: dict[str, dict[str, Any]] = {
-    "calibration": {"rk4_dt": 1.25e-3, "gl_order": 48, "cheb_M": 68, "bvp_out_N": 450, "cosmo_dz": 3e-5},
-    "registered": {"rk4_dt": 0.5e-3, "gl_order": 64, "cheb_M": 80, "bvp_out_N": 650, "cosmo_dz": 1.5e-5},
+    "calibration": {"rk4_dt": 1.25e-3, "gl_order": 48, "cheb_M": 68, "bvp_out_N": 450},
+    "registered": {"rk4_dt": 0.5e-3, "gl_order": 64, "cheb_M": 80, "bvp_out_N": 650},
 }
 PLACEHOLDER_ALLOWED_KEYS = {"attempt_id", "launch_utc", "finish_utc", "complete", "incomplete"}
 
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
-
-
-def _trapz(y: np.ndarray, x: np.ndarray) -> float:
-    return float(np.sum(0.5 * (y[1:] + y[:-1]) * (x[1:] - x[:-1])))
 
 
 def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
@@ -81,20 +84,48 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     os.replace(tmp, path)
 
 
-def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> None:
+def _configs_equal(a: Any, b: dict[str, Any]) -> bool:
+    if not isinstance(a, dict) or set(a.keys()) != set(b.keys()):
+        return False
+    for k, bv in b.items():
+        av = a.get(k)
+        if isinstance(bv, float):
+            if not isinstance(av, (int, float)) or isinstance(av, bool):
+                return False
+            if abs(float(av) - bv) > 1e-12 * max(abs(float(av)), abs(bv), 1e-30):
+                return False
+        elif av != bv:
+            return False
+    return True
+
+
+def resolve_and_enforce_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> dict[str, Any]:
+    """Resolve effective discrete RK4 grid FIRST, then refuse ANY registered resolved grid (exit 2)."""
+    dt_req = float(cfg["rk4_dt"])
+    if not (math.isfinite(dt_req) and dt_req > 0.0):
+        sys.stderr.write("[CONFIG ERROR — EXIT 2] rk4_dt must be finite and positive.\n")
+        sys.exit(2)
+    n_steps = int(round(GEM_T / dt_req))
+    if n_steps < 1:
+        sys.stderr.write("[CONFIG ERROR — EXIT 2] Resolved rk4_n_steps < 1.\n")
+        sys.exit(2)
+    dt_eff = GEM_T / n_steps
+
+    resolved = dict(cfg)
+    resolved["rk4_n_steps"] = n_steps
+    resolved["rk4_dt_eff"] = dt_eff
+
     violations: list[str] = []
     if mode == "registered":
         violations.append("--mode registered")
-    if abs(float(cfg["rk4_dt"]) - 0.5e-3) <= 1e-12:
-        violations.append(f"rk4_dt={cfg['rk4_dt']} == registered 0.5e-3")
-    if int(cfg["gl_order"]) == 64:
+    if n_steps == 40000 or abs(dt_eff - 0.5e-3) <= 1e-12:
+        violations.append(f"resolved rk4 grid (n_steps={n_steps}, dt_eff={dt_eff:g}) matches registered (40000, 5e-4)")
+    if int(resolved["gl_order"]) == 64:
         violations.append("gl_order=64 == registered 64")
-    if int(cfg["cheb_M"]) == 80:
+    if int(resolved["cheb_M"]) == 80:
         violations.append("cheb_M=80 == registered 80")
-    if int(cfg["bvp_out_N"]) == 650:
+    if int(resolved["bvp_out_N"]) == 650:
         violations.append("bvp_out_N=650 == registered 650")
-    if abs(float(cfg["cosmo_dz"]) - 1.5e-5) <= 1e-13:
-        violations.append(f"cosmo_dz={cfg['cosmo_dz']} == registered 1.5e-5")
 
     if violations and not allow_registered:
         sys.stderr.write(
@@ -103,13 +134,12 @@ def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[st
             "  Pass --allow-registered-runs ONLY after the M13.9 pre-registration PR merges.\n"
         )
         sys.exit(2)
+    return resolved
 
 
 def _audit_row26(cfg: dict[str, Any]) -> dict[str, Any]:
-    dt = float(cfg["rk4_dt"])
-    T = 20.0
-    n_steps = int(round(T / dt))
-    dt = T / n_steps
+    n_steps = int(cfg["rk4_n_steps"])
+    dt = float(cfg["rk4_dt_eff"])
     w = 4.0
     vx, vy = 1.0, 0.0
     stride = max(1, n_steps // 200)
@@ -223,6 +253,7 @@ def _audit_row27(cfg: dict[str, Any]) -> dict[str, Any]:
         "chi": chi_val,
         "GM": GM,
         "b_imp": b_imp,
+        "m_fp": m_fp,
         "r_min": r_min,
         "S_max": S_max,
         "theta_grid": th_grid.tolist(),
@@ -266,7 +297,8 @@ def _barycentric_cheb_eval(x_nodes: np.ndarray, f_nodes: np.ndarray, x_eval: np.
     return out
 
 
-def _solve_soliton_chebyshev(m_pi: float, mV: float, g_w: float, kappa4: float, M_cheb: int, N_out: int) -> dict[str, Any]:
+def _solve_soliton_chebyshev(params: dict[str, float], M_cheb: int, N_out: int) -> dict[str, Any]:
+    m_pi, mV, g_w, kappa4 = params["m_pi"], params["mV"], params["g_w"], params["kappa4"]
     r_min, R_max = 1.0e-3, 7.0
     c_coup = g_w / (2.0 * math.pi ** 2)
     x_c, D_x = _cheb_diff_matrix(M_cheb)
@@ -356,41 +388,35 @@ def _solve_soliton_chebyshev(m_pi: float, mV: float, g_w: float, kappa4: float, 
     u_out = _barycentric_cheb_eval(x_c, u_c, x_out)
     up_out = _barycentric_cheb_eval(x_c, up_c, x_out)
 
-    w0 = u_out / r_out
-    w0p = (r_out * up_out - u_out) / (r_out * r_out)
-    sF = np.sin(F_out)
-    dV = 4.0 * math.pi * (r_out * r_out)
-    e2_d = dV * 0.5 * (Fp_out * Fp_out + 2.0 * (sF * sF) / (r_out * r_out))
-    e0_d = dV * (m_pi * m_pi) * (1.0 - np.cos(F_out))
-    e4_d = 0.5 * kappa4 * 4.0 * math.pi * (2.0 * (Fp_out * Fp_out) * (sF * sF) + (sF ** 4) / (r_out * r_out))
-    ew_kin = _trapz(dV * 0.5 * (w0p * w0p), r_out)
-    ew_mass = _trapz(dV * 0.5 * (mV * mV) * (w0 * w0), r_out)
     return {
         "cheb_M": int(M_cheb),
+        "N_grid": int(N_out),
+        "m_pi": m_pi,
+        "mV": mV,
+        "g_w": g_w,
+        "kappa4": kappa4,
         "r": r_out.tolist(),
         "F": F_out.tolist(),
-        "e2_density": e2_d.tolist(),
-        "e0_density": e0_d.tolist(),
-        "e4_density": e4_d.tolist(),
-        "Ew_kin_abs": ew_kin,
-        "Ew_mass_abs": ew_mass,
+        "Fp": Fp_out.tolist(),
+        "u": u_out.tolist(),
+        "up": up_out.tolist(),
     }
 
 
 def _audit_row19(cfg: dict[str, Any]) -> dict[str, Any]:
-    m_pi = 139.57 / 92.4
     M_c, N_o = int(cfg["cheb_M"]), int(cfg["bvp_out_N"])
     return {
-        "p272": _solve_soliton_chebyshev(m_pi, 8.41, 7.84510, 0.0173318, M_c, N_o),
-        "p282": _solve_soliton_chebyshev(m_pi, 775.26 / 92.4, 8.68835, 0.0189271, M_c, N_o),
+        "p272": _solve_soliton_chebyshev(P272_SOLITON, M_c, N_o),
+        "p282": _solve_soliton_chebyshev(P282_SOLITON, M_c, N_o),
+        "mutation_light_fpi_GeV": 0.01,
     }
 
 
-def _audit_row28(cfg: dict[str, Any]) -> dict[str, Any]:
+def _audit_row28() -> dict[str, Any]:
+    """Analytic-derivative Newton-Raphson solver + exact implicit u'(z) = rho'(z)/(F_u - G_u) (ZERO FD!)."""
     eps = CHI_CONF
     r_val = (3.0 * eps - 1.0) / (3.0 * (1.0 - eps))
     ODE0 = 1.0 - OMEGA_M0
-    dz = float(cfg["cosmo_dz"])
 
     def bf_b(u: float) -> tuple[float, float]:
         c = 1.0 - u
@@ -414,7 +440,7 @@ def _audit_row28(cfg: dict[str, Any]) -> dict[str, Any]:
         df = dbg - ODE0 * dbf
         step = f / df
         u0 = max(1e-14, min(1.0 - 1e-8, u0 - step))
-        if abs(step) < 1e-15 * max(1.0, abs(u0)):
+        if abs(step) < 1e-15 * max(1e-15, abs(u0)):
             break
     B_val = 3.0 / bf_b(u0)[0]
 
@@ -428,9 +454,17 @@ def _audit_row28(cfg: dict[str, Any]) -> dict[str, Any]:
             df = B_val * (dbf - dbg)
             step = f / df
             u = max(1e-15, min(1.0 - 1e-9, u - step))
-            if abs(step) < 1e-15 * max(1.0, abs(u)):
+            if abs(step) < 1e-15 * max(1e-15, abs(u)):
                 break
         return u
+
+    us = [solve_u_nr(z) for z in REDSHIFTS]
+    u_primes: list[float] = []
+    for z, u_v in zip(REDSHIFTS, us):
+        _, dbf = bf_b(u_v)
+        _, dbg = bg_b(u_v)
+        rho_prime = 9.0 * OMEGA_M0 * ((1.0 + z) ** 2)
+        u_primes.append(rho_prime / (B_val * (dbf - dbg)))
 
     return {
         "eps_alpha2": eps,
@@ -439,11 +473,10 @@ def _audit_row28(cfg: dict[str, Any]) -> dict[str, Any]:
         "Omega_m0": OMEGA_M0,
         "c_GW_over_c": 1.0,
         "bare_beta_034": [0.0, 0.0, 0.0],
-        "dz": dz,
+        "derivative_method": "implicit_analytic",
         "z_grid": list(REDSHIFTS),
-        "u_grid": [solve_u_nr(z) for z in REDSHIFTS],
-        "u_grid_plus_dz": [solve_u_nr(z + dz) for z in REDSHIFTS],
-        "u_grid_minus_dz": [solve_u_nr(z - dz) for z in REDSHIFTS],
+        "u_grid": us,
+        "u_prime_analytic": u_primes,
     }
 
 
@@ -510,7 +543,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--gl-order", type=int, default=None)
     ap.add_argument("--cheb-m", type=int, default=None)
     ap.add_argument("--bvp-out-n", type=int, default=None)
-    ap.add_argument("--cosmo-dz", type=float, default=None)
     ap.add_argument("--recover-hardware-interruption", action="store_true")
     ap.add_argument("--recovery-reason", type=str, default="evidenced_hardware_interruption")
     args = ap.parse_args(argv)
@@ -524,17 +556,25 @@ def main(argv: list[str] | None = None) -> int:
         cfg["cheb_M"] = args.cheb_m
     if args.bvp_out_n is not None:
         cfg["bvp_out_N"] = args.bvp_out_n
-    if args.cosmo_dz is not None:
-        cfg["cosmo_dz"] = args.cosmo_dz
 
-    enforce_registered_interlock(args.mode, args.allow_registered_runs, cfg)
+    cfg = resolve_and_enforce_interlock(args.mode, args.allow_registered_runs, cfg)
 
     if args.out.is_file():
         doc = json.loads(args.out.read_text(encoding="utf-8"))
-        existing_mode = doc.get("metadata", {}).get("mode")
-        if existing_mode != args.mode:
+        em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
+        mismatch = (
+            not isinstance(doc, dict)
+            or doc.get("schema_version") != SCHEMA_VERSION
+            or em.get("task") != "M13.9"
+            or em.get("role") != "g_audit"
+            or em.get("mode") != args.mode
+            or em.get("commit_pin") != COMMIT_PIN
+            or not _configs_equal(em.get("audit_config"), cfg)
+        )
+        if mismatch:
             sys.stderr.write(
-                f"[MODE ISOLATION — EXIT 2] Refusing to mix mode={args.mode!r} into existing {args.out} (mode={existing_mode!r}).\n"
+                f"[RESUME ISOLATION — EXIT 2] Refusing to resume incompatible output file {args.out} "
+                f"(role={em.get('role')!r}, mode={em.get('mode')!r}, pin={em.get('commit_pin')!r}).\n"
             )
             return 2
         doc.setdefault("aborted_attempts", {})
@@ -564,7 +604,7 @@ def main(argv: list[str] | None = None) -> int:
         ("row26", lambda: _audit_row26(cfg)),
         ("row27", lambda: _audit_row27(cfg)),
         ("row19", lambda: _audit_row19(cfg)),
-        ("row28", lambda: _audit_row28(cfg)),
+        ("row28", _audit_row28),
     ):
         _execute_row_with_checkpoint(
             doc,
