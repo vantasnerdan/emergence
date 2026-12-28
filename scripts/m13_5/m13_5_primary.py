@@ -2012,6 +2012,7 @@ def main() -> int:
     phi_ref_t4 = None
     phi_dt2_t4 = None
     phi_ref_path = args.out.parent / f"{args.out.stem}_{dt2_ref_arm}_Phi_t4.npz"
+    phi_dt2_path = args.out.parent / f"{args.out.stem}_{dt2_sub_arm}_Phi_t4.npz"
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     for label, N, L, T, cfl, v_init, mag_sign, _ in roster:
@@ -2024,15 +2025,14 @@ def main() -> int:
             capture_phi_at_t=cap_t,
         )
 
-        # Enforce § 2 first-attempt retention: never overwrite a completed registered arm!
+        # Enforce § 2 first-attempt retention: NEVER demote ANY returned registered record
+        # (complete OR incomplete/nonfinite!) to aborted_attempts; repeats go strictly to supplemental_repeats!
         existing_rec = payload["runs"].get(label)
         retained_primary = False
-        if is_registered and isinstance(existing_rec, dict) and existing_rec.get("summary", {}).get("complete") is True:
+        if is_registered and isinstance(existing_rec, dict):
             payload["supplemental_repeats"].setdefault(label, []).append(rec)
-            print(f"[FIRST-ATTEMPT RETAINED] {label} already completed; archived repeat in supplemental_repeats.", flush=True)
+            print(f"[FIRST-ATTEMPT RETAINED] {label} already recorded; archived repeat in supplemental_repeats.", flush=True)
         else:
-            if isinstance(existing_rec, dict):
-                payload["aborted_attempts"].setdefault(label, []).append(existing_rec)
             payload["runs"][label] = rec
             retained_primary = True
 
@@ -2044,35 +2044,51 @@ def main() -> int:
             rec["summary"]["phi_t4_file"] = phi_ref_path.name
         elif retained_primary and label == dt2_sub_arm and cap_phi is not None:
             phi_dt2_t4 = cap_phi
+            dt2_sha = hashlib.sha256(np.ascontiguousarray(cap_phi, dtype=np.float64).tobytes()).hexdigest()
+            np.savez_compressed(phi_dt2_path, Phi=cap_phi)
+            rec["summary"]["phi_t4_sha256"] = dt2_sha
+            rec["summary"]["phi_t4_file"] = phi_dt2_path.name
 
         # Checkpoint after each run
         args.out.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
-    # Compute / bind dt2_comparison against the exact retained dt2_ref_arm Phi(t=4.0) snapshot
-    if phi_dt2_t4 is not None and dt2_ref_arm in payload["runs"]:
+    # Compute / bind dt2_comparison from BOTH retained Phi(t=4.0) snapshots (order- & crash-independent!)
+    if dt2_ref_arm in payload["runs"] and dt2_sub_arm in payload["runs"]:
         ref_summary = payload["runs"][dt2_ref_arm].get("summary", {})
+        dt2_summary = payload["runs"][dt2_sub_arm].get("summary", {})
         expected_ref_sha = ref_summary.get("phi_t4_sha256")
+        expected_dt2_sha = dt2_summary.get("phi_t4_sha256")
         if phi_ref_t4 is None and phi_ref_path.is_file():
             with np.load(phi_ref_path) as npz:
                 phi_ref_t4 = np.asarray(npz["Phi"], dtype=np.float64)
-        if phi_ref_t4 is not None and isinstance(expected_ref_sha, str):
+        if phi_dt2_t4 is None and phi_dt2_path.is_file():
+            with np.load(phi_dt2_path) as npz:
+                phi_dt2_t4 = np.asarray(npz["Phi"], dtype=np.float64)
+        if (
+            phi_ref_t4 is not None and phi_dt2_t4 is not None
+            and isinstance(expected_ref_sha, str) and isinstance(expected_dt2_sha, str)
+        ):
             actual_ref_sha = hashlib.sha256(np.ascontiguousarray(phi_ref_t4, dtype=np.float64).tobytes()).hexdigest()
+            actual_dt2_sha = hashlib.sha256(np.ascontiguousarray(phi_dt2_t4, dtype=np.float64).tobytes()).hexdigest()
             if actual_ref_sha != expected_ref_sha:
                 raise RuntimeError(
                     f"Retained {dt2_ref_arm} Phi(t=4.0) SHA-256 mismatch: {actual_ref_sha} != {expected_ref_sha}"
+                )
+            if actual_dt2_sha != expected_dt2_sha:
+                raise RuntimeError(
+                    f"Retained {dt2_sub_arm} Phi(t=4.0) SHA-256 mismatch: {actual_dt2_sha} != {expected_dt2_sha}"
                 )
             phi_vac = np.zeros_like(phi_ref_t4)
             phi_vac[0] = 1.0
             num = float(np.linalg.norm(phi_ref_t4 - phi_dt2_t4))
             den = float(np.linalg.norm(phi_ref_t4 - phi_vac))
             rel_diff = num / max(den, 1e-30)
-            dt2_sha = hashlib.sha256(np.ascontiguousarray(phi_dt2_t4, dtype=np.float64).tobytes()).hexdigest()
             payload["dt2_comparison"] = {
                 "t_matched": 4.0,
                 "ref_arm": dt2_ref_arm,
                 "dt2_arm": dt2_sub_arm,
                 "ref_phi_t4_sha256": expected_ref_sha,
-                "dt2_phi_t4_sha256": dt2_sha,
+                "dt2_phi_t4_sha256": expected_dt2_sha,
                 "matched_phi_rel_diff": float(rel_diff),
             }
             print(f"[dt2] Matched t=4.0 field rel diff ({dt2_ref_arm} vs {dt2_sub_arm}) = {rel_diff:.3e}", flush=True)

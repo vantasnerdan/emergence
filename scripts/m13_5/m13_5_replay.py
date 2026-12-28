@@ -21,16 +21,17 @@ Key properties (hardened through D17 pre-audit entry_1361-1366):
   - Single-read byte binding: selected primary & G6 files are read once as raw decompressed
     bytes and those exact parsed bytes are hashed against receipt slots (no substitution bypass).
   - Externally anchored solver pin: receipt separates archive_commit and solver_pin (40-hex);
-    CLI requires --expected-pin <40-hex> anchored to annotated tag openwave-m13-5-pin-v2.
+    CLI requires --expected-pin <40-hex> anchored to annotated tag openwave-m13-5-pin-v3.
   - Scale-aware summary verification (1e-10 relative, <= 1e-30 at zero; zero 1e-15 floor)
     plus archive-hash & solver-pin binding between receipt and summary.
   - Safe superluminal |v_fit| >= 1 handling (JSON-safe null, never inf/nan; never credited as G4
     pass on controls; routes physical arms cleanly to Priority 4).
   - Bounded domain-checked periodic unwrap, matched [0, 4.0] dt2 ledger comparison with strict '<'
-    above floors, strict '<' G3 refinement, full P273 parameter/spectrum/per-level binding,
-    direct unit_tests & G6 CUDA-checked numeric validation (rejecting null CUDA fallback), and
-    55 targeted single-fault mutation fixtures (--run-fixtures; targeted single-fault isolation,
-    not claiming exhaustive branch coverage of every compound gate path).
+    above floors & dual Phi(t=4.0) SHA-256 cross-check, strict '<' G3 refinement, first-attempt
+    chronological & aborted_attempts audit (requiring valid ISO-8601 UTC launch_utc & attempt_id),
+    overflow-safe full P273 parameter/spectrum/per-level binding, direct unit_tests & G6 CUDA-checked
+    numeric validation (rejecting null CUDA fallback), and 61 targeted single-fault mutation fixtures
+    (--run-fixtures; targeted single-fault isolation, not claiming exhaustive branch coverage).
 """
 from __future__ import annotations
 
@@ -48,6 +49,7 @@ for _blas_var in (
 
 import argparse
 import copy
+from datetime import datetime, timezone
 import gzip
 import hashlib
 import io
@@ -190,6 +192,91 @@ def is_exact_int(x: Any) -> bool:
     if is_finite_num(x):
         return abs(float(x) - round(float(x))) <= 1e-12
     return False
+
+
+def _parse_iso_utc(val: Any) -> float | None:
+    """Strictly parse ISO-8601 UTC timestamp ('...Z' or explicit '+00:00') to POSIX seconds."""
+    if not isinstance(val, str):
+        return None
+    s = val.strip()
+    if not s or not (s.endswith("Z") or s.endswith("+00:00") or s.endswith("-00:00")):
+        return None
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt_obj = datetime.fromisoformat(s)
+    except ValueError:
+        return None
+    if dt_obj.tzinfo is None or dt_obj.utcoffset() != timezone.utc.utcoffset(dt_obj):
+        return None
+    return float(dt_obj.timestamp())
+
+
+def _audit_first_attempt_logs(
+    payload: Any,
+    scored_res: dict[str, dict[str, Any]],
+    expected_arms: set[str],
+    prefix: str,
+) -> list[str]:
+    """
+    Enforce § 2 first-attempt & chronological rules on aborted_attempts and supplemental_repeats:
+      - Any aborted_attempts entry for a scored arm that is a numerical failure or lacks
+        explicit hardware_interruption_recovery == True (or contains nonfinite_at / numerical
+        snapshots / numerical error) fails (P1 on primary, P2 on G6).
+      - Any supplemental_repeats entry with missing/invalid launch_utc or with launch_utc <=
+        the scored first-attempt launch_utc fails (P1 on primary, P2 on G6).
+    """
+    fails: list[str] = []
+    if not isinstance(payload, dict):
+        return fails
+
+    aborted = payload.get("aborted_attempts")
+    if aborted is not None:
+        if not isinstance(aborted, dict):
+            fails.append(f"{prefix}:aborted_attempts_not_dict")
+        else:
+            for lbl, entries in aborted.items():
+                if not isinstance(entries, list):
+                    fails.append(f"{prefix}:aborted_attempts_entries_not_list:{lbl}")
+                    continue
+                for idx, ent in enumerate(entries):
+                    if not isinstance(ent, dict):
+                        fails.append(f"{prefix}:aborted_attempts_entry_not_dict:{lbl}[{idx}]")
+                        continue
+                    ent_sum = ent.get("summary") if isinstance(ent.get("summary"), dict) else ent
+                    is_hw = ent_sum.get("hardware_interruption_recovery") is True
+                    has_nonfinite = ent_sum.get("nonfinite_at") is not None
+                    has_num_series = isinstance(ent.get("series"), list) and len(ent["series"]) > 0
+                    has_step_ext = isinstance(ent.get("step_extrema"), dict) and len(ent["step_extrema"]) > 0
+                    has_num_err = bool(ent_sum.get("numerical_error") or ent.get("numerical_error"))
+                    if (not is_hw) or has_nonfinite or has_num_series or has_step_ext or has_num_err:
+                        fails.append(f"{prefix}:aborted_attempts_numerical_or_unverified:{lbl}[{idx}]")
+
+    sup = payload.get("supplemental_repeats")
+    if sup is not None:
+        if not isinstance(sup, dict):
+            fails.append(f"{prefix}:supplemental_repeats_not_dict")
+        else:
+            for lbl, entries in sup.items():
+                if not isinstance(entries, list):
+                    fails.append(f"{prefix}:supplemental_repeats_entries_not_list:{lbl}")
+                    continue
+                for idx, ent in enumerate(entries):
+                    if not isinstance(ent, dict):
+                        fails.append(f"{prefix}:supplemental_repeat_entry_not_dict:{lbl}[{idx}]")
+                        continue
+                    ent_sum = ent.get("summary") if isinstance(ent.get("summary"), dict) else ent
+                    rep_ts = _parse_iso_utc(ent_sum.get("launch_utc"))
+                    if rep_ts is None:
+                        fails.append(f"{prefix}:supplemental_repeat_invalid_launch_utc:{lbl}[{idx}]")
+                        continue
+                    if lbl in scored_res and scored_res[lbl].get("launch_ts") is not None:
+                        if rep_ts <= float(scored_res[lbl]["launch_ts"]):
+                            fails.append(f"{prefix}:supplemental_repeat_not_after_scored:{lbl}[{idx}]")
+                    elif lbl in expected_arms:
+                        fails.append(f"{prefix}:supplemental_repeat_without_scored_first_attempt:{lbl}[{idx}]")
+
+    return fails
 
 
 def check_uniform_timestamps(series: Any, T_exp: float, dt_rec: float = DT_REC) -> tuple[bool, str]:
@@ -372,6 +459,14 @@ def analyze_single_boost_run(
 
     if s_emb.get("complete") is not True or s_emb.get("nonfinite_at") is not None:
         integ_fails.append(f"{label}:incomplete_or_nonfinite_flag")
+
+    # Require valid ISO-8601 UTC launch_utc and non-empty attempt_id on EVERY scored run (§ 2)
+    launch_ts = _parse_iso_utc(s_emb.get("launch_utc"))
+    if launch_ts is None:
+        integ_fails.append(f"{label}:invalid_or_missing_launch_utc")
+    attempt_id = s_emb.get("attempt_id")
+    if not isinstance(attempt_id, str) or len(attempt_id.strip()) == 0:
+        integ_fails.append(f"{label}:invalid_or_missing_attempt_id")
 
     # Strict parameter match (N, L, T, dt, cfl/n_iter, v_init, mag_sign)
     if not is_exact_int(s_emb.get("N")) or int(round(float(s_emb["N"]))) != exp_N:
@@ -654,6 +749,7 @@ def analyze_single_boost_run(
         "max_b_rel": max_b_rel,
         "min_f_core": min_f_core,
         "phi_t4_sha256": s_emb.get("phi_t4_sha256"),
+        "launch_ts": launch_ts,
     }
 
 
@@ -915,11 +1011,14 @@ def evaluate_p273(p273: Any) -> tuple[bool, list[str], dict[str, bool], list[str
         for k in ("d_over_w", "M_mess_w", "M_mess_d", "m_soft_over_Lambda", "dc_gaussian_tot", "dc_rational_tot"):
             if not is_finite_num(blk.get(k)):
                 integ_fails.append(f"p273:{tag}_nonfinite:{k}")
-        if is_finite_num(blk.get("d_over_w")) and abs(float(blk["d_over_w"]) - d_ref) > 1e-5:
+        d_ok = is_finite_num(blk.get("d_over_w")) and abs(float(blk["d_over_w"]) - d_ref) <= 1e-5
+        m_ok = is_finite_num(blk.get("M_mess_w")) and abs(float(blk["M_mess_w"]) - M_MESS_W_REF) <= 1e-12
+        if is_finite_num(blk.get("d_over_w")) and not d_ok:
             integ_fails.append(f"p273:{tag}_d_over_w_mismatch")
-        if is_finite_num(blk.get("M_mess_w")) and abs(float(blk["M_mess_w"]) - M_MESS_W_REF) > 1e-12:
+        if is_finite_num(blk.get("M_mess_w")) and not m_ok:
             integ_fails.append(f"p273:{tag}_M_mess_w_mismatch({blk['M_mess_w']})")
-        if is_finite_num(blk.get("d_over_w")) and is_finite_num(blk.get("M_mess_w")):
+        # Guard math.exp against OverflowError (e.g. d_over_w = -300): compute ONLY after verifying positive pinned values!
+        if d_ok and m_ok:
             md_exp = float(blk["M_mess_w"]) * float(blk["d_over_w"])
             ms_exp = math.exp(-md_exp)
             if is_finite_num(blk.get("M_mess_d")) and abs(float(blk["M_mess_d"]) - md_exp) > 1e-10:
@@ -1096,6 +1195,9 @@ def evaluate_m13_5(
             reasons["G1"].extend(r["integ_fails"])
             reasons["G6"].extend([f"replay_mismatch:{m}" for m in r["replay_mismatches"]])
 
+    # 2b. Primary § 2 first-attempt / chronological audit on aborted_attempts & supplemental_repeats -> G1
+    reasons["G1"].extend(_audit_first_attempt_logs(prim, p_res, set(EXPECTED_PRIMARY_ARMS.keys()), "primary"))
+
     def _has_obs(res_map: dict[str, dict[str, Any]], key: str) -> bool:
         return key in res_map and "late_aspect" in res_map[key]
 
@@ -1126,12 +1228,13 @@ def evaluate_m13_5(
             if dt_meta.get("ref_arm") != "R2_v60" or dt_meta.get("dt2_arm") != "R2_v60_dt2":
                 reasons["G1"].append(f"dt2:arm_label_mismatch({dt_meta.get('ref_arm')},{dt_meta.get('dt2_arm')})")
             ref_sha = a.get("phi_t4_sha256")
+            sub_sha = b.get("phi_t4_sha256")
             dt_ref_sha = dt_meta.get("ref_phi_t4_sha256")
             dt_sub_sha = dt_meta.get("dt2_phi_t4_sha256")
             if not (isinstance(ref_sha, str) and HEX64_RE.match(ref_sha) and dt_ref_sha == ref_sha):
                 reasons["G1"].append("dt2:ref_phi_t4_sha256_mismatch")
-            if not (isinstance(dt_sub_sha, str) and HEX64_RE.match(dt_sub_sha)):
-                reasons["G1"].append("dt2:dt2_phi_t4_sha256_missing")
+            if not (isinstance(sub_sha, str) and HEX64_RE.match(sub_sha) and dt_sub_sha == sub_sha):
+                reasons["G1"].append("dt2:dt2_phi_t4_sha256_mismatch")
             phi_diff = dt_meta.get("matched_phi_rel_diff")
             if not (is_finite_num(phi_diff) and 0.0 <= float(phi_diff) < 1e-2):
                 reasons["G1"].append(f"dt2:phi_diff({phi_diff})")
@@ -1261,10 +1364,10 @@ def evaluate_m13_5(
                     reasons["G6"].append(f"g6:e2c_numeric_bound:{ek}({ev})")
 
         g6_runs = g6.get("runs")
+        g6_res: dict[str, dict[str, Any]] = {}
         if not isinstance(g6_runs, dict) or set(g6_runs.keys()) != set(EXPECTED_G6_ARMS.keys()):
             reasons["G6"].append("g6:arm_set_mismatch")
         else:
-            g6_res: dict[str, dict[str, Any]] = {}
             for label, spec in EXPECTED_G6_ARMS.items():
                 r = analyze_single_boost_run(label, g6_runs[label], spec, is_g6=True)
                 g6_res[label] = r
@@ -1272,6 +1375,10 @@ def evaluate_m13_5(
                     reasons["G6"].extend([f"g6_native:{m}" for m in r["integ_fails"]])
                 reasons["G6"].extend([f"g6_replay_mismatch:{m}" for m in r["replay_mismatches"]])
 
+        # G6 § 2 first-attempt / chronological audit on aborted_attempts & supplemental_repeats -> G6 (P2)
+        reasons["G6"].extend(_audit_first_attempt_logs(g6, g6_res, set(EXPECTED_G6_ARMS.keys()), "g6"))
+
+        if len(g6_res) == len(EXPECTED_G6_ARMS):
             if all(_has_obs(g6_res, k) for k in EXPECTED_G6_ARMS):
                 g6_ref = g6_res["G6_R1_v60"]
                 for ck in ("G6_R1_v60_mag_drop", "G6_R1_v60_mag_flip"):
@@ -1599,7 +1706,7 @@ def make_clean_m13_5_fixture() -> tuple[dict[str, Any], dict[str, Any]]:
         "R2_v60": _make_synth_boost_run(120, 4.0, 8.0, dt_r2, 0.60, 1.0, cfl=0.20, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.0004, ledg_step=2.0e-6, ledg_step_t4=1.5e-6, gauss_step=2.0e-3, phi_t4_sha256=REF_PHI_SHA),
         "R3_v00": _make_synth_boost_run(120, 4.8, 8.0, 0.008, 0.00, 1.0, cfl=0.20, E0=14.541, ledg_step=3e-6, gauss_step=2e-3),
         "R3_v60": _make_synth_boost_run(120, 4.8, 8.0, 0.008, 0.60, 1.0, cfl=0.20, v_eff=0.5981, aspect_scale=1.0011, E0=14.541, E_scale=1.0009, ledg_step=1.0e-5, gauss_step=6.0e-3),
-        "R2_v60_dt2": _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.0004, ledg_step=4.0e-8, gauss_step=2.0e-3),
+        "R2_v60_dt2": _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.0004, ledg_step=4.0e-8, gauss_step=2.0e-3, phi_t4_sha256=DT2_PHI_SHA),
     }
 
     p273 = _make_synth_p273()
@@ -1695,7 +1802,7 @@ def _make_receipt(
 
 
 def run_fixtures() -> int:
-    """Run 55 targeted single-fault mutation fixtures (does not claim exhaustive branch coverage)."""
+    """Run 61 targeted single-fault mutation fixtures (does not claim exhaustive branch coverage)."""
     passed = 0
     total = 0
     dt_r2 = 0.20 / 30.0
@@ -1870,7 +1977,7 @@ def run_fixtures() -> int:
     # 15. dt2 matched-time aspect mismatch >= 1e-3 -> P1 G1
     p, g = make_clean_m13_5_fixture()
     p["runs"]["R2_v60_dt2"] = _make_synth_boost_run(
-        120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.0030, E0=14.55, E_scale=1.0004, ledg_step=4.0e-8, gauss_step=2.0e-3
+        120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.0030, E0=14.55, E_scale=1.0004, ledg_step=4.0e-8, gauss_step=2.0e-3, phi_t4_sha256=DT2_PHI_SHA
     )
     _assert_fixture(
         "15_dt2_aspect_mismatch_p1", evaluate_m13_5(p, g), 1, VERDICT_P1,
@@ -1924,7 +2031,7 @@ def run_fixtures() -> int:
     p["runs"]["R1_v60"] = _make_synth_boost_run(100, 4.0, 8.0, 0.008, 0.60, 1.0, cfl=0.20, v_eff=0.5980, aspect_scale=1.014, E0=14.54, E_scale=1.0010, ledg_step=1.0e-5, gauss_step=6.0e-3)
     p["runs"]["R3_v60"] = _make_synth_boost_run(120, 4.8, 8.0, 0.008, 0.60, 1.0, cfl=0.20, v_eff=0.5981, aspect_scale=1.014, E0=14.541, E_scale=1.0009, ledg_step=1.0e-5, gauss_step=6.0e-3)
     p["runs"]["R2_v60"] = _make_synth_boost_run(120, 4.0, 8.0, dt_r2, 0.60, 1.0, cfl=0.20, v_eff=0.5990, aspect_scale=1.012, E0=14.55, E_scale=1.0004, ledg_step=2.0e-6, ledg_step_t4=1.5e-6, gauss_step=2.0e-3, phi_t4_sha256=REF_PHI_SHA)
-    p["runs"]["R2_v60_dt2"] = _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.012, E0=14.55, E_scale=1.0004, ledg_step=4.0e-8, gauss_step=2.0e-3)
+    p["runs"]["R2_v60_dt2"] = _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.012, E0=14.55, E_scale=1.0004, ledg_step=4.0e-8, gauss_step=2.0e-3, phi_t4_sha256=DT2_PHI_SHA)
     g["runs"]["G6_R1_v60"] = _to_g6(p["runs"]["R1_v60"])
     _assert_fixture(
         "20_g2_contraction_miss_p4", evaluate_m13_5(p, g), 4, VERDICT_P4,
@@ -1936,7 +2043,7 @@ def run_fixtures() -> int:
     p["runs"]["R1_v60"] = _make_synth_boost_run(100, 4.0, 8.0, 0.008, 0.60, 1.0, cfl=0.20, v_eff=0.5980, aspect_scale=1.0012, E0=14.54, E_scale=1.010, ledg_step=1.0e-5, gauss_step=6.0e-3)
     p["runs"]["R3_v60"] = _make_synth_boost_run(120, 4.8, 8.0, 0.008, 0.60, 1.0, cfl=0.20, v_eff=0.5981, aspect_scale=1.0011, E0=14.541, E_scale=1.010, ledg_step=1.0e-5, gauss_step=6.0e-3)
     p["runs"]["R2_v60"] = _make_synth_boost_run(120, 4.0, 8.0, dt_r2, 0.60, 1.0, cfl=0.20, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.008, ledg_step=2.0e-6, ledg_step_t4=1.5e-6, gauss_step=2.0e-3, phi_t4_sha256=REF_PHI_SHA)
-    p["runs"]["R2_v60_dt2"] = _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.008, ledg_step=4.0e-8, gauss_step=2.0e-3)
+    p["runs"]["R2_v60_dt2"] = _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.008, ledg_step=4.0e-8, gauss_step=2.0e-3, phi_t4_sha256=DT2_PHI_SHA)
     p["runs"]["R1_v60_mag_drop"] = _make_synth_boost_run(100, 4.0, 8.0, 0.008, 0.60, 0.0, cfl=0.20, v_eff=0.5850, rperp_scale=1.080, rz_scale=1.020, E0=14.54, E_scale=1.010, ledg_step=1.2e-5, gauss_step=6.2e-3)
     p["runs"]["R1_v60_mag_flip"] = _make_synth_boost_run(100, 4.0, 8.0, 0.008, 0.60, -1.0, cfl=0.20, v_eff=0.5580, rperp_scale=1.135, rz_scale=1.045, E0=14.54, E_scale=1.010, ledg_step=2.0e-5, gauss_step=6.5e-3)
     g["runs"]["G6_R1_v60"] = _to_g6(p["runs"]["R1_v60"])
@@ -1952,7 +2059,7 @@ def run_fixtures() -> int:
     p["runs"]["R1_v60"] = _make_synth_boost_run(100, 4.0, 8.0, 0.008, 0.60, 1.0, cfl=0.20, v_eff=0.5980, aspect_scale=1.0012, E0=14.54, E_scale=1.0010, Pz_scale=0.985, ledg_step=1.0e-5, gauss_step=6.0e-3)
     p["runs"]["R3_v60"] = _make_synth_boost_run(120, 4.8, 8.0, 0.008, 0.60, 1.0, cfl=0.20, v_eff=0.5981, aspect_scale=1.0011, E0=14.541, E_scale=1.0009, Pz_scale=0.985, ledg_step=1.0e-5, gauss_step=6.0e-3)
     p["runs"]["R2_v60"] = _make_synth_boost_run(120, 4.0, 8.0, dt_r2, 0.60, 1.0, cfl=0.20, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.0004, Pz_scale=0.985, ledg_step=2.0e-6, ledg_step_t4=1.5e-6, gauss_step=2.0e-3, phi_t4_sha256=REF_PHI_SHA)
-    p["runs"]["R2_v60_dt2"] = _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.0004, Pz_scale=0.985, ledg_step=4.0e-8, gauss_step=2.0e-3)
+    p["runs"]["R2_v60_dt2"] = _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.0004, Pz_scale=0.985, ledg_step=4.0e-8, gauss_step=2.0e-3, phi_t4_sha256=DT2_PHI_SHA)
     g["runs"]["G6_R1_v60"] = _to_g6(p["runs"]["R1_v60"])
     _assert_fixture(
         "22_g2_Minv_miss_p4", evaluate_m13_5(p, g), 4, VERDICT_P4,
@@ -1964,7 +2071,7 @@ def run_fixtures() -> int:
     p["runs"]["R1_v60"] = _make_synth_boost_run(100, 4.0, 8.0, 0.008, 0.60, 1.0, cfl=0.20, v_eff=0.5980, aspect_scale=1.0012, E0=14.54, E_scale=1.0060, ledg_step=1.0e-5, gauss_step=6.0e-3)
     p["runs"]["R3_v60"] = _make_synth_boost_run(120, 4.8, 8.0, 0.008, 0.60, 1.0, cfl=0.20, v_eff=0.5981, aspect_scale=1.0011, E0=14.541, E_scale=1.0060, ledg_step=1.0e-5, gauss_step=6.0e-3)
     p["runs"]["R2_v60"] = _make_synth_boost_run(120, 4.0, 8.0, dt_r2, 0.60, 1.0, cfl=0.20, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.0040, ledg_step=2.0e-6, ledg_step_t4=1.5e-6, gauss_step=2.0e-3, phi_t4_sha256=REF_PHI_SHA)
-    p["runs"]["R2_v60_dt2"] = _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.0040, ledg_step=4.0e-8, gauss_step=2.0e-3)
+    p["runs"]["R2_v60_dt2"] = _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=0.5990, aspect_scale=1.0005, E0=14.55, E_scale=1.0040, ledg_step=4.0e-8, gauss_step=2.0e-3, phi_t4_sha256=DT2_PHI_SHA)
     p["runs"]["R1_v60_mag_drop"] = _make_synth_boost_run(100, 4.0, 8.0, 0.008, 0.60, 0.0, cfl=0.20, v_eff=0.5850, rperp_scale=1.080, rz_scale=1.020, E0=14.54, E_scale=1.0060, ledg_step=1.2e-5, gauss_step=6.2e-3)
     p["runs"]["R1_v60_mag_flip"] = _make_synth_boost_run(100, 4.0, 8.0, 0.008, 0.60, -1.0, cfl=0.20, v_eff=0.5580, rperp_scale=1.135, rz_scale=1.045, E0=14.54, E_scale=1.0060, ledg_step=2.0e-5, gauss_step=6.5e-3)
     g["runs"]["G6_R1_v60"] = _to_g6(p["runs"]["R1_v60"])
@@ -2287,7 +2394,7 @@ def run_fixtures() -> int:
     p["runs"]["R1_v60"] = _make_synth_boost_run(100, 4.0, 8.0, 0.008, 0.60, 1.0, cfl=0.20, v_eff=1.12, aspect_scale=1.0012, E0=14.54, E_scale=1.0010, ledg_step=1.0e-5, gauss_step=6.0e-3)
     p["runs"]["R3_v60"] = _make_synth_boost_run(120, 4.8, 8.0, 0.008, 0.60, 1.0, cfl=0.20, v_eff=1.12, aspect_scale=1.0011, E0=14.541, E_scale=1.0009, ledg_step=1.0e-5, gauss_step=6.0e-3)
     p["runs"]["R2_v60"] = _make_synth_boost_run(120, 4.0, 8.0, dt_r2, 0.60, 1.0, cfl=0.20, v_eff=1.10, aspect_scale=1.0005, E0=14.55, E_scale=1.0004, ledg_step=2.0e-6, ledg_step_t4=1.5e-6, gauss_step=2.0e-3, phi_t4_sha256=REF_PHI_SHA)
-    p["runs"]["R2_v60_dt2"] = _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=1.10, aspect_scale=1.0005, E0=14.55, E_scale=1.0004, ledg_step=4.0e-8, gauss_step=2.0e-3)
+    p["runs"]["R2_v60_dt2"] = _make_synth_boost_run(120, 4.0, 4.0, dt_dt2, 0.60, 1.0, cfl=0.10, v_eff=1.10, aspect_scale=1.0005, E0=14.55, E_scale=1.0004, ledg_step=4.0e-8, gauss_step=2.0e-3, phi_t4_sha256=DT2_PHI_SHA)
     g["runs"]["G6_R1_v60"] = _to_g6(p["runs"]["R1_v60"])
     res_45 = evaluate_m13_5(p, g)
     _ = strict_json_dumps(res_45)
@@ -2408,6 +2515,81 @@ def run_fixtures() -> int:
         ),
     )
 
+    # --- MARVIN FINAL GO FIXTURES (56-61: entry_1370 & entry_1372) ---
+
+    # 56. entry_1370: Numerical failure demoted to aborted_attempts (primary -> P1, G6 -> P2)
+    p, g = make_clean_m13_5_fixture()
+    p["aborted_attempts"] = {"R2_v60": [{"summary": {"complete": False, "nonfinite_at": 1.2}}]}
+    _assert_fixture(
+        "56_primary_aborted_numerical_failure_p1", evaluate_m13_5(p, g), 1, VERDICT_P1,
+        lambda r: _nonempty_reason_keys(r) == ["G1"] and any("primary:aborted_attempts_numerical_or_unverified:R2_v60" in s for s in r["reasons"]["G1"]),
+    )
+
+    # 57. entry_1370: Numerical failure demoted to G6 aborted_attempts -> P2 (and valid hw recovery stays P3!)
+    p, g = make_clean_m13_5_fixture()
+    p["aborted_attempts"] = {"R2_v60": [{"summary": {"hardware_interruption_recovery": True, "nonfinite_at": None}}]}
+    g["aborted_attempts"] = {"G6_R1_v60": [{"summary": {"complete": False, "nonfinite_at": 0.4}}]}
+    _assert_fixture(
+        "57_g6_aborted_numerical_and_valid_hw_ok_p2", evaluate_m13_5(p, g), 2, VERDICT_P2,
+        lambda r: _nonempty_reason_keys(r) == ["G6"] and any("g6:aborted_attempts_numerical_or_unverified:G6_R1_v60" in s for s in r["reasons"]["G6"]),
+    )
+
+    # 58. entry_1370: Earlier-timestamped supplemental_repeats entry (Jan 1 behind Jan 2 scored -> P1/P2)
+    p, g = make_clean_m13_5_fixture()
+    p["runs"]["R2_v60"]["summary"]["launch_utc"] = "2026-01-02T00:00:00Z"
+    p["supplemental_repeats"] = {"R2_v60": [{"summary": {"launch_utc": "2026-01-01T00:00:00Z"}}]}
+    g["runs"]["G6_R1_v60"]["summary"]["launch_utc"] = "2026-01-02T00:00:00Z"
+    g["supplemental_repeats"] = {"G6_R1_v60": [{"summary": {"launch_utc": "2026-01-01T00:00:00Z"}}]}
+    res_58p = evaluate_m13_5(p, g)
+    p2, g2 = make_clean_m13_5_fixture()
+    g2["runs"]["G6_R1_v60"]["summary"]["launch_utc"] = "2026-01-02T00:00:00Z"
+    g2["supplemental_repeats"] = {"G6_R1_v60": [{"summary": {"launch_utc": "2026-01-01T00:00:00Z"}}]}
+    res_58g = evaluate_m13_5(p2, g2)
+    _assert_fixture(
+        "58_earlier_supplemental_repeat_fails_p1_and_p2", res_58p, 1, VERDICT_P1,
+        lambda r: (
+            any("primary:supplemental_repeat_not_after_scored:R2_v60" in s for s in r["reasons"]["G1"])
+            and res_58g["priority"] == 2
+            and any("g6:supplemental_repeat_not_after_scored:G6_R1_v60" in s for s in res_58g["reasons"]["G6"])
+        ),
+    )
+
+    # 59. entry_1370/1372: Deleted launch_utc / attempt_id on scored run -> P1 (primary) / P2 (G6)
+    p, g = make_clean_m13_5_fixture()
+    p["runs"]["R2_v60"]["summary"].pop("launch_utc", None)
+    p["runs"]["R2_v60"]["summary"]["attempt_id"] = ""
+    res_59p = evaluate_m13_5(p, g)
+    p2, g2 = make_clean_m13_5_fixture()
+    g2["runs"]["G6_R1_v60"]["summary"].pop("launch_utc", None)
+    g2["runs"]["G6_R1_v60"]["summary"].pop("attempt_id", None)
+    res_59g = evaluate_m13_5(p2, g2)
+    _assert_fixture(
+        "59_missing_launch_utc_or_attempt_id_p1_and_p2", res_59p, 1, VERDICT_P1,
+        lambda r: (
+            any("R2_v60:invalid_or_missing_launch_utc" in s for s in r["reasons"]["G1"])
+            and any("R2_v60:invalid_or_missing_attempt_id" in s for s in r["reasons"]["G1"])
+            and res_59g["priority"] == 2
+            and any("G6_R1_v60:invalid_or_missing_launch_utc" in s for s in res_59g["reasons"]["G6"])
+            and any("G6_R1_v60:invalid_or_missing_attempt_id" in s for s in res_59g["reasons"]["G6"])
+        ),
+    )
+
+    # 60. entry_1372 (1): dt2_comparison.dt2_phi_t4_sha256 mismatch with runs["R2_v60_dt2"]["phi_t4_sha256"] -> P1
+    p, g = make_clean_m13_5_fixture()
+    p["dt2_comparison"]["dt2_phi_t4_sha256"] = "d" * 64
+    _assert_fixture(
+        "60_dt2_phi_t4_sha256_cross_check_mismatch_p1", evaluate_m13_5(p, g), 1, VERDICT_P1,
+        lambda r: _nonempty_reason_keys(r) == ["G1"] and r["reasons"]["G1"] == ["dt2:dt2_phi_t4_sha256_mismatch"],
+    )
+
+    # 61. entry_1372 (2): d_over_w = -300 in evaluate_p273 routes cleanly to P1 (ZERO OverflowError!)
+    p, g = make_clean_m13_5_fixture()
+    p["p273"]["p282_slab_benchmark"]["d_over_w"] = -300.0
+    _assert_fixture(
+        "61_p273_d_over_w_neg300_no_overflow_error_p1", evaluate_m13_5(p, g), 1, VERDICT_P1,
+        lambda r: _nonempty_reason_keys(r) == ["G5_integrity"] and any("p273:p282_d_over_w_mismatch" in s for s in r["reasons"]["G5_integrity"]),
+    )
+
     print(f"\nM13.5 TARGETED FIXTURE SUITE: {passed}/{total} PASS")
     return 0 if passed == total else 1
 
@@ -2424,7 +2606,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--primary-json", type=Path, help="Explicit path to m13_5_primary.json[.gz] (bound directly to receipt slot).")
     ap.add_argument("--g6-json", type=Path, help="Explicit path to m13_5_g6.json[.gz] (bound directly to receipt slot).")
     ap.add_argument("--receipt-json", type=Path, help="Required receipt JSON verifying SHA-256, decompressed bytes, archive_commit & solver_pin.")
-    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-5-pin-v2.")
+    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-5-pin-v3.")
     ap.add_argument("--summary-json", type=Path, help="Summary JSON to cross-check against recomputed verdicts, gates, reasons, binding & scalars.")
     ap.add_argument("--write-summary", type=Path, help="Write recomputed summary JSON to this path.")
     ap.add_argument("--json", action="store_true", help="Print full JSON verdict payload to stdout.")

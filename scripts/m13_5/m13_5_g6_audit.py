@@ -1943,13 +1943,13 @@ def main() -> int:
             xp, bvp, label, N, L, T, v_init, mag_sign,
             dt=DT_G6, n_iter=args.n_iter, allow_registered_runs=args.allow_registered_runs,
         )
+        # Enforce § 2 first-attempt retention: NEVER demote ANY returned registered record
+        # (complete OR incomplete/nonfinite!) to aborted_attempts; repeats go strictly to supplemental_repeats!
         existing_rec = payload["runs"].get(label)
-        if is_registered and isinstance(existing_rec, dict) and existing_rec.get("summary", {}).get("complete") is True:
+        if is_registered and isinstance(existing_rec, dict):
             payload["supplemental_repeats"].setdefault(label, []).append(rec)
-            print(f"[FIRST-ATTEMPT RETAINED] {label} already completed; archived repeat in supplemental_repeats.", flush=True)
+            print(f"[FIRST-ATTEMPT RETAINED] {label} already recorded; archived repeat in supplemental_repeats.", flush=True)
         else:
-            if isinstance(existing_rec, dict):
-                payload["aborted_attempts"].setdefault(label, []).append(existing_rec)
             payload["runs"][label] = rec
         args.out.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
