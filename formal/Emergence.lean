@@ -18,6 +18,7 @@ public import Emergence.SingleMetricStereoma
 public import Emergence.ZeroFitPredictions
 public import Emergence.NECCleanStereoma
 public import Emergence.FlavorAlignmentAndCurrents
+public import Emergence.BaryonIsospinOrdering
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -39,6 +40,7 @@ import all Emergence.SingleMetricStereoma
 import all Emergence.ZeroFitPredictions
 import all Emergence.NECCleanStereoma
 import all Emergence.FlavorAlignmentAndCurrents
+import all Emergence.BaryonIsospinOrdering
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -93,3 +95,9 @@ run_cmd do
 #print axioms Emergence.NECCleanStereoma.uv_cap_extrinsic_anisotropy_pos
 #print axioms Emergence.FlavorAlignmentAndCurrents.minimally_gauged_muV_exceeds_rotor
 #print axioms Emergence.FlavorAlignmentAndCurrents.jarlskog_diagonal_phase_cancellation
+#print axioms Emergence.BaryonIsospinOrdering.meson_tree_kaon_splitting_derivative
+#print axioms Emergence.BaryonIsospinOrdering.chiral_limit_i2_R_scaling_iff
+#print axioms Emergence.BaryonIsospinOrdering.su3_haar_octet_isospin_expectation
+#print axioms Emergence.BaryonIsospinOrdering.yabu_ando_pure_X_ratio_decreasing
+#print axioms Emergence.BaryonIsospinOrdering.qed_legendre_magnetic_self_energy_complete_square
+#print axioms Emergence.BaryonIsospinOrdering.mass_ordering_positivity_iff
