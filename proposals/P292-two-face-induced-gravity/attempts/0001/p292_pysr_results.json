@@ -1,0 +1,239 @@
+{
+  "proposal": "P292",
+  "pysr_version": "2.7.3",
+  "geometry": {
+    "S_p282": 2.579842965214274,
+    "L_p282": 2.307461082967066,
+    "minus_2S": -5.159685930428548,
+    "minus_4S": -10.319371860857096,
+    "analytic_7zeta3_over_4": 2.10359958052929
+  },
+  "experiment_a_flat_slab_scaling": {
+    "S_range": [
+      0.4,
+      3.6
+    ],
+    "L_range": [
+      0.7536681981818134,
+      2.4353535138656963
+    ],
+    "n_points": 25,
+    "best_equation": "((2.0487242 / L) / L) * 1.0267851",
+    "best_sympy": "2.0487242*1.0267851/(L*L)",
+    "best_loss": 1.1013412e-15,
+    "r2": 0.9999999999999956,
+    "max_rel_err": 4.656773554667072e-08,
+    "discovered_c_in_c_over_L2": 2.10359948256942,
+    "analytic_7zeta3_over_4": 2.10359958052929,
+    "c_rel_err": 4.656773603693848e-08,
+    "pareto_front": [
+      {
+        "complexity": 1,
+        "loss": 0.55316657,
+        "equation": "0.76273936",
+        "sympy_format": "0.762739360000000"
+      },
+      {
+        "complexity": 2,
+        "loss": 0.32049537,
+        "equation": "inv(L)",
+        "sympy_format": "1/L"
+      },
+      {
+        "complexity": 3,
+        "loss": 0.17974381,
+        "equation": "1.6230818 / L",
+        "sympy_format": "1.6230818/L"
+      },
+      {
+        "complexity": 4,
+        "loss": 4.156675e-15,
+        "equation": "2.1035995 / square(L)",
+        "sympy_format": "2.1035995/(L**2)"
+      },
+      {
+        "complexity": 5,
+        "loss": 3.4816595e-15,
+        "equation": "(2.1035995 / L) / L",
+        "sympy_format": "2.1035995/(L*L)"
+      },
+      {
+        "complexity": 6,
+        "loss": 1.3500312e-15,
+        "equation": "(1.4299039 / square(L)) * 1.4711475",
+        "sympy_format": "1.4299039*1.4711475/L**2"
+      },
+      {
+        "complexity": 7,
+        "loss": 1.1013412e-15,
+        "equation": "((2.0487242 / L) / L) * 1.0267851",
+        "sympy_format": "2.0487242*1.0267851/(L*L)"
+      },
+      {
+        "complexity": 9,
+        "loss": 8.1712416e-16,
+        "equation": "(((-6.4214287 / L) / L) / 15.430307) * -5.0548234",
+        "sympy_format": "-6.4214287*(-5.0548234)/(L*L*15.430307)"
+      }
+    ]
+  },
+  "experiment_b1_full_M_crossover": {
+    "M_range": [
+      0.0,
+      2.5
+    ],
+    "n_points": 26,
+    "F0_p282": 0.39508842425025686,
+    "best_equation": "(0.10604159 - M) * ((3.8041902 - (M * 0.5520764)) * M)",
+    "best_sympy": "M*(0.10604159 - M)*(3.8041902 - 0.5520764*M)",
+    "best_loss": 0.00035658508,
+    "rmse": 0.01888364420771129,
+    "r2": 0.9999836405859879,
+    "pareto_front": [
+      {
+        "complexity": 1,
+        "loss": 21.797356,
+        "equation": "-5.46391",
+        "sympy_format": "-5.46391000000000"
+      },
+      {
+        "complexity": 3,
+        "loss": 2.0932927,
+        "equation": "M * -4.8292413",
+        "sympy_format": "M*(-4.8292413)"
+      },
+      {
+        "complexity": 4,
+        "loss": 0.19249557,
+        "equation": "square(M) / -0.40120596",
+        "sympy_format": "M**2/(-0.40120596)"
+      },
+      {
+        "complexity": 5,
+        "loss": 0.1924955,
+        "equation": "M * (M * -2.4924703)",
+        "sympy_format": "M*M*(-2.4924703)"
+      },
+      {
+        "complexity": 6,
+        "loss": 0.052138742,
+        "equation": "(square(M) / -0.49949667) - M",
+        "sympy_format": "M**2/(-0.49949667) - M"
+      },
+      {
+        "complexity": 7,
+        "loss": 0.05202394,
+        "equation": "M * (-1.0295088 - (M * 1.987553))",
+        "sympy_format": "M*(-1.987553*M - 1.0295088)"
+      },
+      {
+        "complexity": 8,
+        "loss": 0.0037986801,
+        "equation": "((M * 0.42144528) - 3.3874722) * square(M)",
+        "sympy_format": "M**2*(M*0.42144528 - 1*3.3874722)"
+      },
+      {
+        "complexity": 10,
+        "loss": 0.0019066813,
+        "equation": "(((M * 0.45734566) - 3.4854333) * square(M)) + 0.08466715",
+        "sympy_format": "M**2*(M*0.45734566 - 1*3.4854333) + 0.08466715"
+      },
+      {
+        "complexity": 11,
+        "loss": 0.00035658508,
+        "equation": "(0.10604159 - M) * ((3.8041902 - (M * 0.5520764)) * M)",
+        "sympy_format": "M*(0.10604159 - M)*(3.8041902 - 0.5520764*M)"
+      },
+      {
+        "complexity": 12,
+        "loss": 0.00024975176,
+        "equation": "M * (sqrt(M) - ((4.5268826 - (M * 0.6302456)) * M))",
+        "sympy_format": "M*(sqrt(M) - M*(4.5268826 - 0.6302456*M))"
+      },
+      {
+        "complexity": 14,
+        "loss": 0.00023850698,
+        "equation": "((sqrt(M) - ((4.5192823 - (M * 0.6274634)) * M)) * M) - 0.006602542",
+        "sympy_format": "M*(sqrt(M) - M*(4.5192823 - 0.6274634*M)) - 0.006602542"
+      }
+    ]
+  },
+  "experiment_b2_asymptotic_M_suppression": {
+    "M_range": [
+      1.5,
+      3.5
+    ],
+    "n_points": 21,
+    "best_equation": "((M - -7.0367856) * log(M)) + ((M * -13.557954) + 10.631808)",
+    "best_sympy": "-13.557954*M + (M + 7.0367856)*log(M) + 10.631808",
+    "best_loss": 1.9224376e-06,
+    "rmse": 0.0013872494021241078,
+    "r2": 0.9999999313067894,
+    "ols_linear_slope": -8.738197007100252,
+    "ols_linear_intercept": 7.17728441937841,
+    "local_slope_at_M3p5": -9.296668730256028,
+    "analytic_M_plus_logM_fit": {
+      "slope_M": -10.68691042330836,
+      "coeff_logM": 4.693381669864927,
+      "const": 7.89415853488867,
+      "ratio_slope_M_to_minus_4S": 1.035616369620848,
+      "ratio_slope_M_to_minus_2S": 2.071232739241696
+    },
+    "pareto_front": [
+      {
+        "complexity": 1,
+        "loss": 28.015293,
+        "equation": "-14.668213",
+        "sympy_format": "-14.6682130000000"
+      },
+      {
+        "complexity": 3,
+        "loss": 2.872714,
+        "equation": "M * -6.026369",
+        "sympy_format": "M*(-6.026369)"
+      },
+      {
+        "complexity": 4,
+        "loss": 1.5539949,
+        "equation": "log(M) / -0.059232906",
+        "sympy_format": "-16.8825078411652*log(M)"
+      },
+      {
+        "complexity": 5,
+        "loss": 0.018067988,
+        "equation": "(M * -8.738221) + 7.177345",
+        "sympy_format": "7.177345 + M*(-8.738221)"
+      },
+      {
+        "complexity": 7,
+        "loss": 0.007447961,
+        "equation": "M / ((-0.22240622 / M) + -0.08411549)",
+        "sympy_format": "M/(-0.08411549 - 0.22240622/M)"
+      },
+      {
+        "complexity": 8,
+        "loss": 0.002339154,
+        "equation": "(-7.1268506 - log(M)) * (M - 0.68827266)",
+        "sympy_format": "(M - 0.68827266)*(-log(M) - 7.1268506)"
+      },
+      {
+        "complexity": 9,
+        "loss": 8.9199246e-05,
+        "equation": "(M / ((-0.14704274 / M) + -0.0975207)) + 1.4617068",
+        "sympy_format": "M/(-0.0975207 - 0.14704274/M) + 1.4617068"
+      },
+      {
+        "complexity": 11,
+        "loss": 6.508649e-05,
+        "equation": "(M + 0.8932804) + (M / ((-0.12842996 / M) + -0.08822505))",
+        "sympy_format": "M + M/(-0.08822505 - 0.12842996/M) + 0.8932804"
+      },
+      {
+        "complexity": 12,
+        "loss": 1.9224376e-06,
+        "equation": "((M - -7.0367856) * log(M)) + ((M * -13.557954) + 10.631808)",
+        "sympy_format": "-13.557954*M + (M + 7.0367856)*log(M) + 10.631808"
+      }
+    ]
+  }
+}
