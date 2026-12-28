@@ -18,6 +18,7 @@ public import Emergence.SingleMetricStereoma
 public import Emergence.ZeroFitPredictions
 public import Emergence.NECCleanStereoma
 public import Emergence.FlavorAlignmentAndCurrents
+public import Emergence.NuclearCasimirDeuteronLevels
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -39,6 +40,7 @@ import all Emergence.SingleMetricStereoma
 import all Emergence.ZeroFitPredictions
 import all Emergence.NECCleanStereoma
 import all Emergence.FlavorAlignmentAndCurrents
+import all Emergence.NuclearCasimirDeuteronLevels
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -93,3 +95,8 @@ run_cmd do
 #print axioms Emergence.NECCleanStereoma.uv_cap_extrinsic_anisotropy_pos
 #print axioms Emergence.FlavorAlignmentAndCurrents.minimally_gauged_muV_exceeds_rotor
 #print axioms Emergence.FlavorAlignmentAndCurrents.jarlskog_diagonal_phase_cancellation
+#print axioms Emergence.NuclearCasimirDeuteronLevels.cauchy_schwarz_angular_lower_bound
+#print axioms Emergence.NuclearCasimirDeuteronLevels.faddeev_bogomolnyi_pointwise_lower_bound
+#print axioms Emergence.NuclearCasimirDeuteronLevels.casimir_msbar_rg_monotonicity
+#print axioms Emergence.NuclearCasimirDeuteronLevels.deuteron_quadrupole_positivity_criterion
+#print axioms Emergence.NuclearCasimirDeuteronLevels.oh_cubic_harmonic_exclusion_L1_L2_L3
