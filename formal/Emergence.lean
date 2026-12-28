@@ -18,6 +18,7 @@ public import Emergence.SingleMetricStereoma
 public import Emergence.ZeroFitPredictions
 public import Emergence.NECCleanStereoma
 public import Emergence.FlavorAlignmentAndCurrents
+public import Emergence.AdS6Confinement
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -39,6 +40,7 @@ import all Emergence.SingleMetricStereoma
 import all Emergence.ZeroFitPredictions
 import all Emergence.NECCleanStereoma
 import all Emergence.FlavorAlignmentAndCurrents
+import all Emergence.AdS6Confinement
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -93,3 +95,9 @@ run_cmd do
 #print axioms Emergence.NECCleanStereoma.uv_cap_extrinsic_anisotropy_pos
 #print axioms Emergence.FlavorAlignmentAndCurrents.minimally_gauged_muV_exceeds_rotor
 #print axioms Emergence.FlavorAlignmentAndCurrents.jarlskog_diagonal_phase_cancellation
+#print axioms Emergence.AdS6Confinement.beltrami_turning_point_identity
+#print axioms Emergence.AdS6Confinement.nambu_goto_ir_area_law_lower_bound
+#print axioms Emergence.AdS6Confinement.pure_ads_no_linear_confinement
+#print axioms Emergence.AdS6Confinement.ano_bogomolnyi_pointwise_lower_bound
+#print axioms Emergence.AdS6Confinement.cornell_monotone_and_bachas_concave
+#print axioms Emergence.AdS6Confinement.cornell_force_decreasing_and_strictly_convex
