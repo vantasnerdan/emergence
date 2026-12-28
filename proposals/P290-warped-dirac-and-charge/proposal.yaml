@@ -1,0 +1,165 @@
+id: P290
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f409928'
+source_baseline: 'emergence@5f409928'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Coupled Frontier C on the actual P282 UV-capped 6D Einstein AdS_6 soliton
+  cigar metric: advancing row-02-electron-rest-energy, row-20-coulomb-force, and
+  row-01-charge-quantization with exact Prufer/Gel'fand-Yaglom/Schwinger-Bessel/Gauss-law
+  derivations, Lean 4.37.1 machine-checked proofs, and blind PySR 2.7.3 symbolic law discovery).
+question: >-
+  On the actual P282 NEC-exact warped 6D AdS_6 soliton 5D antipodal probe
+  a(s) = cosh^{2/5}(5s/2) (s in [-S, S], S = 2.579843, U = 413.247 MeV), can (1) a constant
+  proper-mass 5D Dirac fermion with opposite chiral BCs generate a sub-MeV electron from the
+  hadronic scale M = m_rho/U without fitting, (2) exact Gel'fand-Yaglom determinant ratios and
+  the all-kappa Schwinger-Bessel integral rigorously separate UV-finite electromagnetic threshold
+  shifts from absolute UV coupling normalization, and (3) exact L/R chirality balance plus
+  compact-rotor Gauss's law and full counting-function periodicity rule out sharp half-charges
+  while explaining 50/50 two-face bi-localization of a single indivisible unit charge?
+positive_objective: >-
+  Establish Coupled Frontier C on P282's exact warped metric: (1) zero-fit M = m_rho/U drops the
+  Dirac electron mass by ~985x from flat P272's 701 MeV straight to m_0 = 0.711804 MeV (m_1 =
+  1077.66 MeV; exact sign-flip control M -> -M eliminates the light mode at 1073.73 MeV;
+  electron-matched M_e = 806.005 MeV gives m_0 = 0.5110 MeV with m_1 = 1108.10 MeV honestly
+  flagged as an open phenomenological collider challenge); (2) exact Gel'fand-Yaglom ratio
+  det H(+W)/det H(-W) = exp(-2A) = exp(-4MS) verified both via IVP shooting (err 1.19e-12) and
+  N=50..200 Prufer tower products with exact Sturm-Liouville tail correction (err 1.43e-5), giving
+  honest UV-finite relative shifts Delta(1/e^2) = 0.1635 (M=m_rho) / 0.1699 (m_e-matched) vs
+  10.8107 needed, plus the exact all-kappa Schwinger-Bessel induced EM stiffness beta(kappa)
+  verified to 2.43e-14 against direct 4D lattice momentum integration across kappa in [0.005, 0.1249]
+  with exact critical log slope 1/(48 pi^2); (3) exact chirality norm balance ||L||^2 = ||R||^2 = 1/2,
+  exact discrete 5D lattice (4x4x4x16) Gauss-law oriented-edge cancellation, and full counting-function
+  2pi-periodicity obstruction separating bi-localized unit charge chi_deloc(lam) = (1 + e^{i lam})/2
+  (mean 1/2, var 1/4, chi(2pi)=+1) from impossible sharp half-charge chi_{1/2}(lam) = e^{i lam/2}
+  (var 0, chi(2pi)=-1 != +1); (4) 17 machine-checked Lean 4.37.1 theorems in
+  formal/Emergence/WarpedDiracAndCharge.lean (zero sorry, standard axioms only); and (5) blind
+  PySR 2.7.3 symbolic law discovery recovering both the warped exponential tunneling law and the
+  universal 1/(48 pi^2) critical logarithmic running directly from numerical data.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1); deterministic ODE/quadrature/lattice/PySR execution; strict RFC-8259 JSON output.
+  - Exposing controls explicitly verified: bulk-mass sign flip M -> -M (light mode eliminated, ratio > 1500x), unwarped flat P272 comparator (701 MeV), finite-N tower convergence vs exact Gel'fand-Yaglom limit, small-kappa series 2 kappa^4 + 120 kappa^6 vs critical 1/(48 pi^2) log running, and sharp half-charge chi_{1/2}(2pi) = -1 != +1 periodicity violation.
+  - Honest scope boundaries documented: ~1.11 GeV excited charged partner m_1 requires UV/collider resolution; single-Dirac relative threshold Delta(1/e^2) = 0.1635-0.1699 covers ~1.5% of P282's 10.8107 face term, leaving absolute UV 1/e^2 normalization to the shared microscopic spectrum.
+allowed_imports:
+  - P282 UV-capped 6D AdS_6 soliton antipodal diameter probe a(s) = cosh^{2/5}(5s/2), 5D Dirac Prufer phase reduction, Gel'fand-Yaglom functional determinant theorem, Schwinger-Bessel lattice scalar QED vacuum polarization, compact U(1) lattice rotor Gauss's law and full counting statistics.
+candidates:
+  - id: A_warped_p282_dirac_gy_bessel_compact_u1
+    description: >-
+      Coupled Frontier C closure on P282's actual warped metric: zero-fit M = m_rho/U warped 5D
+      Dirac light electron (0.7118 MeV), exact Gel'fand-Yaglom determinant ratio exp(-4MS) &
+      all-kappa Schwinger-Bessel EM stiffness beta(kappa), and compact-rotor Gauss-law + counting-function
+      periodicity charge quantization.
+  - id: B_sign_flipped_unwarped_or_fractional_controls
+    description: >-
+      Exposing controls: sign-flipped M -> -M at fixed BCs (eliminates light mode to 1073.73 MeV),
+      flat P272 701 MeV comparator, small-kappa perturbative truncation away from criticality,
+      and hypothetical sharp half-charge chi_{1/2}(lam) = exp(i lam/2) violating 2pi-periodicity.
+uniqueness_evidence: null
+selection_criteria:
+  - Warped P282 Prufer ODE gives m_0(M = m_rho/U) = 0.711804 MeV (asymptotic err < 2e-6), m_1 = 1077.66 MeV, sign-flip control m_0(-M) = 1073.73 MeV (>1500x jump), and electron-matched M_e = 806.005 MeV with m_1 = 1108.10 MeV.
+  - Gel'fand-Yaglom IVP ratio matches exp(-4MS) to < 1e-11 and N=200 Prufer tower product with exact Sturm-Liouville tail correction matches exp(-4MS) to < 3e-5; Schwinger-Bessel beta(kappa) matches direct 4D lattice momentum integration to < 1e-12 across kappa in [0.005, 0.1249] and reproduces 1/(48 pi^2) critical log slope to < 1e-4.
+  - Continuous & discrete 5D lattice (4x4x4x16) verify ||L||^2 = ||R||^2 = 1/2 to < 1e-9, exact integer Gauss-law boundary flux cancellation on 5 distinct regions, and full counting-function periodicity chi_deloc(2pi) = +1 vs chi_{1/2}(2pi) = -1.
+  - Machine-checked Lean 4.37.1 proofs in formal/Emergence/WarpedDiracAndCharge.lean build with zero sorry and standard axioms only, and PySR 2.7.3 blindly recovers both the warped tunneling and critical logarithmic running laws.
+candidate_universe:
+  scope: >-
+    Coupled Frontier C advancing row-02-electron-rest-energy, row-20-coulomb-force, and
+    row-01-charge-quantization on P282's actual warped 6D AdS_6 cigar metric while keeping
+    remaining phenomenological (m_1 ~ 1.11 GeV excited partner) and UV-normalization
+    (absolute 1/e^2 = 10.905 vs relative threshold 0.1635-0.1699) challenges explicit.
+  frozen_from:
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+    - proposals/P276-electron-em-waves-atoms/proposal.yaml
+    - proposals/P277-baryons-spin-deuteron-mesons/proposal.yaml
+  route_families:
+    - A_warped_p282_dirac_gy_bessel_compact_u1
+    - B_sign_flipped_unwarped_or_fractional_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_warped_p282_dirac_electron
+    proposition: >-
+      On P282's actual metric a(s) = cosh^{2/5}(5s/2) (S = 2.579843, U = 413.247 MeV), a constant
+      proper-mass 5D Dirac fermion with opposite chiral BCs and zero-fit hadronic scale M = m_rho/U
+      produces a sub-MeV light mode m_0 = 0.711804 MeV (~985x below flat P272's 701 MeV), eliminated
+      under the sign-flip control M -> -M (1073.73 MeV), with exact asymptotic formula U exp(-2MS)/I(M)
+      accurate to 1.10e-6.
+    status: earned
+    evidence: proposals/P290-warped-dirac-and-charge/attempts/0001/results.json
+    earned_by: proposals/P290-warped-dirac-and-charge/attempts/0001/derivation.md
+  - id: L2_gelfand_yaglom_and_schwinger_bessel_em
+    proposition: >-
+      Exact Gel'fand-Yaglom determinant ratio det H(+W)/det H(-W) = exp(-4MS) (verified via IVP to
+      1.19e-12 and N=200 Prufer tower products with exact tail correction to 1.43e-5) yields UV-finite
+      relative shift Delta(1/e^2) = 0.1635-0.1699 (honestly ~1.5% of P282's 10.8107), while the exact
+      all-kappa Schwinger-Bessel integral beta(kappa) matches direct 4D lattice integration to 2.43e-14
+      across kappa in [0.005, 0.1249] and reproduces universal 1/(48 pi^2) critical log running.
+    status: earned
+    evidence: proposals/P290-warped-dirac-and-charge/attempts/0001/results.json
+    earned_by: proposals/P290-warped-dirac-and-charge/attempts/0001/derivation.md
+  - id: L3_compact_rotor_gauss_and_counting_obstruction
+    proposition: >-
+      Exact chirality norm balance ||L||^2 = ||R||^2 = 1/2, discrete 5D lattice oriented-edge Gauss
+      cancellation Phi_{dOmega} = Q_Omega in Z, and full counting-function 2pi-periodicity prove both
+      numerically and formally in Lean 4.37.1 that 50/50 two-face bi-localization carries a single
+      indivisible unit charge (chi_deloc(2pi) = +1, var = 1/4) while sharp half-charges (chi_{1/2}(2pi) = -1)
+      are strictly forbidden.
+    status: earned
+    evidence: proposals/P290-warped-dirac-and-charge/attempts/0001/results.json
+    earned_by: proposals/P290-warped-dirac-and-charge/attempts/0001/derivation.md
+  - id: L4_lean4_and_pysr_symbolic_discovery
+    proposition: >-
+      17 Lean 4.37.1 theorems in formal/Emergence/WarpedDiracAndCharge.lean pass with zero sorry
+      and standard axioms only, and blind PySR 2.7.3 symbolic regression independently rediscovers
+      both the warped exponential tunneling law and the universal 1/(48 pi^2) critical logarithmic running.
+    status: earned
+    evidence: proposals/P290-warped-dirac-and-charge/attempts/0001/p290_pysr_results.json
+    earned_by: proposals/P290-warped-dirac-and-charge/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: row-02-warped-dirac-electron
+      positive_intent: Derive and verify sub-MeV warped P282 5D Dirac electron and sign-flip control.
+      requires: []
+      pass_licenses: [L1_warped_p282_dirac_electron]
+      status: established
+    - id: row-20-gy-and-bessel-em-stiffness
+      positive_intent: Verify Gel'fand-Yaglom determinant threshold and all-kappa Schwinger-Bessel EM stiffness.
+      requires: [L1_warped_p282_dirac_electron]
+      pass_licenses: [L2_gelfand_yaglom_and_schwinger_bessel_em]
+      status: established
+    - id: row-01-compact-rotor-charge-quantization
+      positive_intent: Verify chirality balance, discrete Gauss-law cancellation, and counting-function split obstruction.
+      requires: [L1_warped_p282_dirac_electron]
+      pass_licenses: [L3_compact_rotor_gauss_and_counting_obstruction]
+      status: established
+    - id: formal-and-symbolic-discovery-closure
+      positive_intent: Formalize key identities in Lean 4.37.1 and perform blind PySR 2.7.3 symbolic law discovery.
+      requires:
+        - L1_warped_p282_dirac_electron
+        - L2_gelfand_yaglom_and_schwinger_bessel_em
+        - L3_compact_rotor_gauss_and_counting_obstruction
+      pass_licenses: [L4_lean4_and_pysr_symbolic_discovery]
+      status: established
+route_frontier:
+  active_obligation: coupled-frontier-c-warped-dirac-em-charge
+  considered:
+    - A_warped_p282_dirac_gy_bessel_compact_u1
+    - B_sign_flipped_unwarped_or_fractional_controls
+  tried:
+    - p282-warped-dirac-prufer-ode
+    - gelfand-yaglom-ivp-and-n200-tower-product
+    - all-kappa-schwinger-bessel-vs-4d-lattice
+    - discrete-5d-gauss-law-and-counting-function
+    - lean4-warped-dirac-and-charge
+    - pysr-2-7-3-symbolic-discovery
+  failure_generated:
+    - sign-flip-light-mode-elimination
+    - sharp-half-charge-two-pi-periodicity-obstruction
+    - single-dirac-threshold-under-fills-absolute-inv-e2
+  remaining:
+    - collider-viable-heavy-excited-charged-partner-above-1-11-GeV
+    - shared-microscopic-uv-spectrum-for-absolute-1-over-e2-normalization
+execution_state: complete
+objective_state: complete

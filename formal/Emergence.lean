@@ -18,6 +18,7 @@ public import Emergence.SingleMetricStereoma
 public import Emergence.ZeroFitPredictions
 public import Emergence.NECCleanStereoma
 public import Emergence.FlavorAlignmentAndCurrents
+public import Emergence.WarpedDiracAndCharge
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -39,6 +40,7 @@ import all Emergence.SingleMetricStereoma
 import all Emergence.ZeroFitPredictions
 import all Emergence.NECCleanStereoma
 import all Emergence.FlavorAlignmentAndCurrents
+import all Emergence.WarpedDiracAndCharge
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -93,3 +95,9 @@ run_cmd do
 #print axioms Emergence.NECCleanStereoma.uv_cap_extrinsic_anisotropy_pos
 #print axioms Emergence.FlavorAlignmentAndCurrents.minimally_gauged_muV_exceeds_rotor
 #print axioms Emergence.FlavorAlignmentAndCurrents.jarlskog_diagonal_phase_cancellation
+#print axioms Emergence.WarpedDiracAndCharge.gelfand_yaglom_ratio_identity
+#print axioms Emergence.WarpedDiracAndCharge.gelfand_yaglom_threshold_alpha_inv
+#print axioms Emergence.WarpedDiracAndCharge.chirality_equal_half_split
+#print axioms Emergence.WarpedDiracAndCharge.finite_gauss_law_interior_cancellation
+#print axioms Emergence.WarpedDiracAndCharge.chiDeloc_two_pi_periodic
+#print axioms Emergence.WarpedDiracAndCharge.no_integer_spectrum_equals_chiHalf
