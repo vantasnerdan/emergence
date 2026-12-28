@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-M13.11 Hardened Standalone Raw-Series Replay & Exposing Mutation Suite
+M13.11 Hardened Standalone Raw-Series Replay & Exposing Mutation Suite (v2)
 (Rows 11, 9, 10 on pinned v0.2.1 @ 5f409928: P281 B2, P283, P278).
 
 Hardened gold-standard verifier:
@@ -9,16 +9,20 @@ Hardened gold-standard verifier:
   clean error reporting on malformed JSON, bad gzip, zlib/EOF/OSError (zero raw tracebacks).
 - Overflow-safe to_exact_int (abs <= 10**18) and finite-safe numeric/division/exp/SVD guards
   (zero ZeroDivisionError, OverflowError, or NaN in strict_json_dumps).
-- Single-read decompressed-byte SHA-256 receipt binding directly to the parsed primary and
-  g_audit payloads (zero --primary-json / --g-audit-json substitution bypass), separating
-  archive_commit from mandatory --expected-pin <40-hex> anchored to openwave-m13-11-pin.
-- Mandatory --receipt-json and --summary-json (omitting either without --write-summary -> P2),
-  scale-aware 1e-10 relative summary verification + archive_binding, and strict per-row failure
-  scoping (a row-specific summary or G_audit defect demotes ONLY the affected row).
-- Strict UUID v4 attempt_id, ISO-8601 UTC chronology, metadata-only aborted_attempts allowlist,
-  chronological supplemental_repeats check, and live Lean 4.37.1 axiom-receipt verification.
-- 100% purely synthetic/disjoint --run-fixtures suite (34 targeted fixtures; ZERO real
-  registered subproblems evaluated).
+- Exact primary `rungs` AND `audit_config` binding, plus per-run integration metadata binding
+  across ALL 3 rows (catching metadata-header-only relabeling to registered; making no claim
+  of cryptographically authenticating fabricated archives).
+- Full raw-field verification on Row 9 (y domain, N, mu, m1_eV, unit norms, BOTH R1 & R2 ODE
+  residuals, AND raw overlap ratio ov(s_nu3)/ov(0) == m3/m_tau), Row 10 (BOTH R1 & R2 prob
+  conservation/exact-propagator checks, endpoints, explicit audit U_pmns & NuFIT 5.3 binding),
+  and Row 11 (T_star vs T_star_analytic agreement, per-run grid/theta_lmax binding).
+- Literal `null` / missing / tampered summary rejection (`lean_ok`, `receipt_ok`, `p2_reasons`,
+  `archive_binding`, flags, gates, 1e-10 relative scalars), P1-first per-row routing even on
+  malformed `g_audit`/receipt/summary loads, and valid pre-armed partial-interruption scoping.
+- Single-read decompressed-byte SHA-256 receipt binding directly to parsed payloads, separating
+  `archive_commit` from mandatory `--expected-pin <40-hex>` anchored to `openwave-m13-11-pin-v2`.
+- 100% purely synthetic / disjoint `--run-fixtures` suite (`46/46` targeted fixtures; toy spec
+  confined strictly to `_fixture_toy_spec_ctx()`, ZERO real registered solves).
 """
 from __future__ import annotations
 
@@ -35,7 +39,7 @@ for _blas_var in (
     os.environ.setdefault(_blas_var, "1")
 
 import argparse
-from contextlib import redirect_stdout
+from contextlib import contextmanager, redirect_stdout
 import copy
 from datetime import datetime, timezone
 import gzip
@@ -48,12 +52,12 @@ import re
 import sys
 import tempfile
 import time
-from typing import Any
+from typing import Any, Iterator
 import zlib
 
 import numpy as np
 
-SCHEMA_VERSION = "m13_11_v1"
+SCHEMA_VERSION = "m13_11_v2"
 VERDICT_P1 = "INCONCLUSIVE — NUMERICS"
 VERDICT_P2 = "AUDIT CONFLICT — UNRESOLVED"
 VERDICT_P3 = "PASSES ON P281/P283/P278 BENCHMARK (DISCRETE/COMPATIBILITY SCOPE LABELED)"
@@ -66,8 +70,15 @@ ROW_NUM = {"row11": 11, "row9": 9, "row10": 10}
 PMNS_CONV = 2.53386538
 DM21_SQ_REF = 7.42e-5
 DM31_SQ_REF = 2.515e-3
+M_TAU_EV = 1.77686e9
+M1_EV_REF = 0.001
+MU_NU_REF = 2.0
+NU_Y_HALF = 14.0
 M_MU_OVER_M_E_PDG = 206.76828
 EXPECTED_TAU_RE = [0.0, 0.15, 0.25, 0.35]
+OSC_N_PTS = 201
+LE_ATM_REF = math.pi / (PMNS_CONV * DM31_SQ_REF)
+LE_SOL_REF = math.pi / (PMNS_CONV * DM21_SQ_REF)
 
 MODE_NG_RUNGS = {
     "calibration": (24, 40),
@@ -93,6 +104,11 @@ MODE_RUNGS: dict[str, dict[str, Any]] = {
     },
 }
 
+MODE_AUDIT_CONFIG: dict[str, dict[str, Any]] = {
+    "calibration": {"theta_lmax": 14, "gh_order": 64, "cn_nsub": 128},
+    "registered": {"theta_lmax": 18, "gh_order": 80, "cn_nsub": 256},
+}
+
 REQUIRED_LEAN_THEOREMS = (
     "Emergence.ZeroFitPredictions.t2_z2_even_generation_counts",
     "Emergence.FlavorAlignmentAndCurrents.jarlskog_diagonal_phase_cancellation",
@@ -112,6 +128,35 @@ ABORTED_ALLOWED_KEYS = {
     "hardware_interruption_recovery",
     "recovery_reason",
 }
+_MISSING_SUMMARY = object()
+
+_ACTIVE_SPEC: dict[str, Any] = {
+    "mode_rungs": MODE_RUNGS,
+    "mode_audit_config": MODE_AUDIT_CONFIG,
+    "osc_n_pts": OSC_N_PTS,
+    "m1_eV": M1_EV_REF,
+}
+
+
+@contextmanager
+def _fixture_toy_spec_ctx(
+    *,
+    nu_n_pair: tuple[int, int] = (1201, 2401),
+    osc_n_pts: int = 61,
+    m1_eV: float = M1_EV_REF,
+) -> Iterator[None]:
+    """Confine toy fixture parameters strictly to run_fixtures(); NEVER active in production."""
+    saved = copy.deepcopy(_ACTIVE_SPEC)
+    toy_rungs = copy.deepcopy(MODE_RUNGS)
+    toy_rungs["calibration"]["nu_N"] = [nu_n_pair[0], nu_n_pair[1]]
+    _ACTIVE_SPEC["mode_rungs"] = toy_rungs
+    _ACTIVE_SPEC["osc_n_pts"] = int(osc_n_pts)
+    _ACTIVE_SPEC["m1_eV"] = float(m1_eV)
+    try:
+        yield
+    finally:
+        _ACTIVE_SPEC.clear()
+        _ACTIVE_SPEC.update(saved)
 
 
 def _reject_nonfinite_constant(token: str) -> Any:
@@ -213,6 +258,22 @@ def mat_to_dict(M: np.ndarray) -> dict[str, list[list[float]]]:
     return {"re": M.real.tolist(), "im": M.imag.tolist()}
 
 
+def _make_nufit_U_ref() -> tuple[np.ndarray, float]:
+    th12, th23, th13, dcp = map(math.radians, (33.41, 49.1, 8.54, 197.0))
+    c12, s12 = math.cos(th12), math.sin(th12)
+    c23, s23 = math.cos(th23), math.sin(th23)
+    c13, s13 = math.cos(th13), math.sin(th13)
+    eid = complex(math.cos(dcp), math.sin(dcp))
+    emid = complex(math.cos(-dcp), math.sin(-dcp))
+    U = np.array([
+        [c12 * c13, s12 * c13, s13 * emid],
+        [-s12 * c23 - c12 * s23 * s13 * eid, c12 * c23 - s12 * s23 * s13 * eid, s23 * c13],
+        [s12 * s23 - c12 * c23 * s13 * eid, -c12 * s23 - s12 * c23 * s13 * eid, c23 * c13],
+    ], dtype=np.complex128)
+    j_ex = c12 * s12 * c23 * s23 * (c13 ** 2) * s13 * math.sin(dcp)
+    return U, j_ex
+
+
 def is_valid_uuid(val: Any) -> bool:
     return isinstance(val, str) and bool(UUID_RE.match(val.lower()))
 
@@ -250,12 +311,10 @@ def resolve_archive_file(base_dir: Path, stem: str) -> Path:
 
 
 def _rungs_match(actual: Any, expected: dict[str, Any]) -> bool:
-    if not isinstance(actual, dict):
+    if not isinstance(actual, dict) or set(actual.keys()) != set(expected.keys()):
         return False
     for k, exp_v in expected.items():
-        if k not in actual:
-            return False
-        act_v = actual[k]
+        act_v = actual.get(k)
         if isinstance(exp_v, list):
             if not isinstance(act_v, list) or len(act_v) != len(exp_v):
                 return False
@@ -298,17 +357,10 @@ def validate_doc_provenance(
         shared_errs.append(f"{expected_role}_v021_commit_mismatch")
     if not is_valid_uuid(meta.get("attempt_id")):
         shared_errs.append(f"{expected_role}_invalid_metadata_uuid")
-    if meta.get("complete") is not True:
-        shared_errs.append(f"{expected_role}_metadata_incomplete")
 
     t_launch = parse_utc_iso8601(meta.get("launch_utc"))
-    t_finish = parse_utc_iso8601(meta.get("finish_utc"))
     if t_launch is None:
         shared_errs.append(f"{expected_role}_invalid_launch_utc")
-    if t_finish is None:
-        shared_errs.append(f"{expected_role}_invalid_finish_utc")
-    if t_launch is not None and t_finish is not None and t_launch > t_finish:
-        shared_errs.append(f"{expected_role}_launch_after_finish")
 
     t_merge: datetime | None = None
     if prereg_merge_utc is not None:
@@ -319,22 +371,28 @@ def validate_doc_provenance(
             shared_errs.append(f"{expected_role}_launched_before_prereg_merge")
 
     if expected_role == "primary":
-        if not _rungs_match(meta.get("rungs"), MODE_RUNGS[expected_mode]):
+        if not _rungs_match(meta.get("rungs"), _ACTIVE_SPEC["mode_rungs"][expected_mode]):
             shared_errs.append(f"{expected_role}_rungs_mismatch_{expected_mode}")
+    elif expected_role == "g_audit":
+        if not _rungs_match(meta.get("audit_config"), _ACTIVE_SPEC["mode_audit_config"][expected_mode]):
+            shared_errs.append(f"{expected_role}_audit_config_mismatch_{expected_mode}")
 
     runs = doc.get("runs")
     scored_dts: dict[str, datetime] = {}
+    has_incomplete_or_missing_row = False
     if not isinstance(runs, dict):
         shared_errs.append(f"{expected_role}_missing_runs_map")
     else:
         for rk in ALL_ROWS:
             rec = runs.get(rk)
             if not isinstance(rec, dict):
+                has_incomplete_or_missing_row = True
                 per_row_errs[rk].append(f"{expected_role}_missing_run:{rk}")
                 continue
             if not is_valid_uuid(rec.get("attempt_id")):
                 per_row_errs[rk].append(f"{expected_role}_invalid_uuid:{rk}")
             if rec.get("complete") is not True or rec.get("incomplete") is not False:
+                has_incomplete_or_missing_row = True
                 per_row_errs[rk].append(f"{expected_role}_incomplete_run:{rk}")
             rl = parse_utc_iso8601(rec.get("launch_utc"))
             rf = parse_utc_iso8601(rec.get("finish_utc"))
@@ -346,6 +404,19 @@ def validate_doc_provenance(
                     per_row_errs[rk].append(f"{expected_role}_run_launch_after_finish:{rk}")
                 if t_merge is not None and rl < t_merge:
                     per_row_errs[rk].append(f"{expected_role}_run_before_prereg_merge:{rk}")
+
+    meta_complete = meta.get("complete")
+    meta_finish_raw = meta.get("finish_utc")
+    if meta_complete is True:
+        t_finish = parse_utc_iso8601(meta_finish_raw)
+        if t_finish is None:
+            shared_errs.append(f"{expected_role}_invalid_finish_utc")
+        elif t_launch is not None and t_launch > t_finish:
+            shared_errs.append(f"{expected_role}_launch_after_finish")
+    elif meta_complete is False and meta_finish_raw is None and has_incomplete_or_missing_row:
+        pass
+    else:
+        shared_errs.append(f"{expected_role}_metadata_incomplete_or_inconsistent")
 
     aborted = doc.get("aborted_attempts")
     if aborted is not None:
@@ -467,7 +538,12 @@ def verify_receipt_single_read(
         if slot_name in fmap:
             return slot_name, fmap[slot_name]
         for k, v in fmap.items():
-            if isinstance(k, str) and (k == f"{role_prefix}.json" or k == f"{role_prefix}.json.gz" or k.endswith(f"/{role_prefix}.json") or k.endswith(f"/{role_prefix}.json.gz")):
+            if isinstance(k, str) and (
+                k == f"{role_prefix}.json"
+                or k == f"{role_prefix}.json.gz"
+                or k.endswith(f"/{role_prefix}.json")
+                or k.endswith(f"/{role_prefix}.json.gz")
+            ):
                 return k, v
         return None, None
 
@@ -517,7 +593,7 @@ def verify_summary_payload(summary: Any, base_res: dict[str, Any]) -> tuple[list
     per_row_errs: dict[str, list[str]] = {rk: [] for rk in ALL_ROWS}
 
     if not isinstance(summary, dict):
-        return ["summary_not_dict"], per_row_errs
+        return ["summary_not_dict_or_null"], per_row_errs
     if summary.get("schema_version") != SCHEMA_VERSION:
         shared_errs.append("summary_schema_version_mismatch")
     if summary.get("mode") != base_res["mode"]:
@@ -526,6 +602,14 @@ def verify_summary_payload(summary: Any, base_res: dict[str, Any]) -> tuple[list
         shared_errs.append("summary_v021_commit_mismatch")
     if summary.get("archive_binding") != base_res["archive_binding"]:
         shared_errs.append("summary_archive_binding_mismatch")
+    if summary.get("lean_ok") is not base_res["lean_ok"]:
+        shared_errs.append("summary_lean_ok_mismatch")
+    if summary.get("receipt_ok") is not base_res["receipt_ok"]:
+        shared_errs.append("summary_receipt_ok_mismatch")
+    if summary.get("lean_errors") != base_res["lean_errors"]:
+        shared_errs.append("summary_lean_errors_mismatch")
+    if summary.get("receipt_errors") != base_res["receipt_errors"]:
+        shared_errs.append("summary_receipt_errors_mismatch")
 
     s_rows = summary.get("rows")
     if not isinstance(s_rows, dict):
@@ -547,7 +631,7 @@ def verify_summary_payload(summary: Any, base_res: dict[str, Any]) -> tuple[list
                 per_row_errs[rk].append(f"summary_flag_mismatch:{rk}.{fk}")
         if sr.get("gates") != br["gates"]:
             per_row_errs[rk].append(f"summary_gates_mismatch:{rk}")
-        if sr.get("p1_reasons") != br["p1_reasons"] or sr.get("p4_reasons") != br["p4_reasons"]:
+        if sr.get("p1_reasons") != br["p1_reasons"] or sr.get("p2_reasons") != br["p2_reasons"] or sr.get("p4_reasons") != br["p4_reasons"]:
             per_row_errs[rk].append(f"summary_reasons_mismatch:{rk}")
         sr_sc = sr.get("scalars")
         if not isinstance(sr_sc, dict):
@@ -627,6 +711,23 @@ def _evaluate_row11(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
     ):
         p1.append("missing_row11_disclosures")
 
+    rungs = _ACTIVE_SPEC["mode_rungs"][mode]
+    aud_cfg = _ACTIVE_SPEC["mode_audit_config"][mode]
+    ng_rungs = tuple(int(x) for x in rungs["ng_rungs"])
+    if sec.get("solver_method") != "torus_grid_2d":
+        p1.append("row11_solver_method_mismatch")
+    act_ngs = sec.get("ng_rungs")
+    if not (isinstance(act_ngs, list) and [to_exact_int(x) for x in act_ngs] == list(ng_rungs)):
+        p1.append("row11_ng_rungs_mismatch")
+    if to_exact_int(sec.get("n_max_p281")) != int(rungs["n_max_p281"]) or to_exact_int(sec.get("n_max_p283")) != int(rungs["n_max_p283"]):
+        p1.append("row11_n_max_mismatch")
+
+    T_star = safe_float(sec.get("T_star"))
+    if T_star is None or not (1.15 <= T_star <= 1.35):
+        p1.append(f"row11_bad_T_star({sec.get('T_star')})")
+    else:
+        scalars["T_star"] = T_star
+
     Y3m3 = as_complex_matrix(sec.get("disc1_Y_3m30"), (3, 3))
     Y336 = as_complex_matrix(sec.get("disc2_Y_336_k0"), (3, 3))
     Miso = as_complex_matrix(sec.get("disc3_M_iso_6x6"), (6, 6))
@@ -654,7 +755,6 @@ def _evaluate_row11(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
             if d3_rank != 6 or d3_smin <= 0.1:
                 p1.append(f"disc3_rank_fail(rank={d3_rank},smin={d3_smin:.3f})")
 
-    ng_rungs = MODE_NG_RUNGS[mode]
     ng_coarse, ng_fine = ng_rungs[0], ng_rungs[-1]
     r1_g: dict[int, float] = {}
     r2_g: dict[int, float] = {}
@@ -788,6 +888,16 @@ def _evaluate_row11(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
     if not isinstance(aud, dict):
         p2.append("missing_row11_g_audit")
     else:
+        if aud.get("solver_method") != "jacobi_theta_1d" or to_exact_int(aud.get("theta_lmax")) != int(aud_cfg["theta_lmax"]):
+            p2.append("row11_audit_method_or_theta_lmax_mismatch")
+        T_aud = safe_float(aud.get("T_star_analytic"))
+        if T_aud is None or not (1.15 <= T_aud <= 1.35):
+            p2.append("row11_audit_bad_T_star")
+        elif T_star is not None:
+            scalars["audit_T_star"] = T_aud
+            if abs(T_aud - T_star) > 1e-6:
+                p2.append(f"row11_audit_T_star_disagree({abs(T_aud - T_star):.3e})")
+
         Ya4 = as_complex_matrix(aud.get("p281_Y4_Tstar"), (3, 3))
         Ya1 = as_complex_matrix(aud.get("p283_Y1_Re_0p00"), (3, 3))
         Ya2 = as_complex_matrix(aud.get("p283_Y2_Re_0p00"), (3, 3))
@@ -832,48 +942,79 @@ def _evaluate_row11(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
     return _route_verdict(11, p1, p2, p4, scalars)
 
 
-def _check_smooth_nu(rec: Any) -> tuple[bool, float, float, float, str]:
+def _check_smooth_nu(
+    rec: Any,
+    *,
+    expected_N: int,
+    expected_m1_eV: float,
+) -> tuple[bool, float, float, float, float, str]:
+    """Recompute ODE residual, unit norms, AND exact overlap ratio ov(s)/ov(0) == m3/m_tau from raw (y, fL, fN)."""
     if not isinstance(rec, dict):
-        return False, 0.0, 0.0, 0.0, "missing_nu_rec"
+        return False, 0.0, 0.0, 0.0, 0.0, "missing_nu_rec"
+    if rec.get("solver_method") != "brentq_trapezoid":
+        return False, 0.0, 0.0, 0.0, 0.0, "nu_solver_method_mismatch"
+    if to_exact_int(rec.get("N")) != expected_N:
+        return False, 0.0, 0.0, 0.0, 0.0, f"nu_N_mismatch(expected={expected_N})"
+
     y = as_finite_array(rec.get("y_grid"), min_len=51)
     fL = as_finite_array(rec.get("fL"), min_len=51)
     fN = as_finite_array(rec.get("fN"), min_len=51)
     sf = safe_float(rec.get("s_nu3_over_w"))
     muf = safe_float(rec.get("mu"))
     m1f = safe_float(rec.get("m1_eV"))
-    if y is None or fL is None or fN is None or not (len(y) == len(fL) == len(fN)) or not bool(np.all(np.diff(y) > 0.0)):
-        return False, 0.0, 0.0, 0.0, "bad_nu_arrays"
+    if y is None or fL is None or fN is None or not (len(y) == len(fL) == len(fN) == expected_N) or not bool(np.all(np.diff(y) > 0.0)):
+        return False, 0.0, 0.0, 0.0, 0.0, "bad_nu_arrays"
+    if abs(float(y[0]) + NU_Y_HALF) > 1e-9 or abs(float(y[-1]) - NU_Y_HALF) > 1e-9:
+        return False, 0.0, 0.0, 0.0, 0.0, "nu_y_domain_mismatch"
     if sf is None or muf is None or m1f is None or sf <= 0.0 or muf <= 0.0 or m1f <= 0.0:
-        return False, 0.0, 0.0, 0.0, "bad_nu_scalars"
+        return False, 0.0, 0.0, 0.0, 0.0, "bad_nu_scalars"
+    if abs(muf - MU_NU_REF) > 1e-12:
+        return False, 0.0, 0.0, 0.0, 0.0, f"nu_mu_mismatch({muf})"
+    if abs(m1f - expected_m1_eV) > 1e-9 * abs(expected_m1_eV):
+        return False, 0.0, 0.0, 0.0, 0.0, f"nu_m1_mismatch({m1f}!={expected_m1_eV})"
+
     dfL = np.gradient(fL, y, edge_order=2)
     dfN = np.gradient(fN, y, edge_order=2)
     if not (bool(np.all(np.isfinite(dfL))) and bool(np.all(np.isfinite(dfN)))):
-        return False, 0.0, 0.0, 0.0, "nonfinite_nu_grad"
+        return False, 0.0, 0.0, 0.0, 0.0, "nonfinite_nu_grad"
     resL = float(np.max(np.abs(dfL + muf * (y + 0.5 * sf) * fL)))
     resN = float(np.max(np.abs(dfN + muf * (y - 0.5 * sf) * fN)))
     ode_res = max(resL, resN)
     if not math.isfinite(ode_res):
-        return False, 0.0, 0.0, 0.0, "nonfinite_ode_res"
+        return False, 0.0, 0.0, 0.0, 0.0, "nonfinite_ode_res"
+
     y_clip = np.clip(y, -350.0, 350.0)
     H = 1.0 / (np.cosh(y_clip) ** 2)
     arg0 = np.clip(-0.5 * muf * y * y, -700.0, 0.0)
     f0 = np.exp(arg0)
     f0_sq = _trapz(f0 * f0, y)
     if f0_sq is None or f0_sq <= 0.0:
-        return False, 0.0, 0.0, 0.0, "zero_f0_norm"
+        return False, 0.0, 0.0, 0.0, 0.0, "zero_f0_norm"
     f0 = f0 / math.sqrt(f0_sq)
     ov0 = _trapz(H * f0 * f0, y)
     nL_sq = _trapz(fL * fL, y)
     nN_sq = _trapz(fN * fN, y)
-    if ov0 is None or ov0 <= 0.0 or nL_sq is None or nL_sq <= 0.0 or nN_sq is None or nN_sq <= 0.0:
-        return False, 0.0, 0.0, 0.0, "zero_norm"
+    ov_s = _trapz(H * fL * fN, y)
+    if any(v is None or v <= 0.0 for v in (ov0, nL_sq, nN_sq, ov_s)):
+        return False, 0.0, 0.0, 0.0, 0.0, "zero_norm_or_overlap"
+    assert ov0 is not None and nL_sq is not None and nN_sq is not None and ov_s is not None
+    if abs(nL_sq - 1.0) > 1e-5 or abs(nN_sq - 1.0) > 1e-5:
+        return False, 0.0, 0.0, 0.0, 0.0, f"nu_unnormalized_modes({nL_sq:.6f},{nN_sq:.6f})"
+
     m2 = math.sqrt(m1f * m1f + DM21_SQ_REF)
     m3 = math.sqrt(m1f * m1f + DM31_SQ_REF)
     sum_m = m1f + m2 + m3
-    return True, ode_res, sf, sum_m, "ok"
+    target_ratio = m3 / M_TAU_EV
+    actual_ratio = safe_div(ov_s, ov0)
+    if actual_ratio is None:
+        return False, 0.0, 0.0, 0.0, 0.0, "nu_overlap_div_fail"
+    ov_rel_err = abs(actual_ratio - target_ratio) / target_ratio
+    if not math.isfinite(ov_rel_err):
+        return False, 0.0, 0.0, 0.0, 0.0, "nu_overlap_nonfinite"
+    return True, ode_res, sf, sum_m, ov_rel_err, "ok"
 
 
-def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) -> dict[str, Any]:
+def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], mode: str) -> dict[str, Any]:
     p1, p2, p4 = list(p1_init), list(p2_init), []
     scalars: dict[str, Any] = {}
     if not isinstance(sec, dict):
@@ -885,20 +1026,31 @@ def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) -
     if to_exact_int(sec.get("Q_EM_neutrinos")) != 0:
         p1.append("neutrino_Q_EM_nonzero")
 
-    ok1, res1, s1, sum1, m1 = _check_smooth_nu(sec.get("nu_R1"))
-    ok2, res2, s2, sum2, m2 = _check_smooth_nu(sec.get("nu_R2"))
+    rungs = _ACTIVE_SPEC["mode_rungs"][mode]
+    aud_cfg = _ACTIVE_SPEC["mode_audit_config"][mode]
+    n1_e, n2_e = int(rungs["nu_N"][0]), int(rungs["nu_N"][1])
+    m1_ref = float(_ACTIVE_SPEC["m1_eV"])
+
+    ok1, res1, s1, sum1, ov1, m1 = _check_smooth_nu(sec.get("nu_R1"), expected_N=n1_e, expected_m1_eV=m1_ref)
+    ok2, res2, s2, sum2, ov2, m2 = _check_smooth_nu(sec.get("nu_R2"), expected_N=n2_e, expected_m1_eV=m1_ref)
     if not ok1:
         p1.append(f"nu_R1:{m1}")
     if not ok2:
         p1.append(f"nu_R2:{m2}")
     if ok1 and ok2:
+        scalars["ode_residual_R1"] = res1
         scalars["ode_residual_R2"] = res2
+        scalars["overlap_rel_err_R2"] = ov2
         scalars["s_nu3_over_w_R2"] = s2
         scalars["sum_mnu_eV"] = sum2
         if abs(s2 - s1) > 1e-7:
             p1.append(f"nu_refinement_fail({abs(s2 - s1):.3e})")
-        if res2 > 1e-4:
-            p1.append(f"nu_ode_residual_fail({res2:.3e})")
+        # Enforce ODE residual (O(h^2) monotonic refinement R1 <= 5e-4, R2 <= 1e-4, R2 < R1)
+        # AND raw overlap equation on BOTH R1 AND R2!
+        if res1 > 5e-4 or res2 > 1e-4 or res2 >= res1:
+            p1.append(f"nu_ode_residual_fail(R1={res1:.3e},R2={res2:.3e})")
+        if ov1 > 1e-4 or ov2 > 1e-4:
+            p1.append(f"nu_overlap_equation_fail(R1={ov1:.3e},R2={ov2:.3e})")
 
     mut_c = safe_float(sec.get("mutation_coincident_overlap_ratio"))
     if mut_c is None or abs(mut_c - 1.0) > 1e-12:
@@ -917,6 +1069,11 @@ def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) -
     if not isinstance(aud, dict):
         p2.append("row9_audit_invalid")
     else:
+        if aud.get("solver_method") != "gauss_hermite_newton" or to_exact_int(aud.get("gh_order")) != int(aud_cfg["gh_order"]):
+            p2.append("row9_audit_method_or_gh_order_mismatch")
+        m1_a = safe_float(aud.get("m1_eV"))
+        if m1_a is None or abs(m1_a - m1_ref) > 1e-9 * abs(m1_ref):
+            p2.append("row9_audit_m1_mismatch")
         sa = safe_float(aud.get("s_nu3_over_w"))
         sma = safe_float(aud.get("sum_mnu_eV"))
         if sa is None or sma is None:
@@ -933,17 +1090,44 @@ def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) -
     return _route_verdict(9, p1, p2, p4, scalars)
 
 
-def _check_pmns_trace(trace: Any, U: np.ndarray, psi0: np.ndarray, dm_sq: np.ndarray) -> tuple[bool, dict[str, Any], str]:
+def _check_pmns_trace(
+    trace: Any,
+    U: np.ndarray,
+    psi0: np.ndarray,
+    dm_sq: np.ndarray,
+    *,
+    expected_len: int,
+    expected_x_end: float,
+    expected_method: str,
+    expected_rtol: float | None = None,
+    expected_atol: float | None = None,
+    expected_cn_nsub: int | None = None,
+) -> tuple[bool, dict[str, Any], str]:
     if not isinstance(trace, dict):
         return False, {}, "missing_osc_trace"
+    if trace.get("solver_method") != expected_method:
+        return False, {}, f"osc_method_mismatch(expected={expected_method})"
+    if expected_rtol is not None:
+        rv = safe_float(trace.get("rtol"))
+        if rv is None or abs(rv - expected_rtol) > 1e-12 * abs(expected_rtol):
+            return False, {}, f"osc_rtol_mismatch(expected={expected_rtol:g})"
+    if expected_atol is not None:
+        av = safe_float(trace.get("atol"))
+        if av is None or abs(av - expected_atol) > 1e-12 * abs(expected_atol):
+            return False, {}, f"osc_atol_mismatch(expected={expected_atol:g})"
+    if expected_cn_nsub is not None and to_exact_int(trace.get("cn_nsub")) != expected_cn_nsub:
+        return False, {}, f"osc_cn_nsub_mismatch(expected={expected_cn_nsub})"
+
     xs = as_finite_array(trace.get("L_over_E"), min_len=21)
     Pe = as_finite_array(trace.get("P_e"), min_len=21)
     Pm = as_finite_array(trace.get("P_mu"), min_len=21)
     Pt = as_finite_array(trace.get("P_tau"), min_len=21)
-    if xs is None or Pe is None or Pm is None or Pt is None or not (len(xs) == len(Pe) == len(Pm) == len(Pt)):
-        return False, {}, "bad_osc_arrays"
+    if xs is None or Pe is None or Pm is None or Pt is None or not (len(xs) == len(Pe) == len(Pm) == len(Pt) == expected_len):
+        return False, {}, f"bad_osc_arrays(expected_len={expected_len})"
     if not bool(np.all(np.diff(xs) > 0.0)):
         return False, {}, "nonmonotonic_L_over_E"
+    if abs(float(xs[0])) > 1e-12 or abs(float(xs[-1]) - expected_x_end) > 1e-6 * expected_x_end:
+        return False, {}, "osc_baseline_endpoint_mismatch"
 
     probs = np.vstack([Pe, Pm, Pt])
     max_sum_err = float(np.max(np.abs(np.sum(probs, axis=0) - 1.0)))
@@ -962,7 +1146,7 @@ def _check_pmns_trace(trace: Any, U: np.ndarray, psi0: np.ndarray, dm_sq: np.nda
     }, "ok"
 
 
-def _evaluate_row10(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) -> dict[str, Any]:
+def _evaluate_row10(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], mode: str) -> dict[str, Any]:
     p1, p2, p4 = list(p1_init), list(p2_init), []
     scalars: dict[str, Any] = {}
     if not isinstance(sec, dict):
@@ -971,6 +1155,12 @@ def _evaluate_row10(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) 
     disc = sec.get("disclosures")
     if not (isinstance(disc, dict) and disc.get("pmns_angles_supplied_nufit") is True):
         p1.append("missing_row10_disclosure")
+
+    rungs = _ACTIVE_SPEC["mode_rungs"][mode]
+    aud_cfg = _ACTIVE_SPEC["mode_audit_config"][mode]
+    rt1, rt2 = float(rungs["ode_rtol"][0]), float(rungs["ode_rtol"][1])
+    at1, at2 = float(rungs["ode_atol"][0]), float(rungs["ode_atol"][1])
+    osc_len = int(_ACTIVE_SPEC["osc_n_pts"])
 
     U = as_complex_matrix(sec.get("U_pmns"), (3, 3))
     if U is None:
@@ -981,10 +1171,14 @@ def _evaluate_row10(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) 
     if u_err > 1e-13:
         p1.append(f"pmns_unitarity_fail({u_err:.2e})")
 
+    U_ref, j_nufit_ref = _make_nufit_U_ref()
+    if float(np.max(np.abs(U - U_ref))) > 1e-12:
+        p1.append("pmns_U_nufit_mismatch")
+
     j_cp = float(np.imag(U[0, 0] * U[1, 1] * np.conj(U[0, 1]) * np.conj(U[1, 0])))
     j_ref = safe_float(sec.get("J_cp_analytic"))
     scalars["J_cp"] = j_cp
-    if j_ref is None or abs(j_cp - j_ref) > 1e-13:
+    if j_ref is None or abs(j_cp - j_ref) > 1e-13 or abs(j_cp - j_nufit_ref) > 1e-13:
         p1.append("pmns_jarlskog_identity_fail")
 
     dm_phys = np.array([0.0, DM21_SQ_REF, DM31_SQ_REF], dtype=np.float64)
@@ -992,9 +1186,15 @@ def _evaluate_row10(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) 
     psi_e = np.array([1.0, 0.0, 0.0], dtype=np.complex128)
 
     r2_res: dict[str, dict[str, Any]] = {}
-    for base_name, psi0 in (("atm", psi_mu), ("sol", psi_e)):
-        ok1, d1, m1 = _check_pmns_trace(sec.get(f"{base_name}_R1"), U, psi0, dm_phys)
-        ok2, d2, m2 = _check_pmns_trace(sec.get(f"{base_name}_R2"), U, psi0, dm_phys)
+    for base_name, psi0, x_end in (("atm", psi_mu, LE_ATM_REF), ("sol", psi_e, LE_SOL_REF)):
+        ok1, d1, m1 = _check_pmns_trace(
+            sec.get(f"{base_name}_R1"), U, psi0, dm_phys,
+            expected_len=osc_len, expected_x_end=x_end, expected_method="DOP853", expected_rtol=rt1, expected_atol=at1,
+        )
+        ok2, d2, m2 = _check_pmns_trace(
+            sec.get(f"{base_name}_R2"), U, psi0, dm_phys,
+            expected_len=osc_len, expected_x_end=x_end, expected_method="DOP853", expected_rtol=rt2, expected_atol=at2,
+        )
         if not ok1:
             p1.append(f"{base_name}_R1:{m1}")
         if not ok2:
@@ -1004,16 +1204,20 @@ def _evaluate_row10(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) 
             scalars[f"{base_name}_max_sum_err"] = d2["max_sum_err"]
             scalars[f"{base_name}_max_prop_err"] = d2["max_prop_err"]
             scalars[f"{base_name}_P_end"] = d2["P_end"]
-            if d1["probs"].shape == d2["probs"].shape:
-                ref_diff = float(np.max(np.abs(d2["probs"] - d1["probs"])))
-                if ref_diff > 1e-8:
-                    p1.append(f"{base_name}_refinement_fail({ref_diff:.3e})")
-            if d2["max_sum_err"] > 1e-10:
-                p1.append(f"{base_name}_prob_conservation_fail({d2['max_sum_err']:.3e})")
-            if d2["max_prop_err"] > 1e-9:
-                p1.append(f"{base_name}_exact_prop_fail({d2['max_prop_err']:.3e})")
+            ref_diff = float(np.max(np.abs(d2["probs"] - d1["probs"])))
+            if ref_diff > 1e-8:
+                p1.append(f"{base_name}_refinement_fail({ref_diff:.3e})")
+            # Enforce probability conservation & exact-propagator accuracy on BOTH R1 (rtol~1e-9 -> <=1e-6)
+            # AND R2 (rtol~1e-12 -> <=1e-10 sum, <=1e-9 prop)!
+            if d1["max_sum_err"] > 1e-6 or d2["max_sum_err"] > 1e-10:
+                p1.append(f"{base_name}_prob_conservation_fail(R1={d1['max_sum_err']:.3e},R2={d2['max_sum_err']:.3e})")
+            if d1["max_prop_err"] > 1e-6 or d2["max_prop_err"] > 1e-9:
+                p1.append(f"{base_name}_exact_prop_fail(R1={d1['max_prop_err']:.3e},R2={d2['max_prop_err']:.3e})")
 
-    okm, dm, mm = _check_pmns_trace(sec.get("mutation_degenerate_atm"), U, psi_mu, np.zeros(3))
+    okm, dm, mm = _check_pmns_trace(
+        sec.get("mutation_degenerate_atm"), U, psi_mu, np.zeros(3),
+        expected_len=osc_len, expected_x_end=LE_ATM_REF, expected_method="DOP853", expected_rtol=rt2, expected_atol=at2,
+    )
     if not okm:
         p1.append(f"mutation_deg:{mm}")
     else:
@@ -1038,22 +1242,32 @@ def _evaluate_row10(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str]) 
     if not isinstance(aud, dict):
         p2.append("missing_row10_g_audit")
     else:
-        a_res: dict[str, dict[str, Any]] = {}
-        for base_name, psi0 in (("atm", psi_mu), ("sol", psi_e)):
-            oka, da, ma = _check_pmns_trace(aud.get(base_name), U, psi0, dm_phys)
-            if not oka or da["max_sum_err"] > 1e-10 or da["max_prop_err"] > 1e-9:
-                p2.append(f"row10_audit_{base_name}_invalid:{ma}")
-            else:
-                a_res[base_name] = da
-                scalars[f"audit_{base_name}_max_prop_err"] = da["max_prop_err"]
-                if base_name in r2_res and da["probs"].shape == r2_res[base_name]["probs"].shape:
-                    if float(np.max(np.abs(da["probs"] - r2_res[base_name]["probs"]))) > 1e-7:
-                        p2.append(f"row10_audit_{base_name}_disagree")
-        if len(a_res) == 2 and p_preds is not None:
-            a_preds = phys_preds(a_res)
-            for pk in p_preds:
-                if a_preds[pk] != p_preds[pk]:
-                    p2.append(f"row10_audit_opposite_side:{pk}")
+        U_aud = as_complex_matrix(aud.get("U_pmns"), (3, 3))
+        if U_aud is None:
+            p2.append("row10_audit_missing_U_pmns")
+        elif float(np.max(np.abs(U_aud.conj().T @ U_aud - np.eye(3)))) > 1e-13 or float(np.max(np.abs(U_aud - U_ref))) > 1e-12:
+            p2.append("row10_audit_U_pmns_invalid")
+        else:
+            a_res: dict[str, dict[str, Any]] = {}
+            for base_name, psi0, x_end in (("atm", psi_mu, LE_ATM_REF), ("sol", psi_e, LE_SOL_REF)):
+                oka, da, ma = _check_pmns_trace(
+                    aud.get(base_name), U_aud, psi0, dm_phys,
+                    expected_len=osc_len, expected_x_end=x_end, expected_method="pade22_crank_nicolson",
+                    expected_cn_nsub=int(aud_cfg["cn_nsub"]),
+                )
+                if not oka or da["max_sum_err"] > 1e-10 or da["max_prop_err"] > 1e-9:
+                    p2.append(f"row10_audit_{base_name}_invalid:{ma}")
+                else:
+                    a_res[base_name] = da
+                    scalars[f"audit_{base_name}_max_prop_err"] = da["max_prop_err"]
+                    if base_name in r2_res and da["probs"].shape == r2_res[base_name]["probs"].shape:
+                        if float(np.max(np.abs(da["probs"] - r2_res[base_name]["probs"]))) > 1e-7:
+                            p2.append(f"row10_audit_{base_name}_disagree")
+            if len(a_res) == 2 and p_preds is not None:
+                a_preds = phys_preds(a_res)
+                for pk in p_preds:
+                    if a_preds[pk] != p_preds[pk]:
+                        p2.append(f"row10_audit_opposite_side:{pk}")
 
     return _route_verdict(10, p1, p2, p4, scalars)
 
@@ -1067,12 +1281,17 @@ def evaluate_m13_11(
     archive_binding: dict[str, Any] | None = None,
     receipt_ok: bool = True,
     receipt_errors: list[str] | None = None,
-    summary: Any = None,
+    audit_load_error: str | None = None,
+    summary: Any = _MISSING_SUMMARY,
+    summary_load_error: str | None = None,
     summary_required: bool = False,
     prereg_merge_utc: str | None = None,
 ) -> dict[str, Any]:
     p1_shared, p1_per_row = validate_doc_provenance(primary, "primary", mode, prereg_merge_utc)
-    if audit is not None:
+    if audit_load_error is not None:
+        p2_aud_shared = [f"g_audit_load_error:{audit_load_error}"]
+        p2_aud_per_row = {rk: [] for rk in ALL_ROWS}
+    elif audit is not None:
         p2_aud_shared, p2_aud_per_row = validate_doc_provenance(audit, "g_audit", mode, prereg_merge_utc)
     else:
         p2_aud_shared = ["missing_g_audit_document"]
@@ -1091,8 +1310,8 @@ def evaluate_m13_11(
 
     rows = {
         "row11": _evaluate_row11(p_runs.get("row11"), a_runs.get("row11"), p1_shared + p1_per_row["row11"], p2_global + p2_aud_per_row["row11"], mode),
-        "row9": _evaluate_row9(p_runs.get("row9"), a_runs.get("row9"), p1_shared + p1_per_row["row9"], p2_global + p2_aud_per_row["row9"]),
-        "row10": _evaluate_row10(p_runs.get("row10"), a_runs.get("row10"), p1_shared + p1_per_row["row10"], p2_global + p2_aud_per_row["row10"]),
+        "row9": _evaluate_row9(p_runs.get("row9"), a_runs.get("row9"), p1_shared + p1_per_row["row9"], p2_global + p2_aud_per_row["row9"], mode),
+        "row10": _evaluate_row10(p_runs.get("row10"), a_runs.get("row10"), p1_shared + p1_per_row["row10"], p2_global + p2_aud_per_row["row10"], mode),
     }
 
     binding = archive_binding if archive_binding is not None else {
@@ -1114,7 +1333,16 @@ def evaluate_m13_11(
         "rows": rows,
     }
 
-    if summary is not None:
+    if summary_load_error is not None:
+        for rk in ALL_ROWS:
+            res = report["rows"][rk]
+            res["p2_reasons"].append(f"summary_load_error:{summary_load_error}")
+            res["audit_ok"] = False
+            res["gates"]["audit"] = False
+            if res["priority"] != 1:
+                res["priority"] = 2
+                res["verdict"] = VERDICT_P2
+    elif summary is not _MISSING_SUMMARY:
         s_shared, s_per_row = verify_summary_payload(summary, report)
         for rk in ALL_ROWS:
             errs_here = s_shared + s_per_row[rk]
@@ -1161,46 +1389,75 @@ def _wrap_run(payload: dict[str, Any], idx: int) -> dict[str, Any]:
     }
 
 
-def _make_nufit_U() -> tuple[np.ndarray, float]:
-    th12, th23, th13, dcp = map(math.radians, (33.41, 49.1, 8.54, 197.0))
-    c12, s12 = math.cos(th12), math.sin(th12)
-    c23, s23 = math.cos(th23), math.sin(th23)
-    c13, s13 = math.cos(th13), math.sin(th13)
-    eid = complex(math.cos(dcp), math.sin(dcp))
-    emid = complex(math.cos(-dcp), math.sin(-dcp))
-    U = np.array([
-        [c12 * c13, s12 * c13, s13 * emid],
-        [-s12 * c23 - c12 * s23 * s13 * eid, c12 * c23 - s12 * s23 * s13 * eid, s23 * c13],
-        [s12 * s23 - c12 * c23 * s13 * eid, -c12 * s23 - s12 * c23 * s13 * eid, c23 * c13],
-    ], dtype=np.complex128)
-    j_ex = c12 * s12 * c23 * s23 * (c13 ** 2) * s13 * math.sin(dcp)
-    return U, j_ex
-
-
-def _make_osc_trace(U: np.ndarray, psi0: np.ndarray, dm_sq: np.ndarray, x_max: float, n: int = 61) -> dict[str, Any]:
+def _make_osc_trace(
+    U: np.ndarray,
+    psi0: np.ndarray,
+    dm_sq: np.ndarray,
+    x_max: float,
+    n: int = 61,
+    *,
+    solver_method: str = "DOP853",
+    rtol: float | None = None,
+    atol: float | None = None,
+    cn_nsub: int | None = None,
+) -> dict[str, Any]:
     xs = np.linspace(0.0, x_max, n)
     c0 = U.conj().T @ psi0
     phases = np.exp(-1j * PMNS_CONV * np.outer(dm_sq, xs))
     psi = U @ (phases * c0[:, None])
     probs = np.abs(psi) ** 2
-    return {"L_over_E": xs.tolist(), "P_e": probs[0].tolist(), "P_mu": probs[1].tolist(), "P_tau": probs[2].tolist()}
+    rec: dict[str, Any] = {
+        "solver_method": solver_method,
+        "L_over_E": xs.tolist(),
+        "P_e": probs[0].tolist(),
+        "P_mu": probs[1].tolist(),
+        "P_tau": probs[2].tolist(),
+    }
+    if rtol is not None:
+        rec["rtol"] = float(rtol)
+    if atol is not None:
+        rec["atol"] = float(atol)
+    if cn_nsub is not None:
+        rec["cn_nsub"] = int(cn_nsub)
+    return rec
 
 
-def _make_nu_rec(s_nu3: float = 7.0, N: int = 1601) -> dict[str, Any]:
-    y = np.linspace(-14.0, 14.0, N)
-    mu = 2.0
-    fL = np.exp(-0.5 * mu * (y + 0.5 * s_nu3) ** 2)
+def _make_nu_rec(N: int = 1201, *, m1_eV: float | None = None, s_override: float | None = None) -> dict[str, Any]:
+    """Closed-form exact Gaussian overlap: ov(s)/ov(0) = exp(-0.25*mu*s^2) == m3/m_tau."""
+    m1_v = float(_ACTIVE_SPEC["m1_eV"]) if m1_eV is None else float(m1_eV)
+    mu = MU_NU_REF
+    m3_v = math.sqrt(m1_v * m1_v + DM31_SQ_REF)
+    s_nu3 = s_override if s_override is not None else math.sqrt(-(4.0 / mu) * math.log(m3_v / M_TAU_EV))
+    y = np.linspace(-NU_Y_HALF, NU_Y_HALF, N)
+    fL = np.exp(-0.5 * mu * ((y + 0.5 * s_nu3) ** 2))
     nL = _trapz(fL * fL, y)
     assert nL is not None
     fL /= math.sqrt(nL)
-    fN = np.exp(-0.5 * mu * (y - 0.5 * s_nu3) ** 2)
+    fN = np.exp(-0.5 * mu * ((y - 0.5 * s_nu3) ** 2))
     nN = _trapz(fN * fN, y)
     assert nN is not None
     fN /= math.sqrt(nN)
-    return {"y_grid": y.tolist(), "fL": fL.tolist(), "fN": fN.tolist(), "s_nu3_over_w": s_nu3, "mu": mu, "m1_eV": 0.001}
+    return {
+        "solver_method": "brentq_trapezoid",
+        "N": int(N),
+        "y_grid": y.tolist(),
+        "fL": fL.tolist(),
+        "fN": fN.tolist(),
+        "s_nu3_over_w": s_nu3,
+        "mu": mu,
+        "m1_eV": m1_v,
+    }
 
 
 def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[str, Any]]:
+    rungs = _ACTIVE_SPEC["mode_rungs"][mode]
+    aud_cfg = _ACTIVE_SPEC["mode_audit_config"][mode]
+    m1_v = float(_ACTIVE_SPEC["m1_eV"])
+    m2_v = math.sqrt(m1_v * m1_v + DM21_SQ_REF)
+    m3_v = math.sqrt(m1_v * m1_v + DM31_SQ_REF)
+    s_exact = math.sqrt(-(4.0 / MU_NU_REF) * math.log(m3_v / M_TAU_EV))
+    osc_n = int(_ACTIVE_SPEC["osc_n_pts"])
+
     Y4_clean = np.diag([1.0, M_MU_OVER_M_E_PDG, M_MU_OVER_M_E_PDG * 19.1]).astype(np.complex128)
     P_inv = np.array([[0.0, 0.0, 1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]], dtype=np.complex128)
     Y0_inv = P_inv @ np.diag([1.0, 10.0, 100.0])
@@ -1216,19 +1473,24 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
         for M in range(3, 9) for a in (0.0, 0.5) for b in (0.0, 0.5) for eta in (+1, -1)
     ]
 
+    ng_rungs = [int(x) for x in rungs["ng_rungs"]]
     r11: dict[str, Any] = {
         "disclosures": {
             "discrete_search_gt30_disclosed": True,
             "single_higgs_jcp_zero_disclosed": True,
             "p278_fitted_compat_disclosed": True,
         },
+        "solver_method": "torus_grid_2d",
+        "ng_rungs": list(ng_rungs),
+        "n_max_p281": int(rungs["n_max_p281"]),
+        "n_max_p283": int(rungs["n_max_p283"]),
+        "T_star": 1.24297,
         "disc1_Y_3m30": mat_to_dict(np.eye(3, dtype=np.complex128)),
         "disc2_Y_336_k0": mat_to_dict(np.array([[1.3, 0.0, 0.0], [0.0, 0.0, 0.42], [0.0, 0.42, 0.0]], dtype=np.complex128)),
         "disc3_M_iso_6x6": mat_to_dict(np.eye(6, dtype=np.complex128) * 0.9),
         "ako_bundle_counts_M3_to_M8": ako_table,
         "p278_mutation_coincident_ratio": 1.0,
     }
-    ng_rungs = MODE_NG_RUNGS[mode]
     for ng in ng_rungs:
         r11[f"p281_Y4_Tstar_Ng{ng}"] = mat_to_dict(Y4_clean)
     r11[f"p281_Y0_Tstar_Ng{ng_rungs[-1]}"] = mat_to_dict(Y0_inv)
@@ -1240,12 +1502,13 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
         r11[f"p283_Y1_{tag}"] = mat_to_dict(D_L @ S1)
         r11[f"p283_Y2_{tag}"] = mat_to_dict(D_L @ V_orth @ S2 @ D_R)
 
-    U, j_ex = _make_nufit_U()
+    U, j_ex = _make_nufit_U_ref()
     dm_phys = np.array([0.0, DM21_SQ_REF, DM31_SQ_REF], dtype=np.float64)
-    LE_atm = math.pi / (PMNS_CONV * DM31_SQ_REF)
-    LE_sol = math.pi / (PMNS_CONV * DM21_SQ_REF)
     psi_mu = np.array([0.0, 1.0, 0.0], dtype=np.complex128)
     psi_e = np.array([1.0, 0.0, 0.0], dtype=np.complex128)
+    rt1, rt2 = float(rungs["ode_rtol"][0]), float(rungs["ode_rtol"][1])
+    at1, at2 = float(rungs["ode_atol"][0]), float(rungs["ode_atol"][1])
+    nu1, nu2 = int(rungs["nu_N"][0]), int(rungs["nu_N"][1])
 
     primary: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
@@ -1258,7 +1521,7 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
             "launch_utc": "2026-12-28T00:05:00.000000Z",
             "finish_utc": "2026-12-28T00:05:20.000000Z",
             "complete": True,
-            "rungs": copy.deepcopy(MODE_RUNGS[mode]),
+            "rungs": copy.deepcopy(rungs),
         },
         "lean_receipt": {
             "commit": V021_COMMIT,
@@ -1276,19 +1539,19 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
             "row9": _wrap_run({
                 "disclosures": {"neutrino_scale_fitted_compat": True},
                 "Q_EM_neutrinos": 0,
-                "nu_R1": _make_nu_rec(N=1201),
-                "nu_R2": _make_nu_rec(N=2401),
+                "nu_R1": _make_nu_rec(N=nu1, m1_eV=m1_v),
+                "nu_R2": _make_nu_rec(N=nu2, m1_eV=m1_v),
                 "mutation_coincident_overlap_ratio": 1.0,
             }, 11),
             "row10": _wrap_run({
                 "disclosures": {"pmns_angles_supplied_nufit": True},
                 "U_pmns": mat_to_dict(U),
                 "J_cp_analytic": j_ex,
-                "atm_R1": _make_osc_trace(U, psi_mu, dm_phys, LE_atm),
-                "atm_R2": _make_osc_trace(U, psi_mu, dm_phys, LE_atm),
-                "sol_R1": _make_osc_trace(U, psi_e, dm_phys, LE_sol),
-                "sol_R2": _make_osc_trace(U, psi_e, dm_phys, LE_sol),
-                "mutation_degenerate_atm": _make_osc_trace(U, psi_mu, np.zeros(3), LE_atm),
+                "atm_R1": _make_osc_trace(U, psi_mu, dm_phys, LE_ATM_REF, n=osc_n, rtol=rt1, atol=at1),
+                "atm_R2": _make_osc_trace(U, psi_mu, dm_phys, LE_ATM_REF, n=osc_n, rtol=rt2, atol=at2),
+                "sol_R1": _make_osc_trace(U, psi_e, dm_phys, LE_SOL_REF, n=osc_n, rtol=rt1, atol=at1),
+                "sol_R2": _make_osc_trace(U, psi_e, dm_phys, LE_SOL_REF, n=osc_n, rtol=rt2, atol=at2),
+                "mutation_degenerate_atm": _make_osc_trace(U, psi_mu, np.zeros(3), LE_ATM_REF, n=osc_n, rtol=rt2, atol=at2),
             }, 12),
         },
     }
@@ -1303,23 +1566,33 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
             "launch_utc": "2026-12-28T00:05:01.000000Z",
             "finish_utc": "2026-12-28T00:05:22.000000Z",
             "complete": True,
-            "audit_config": {"theta_lmax": 14, "gh_order": 64, "cn_nsub": 128},
+            "audit_config": copy.deepcopy(aud_cfg),
         },
         "aborted_attempts": {},
         "supplemental_repeats": {},
         "runs": {
             "row11": _wrap_run({
+                "solver_method": "jacobi_theta_1d",
+                "theta_lmax": int(aud_cfg["theta_lmax"]),
                 "ako_3gen_count": 16,
+                "T_star_analytic": 1.24297,
                 "p281_Y4_Tstar": mat_to_dict(Y4_clean),
                 "p283_Y1_Re_0p00": copy.deepcopy(r11["p283_Y1_Re_0p00"]),
                 "p283_Y2_Re_0p00": copy.deepcopy(r11["p283_Y2_Re_0p00"]),
                 "p283_Y1_Re_0p25": copy.deepcopy(r11["p283_Y1_Re_0p25"]),
                 "p283_Y2_Re_0p25": copy.deepcopy(r11["p283_Y2_Re_0p25"]),
             }, 20),
-            "row9": _wrap_run({"s_nu3_over_w": 7.0, "sum_mnu_eV": 0.059831538}, 21),
+            "row9": _wrap_run({
+                "solver_method": "gauss_hermite_newton",
+                "gh_order": int(aud_cfg["gh_order"]),
+                "m1_eV": m1_v,
+                "s_nu3_over_w": s_exact,
+                "sum_mnu_eV": m1_v + m2_v + m3_v,
+            }, 21),
             "row10": _wrap_run({
-                "atm": _make_osc_trace(U, psi_mu, dm_phys, LE_atm),
-                "sol": _make_osc_trace(U, psi_e, dm_phys, LE_sol),
+                "U_pmns": mat_to_dict(U),
+                "atm": _make_osc_trace(U, psi_mu, dm_phys, LE_ATM_REF, n=osc_n, solver_method="pade22_crank_nicolson", cn_nsub=int(aud_cfg["cn_nsub"])),
+                "sol": _make_osc_trace(U, psi_e, dm_phys, LE_SOL_REF, n=osc_n, solver_method="pade22_crank_nicolson", cn_nsub=int(aud_cfg["cn_nsub"])),
             }, 22),
         },
     }
@@ -1338,283 +1611,428 @@ def run_fixtures() -> int:
             passed += 1
         print(f"  [{'PASS' if cond else 'FAIL'}] {name}")
 
-    p0, a0 = _make_clean_pair("calibration")
+    with _fixture_toy_spec_ctx():
+        p0, a0 = _make_clean_pair("calibration")
 
-    r1 = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)
-    check("01_clean_all_3_rows_p3", all(r1["rows"][k]["priority"] == 3 and r1["rows"][k]["gates"] == {"primary": True, "audit": True, "physical": True} for k in ALL_ROWS))
+        # 01. Clean all 3 rows P3
+        r1 = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)
+        check("01_clean_all_3_rows_p3", all(r1["rows"][k]["priority"] == 3 and r1["rows"][k]["gates"] == {"primary": True, "audit": True, "physical": True} for k in ALL_ROWS))
 
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row11"]["disc2_Y_336_k0"]["re"][1][2] = 0.55
-    r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-    check("02_row11_disc2_degeneracy_fail_p1_isolated", r["rows"]["row11"]["priority"] == 1 and r["rows"]["row9"]["priority"] == 3 and r["rows"]["row10"]["priority"] == 3)
+        # 02. Row 11 disc2 degeneracy fail isolated -> P1
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row11"]["disc2_Y_336_k0"]["re"][1][2] = 0.55
+        r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("02_row11_disc2_degeneracy_fail_p1_isolated", r["rows"]["row11"]["priority"] == 1 and r["rows"]["row9"]["priority"] == 3 and r["rows"]["row10"]["priority"] == 3)
 
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row11"]["ako_bundle_counts_M3_to_M8"][0]["n_modes"] += 1
-    check("03_row11_ako_formula_tamper_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1)
+        # 03. Row 11 AKO formula tamper -> P1
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row11"]["ako_bundle_counts_M3_to_M8"][0]["n_modes"] += 1
+        check("03_row11_ako_formula_tamper_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1)
 
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row11"]["disclosures"]["discrete_search_gt30_disclosed"] = False
-    check("04_row11_missing_discrete_disclosure_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1)
+        # 04. Row 11 missing disclosure -> P1
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row11"]["disclosures"]["discrete_search_gt30_disclosed"] = False
+        check("04_row11_missing_discrete_disclosure_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1)
 
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row11"]["p281_Y0_Tstar_Ng40"] = copy.deepcopy(p["runs"]["row11"]["p281_Y4_Tstar_Ng40"])
-    check("05_row11_inverted_ctrl_fail_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1)
+        # 05. Row 11 inverted control fail -> P1
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row11"]["p281_Y0_Tstar_Ng40"] = copy.deepcopy(p["runs"]["row11"]["p281_Y4_Tstar_Ng40"])
+        check("05_row11_inverted_ctrl_fail_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1)
 
-    p, a1 = copy.deepcopy(p0), copy.deepcopy(a0)
-    a1["runs"]["row11"]["p281_Y4_Tstar"]["re"][2][2] = M_MU_OVER_M_E_PDG * (19.1 + 0.8e-6)
-    a2 = copy.deepcopy(a0)
-    a2["runs"]["row11"]["p281_Y4_Tstar"]["re"][2][2] = M_MU_OVER_M_E_PDG * (19.1 + 2.0e-6)
-    check(
-        "06_row11_audit_boundary_1e-6",
-        evaluate_m13_11(p, a1, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 3
-        and evaluate_m13_11(p, a2, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 2,
-    )
+        # 06. Row 11 audit boundary 1e-6 & T_star disagree -> P2
+        p, a1 = copy.deepcopy(p0), copy.deepcopy(a0)
+        a1["runs"]["row11"]["p281_Y4_Tstar"]["re"][2][2] = M_MU_OVER_M_E_PDG * (19.1 + 0.8e-6)
+        a2 = copy.deepcopy(a0)
+        a2["runs"]["row11"]["p281_Y4_Tstar"]["re"][2][2] = M_MU_OVER_M_E_PDG * (19.1 + 2.0e-6)
+        a3 = copy.deepcopy(a0)
+        a3["runs"]["row11"]["T_star_analytic"] += 1e-4
+        check(
+            "06_row11_audit_boundary_1e-6_and_T_star_disagree",
+            evaluate_m13_11(p, a1, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 3
+            and evaluate_m13_11(p, a2, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 2
+            and evaluate_m13_11(p, a3, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 2,
+        )
 
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    for k in ("p281_Y4_Tstar_Ng24", "p281_Y4_Tstar_Ng40"):
-        p["runs"]["row11"][k]["re"][2][2] = M_MU_OVER_M_E_PDG * 25.0
-    a["runs"]["row11"]["p281_Y4_Tstar"]["re"][2][2] = M_MU_OVER_M_E_PDG * 25.0
-    r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-    check("07_row11_clean_holdout_miss_p4", r["rows"]["row11"]["priority"] == 4 and "p281_holdout_r2_miss" in r["rows"]["row11"]["p4_reasons"])
+        # 07. Row 11 clean holdout miss -> P4
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        for k in ("p281_Y4_Tstar_Ng24", "p281_Y4_Tstar_Ng40"):
+            p["runs"]["row11"][k]["re"][2][2] = M_MU_OVER_M_E_PDG * 25.0
+        a["runs"]["row11"]["p281_Y4_Tstar"]["re"][2][2] = M_MU_OVER_M_E_PDG * 25.0
+        r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("07_row11_clean_holdout_miss_p4", r["rows"]["row11"]["priority"] == 4 and "p281_holdout_r2_miss" in r["rows"]["row11"]["p4_reasons"])
 
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    U_cp, _ = _make_nufit_U()
-    S2 = np.diag([1.0, 226.0, 226.0 * 20.4])
-    p["runs"]["row11"]["p283_Y2_Re_0p25"] = mat_to_dict(U_cp @ S2)
-    a["runs"]["row11"]["p283_Y2_Re_0p25"] = mat_to_dict(U_cp @ S2)
-    r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-    check("08_row11_nonzero_jcp_p4", r["rows"]["row11"]["priority"] == 4 and "p283_single_higgs_jcp_zero_miss" in r["rows"]["row11"]["p4_reasons"])
+        # 08. Row 11 nonzero J_CP -> P4
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        U_cp, _ = _make_nufit_U_ref()
+        S2 = np.diag([1.0, 226.0, 226.0 * 20.4])
+        p["runs"]["row11"]["p283_Y2_Re_0p25"] = mat_to_dict(U_cp @ S2)
+        a["runs"]["row11"]["p283_Y2_Re_0p25"] = mat_to_dict(U_cp @ S2)
+        r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("08_row11_nonzero_jcp_p4", r["rows"]["row11"]["priority"] == 4 and "p283_single_higgs_jcp_zero_miss" in r["rows"]["row11"]["p4_reasons"])
 
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row9"]["Q_EM_neutrinos"] = -1
-    check("09_row9_nonzero_charge_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row9"]["priority"] == 1)
+        # 09. Row 9 nonzero Q_EM -> P1
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row9"]["Q_EM_neutrinos"] = -1
+        check("09_row9_nonzero_charge_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row9"]["priority"] == 1)
 
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row9"]["nu_R1"]["m1_eV"] = 0.05
-    p["runs"]["row9"]["nu_R2"]["m1_eV"] = 0.05
-    a["runs"]["row9"]["sum_mnu_eV"] = 0.05 + math.sqrt(0.05 ** 2 + DM21_SQ_REF) + math.sqrt(0.05 ** 2 + DM31_SQ_REF)
-    r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-    check("10_row9_planck_sum_miss_p4", r["rows"]["row9"]["priority"] == 4 and "sum_mnu_planck_miss" in r["rows"]["row9"]["p4_reasons"])
+        # 10. Row 9 Planck sum miss -> P4 (changing toy spec m1_eV inside _fixture_toy_spec_ctx!)
+        with _fixture_toy_spec_ctx(m1_eV=0.05):
+            p_pl, a_pl = _make_clean_pair("calibration")
+            r = evaluate_m13_11(p_pl, a_pl, mode="calibration", expected_pin=SYNTH_PIN)
+            check("10_row9_planck_sum_miss_p4", r["rows"]["row9"]["priority"] == 4 and "sum_mnu_planck_miss" in r["rows"]["row9"]["p4_reasons"])
 
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row10"]["U_pmns"]["re"][0][0] += 1e-6
-    check("11_row10_unitarity_fail_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1)
+        # 11. Row 9 wrong raw overlap ratio (s_nu3 != root of ov(s)/ov(0) = m3/m_tau) caught -> P1!
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row9"]["nu_R1"] = _make_nu_rec(N=1201, s_override=7.05)
+        p["runs"]["row9"]["nu_R2"] = _make_nu_rec(N=2401, s_override=7.05)
+        a["runs"]["row9"]["s_nu3_over_w"] = 7.05
+        check("11_row9_wrong_raw_overlap_equation_caught_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row9"]["priority"] == 1)
 
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row10"]["mutation_degenerate_atm"] = copy.deepcopy(p["runs"]["row10"]["atm_R2"])
-    check("12_row10_degenerate_mut_fail_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1)
+        # 12. Row 9 R1 ODE residual fail, R2 copied to R1, unnormalized mode, wrong m1_eV -> P1!
+        p_r1 = copy.deepcopy(p0)
+        p_r1["runs"]["row9"]["nu_R1"]["fL"][600] += 0.05
+        p_cp = copy.deepcopy(p0)
+        p_cp["runs"]["row9"]["nu_R1"] = copy.deepcopy(p_cp["runs"]["row9"]["nu_R2"])
+        p_un = copy.deepcopy(p0)
+        p_un["runs"]["row9"]["nu_R2"]["fL"] = [v * 1.1 for v in p_un["runs"]["row9"]["nu_R2"]["fL"]]
+        p_m1 = copy.deepcopy(p0)
+        p_m1["runs"]["row9"]["nu_R2"]["m1_eV"] = 0.002
+        check(
+            "12_row9_r1_ode_res_r2_copy_unnorm_wrong_m1_all_p1",
+            all(evaluate_m13_11(px, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row9"]["priority"] == 1 for px in (p_r1, p_cp, p_un, p_m1)),
+        )
 
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row10"]["atm_R2"]["P_tau"][-1] += 1e-4
-    a["runs"].pop("row10")
-    check("13_row10_p1_plus_p2_routes_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1)
+        # 13. Row 10 unitarity fail & wrong audit U_pmns -> P1 / P2
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row10"]["U_pmns"]["re"][0][0] += 1e-6
+        a_noU = copy.deepcopy(a0)
+        a_noU["runs"]["row10"].pop("U_pmns")
+        check(
+            "13_row10_unitarity_p1_and_missing_audit_U_p2",
+            evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1
+            and evaluate_m13_11(copy.deepcopy(p0), a_noU, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 2,
+        )
 
-    # 14. Scale-aware 1e-10 relative summary tamper strictly scoped to row9 (siblings stay P3!)
-    clean_sum = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)
-    t_sum = copy.deepcopy(clean_sum)
-    t_sum["rows"]["row9"]["scalars"]["ode_residual_R2"] *= (1.0 + 1e-8)
-    r = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN, summary=t_sum)
-    check("14_summary_tamper_1e-10_strictly_per_row", r["rows"]["row9"]["priority"] == 2 and r["rows"]["row11"]["priority"] == 3 and r["rows"]["row10"]["priority"] == 3)
+        # 14. Row 10 R1 prop error fail & degenerate mut fail -> P1
+        p_deg = copy.deepcopy(p0)
+        p_deg["runs"]["row10"]["mutation_degenerate_atm"] = copy.deepcopy(p_deg["runs"]["row10"]["atm_R2"])
+        p_r1e = copy.deepcopy(p0)
+        p_r1e["runs"]["row10"]["atm_R1"]["P_tau"][10] += 5e-6
+        p_r1e["runs"]["row10"]["atm_R1"]["P_mu"][10] -= 5e-6
+        check(
+            "14_row10_r1_prop_err_and_deg_mut_fail_p1",
+            evaluate_m13_11(p_deg, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1
+            and evaluate_m13_11(p_r1e, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1,
+        )
 
-    # 15. Three-row independent isolation (P4, P2, P1)
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    for k in ("p281_Y4_Tstar_Ng24", "p281_Y4_Tstar_Ng40"):
-        p["runs"]["row11"][k]["re"][2][2] = M_MU_OVER_M_E_PDG * 25.0
-    a["runs"]["row11"]["p281_Y4_Tstar"]["re"][2][2] = M_MU_OVER_M_E_PDG * 25.0
-    a["runs"]["row9"]["s_nu3_over_w"] += 1e-4
-    p["runs"]["row10"]["U_pmns"]["re"][0][0] = float("nan")
-    r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-    check("15_three_row_independent_isolation", r["rows"]["row11"]["priority"] == 4 and r["rows"]["row9"]["priority"] == 2 and r["rows"]["row10"]["priority"] == 1)
+        # 15. Row 10 P1 + P2 routes P1
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row10"]["atm_R2"]["P_tau"][-1] += 1e-4
+        a["runs"].pop("row10")
+        check("15_row10_p1_plus_p2_routes_p1", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1)
 
-    # 16. Missing primary row sets affected row gates False
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"].pop("row9")
-    r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-    check("16_missing_primary_sets_gates_false", r["rows"]["row9"]["priority"] == 1 and r["rows"]["row9"]["gates"]["primary"] is False and r["rows"]["row9"]["gates"]["physical"] is False and r["rows"]["row11"]["priority"] == 3)
+        # 16. Scale-aware 1e-10 relative summary tamper strictly scoped to row9 (siblings stay P3!)
+        clean_sum = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)
+        t_sum = copy.deepcopy(clean_sum)
+        t_sum["rows"]["row9"]["scalars"]["ode_residual_R2"] *= (1.0 + 1e-8)
+        r = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN, summary=t_sum)
+        check("16_summary_tamper_1e-10_strictly_per_row", r["rows"]["row9"]["priority"] == 2 and r["rows"]["row11"]["priority"] == 3 and r["rows"]["row10"]["priority"] == 3)
 
-    # 17. Per-predicate opposite-side straddle on Row 9 -> P2
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row9"]["nu_R1"]["m1_eV"] = 0.05
-    p["runs"]["row9"]["nu_R2"]["m1_eV"] = 0.05
-    a["runs"]["row9"]["s_nu3_over_w"] = 11.0
-    a["runs"]["row9"]["sum_mnu_eV"] = 0.0598
-    check("17_per_predicate_opposite_side_straddle_p2", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row9"]["priority"] == 2)
+        # 17. Summary lean_ok / p2_reasons tamper caught -> P2
+        s_lean = copy.deepcopy(clean_sum)
+        s_lean["lean_ok"] = False
+        s_p2 = copy.deepcopy(clean_sum)
+        s_p2["rows"]["row10"]["p2_reasons"] = ["spurious"]
+        r_sl = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN, summary=s_lean)
+        r_sp = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN, summary=s_p2)
+        check("17_summary_lean_ok_and_p2_reasons_tamper_caught", r_sl["rows"]["row11"]["priority"] == 2 and r_sp["rows"]["row10"]["priority"] == 2 and r_sp["rows"]["row11"]["priority"] == 3)
 
-    # 18. Strict RFC-8259 duplicate key & -Infinity rejected
-    dup_ok = inf_ok = False
-    try:
-        strict_json_loads('{"k": 1, "k": 2}')
-    except ValueError:
-        dup_ok = True
-    try:
-        strict_json_loads('{"k": -Infinity}')
-    except ValueError:
-        inf_ok = True
-    check("18_rfc8259_dup_key_and_neginf_rejected", dup_ok and inf_ok)
+        # 18. Three-row independent isolation (P4, P2, P1)
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        for k in ("p281_Y4_Tstar_Ng24", "p281_Y4_Tstar_Ng40"):
+            p["runs"]["row11"][k]["re"][2][2] = M_MU_OVER_M_E_PDG * 25.0
+        a["runs"]["row11"]["p281_Y4_Tstar"]["re"][2][2] = M_MU_OVER_M_E_PDG * 25.0
+        a["runs"]["row9"]["s_nu3_over_w"] += 1e-4
+        p["runs"]["row10"]["U_pmns"]["re"][0][0] = float("nan")
+        r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("18_three_row_independent_isolation", r["rows"]["row11"]["priority"] == 4 and r["rows"]["row9"]["priority"] == 2 and r["rows"]["row10"]["priority"] == 1)
 
-    # 19. Overflow-safe to_exact_int & is_finite_num on 10**310
-    huge = 10**310
-    check("19_overflow_safe_1e310_int", to_exact_int(huge) is None and is_finite_num(huge) is False and to_exact_int(16) == 16 and to_exact_int(True) is None)
+        # 19. Missing primary row sets affected row gates False
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"].pop("row9")
+        r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("19_missing_primary_sets_gates_false", r["rows"]["row9"]["priority"] == 1 and r["rows"]["row9"]["gates"]["primary"] is False and r["rows"]["row9"]["gates"]["physical"] is False and r["rows"]["row11"]["priority"] == 3)
 
-    # 20. Hostile zero-matrix / zero-norm / extreme-value safety (zero crashes/NaNs!)
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row11"]["p281_Y4_Tstar_Ng40"] = mat_to_dict(np.zeros((3, 3), dtype=np.complex128))
-    p["runs"]["row9"]["nu_R2"]["fL"] = [0.0] * len(p["runs"]["row9"]["nu_R2"]["fL"])
-    p["runs"]["row10"]["atm_R2"]["L_over_E"] = [0.0] * len(p["runs"]["row10"]["atm_R2"]["L_over_E"])
-    r_h = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-    check("20_hostile_singular_zero_norm_safe", all(r_h["rows"][k]["priority"] == 1 for k in ALL_ROWS) and len(strict_json_dumps(r_h)) > 50)
+        # 20. Valid pre-armed partial interruption keeps completed sibling rows P3!
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["metadata"]["complete"] = False
+        p["metadata"]["finish_utc"] = None
+        p["runs"]["row9"] = {"attempt_id": _synth_uuid(55), "launch_utc": "2026-12-28T00:05:05.000000Z", "finish_utc": None, "complete": False, "incomplete": True}
+        p["runs"].pop("row10")
+        r_part = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check(
+            "20_partial_interruption_keeps_completed_rows_p3",
+            r_part["rows"]["row11"]["priority"] == 3 and r_part["rows"]["row9"]["priority"] == 1 and r_part["rows"]["row10"]["priority"] == 1,
+        )
 
-    # 21. Pre-merge launch_utc violation -> P1
-    r = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN, prereg_merge_utc="2026-12-28T01:00:00Z")
-    check("21_first_attempt_premerge_launch_p1", all(r["rows"][k]["priority"] == 1 for k in ALL_ROWS))
+        # 21. Missing audit_config rejected -> P2
+        a_bad = copy.deepcopy(a0)
+        a_bad["metadata"].pop("audit_config")
+        r_ac = evaluate_m13_11(copy.deepcopy(p0), a_bad, mode="calibration", expected_pin=SYNTH_PIN)
+        check("21_missing_audit_config_rejected_p2", all(r_ac["rows"][k]["priority"] == 2 for k in ALL_ROWS))
 
-    # 22. UUID attempt_id enforced per row
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row11"]["attempt_id"] = "bad"
-    a["runs"]["row10"]["attempt_id"] = "bad"
-    r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-    check("22_uuid_attempt_id_enforced", r["rows"]["row11"]["priority"] == 1 and r["rows"]["row10"]["priority"] == 2 and r["rows"]["row9"]["priority"] == 3)
+        # 22. Metadata-header-only relabel to registered on unchanged calibration payload rejected across ALL 3 rows!
+        p_rel, a_rel = copy.deepcopy(p0), copy.deepcopy(a0)
+        p_rel["metadata"]["mode"] = "registered"
+        p_rel["metadata"]["rungs"] = copy.deepcopy(MODE_RUNGS["registered"])
+        a_rel["metadata"]["mode"] = "registered"
+        a_rel["metadata"]["audit_config"] = copy.deepcopy(MODE_AUDIT_CONFIG["registered"])
+        r_rel = evaluate_m13_11(p_rel, a_rel, mode="registered", expected_pin=SYNTH_PIN)
+        check("22_metadata_only_relabel_to_registered_rejected_all_3_rows", all(r_rel["rows"][k]["priority"] == 1 for k in ALL_ROWS))
 
-    # 23. Metadata-only aborted_attempts allowlist
-    p_ok, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p_ok["aborted_attempts"]["row11"] = [{
-        "attempt_id": _synth_uuid(90),
-        "launch_utc": "2026-12-28T00:04:00.000000Z",
-        "aborted_utc": "2026-12-28T00:04:10.000000Z",
-        "complete": False,
-        "incomplete": True,
-        "hardware_interruption_recovery": True,
-        "recovery_reason": "host_reboot",
-    }]
-    p_bad = copy.deepcopy(p_ok)
-    p_bad["aborted_attempts"]["row11"][0]["T_star"] = 1.24
-    check(
-        "23_aborted_attempts_metadata_allowlist",
-        evaluate_m13_11(p_ok, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 3
-        and evaluate_m13_11(p_bad, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1,
-    )
+        # 23. Audit-only per-run metadata mismatches scoped cleanly per row -> P2!
+        a_m11 = copy.deepcopy(a0)
+        a_m11["runs"]["row11"]["theta_lmax"] = 18
+        a_m9 = copy.deepcopy(a0)
+        a_m9["runs"]["row9"]["gh_order"] = 80
+        a_m10 = copy.deepcopy(a0)
+        a_m10["runs"]["row10"]["atm"]["cn_nsub"] = 256
+        check(
+            "23_audit_per_run_metadata_mismatch_scoped_p2",
+            evaluate_m13_11(copy.deepcopy(p0), a_m11, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 2
+            and evaluate_m13_11(copy.deepcopy(p0), a_m9, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row9"]["priority"] == 2
+            and evaluate_m13_11(copy.deepcopy(p0), a_m10, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 2
+            and evaluate_m13_11(copy.deepcopy(p0), a_m10, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 3,
+        )
 
-    # 24. Chronological supplemental_repeats
-    p_ok, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p_ok["supplemental_repeats"]["row10"] = [{"attempt_id": _synth_uuid(91), "launch_utc": "2026-12-28T00:06:00.000000Z"}]
-    p_bad = copy.deepcopy(p0)
-    p_bad["supplemental_repeats"]["row10"] = [{"attempt_id": _synth_uuid(92), "launch_utc": "2026-12-28T00:04:00.000000Z"}]
-    check(
-        "24_supplemental_repeats_chronological",
-        evaluate_m13_11(p_ok, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 3
-        and evaluate_m13_11(p_bad, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1,
-    )
+        # 24. Per-predicate opposite-side straddle on Row 9 -> P2
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        a["runs"]["row9"]["sum_mnu_eV"] = 0.15
+        check("24_per_predicate_opposite_side_straddle_p2", evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row9"]["priority"] == 2)
 
-    # 25. Lean 4 receipt verification
-    p_ax, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p_ax["lean_receipt"]["theorem_axioms"][REQUIRED_LEAN_THEOREMS[0]] = ["propext", "badAxiom"]
-    p_nl = copy.deepcopy(p0)
-    p_nl["lean_receipt"]["verified_live"] = False
-    check(
-        "25_lean_receipt_custom_axiom_and_live_flag",
-        evaluate_m13_11(p_ax, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 2
-        and evaluate_m13_11(p_nl, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 2,
-    )
+        # 25. Strict RFC-8259 duplicate key & -Infinity rejected
+        dup_ok = inf_ok = False
+        try:
+            strict_json_loads('{"k": 1, "k": 2}')
+        except ValueError:
+            dup_ok = True
+        try:
+            strict_json_loads('{"k": -Infinity}')
+        except ValueError:
+            inf_ok = True
+        check("25_rfc8259_dup_key_and_neginf_rejected", dup_ok and inf_ok)
 
-    # 26. Mode / rung mismatch rejection
-    r_mm = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="registered", expected_pin=SYNTH_PIN)
-    check("26_mode_and_rung_mismatch_rejected", all(r_mm["rows"][k]["priority"] == 1 for k in ALL_ROWS))
+        # 26. Overflow-safe to_exact_int & is_finite_num on 10**310
+        huge = 10**310
+        check("26_overflow_safe_1e310_int", to_exact_int(huge) is None and is_finite_num(huge) is False and to_exact_int(16) == 16 and to_exact_int(True) is None)
 
-    # 27. Incomplete first attempt -> P1 isolated
-    p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-    p["runs"]["row10"]["complete"] = False
-    p["runs"]["row10"]["incomplete"] = True
-    r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-    check("27_incomplete_first_attempt_p1", r["rows"]["row10"]["priority"] == 1 and r["rows"]["row11"]["priority"] == 3)
+        # 27. Hostile zero-matrix / zero-norm / extreme-value safety (zero crashes/NaNs!)
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row11"]["p281_Y4_Tstar_Ng40"] = mat_to_dict(np.zeros((3, 3), dtype=np.complex128))
+        p["runs"]["row9"]["nu_R2"]["fL"] = [0.0] * len(p["runs"]["row9"]["nu_R2"]["fL"])
+        p["runs"]["row10"]["atm_R2"]["L_over_E"] = [0.0] * len(p["runs"]["row10"]["atm_R2"]["L_over_E"])
+        r_h = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("27_hostile_singular_zero_norm_safe", all(r_h["rows"][k]["priority"] == 1 for k in ALL_ROWS) and len(strict_json_dumps(r_h)) > 50)
 
-    # 28-34. End-to-end CLI tests
-    with tempfile.TemporaryDirectory() as td:
-        tdp = Path(td)
-        p_raw = strict_json_dumps(p0).encode("utf-8")
-        a_raw = strict_json_dumps(a0).encode("utf-8")
-        p_gz = gzip.compress(p_raw)
-        a_gz = gzip.compress(a_raw)
-        p_path = tdp / "m13_11_primary_raw.json.gz"
-        a_path = tdp / "m13_11_g_audit_raw.json.gz"
-        p_path.write_bytes(p_gz)
-        a_path.write_bytes(a_gz)
-        rec_obj = {
-            "v021_commit": V021_COMMIT,
-            "solver_pin": SYNTH_PIN,
-            "archive_commit": SYNTH_ARCHIVE,
-            "files": {
-                "m13_11_primary_raw.json.gz": {"sha256": hashlib.sha256(p_gz).hexdigest(), "decompressed_sha256": hashlib.sha256(p_raw).hexdigest()},
-                "m13_11_g_audit_raw.json.gz": {"sha256": hashlib.sha256(a_gz).hexdigest(), "decompressed_sha256": hashlib.sha256(a_raw).hexdigest()},
-            },
-        }
-        rec_path = tdp / "receipt.json"
-        rec_path.write_text(strict_json_dumps(rec_obj), encoding="utf-8")
-        sum_path = tdp / "summary.json"
+        # 28. Pre-merge launch_utc violation -> P1
+        r = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN, prereg_merge_utc="2026-12-28T01:00:00Z")
+        check("28_first_attempt_premerge_launch_p1", all(r["rows"][k]["priority"] == 1 for k in ALL_ROWS))
 
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            rc_w = main(["--data-dir", str(tdp), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--mode", "calibration", "--write-summary", str(sum_path), "--json"])
-        buf2 = io.StringIO()
-        with redirect_stdout(buf2):
-            rc_r = main(["--data-dir", str(tdp), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--summary-json", str(sum_path), "--mode", "calibration", "--json"])
-        rep_r = strict_json_loads(buf2.getvalue())
-        check("28_cli_gz_receipt_and_summary_clean_p3", rc_w == 0 and rc_r == 0 and rep_r["receipt_ok"] is True and all(rep_r["rows"][k]["priority"] == 3 for k in ALL_ROWS))
+        # 29. UUID attempt_id enforced per row
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row11"]["attempt_id"] = "bad"
+        a["runs"]["row10"]["attempt_id"] = "bad"
+        r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("29_uuid_attempt_id_enforced", r["rows"]["row11"]["priority"] == 1 and r["rows"]["row10"]["priority"] == 2 and r["rows"]["row9"]["priority"] == 3)
 
-        # 29. --primary-json substitution bypass caught -> P2
-        evil_p = copy.deepcopy(p0)
-        evil_p["runs"]["row9"]["mutation_coincident_overlap_ratio"] = 1.0 + 1e-14
-        evil_path = tdp / "evil_primary.json"
-        evil_path.write_text(strict_json_dumps(evil_p), encoding="utf-8")
-        buf3 = io.StringIO()
-        with redirect_stdout(buf3):
-            main(["--data-dir", str(tdp), "--primary-json", str(evil_path), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--summary-json", str(sum_path), "--mode", "calibration", "--json"])
-        rep_sub = strict_json_loads(buf3.getvalue())
-        check("29_primary_substitution_bypass_caught_p2", rep_sub["receipt_ok"] is False and all(rep_sub["rows"][k]["priority"] == 2 for k in ALL_ROWS))
+        # 30. Metadata-only aborted_attempts allowlist
+        p_ok, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p_ok["aborted_attempts"]["row11"] = [{
+            "attempt_id": _synth_uuid(90),
+            "launch_utc": "2026-12-28T00:04:00.000000Z",
+            "aborted_utc": "2026-12-28T00:04:10.000000Z",
+            "complete": False,
+            "incomplete": True,
+            "hardware_interruption_recovery": True,
+            "recovery_reason": "host_reboot",
+        }]
+        p_bad = copy.deepcopy(p_ok)
+        p_bad["aborted_attempts"]["row11"][0]["T_star"] = 1.24
+        check(
+            "30_aborted_attempts_metadata_allowlist",
+            evaluate_m13_11(p_ok, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 3
+            and evaluate_m13_11(p_bad, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1,
+        )
 
-        # 30. Omitting --receipt-json or --summary-json without --write-summary -> P2
-        buf4 = io.StringIO()
-        with redirect_stdout(buf4):
-            main(["--data-dir", str(tdp), "--expected-pin", SYNTH_PIN, "--summary-json", str(sum_path), "--mode", "calibration", "--json"])
-        rep_nr = strict_json_loads(buf4.getvalue())
-        buf5 = io.StringIO()
-        with redirect_stdout(buf5):
-            main(["--data-dir", str(tdp), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--mode", "calibration", "--json"])
-        rep_ns = strict_json_loads(buf5.getvalue())
-        check("30_omitting_receipt_or_summary_demotes_p2", all(rep_nr["rows"][k]["priority"] == 2 for k in ALL_ROWS) and all(rep_ns["rows"][k]["priority"] == 2 for k in ALL_ROWS))
+        # 31. Chronological supplemental_repeats
+        p_ok, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p_ok["supplemental_repeats"]["row10"] = [{"attempt_id": _synth_uuid(91), "launch_utc": "2026-12-28T00:06:00.000000Z"}]
+        p_bad = copy.deepcopy(p0)
+        p_bad["supplemental_repeats"]["row10"] = [{"attempt_id": _synth_uuid(92), "launch_utc": "2026-12-28T00:04:00.000000Z"}]
+        check(
+            "31_supplemental_repeats_chronological",
+            evaluate_m13_11(p_ok, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 3
+            and evaluate_m13_11(p_bad, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1,
+        )
 
-        # 31. archive_binding tamper caught -> P2
-        bad_sum = strict_json_loads(sum_path.read_text(encoding="utf-8"))
-        bad_sum["archive_binding"]["archive_commit"] = "f" * 40
-        bad_sum_path = tdp / "bad_summary.json"
-        bad_sum_path.write_text(strict_json_dumps(bad_sum), encoding="utf-8")
-        buf6 = io.StringIO()
-        with redirect_stdout(buf6):
-            main(["--data-dir", str(tdp), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--summary-json", str(bad_sum_path), "--mode", "calibration", "--json"])
-        rep_ab = strict_json_loads(buf6.getvalue())
-        check("31_archive_binding_tamper_caught_p2", all(rep_ab["rows"][k]["priority"] == 2 for k in ALL_ROWS))
+        # 32. Lean 4 receipt verification
+        p_ax, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p_ax["lean_receipt"]["theorem_axioms"][REQUIRED_LEAN_THEOREMS[0]] = ["propext", "badAxiom"]
+        p_nl = copy.deepcopy(p0)
+        p_nl["lean_receipt"]["verified_live"] = False
+        check(
+            "32_lean_receipt_custom_axiom_and_live_flag",
+            evaluate_m13_11(p_ax, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 2
+            and evaluate_m13_11(p_nl, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 2,
+        )
 
-        # 32. Wrong --expected-pin vs receipt solver_pin -> P2
-        buf7 = io.StringIO()
-        with redirect_stdout(buf7):
-            main(["--data-dir", str(tdp), "--receipt-json", str(rec_path), "--expected-pin", "9" * 40, "--summary-json", str(sum_path), "--mode", "calibration", "--json"])
-        rep_wp = strict_json_loads(buf7.getvalue())
-        check("32_wrong_expected_pin_caught_p2", rep_wp["receipt_ok"] is False and all(rep_wp["rows"][k]["priority"] == 2 for k in ALL_ROWS))
+        # 33. Mode / rung mismatch rejection
+        r_mm = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="registered", expected_pin=SYNTH_PIN)
+        check("33_mode_and_rung_mismatch_rejected", all(r_mm["rows"][k]["priority"] == 1 for k in ALL_ROWS))
 
-        # 33. Corrupt gzip/zlib stream handled cleanly
-        bad_gz = tdp / "corrupt.json.gz"
-        bad_gz.write_bytes(b"\x1f\x8b\x08\x00broken_zlib")
-        buf8 = io.StringIO()
-        with redirect_stdout(buf8):
-            rc_gz = main(["--primary-json", str(bad_gz), "--g-audit-json", str(a_path), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--mode", "calibration", "--write-summary", str(tdp / "u1.json")])
-        check("33_corrupt_gzip_clean_exit", rc_gz != 0 and strict_json_loads(buf8.getvalue())["verdict"] == VERDICT_P1)
+        # 34. Incomplete first attempt -> P1 isolated
+        p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row10"]["complete"] = False
+        p["runs"]["row10"]["incomplete"] = True
+        r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("34_incomplete_first_attempt_p1", r["rows"]["row10"]["priority"] == 1 and r["rows"]["row11"]["priority"] == 3)
 
-        # 34. NaN JSON handled cleanly via CLI
-        bad_js = tdp / "nan.json"
-        bad_js.write_text('{"x": NaN}', encoding="utf-8")
-        buf9 = io.StringIO()
-        with redirect_stdout(buf9):
-            rc_nan = main(["--primary-json", str(bad_js), "--g-audit-json", str(a_path), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--mode", "calibration", "--write-summary", str(tdp / "u2.json")])
-        check("34_nan_json_clean_exit", rc_nan != 0 and strict_json_loads(buf9.getvalue())["verdict"] == VERDICT_P1)
+        # 35. Row 10 wrong endpoint L_over_E[-1] rejected -> P1
+        p = copy.deepcopy(p0)
+        p["runs"]["row10"]["atm_R2"]["L_over_E"][-1] *= 0.9
+        check("35_row10_endpoint_mismatch_p1", evaluate_m13_11(p, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1)
+
+        # 36. Row 9 audit-only m1_eV mismatch -> P2 scoped
+        a_m1 = copy.deepcopy(a0)
+        a_m1["runs"]["row9"]["m1_eV"] = 0.002
+        r36 = evaluate_m13_11(copy.deepcopy(p0), a_m1, mode="calibration", expected_pin=SYNTH_PIN)
+        check("36_row9_audit_m1_mismatch_p2_scoped", r36["rows"]["row9"]["priority"] == 2 and r36["rows"]["row11"]["priority"] == 3)
+
+        # 37-46. End-to-end CLI tests (gz receipt, literal null summary, P1-first over malformed audit/receipt/summary, substitution bypass, archive_binding tamper, corrupt gz)
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            p_raw = strict_json_dumps(p0).encode("utf-8")
+            a_raw = strict_json_dumps(a0).encode("utf-8")
+            p_gz = gzip.compress(p_raw)
+            a_gz = gzip.compress(a_raw)
+            p_path = tdp / "m13_11_primary_raw.json.gz"
+            a_path = tdp / "m13_11_g_audit_raw.json.gz"
+            p_path.write_bytes(p_gz)
+            a_path.write_bytes(a_gz)
+            rec_obj = {
+                "v021_commit": V021_COMMIT,
+                "solver_pin": SYNTH_PIN,
+                "archive_commit": SYNTH_ARCHIVE,
+                "files": {
+                    "m13_11_primary_raw.json.gz": {"sha256": hashlib.sha256(p_gz).hexdigest(), "decompressed_sha256": hashlib.sha256(p_raw).hexdigest()},
+                    "m13_11_g_audit_raw.json.gz": {"sha256": hashlib.sha256(a_gz).hexdigest(), "decompressed_sha256": hashlib.sha256(a_raw).hexdigest()},
+                },
+            }
+            rec_path = tdp / "receipt.json"
+            rec_path.write_text(strict_json_dumps(rec_obj), encoding="utf-8")
+            sum_path = tdp / "summary.json"
+
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc_w = main(["--data-dir", str(tdp), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--mode", "calibration", "--write-summary", str(sum_path), "--json"])
+            buf2 = io.StringIO()
+            with redirect_stdout(buf2):
+                rc_r = main(["--data-dir", str(tdp), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--summary-json", str(sum_path), "--mode", "calibration", "--json"])
+            rep_r = strict_json_loads(buf2.getvalue())
+            check("37_cli_gz_receipt_and_summary_clean_p3", rc_w == 0 and rc_r == 0 and rep_r["receipt_ok"] is True and all(rep_r["rows"][k]["priority"] == 3 for k in ALL_ROWS))
+
+            # 38. Literal `null` summary rejected -> P2!
+            null_sum = tdp / "null_summary.json"
+            null_sum.write_text("null\n", encoding="utf-8")
+            buf_n = io.StringIO()
+            with redirect_stdout(buf_n):
+                main(["--data-dir", str(tdp), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--summary-json", str(null_sum), "--mode", "calibration", "--json"])
+            rep_null = strict_json_loads(buf_n.getvalue())
+            check("38_cli_literal_null_summary_rejected_p2", all(rep_null["rows"][k]["priority"] == 2 for k in ALL_ROWS))
+
+            # 39. P1-first over malformed g_audit & malformed receipt (missing row9 stays P1!)
+            p_miss = copy.deepcopy(p0)
+            p_miss["runs"].pop("row9")
+            p_miss_path = tdp / "p_miss.json"
+            p_miss_path.write_text(strict_json_dumps(p_miss), encoding="utf-8")
+            bad_aud = tdp / "bad_audit.json"
+            bad_aud.write_text("{broken_audit", encoding="utf-8")
+            bad_rec = tdp / "bad_receipt.json"
+            bad_rec.write_text("{broken_receipt", encoding="utf-8")
+            buf_p1 = io.StringIO()
+            with redirect_stdout(buf_p1):
+                main(["--primary-json", str(p_miss_path), "--g-audit-json", str(bad_aud), "--receipt-json", str(bad_rec), "--expected-pin", SYNTH_PIN, "--mode", "calibration", "--json"])
+            rep_p1 = strict_json_loads(buf_p1.getvalue())
+            check("39_p1_first_over_malformed_audit_and_receipt", rep_p1["rows"]["row9"]["priority"] == 1 and rep_p1["rows"]["row11"]["priority"] == 2 and rep_p1["rows"]["row10"]["priority"] == 2)
+
+            # 40. --primary-json substitution bypass caught -> P2
+            evil_p = copy.deepcopy(p0)
+            evil_p["runs"]["row9"]["mutation_coincident_overlap_ratio"] = 1.0 + 1e-14
+            evil_path = tdp / "evil_primary.json"
+            evil_path.write_text(strict_json_dumps(evil_p), encoding="utf-8")
+            buf3 = io.StringIO()
+            with redirect_stdout(buf3):
+                main(["--data-dir", str(tdp), "--primary-json", str(evil_path), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--summary-json", str(sum_path), "--mode", "calibration", "--json"])
+            rep_sub = strict_json_loads(buf3.getvalue())
+            check("40_primary_substitution_bypass_caught_p2", rep_sub["receipt_ok"] is False and all(rep_sub["rows"][k]["priority"] == 2 for k in ALL_ROWS))
+
+            # 41. Omitting --receipt-json or --summary-json without --write-summary -> P2
+            buf4 = io.StringIO()
+            with redirect_stdout(buf4):
+                main(["--data-dir", str(tdp), "--expected-pin", SYNTH_PIN, "--summary-json", str(sum_path), "--mode", "calibration", "--json"])
+            rep_nr = strict_json_loads(buf4.getvalue())
+            buf5 = io.StringIO()
+            with redirect_stdout(buf5):
+                main(["--data-dir", str(tdp), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--mode", "calibration", "--json"])
+            rep_ns = strict_json_loads(buf5.getvalue())
+            check("41_omitting_receipt_or_summary_demotes_p2", all(rep_nr["rows"][k]["priority"] == 2 for k in ALL_ROWS) and all(rep_ns["rows"][k]["priority"] == 2 for k in ALL_ROWS))
+
+            # 42. archive_binding tamper caught -> P2
+            bad_sum = strict_json_loads(sum_path.read_text(encoding="utf-8"))
+            bad_sum["archive_binding"]["archive_commit"] = "f" * 40
+            bad_sum_path = tdp / "bad_summary.json"
+            bad_sum_path.write_text(strict_json_dumps(bad_sum), encoding="utf-8")
+            buf6 = io.StringIO()
+            with redirect_stdout(buf6):
+                main(["--data-dir", str(tdp), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--summary-json", str(bad_sum_path), "--mode", "calibration", "--json"])
+            rep_ab = strict_json_loads(buf6.getvalue())
+            check("42_archive_binding_tamper_caught_p2", all(rep_ab["rows"][k]["priority"] == 2 for k in ALL_ROWS))
+
+            # 43. Wrong --expected-pin vs receipt solver_pin -> P2
+            buf7 = io.StringIO()
+            with redirect_stdout(buf7):
+                main(["--data-dir", str(tdp), "--receipt-json", str(rec_path), "--expected-pin", "9" * 40, "--summary-json", str(sum_path), "--mode", "calibration", "--json"])
+            rep_wp = strict_json_loads(buf7.getvalue())
+            check("43_wrong_expected_pin_caught_p2", rep_wp["receipt_ok"] is False and all(rep_wp["rows"][k]["priority"] == 2 for k in ALL_ROWS))
+
+            # 44. Corrupt gzip/zlib stream handled cleanly
+            bad_gz = tdp / "corrupt.json.gz"
+            bad_gz.write_bytes(b"\x1f\x8b\x08\x00broken_zlib")
+            buf8 = io.StringIO()
+            with redirect_stdout(buf8):
+                rc_gz = main(["--primary-json", str(bad_gz), "--g-audit-json", str(a_path), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--mode", "calibration", "--write-summary", str(tdp / "u1.json")])
+            check("44_corrupt_gzip_clean_exit", rc_gz != 0 and strict_json_loads(buf8.getvalue())["verdict"] == VERDICT_P1)
+
+            # 45. NaN JSON handled cleanly via CLI
+            bad_js = tdp / "nan.json"
+            bad_js.write_text('{"x": NaN}', encoding="utf-8")
+            buf9 = io.StringIO()
+            with redirect_stdout(buf9):
+                rc_nan = main(["--primary-json", str(bad_js), "--g-audit-json", str(a_path), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--mode", "calibration", "--write-summary", str(tdp / "u2.json")])
+            check("45_nan_json_clean_exit", rc_nan != 0 and strict_json_loads(buf9.getvalue())["verdict"] == VERDICT_P1)
+
+            # 46. Malformed summary preserves P1-first routing (missing row10 stays P1, others P2!)
+            p_m10 = copy.deepcopy(p0)
+            p_m10["runs"].pop("row10")
+            p_m10_path = tdp / "p_m10.json"
+            p_m10_path.write_text(strict_json_dumps(p_m10), encoding="utf-8")
+            bad_sum2 = tdp / "bad_sum2.json"
+            bad_sum2.write_text("{broken_summary", encoding="utf-8")
+            buf10 = io.StringIO()
+            with redirect_stdout(buf10):
+                main(["--primary-json", str(p_m10_path), "--g-audit-json", str(a_path), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--summary-json", str(bad_sum2), "--mode", "calibration", "--json"])
+            rep_s2 = strict_json_loads(buf10.getvalue())
+            check("46_malformed_summary_preserves_p1_first", rep_s2["rows"]["row10"]["priority"] == 1 and rep_s2["rows"]["row11"]["priority"] == 2)
 
     dt = time.perf_counter() - t0
     print(f"\nM13.11 Fixtures: {passed}/{total} PASS ({dt:.3f} s)")
@@ -1629,7 +2047,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--g-audit-json", "--audit-json", dest="g_audit_json", type=Path, help="Independent G_audit raw JSON(.gz) bound directly to receipt slot")
     ap.add_argument("--receipt-json", type=Path, help="Required SHA-256 receipt JSON verifying decompressed bytes, archive_commit & solver_pin")
     ap.add_argument("--summary-json", type=Path, help="Required summary JSON to cross-check (required unless --write-summary is given)")
-    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-11-pin")
+    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-11-pin-v2")
     ap.add_argument("--mode", choices=("registered", "calibration"), default="registered", help="Verification rung mode")
     ap.add_argument("--prereg-merge-utc", type=str, default=None, help="Optional ISO-8601 UTC pre-registration merge floor")
     ap.add_argument("--write-summary", type=Path, default=None, help="Write recomputed summary JSON")
@@ -1646,24 +2064,29 @@ def main(argv: list[str] | None = None) -> int:
     prim_path = args.primary_json if args.primary_json is not None else resolve_archive_file(args.data_dir, "m13_11_primary_raw")
     aud_path = args.g_audit_json if args.g_audit_json is not None else (resolve_archive_file(args.data_dir, "m13_11_g_audit_raw") if args.data_dir is not None else None)
 
-    def _safe_load(p: Path, label: str) -> tuple[bool, Any, tuple[str, str] | None]:
+    def _try_load(p: Path) -> tuple[bool, Any, tuple[str, str] | None, str | None]:
         try:
             obj, raw_b, dec_b = read_json_single_pass(p)
-            return True, obj, (hashlib.sha256(raw_b).hexdigest(), hashlib.sha256(dec_b).hexdigest())
+            return True, obj, (hashlib.sha256(raw_b).hexdigest(), hashlib.sha256(dec_b).hexdigest()), None
         except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError, gzip.BadGzipFile, zlib.error, EOFError) as exc:
-            print(strict_json_dumps({"task": "M13.11", "error_source": label, "verdict": VERDICT_P1 if label == "primary" else VERDICT_P2, "error": str(exc)}))
-            return False, None, None
+            return False, None, None, f"{type(exc).__name__}:{exc}"
 
-    ok_p, primary, prim_hashes = _safe_load(prim_path, "primary")
+    ok_p, primary, prim_hashes, p_err = _try_load(prim_path)
     if not ok_p:
+        print(strict_json_dumps({"task": "M13.11", "error_source": "primary", "verdict": VERDICT_P1, "error": p_err}))
         return 1
 
-    audit = None
+    # On g_audit / receipt / summary load errors, NEVER early-return before evaluating primary (P1-first!)
+    audit: Any = None
     aud_hashes: tuple[str, str] | None = None
-    if aud_path is not None and aud_path.is_file():
-        ok_a, audit, aud_hashes = _safe_load(aud_path, "g_audit")
-        if not ok_a:
-            return 2
+    audit_load_error: str | None = None
+    if aud_path is not None:
+        if aud_path.is_file():
+            ok_a, audit, aud_hashes, a_err = _try_load(aud_path)
+            if not ok_a:
+                audit_load_error = a_err
+        else:
+            audit_load_error = f"missing_file:{aud_path.name}"
 
     receipt_ok = False
     receipt_errors: list[str] = []
@@ -1671,23 +2094,27 @@ def main(argv: list[str] | None = None) -> int:
     if args.receipt_json is None:
         receipt_errors = ["missing_required_receipt_json"]
     else:
-        ok_rc, receipt_obj, _ = _safe_load(args.receipt_json, "receipt")
+        ok_rc, receipt_obj, _, rc_err = _try_load(args.receipt_json)
         if not ok_rc:
-            return 2
-        receipt_ok, receipt_errors, verified_archive_commit = verify_receipt_single_read(
-            receipt_obj,
-            expected_pin=args.expected_pin,
-            primary_slot_name=prim_path.name,
-            audit_slot_name=aud_path.name if aud_path is not None else "m13_11_g_audit_raw.json",
-            primary_hashes=prim_hashes,
-            audit_hashes=aud_hashes,
-        )
+            receipt_errors = [f"receipt_load_error:{rc_err}"]
+        else:
+            receipt_ok, receipt_errors, verified_archive_commit = verify_receipt_single_read(
+                receipt_obj,
+                expected_pin=args.expected_pin,
+                primary_slot_name=prim_path.name,
+                audit_slot_name=aud_path.name if aud_path is not None else "m13_11_g_audit_raw.json",
+                primary_hashes=prim_hashes,
+                audit_hashes=aud_hashes,
+            )
 
-    summary_obj = None
+    summary_obj: Any = _MISSING_SUMMARY
+    summary_load_error: str | None = None
     if args.summary_json is not None:
-        ok_s, summary_obj, _ = _safe_load(args.summary_json, "summary")
+        ok_s, s_val, _, s_err = _try_load(args.summary_json)
         if not ok_s:
-            return 2
+            summary_load_error = s_err
+        else:
+            summary_obj = s_val
 
     archive_binding = {
         "solver_pin": args.expected_pin,
@@ -1703,7 +2130,9 @@ def main(argv: list[str] | None = None) -> int:
         archive_binding=archive_binding,
         receipt_ok=receipt_ok,
         receipt_errors=receipt_errors,
+        audit_load_error=audit_load_error,
         summary=summary_obj,
+        summary_load_error=summary_load_error,
         summary_required=(args.write_summary is None and args.summary_json is None),
         prereg_merge_utc=args.prereg_merge_utc,
     )

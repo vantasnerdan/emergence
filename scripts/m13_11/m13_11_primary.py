@@ -53,7 +53,7 @@ import numpy as np
 from scipy.integrate import solve_ivp, trapezoid
 from scipy.optimize import brentq
 
-SCHEMA_VERSION = "m13_11_v1"
+SCHEMA_VERSION = "m13_11_v2"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 PMNS_CONV = 2.53386538
 DM21_SQ = 7.42e-5
@@ -64,6 +64,7 @@ EXPECTED_TAU_RE = [0.0, 0.15, 0.25, 0.35]
 HELD_OUT_NG = {32, 48, 64}
 HELD_OUT_NU_N = {2801, 5601}
 HELD_OUT_ODE_RTOL = (1e-9, 1e-12)
+ODE_RTOL_FLOOR = 1e-12
 
 RUNG_CONFIG: dict[str, dict[str, Any]] = {
     "calibration": {
@@ -111,18 +112,70 @@ def _matches_any_float(val: float, targets: tuple[float, ...], rel_tol: float = 
     return any(abs(val - t) <= rel_tol * max(abs(t), 1e-30) for t in targets)
 
 
-def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> None:
+def _configs_equal(a: Any, b: dict[str, Any]) -> bool:
+    if not isinstance(a, dict) or set(a.keys()) != set(b.keys()):
+        return False
+    for k, bv in b.items():
+        av = a.get(k)
+        if isinstance(bv, list):
+            if not isinstance(av, list) or len(av) != len(bv):
+                return False
+            for x, y in zip(av, bv):
+                if abs(float(x) - float(y)) > 1e-12 * max(abs(float(x)), abs(float(y)), 1e-30):
+                    return False
+        elif av != bv:
+            return False
+    return True
+
+
+def resolve_primary_config(cfg: dict[str, Any]) -> dict[str, Any]:
+    """Single source of truth validating and resolving primary grids & tolerances before guarding."""
+    res: dict[str, Any] = {k: (list(v) if isinstance(v, list) else v) for k, v in cfg.items()}
+    ngs = [int(x) for x in res["ng_rungs"]]
+    if len(ngs) < 2 or any(ng < 8 for ng in ngs) or any(ngs[i] >= ngs[i + 1] for i in range(len(ngs) - 1)):
+        sys.stderr.write(f"[CONFIG ERROR — EXIT 2] ng_rungs must be >= 2 strictly increasing ints >= 8 (got {ngs}).\n")
+        sys.exit(2)
+    res["ng_rungs"] = ngs
+    res["n_max_p281"] = int(res["n_max_p281"])
+    res["n_max_p283"] = int(res["n_max_p283"])
+    if res["n_max_p281"] < 4 or res["n_max_p283"] < 4:
+        sys.stderr.write("[CONFIG ERROR — EXIT 2] n_max_p281 and n_max_p283 must be >= 4.\n")
+        sys.exit(2)
+    nu_ns = [int(x) for x in res["nu_N"]]
+    if len(nu_ns) != 2 or any(n < 101 for n in nu_ns) or nu_ns[0] >= nu_ns[1]:
+        sys.stderr.write(f"[CONFIG ERROR — EXIT 2] nu_N must be 2 strictly increasing ints >= 101 (got {nu_ns}).\n")
+        sys.exit(2)
+    res["nu_N"] = nu_ns
+    for k in ("ode_rtol", "ode_atol"):
+        vals = [float(x) for x in res[k]]
+        if len(vals) != 2 or any((not math.isfinite(v)) or v <= 0.0 for v in vals):
+            sys.stderr.write(f"[CONFIG ERROR — EXIT 2] {k} must be 2 finite positive floats (got {vals}).\n")
+            sys.exit(2)
+        if k == "ode_rtol" and vals[0] <= vals[1]:
+            sys.stderr.write(f"[CONFIG ERROR — EXIT 2] ode_rtol must strictly tighten (got {vals}).\n")
+            sys.exit(2)
+        res[k] = vals
+    return res
+
+
+def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> dict[str, Any]:
+    """Resolve effective config FIRST, then refuse ANY held-out slot or sub-floor value (exit 2)."""
+    resolved = resolve_primary_config(cfg)
     violations: list[str] = []
     if mode == "registered":
         violations.append("--mode registered")
-    for idx, ng in enumerate(cfg["ng_rungs"]):
+    for idx, ng in enumerate(resolved["ng_rungs"]):
         if int(ng) in HELD_OUT_NG:
             violations.append(f"ng_rungs[{idx}]={ng} in held-out {sorted(HELD_OUT_NG)}")
-    for idx, nn in enumerate(cfg["nu_N"]):
+    if int(resolved["n_max_p283"]) == 12:
+        violations.append("n_max_p283=12 == registered 12")
+    for idx, nn in enumerate(resolved["nu_N"]):
         if int(nn) in HELD_OUT_NU_N:
             violations.append(f"nu_N[{idx}]={nn} in held-out {sorted(HELD_OUT_NU_N)}")
-    for idx, rt in enumerate(cfg["ode_rtol"]):
-        if _matches_any_float(float(rt), HELD_OUT_ODE_RTOL):
+    for idx, rt in enumerate(resolved["ode_rtol"]):
+        if rt < ODE_RTOL_FLOOR:
+            violations.append(f"ode_rtol[{idx}]={rt:g} < floor {ODE_RTOL_FLOOR:g}")
+        if _matches_any_float(rt, HELD_OUT_ODE_RTOL):
             violations.append(f"ode_rtol[{idx}]={rt:g} in held-out {HELD_OUT_ODE_RTOL}")
 
     if violations and not allow_registered:
@@ -132,6 +185,7 @@ def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[st
             "  Pass --allow-registered-runs ONLY after the M13.11 pre-registration PR merges.\n"
         )
         sys.exit(2)
+    return resolved
 
 
 def _collect_lean_receipt(repo_root: Path | None) -> dict[str, Any]:
@@ -280,6 +334,10 @@ def _compute_row11(cfg: dict[str, Any]) -> dict[str, Any]:
             "single_higgs_jcp_zero_disclosed": True,
             "p278_fitted_compat_disclosed": True,
         },
+        "solver_method": "torus_grid_2d",
+        "ng_rungs": list(ng_rungs),
+        "n_max_p281": nm81,
+        "n_max_p283": nm83,
         "T_star": T_star,
         "disc1_Y_3m30": _mat_to_dict(Y_3m3),
         "disc2_Y_336_k0": _mat_to_dict(Y_336_k0),
@@ -343,6 +401,7 @@ def _solve_smooth_nu(N: int) -> dict[str, Any]:
     fL = mode(-0.5 * s_nu3)
     fN = mode(+0.5 * s_nu3)
     return {
+        "solver_method": "brentq_trapezoid",
         "N": int(N),
         "y_grid": y.tolist(),
         "fL": fL.tolist(),
@@ -399,6 +458,9 @@ def _evolve_pmns_dop853(H: np.ndarray, psi0: np.ndarray, x_max: float, rtol: flo
     psi = sol.y[:3, :] + 1j * sol.y[3:, :]
     probs = np.abs(psi) ** 2
     return {
+        "solver_method": "DOP853",
+        "rtol": float(rtol),
+        "atol": float(atol),
         "L_over_E": sol.t.tolist(),
         "P_e": probs[0].tolist(),
         "P_mu": probs[1].tolist(),
@@ -490,6 +552,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True, help="Output raw JSON path")
     ap.add_argument("--repo-root", type=Path, default=None, help="Path to emergence repo root for live Lean 4.37.1 check")
     ap.add_argument("--ng-rungs", type=str, default=None, help="Comma-separated Ng grid list")
+    ap.add_argument("--n-max-p283", type=int, default=None)
     ap.add_argument("--nu-n1", type=int, default=None)
     ap.add_argument("--nu-n2", type=int, default=None)
     ap.add_argument("--ode-rtol1", type=float, default=None)
@@ -501,6 +564,8 @@ def main(argv: list[str] | None = None) -> int:
     cfg = {k: (list(v) if isinstance(v, list) else v) for k, v in RUNG_CONFIG[args.mode].items()}
     if args.ng_rungs is not None:
         cfg["ng_rungs"] = [int(x.strip()) for x in args.ng_rungs.split(",") if x.strip()]
+    if args.n_max_p283 is not None:
+        cfg["n_max_p283"] = args.n_max_p283
     if args.nu_n1 is not None:
         cfg["nu_N"][0] = args.nu_n1
     if args.nu_n2 is not None:
@@ -510,14 +575,24 @@ def main(argv: list[str] | None = None) -> int:
     if args.ode_rtol2 is not None:
         cfg["ode_rtol"][1] = args.ode_rtol2
 
-    enforce_registered_interlock(args.mode, args.allow_registered_runs, cfg)
+    cfg = enforce_registered_interlock(args.mode, args.allow_registered_runs, cfg)
 
     if args.out.is_file():
         doc = json.loads(args.out.read_text(encoding="utf-8"))
-        existing_mode = doc.get("metadata", {}).get("mode")
-        if existing_mode != args.mode:
+        em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
+        mismatch = (
+            not isinstance(doc, dict)
+            or doc.get("schema_version") != SCHEMA_VERSION
+            or em.get("task") != "M13.11"
+            or em.get("role") != "primary"
+            or em.get("mode") != args.mode
+            or em.get("commit_pin") != COMMIT_PIN
+            or not _configs_equal(em.get("rungs"), cfg)
+        )
+        if mismatch:
             sys.stderr.write(
-                f"[MODE ISOLATION — EXIT 2] Refusing to mix mode={args.mode!r} into existing {args.out} (mode={existing_mode!r}).\n"
+                f"[RESUME ISOLATION — EXIT 2] Refusing to resume incompatible output file {args.out} "
+                f"(role={em.get('role')!r}, mode={em.get('mode')!r}, pin={em.get('commit_pin')!r}).\n"
             )
             return 2
         doc.setdefault("aborted_attempts", {})

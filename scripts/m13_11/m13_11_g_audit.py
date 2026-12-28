@@ -45,7 +45,7 @@ from typing import Any
 import numpy as np
 from numpy.polynomial.hermite import hermgauss
 
-SCHEMA_VERSION = "m13_11_v1"
+SCHEMA_VERSION = "m13_11_v2"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 PMNS_CONV = 2.53386538
 DM21_SQ = 7.42e-5
@@ -74,15 +74,30 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     os.replace(tmp, path)
 
 
-def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> None:
+def _configs_equal(a: Any, b: dict[str, Any]) -> bool:
+    if not isinstance(a, dict) or set(a.keys()) != set(b.keys()):
+        return False
+    return all(a.get(k) == bv for k, bv in b.items())
+
+
+def resolve_and_enforce_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> dict[str, Any]:
+    """Validate & resolve audit parameters FIRST, then refuse ANY registered value (exit 2)."""
+    lmax = int(cfg["theta_lmax"])
+    gh = int(cfg["gh_order"])
+    cn = int(cfg["cn_nsub"])
+    if lmax < 4 or gh < 16 or cn < 16:
+        sys.stderr.write(f"[CONFIG ERROR — EXIT 2] Audit parameters out of range (lmax={lmax}, gh={gh}, cn={cn}).\n")
+        sys.exit(2)
+    resolved = {"theta_lmax": lmax, "gh_order": gh, "cn_nsub": cn}
+
     violations: list[str] = []
     if mode == "registered":
         violations.append("--mode registered")
-    if int(cfg["theta_lmax"]) == 18:
+    if lmax == 18:
         violations.append("theta_lmax=18 == registered 18")
-    if int(cfg["gh_order"]) == 80:
+    if gh == 80:
         violations.append("gh_order=80 == registered 80")
-    if int(cfg["cn_nsub"]) == 256:
+    if cn == 256:
         violations.append("cn_nsub=256 == registered 256")
 
     if violations and not allow_registered:
@@ -92,6 +107,7 @@ def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[st
             "  Pass --allow-registered-runs ONLY after the M13.11 pre-registration PR merges.\n"
         )
         sys.exit(2)
+    return resolved
 
 
 def _mat_to_dict(M: np.ndarray) -> dict[str, list[list[float]]]:
@@ -221,6 +237,8 @@ def _audit_row11(cfg: dict[str, Any]) -> dict[str, Any]:
     Y2_c = _analytic_z2_yukawa(5, 0.0, 0.0, 1, 7, 0.0, 0.5, -1, 12, 0.0, 0.5, -1, 4, 0.25 + 1.35j, l_max)
 
     return {
+        "solver_method": "jacobi_theta_1d",
+        "theta_lmax": l_max,
         "ako_3gen_count": three_gen,
         "T_star_analytic": T_star,
         "p281_Y4_Tstar": _mat_to_dict(Y4_star),
@@ -257,7 +275,9 @@ def _audit_row9(cfg: dict[str, Any]) -> dict[str, Any]:
         if abs(step) < 1e-15:
             break
     return {
+        "solver_method": "gauss_hermite_newton",
         "gh_order": gh_ord,
+        "m1_eV": m1_eV,
         "s_nu3_over_w": s,
         "sum_mnu_eV": m1_eV + m2_eV + m3_eV,
     }
@@ -293,7 +313,14 @@ def _evolve_pmns_crank_nicolson(H: np.ndarray, psi0: np.ndarray, x_max: float, n
         Pe.append(float(abs(psi[0]) ** 2))
         Pm.append(float(abs(psi[1]) ** 2))
         Pt.append(float(abs(psi[2]) ** 2))
-    return {"L_over_E": xs.tolist(), "P_e": Pe, "P_mu": Pm, "P_tau": Pt}
+    return {
+        "solver_method": "pade22_crank_nicolson",
+        "cn_nsub": int(n_sub),
+        "L_over_E": xs.tolist(),
+        "P_e": Pe,
+        "P_mu": Pm,
+        "P_tau": Pt,
+    }
 
 
 def _audit_row10(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -305,6 +332,7 @@ def _audit_row10(cfg: dict[str, Any]) -> dict[str, Any]:
     LE_sol = math.pi / (PMNS_CONV * DM21_SQ)
     n_sub = int(cfg["cn_nsub"])
     return {
+        "U_pmns": _mat_to_dict(U),
         "atm": _evolve_pmns_crank_nicolson(H_phys, psi_mu, LE_atm, n_sub),
         "sol": _evolve_pmns_crank_nicolson(H_phys, psi_e, LE_sol, n_sub),
     }
@@ -384,14 +412,24 @@ def main(argv: list[str] | None = None) -> int:
     if args.cn_nsub is not None:
         cfg["cn_nsub"] = args.cn_nsub
 
-    enforce_registered_interlock(args.mode, args.allow_registered_runs, cfg)
+    cfg = resolve_and_enforce_interlock(args.mode, args.allow_registered_runs, cfg)
 
     if args.out.is_file():
         doc = json.loads(args.out.read_text(encoding="utf-8"))
-        existing_mode = doc.get("metadata", {}).get("mode")
-        if existing_mode != args.mode:
+        em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
+        mismatch = (
+            not isinstance(doc, dict)
+            or doc.get("schema_version") != SCHEMA_VERSION
+            or em.get("task") != "M13.11"
+            or em.get("role") != "g_audit"
+            or em.get("mode") != args.mode
+            or em.get("commit_pin") != COMMIT_PIN
+            or not _configs_equal(em.get("audit_config"), cfg)
+        )
+        if mismatch:
             sys.stderr.write(
-                f"[MODE ISOLATION — EXIT 2] Refusing to mix mode={args.mode!r} into existing {args.out} (mode={existing_mode!r}).\n"
+                f"[RESUME ISOLATION — EXIT 2] Refusing to resume incompatible output file {args.out} "
+                f"(role={em.get('role')!r}, mode={em.get('mode')!r}, pin={em.get('commit_pin')!r}).\n"
             )
             return 2
         doc.setdefault("aborted_attempts", {})
