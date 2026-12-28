@@ -1,0 +1,116 @@
+id: P293
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@5f40992'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Row 28 cosmology mechanism selection: replacing P275's supplied Hassan-Rosen
+  interaction with an induced UV-finite positive vacuum energy V > 0 and stationary two-face
+  radion d/dS ln(V/D^2) = 0 from a discrete shadow conformal-scalar boundary swap, with zero
+  supplied Lambda, zero bare Einstein-Hilbert term, and zero Hassan-Rosen term).
+question: >-
+  Can a discrete right-face boundary projector swap (RR, DD -> RD, DR) on ONE real conformal
+  scalar pair in a neutral gapped shadow sector on the P282 warped interval induce BOTH a
+  UV-finite positive vacuum energy V(S) > 0 AND a locally stable constant-S de Sitter radion
+  minimum d/dS ln(V/D^2) = 0 with zero supplied Lambda, bare Einstein-Hilbert, or Hassan-Rosen
+  terms, while exposing its exact scale gap and falsifiers?
+positive_objective: >-
+  Derive, numerically verify to machine precision (odd-winding series vs. independent direct
+  q-quadrature to < 1e-12 and FD curvature), symbolically discover via PySR 2.7.3 (ln(J_b L^2/b^2)
+  vs. x = b L recovering slope -2 and intercept ln 4), and formally prove in Lean 4.37.1
+  (formal/Emergence/TwoFaceCosmology.lean, zero sorry) the two-face discrete shadow-scalar
+  boundary swap mechanism (Marvin entries 1618-1620) advancing row-28-cosmology-lambda,
+  including all exposing controls (unswapped V = 0, reversed-swap AdS V < 0, fixed-Planck
+  V' < 0 impossibility, continuous-twist instability d^2 V / d theta^2 |_{pi/2} < 0) and
+  honest disclosure of the induced-Planck scale gap H / H_0 = 5.24e19.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS pinned in verify_p293.py; self-contained replay under 15s (actual ~1.7s).
+  - Local heat-kernel cancellation preserved mode-by-mode and face-by-face: swapping one real conformal scalar pair (RR, DD -> RD, DR) keeps one R and one D at each face (zero bulk/face UV divergence) and leaves D(S) = M_red^2(S) unchanged (conformal scalar a_1 = 0).
+  - Exact determinant ratio det(RD)det(DR)/[det(RR)det(DD)] = coth^2(q L) = 1 + 1/sinh^2(q L) > 1 => g(q L) = ln coth^2(q L) > 0 => V(S) > 0.
+  - Exact constant-S Einstein-frame stationarity: 3 D H^2 = V and 6 D' H^2 = V' iff d/dS ln(V / D^2) = 0 (NOT V' = 0), with strictly positive local minimum curvature d^2/dS^2 ln(V/D^2)|_{S*} = +10.51736 and radion m_rad^2/H^2 = 0.807744 at K = 0.
+  - Exposing falsifiers verified symbolically, numerically, and in Lean 4: unswapped control V = 0, reversed-swap control V < 0 (AdS), naive fixed-D V' < 0 everywhere, and continuous-twist instability d^2 V / d theta^2 |_{pi/2} < 0 (unique minimum at theta = 0).
+allowed_imports:
+  - P282 UV-capped 6D AdS_6 soliton antipodal diameter probe warp factor a(s) = cosh^{2/5}(5s/2) and separation S* = 0.4 asinh(sqrt(10^5 - 1)).
+  - P292 visible two-face positive-norm matter package (exact free a_0 balance, C_R = +2/+2/-2/-2) and neutral gapped shadow copy with common conformal gap b.
+  - One-loop Euclidean effective action on a shared auxiliary 4D metric with discrete Z_2 boundary projector swap on one real conformal scalar pair.
+candidates:
+  - id: A_discrete_shadow_conformal_swap_radion
+    description: >-
+      Discrete right-face parity swap (RR, DD -> RD, DR) of one real conformal scalar pair in a
+      gapped neutral shadow sector on the P282 warped interval, with dynamical radion S and
+      shared 4D metric (zero supplied Lambda, bare EH, or Hassan-Rosen).
+  - id: B_exposing_controls_and_falsifiers
+    description: >-
+      Exposing controls: (1) unswapped (RR, DD) => V = 0; (2) reversed swap => V < 0 (AdS);
+      (3) continuous SO(2) right-face twist angle theta in [0, pi/2] => unstable maximum at
+      theta = pi/2 relaxing to V(0) = 0; (4) fixed-Planck naive V'(S) = 0 impossibility.
+uniqueness_evidence: null
+selection_criteria:
+  - Independent odd-winding vs. direct q-quadrature agreement to < 1e-12 relative error for both F_b and J_b at the stationarity root b* = 25.076400645 (b* U = 10.3627 GeV).
+  - Exact Friedmann (3 D H^2 = V) and radion pressure (6 D' H^2 = V') closure to < 1e-12 relative error with zero cosmological input, and positive local minimum curvature +10.51736 verified by both analytic slope and second-order finite differences.
+  - Post-numeric PySR 2.7.3 blind symbolic discovery of ln(J_b L^2 / b^2) vs. x = b L recovering slope -2 and intercept ln 4 = 1.386294 directly from numerical quadrature data.
+  - Machine-checked Lean 4.37.1 formalization in formal/Emergence/TwoFaceCosmology.lean (zero sorry, standard axioms only) covering determinant positivity, stationarity equivalence, exact dF/dL and dJ/dL identities, radion positivity, and the continuous-twist instability theorem.
+candidate_universe:
+  scope: >-
+    Row 28 (Cosmology: Lambda / cosmic acceleration): replaces P275's supplied Hassan-Rosen
+    interaction with an induced two-face Casimir vacuum energy and dynamical radion stationarity.
+    Honestly scoped as a structural positive-acceleration mechanism, NOT a prediction of the
+    empirical Hubble rate H_0 (H / H_0 = 5.24e19 owing to the tiny GeV-slab induced Planck scale
+    D = 0.014433 MeV^2) and contingent on dynamical S, discrete fixed parity, and leading free
+    equal-spectrum cancellation.
+  frozen_from:
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+    - proposals/P275-induced-gravity-dm-cosmology/proposal.yaml
+  route_families:
+    - A_discrete_shadow_conformal_swap_radion
+    - B_exposing_controls_and_falsifiers
+  append_only_expansions: []
+license_registry:
+  - id: L1_two_face_positive_V_and_radion_stationarity
+    proposition: >-
+      Swapping the right-face projectors of one real conformal scalar pair (RR, DD -> RD, DR)
+      in a gapped neutral shadow package induces UV-finite V = 2.46555e-40 MeV^4 > 0 alongside
+      D = 0.01443268 MeV^2, solving 3 D H^2 = V and 6 D' H^2 = V' (d/dS ln(V/D^2) = 0) at the
+      P282 separation S* with b* = 25.076400645 (b* U = 10.3627 GeV), local Einstein-frame
+      minimum curvature +10.51736, and m_rad^2/H^2 = 0.807744 (K = 0), with zero supplied Lambda,
+      bare EH, or Hassan-Rosen terms.
+    status: earned
+    evidence: proposals/P293-two-face-cosmology/attempts/0001/results.json
+    earned_by: proposals/P293-two-face-cosmology/attempts/0001/derivation.md
+  - id: L2_pysr_asymptotic_law_and_lean4_proofs
+    proposition: >-
+      PySR 2.7.3 blindly discovers the asymptotic scaling law ln(J_b L^2 / b^2) ~ -2 b L + ln 4
+      from numerical quadrature data, and Lean 4.37.1 formally verifies all core identities
+      and the continuous-twist instability falsifier in formal/Emergence/TwoFaceCosmology.lean
+      with zero sorry and standard axioms only.
+    status: earned
+    evidence: proposals/P293-two-face-cosmology/attempts/0001/p293_pysr_results.json
+    earned_by: formal/Emergence/TwoFaceCosmology.lean
+obligation_graph:
+  nodes:
+    - id: two-face-positive-V-and-radion-minimum
+      positive_intent: Verify UV-finite positive V(S) > 0, constant-S Einstein-frame stationarity, local minimum curvature, and all four exposing controls.
+      requires: []
+      pass_licenses: [L1_two_face_positive_V_and_radion_stationarity]
+      status: established
+    - id: pysr-discovery-and-lean4-closure
+      positive_intent: Confirm blind PySR 2.7.3 asymptotic scaling recovery and zero-sorry Lean 4.37.1 proof closure including continuous-twist instability.
+      requires: [L1_two_face_positive_V_and_radion_stationarity]
+      pass_licenses: [L2_pysr_asymptotic_law_and_lean4_proofs]
+      status: established
+route_frontier:
+  active_obligation: row-28-cosmology-lambda
+  considered: [A_discrete_shadow_conformal_swap_radion, B_exposing_controls_and_falsifiers]
+  tried: [discrete-right-face-conformal-swap, odd-winding-vs-direct-q-quadrature, continuous-twist-falsifier, pysr-asymptotic-discovery, lean4-two-face-cosmology]
+  failure_generated: [unswapped-zero-V, reversed-swap-ads-collapse, continuous-twist-relaxation-instability, naive-fixed-planck-Vprime-no-root, induced-planck-scale-gap-H-5e19-H0]
+  remaining:
+    - empirical-planck-and-hubble-scale-hierarchy-20-orders
+    - microscopic-derivation-of-radion-kinetic-K-and-dynamical-S-vs-passive-P282-faces
+    - discrete-parity-superselection-vs-radiative-stability-of-equal-spectra
+    - full-cosmological-perturbation-and-fifth-force-viability
+execution_state: complete
+objective_state: complete
