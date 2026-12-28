@@ -51,12 +51,12 @@ license_registry:
     earned_by: proposals/P307-v050-unified-b1-bound-state/attempts/0001/sea.md
   - id: L_bag
     proposition: The two specified wall prescriptions fail radius stability and the joint weak targets.
-    status: earned
+    status: unearned
     evidence: proposals/P307-v050-unified-b1-bound-state/attempts/0001/results.json
     earned_by: proposals/P307-v050-unified-b1-bound-state/attempts/0001/bag.md
   - id: L_bulk
     proposition: The relaxed shifted winding in the stated symmetry sector fails the mass and axial targets.
-    status: earned
+    status: unearned
     evidence: proposals/P307-v050-unified-b1-bound-state/attempts/0001/results.json
     earned_by: proposals/P307-v050-unified-b1-bound-state/attempts/0001/bulk.md
   - id: L_weak
@@ -71,7 +71,7 @@ license_registry:
     earned_by: proposals/P307-v050-unified-b1-bound-state/attempts/0002/mit_pair.md
   - id: L_projected_test
     proposition: The stationary Gaussian tests conserve charge and reproduce the mass derivative. All miss joint closure and exhibit a dynamical axial defect.
-    status: earned
+    status: unearned
     evidence: proposals/P307-v050-unified-b1-bound-state/attempts/0002/results.json
     earned_by: proposals/P307-v050-unified-b1-bound-state/attempts/0002/derivation.md
 obligation_graph:
@@ -85,12 +85,12 @@ obligation_graph:
       positive_intent: Minimize one core plus exterior energy and test the four targets with a shared inertia.
       requires: [L_flow]
       pass_licenses: [L_bag]
-      status: established
+      status: open
     - id: bulk
       positive_intent: Relax the shifted connection and compare its UV currents and collective response with the BPST trial.
       requires: []
       pass_licenses: [L_bulk]
-      status: established
+      status: open
     - id: weak
       positive_intent: Check equality at unit vector charge and keep independent hyperon and physical-endpoint controls.
       requires: []
@@ -105,12 +105,12 @@ obligation_graph:
       positive_intent: Evaluate one projected pole and its normalization, flavor derivatives and W3 lifetime.
       requires: [L_translated, L_weak]
       pass_licenses: [L_projected_test]
-      status: established
+      status: open
 route_frontier:
   active_obligation: dynamical-axial-identity
   considered: [flow, bag, bulk, weak, translated_mit, translating_wall]
   tried: [proper-time, matched-defect, shifted-YM-CS, SU6, coherent-wall, feshbach, vector-exchange]
   failure_generated: [fixed-occupation, bare-color, wrong-weak-ordering, conjugated-pair, dropped-overlap, axial-source-defect]
   remaining: [dynamical-axial-identity, microscopic-binding, physical-decay]
-execution_state: complete
+execution_state: active
 objective_state: open

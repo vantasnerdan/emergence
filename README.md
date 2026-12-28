@@ -6,7 +6,7 @@ The current verification suite covers **55/55 proposals (`P254`–`P308`)**, **4
 
 ---
 
-The [P307–P308 synthesis](memory/collab/proposals/v050-core-closures-synthesis.md) tests single-baryon states and a dynamical vacuum constraint. The projected scalar wall reaches 941.997 MeV on one branch but misses the neutron lifetime and axial identity. The warm exit gives a conditional relic match through 1 MeV with zero initial mode displacement and velocity.
+The [P307–P308 synthesis](memory/collab/proposals/v050-core-closures-synthesis.md) covers single-baryon states and a dynamical vacuum constraint. The single baryon is open. No state meets the joint targets yet. The warm exit gives a conditional relic match through 1 MeV with zero initial mode displacement and velocity.
 
 The [four-page research note](paper/frontiers-v040.pdf) and [v0.4.0 synthesis](memory/collab/proposals/v040-frontiers-synthesis.md) follow the same inputs through gravity, baryon currents, flavor, weak thresholds and thermal production. P303–P306 select attempt `0002`. Its headline results are a mass exclusion for two specified Hamiltonians, a conditional CP relation and a thermal abundance whose vacuum sensitivity survives static pairing. The [note source](paper/frontiers-v040.typ) reads the selected JSON files. To rebuild it from the repository root use `typst compile --root . paper/frontiers-v040.typ` with Typst 0.15.1.
 
@@ -165,7 +165,7 @@ The earlier work below describes a proposed shared infrared effective field theo
 | [P304](proposals/P304-v040-baryon-gs-ga-closure/attempts/0002/derivation.md) | Stages 3–5 | Baryon currents and fluctuations | The coupled electric dipole loses its negative mode. The rotor and resolved core give different decay orderings. |
 | [P305](proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md) | Stages 2–4 | Higgs and sterile alignment | A coupled scalar model selects the axes with additional matching. Both CP signs survive. |
 | [P306](proposals/P306-v040-weak-completion-dm-relic/attempts/0002/derivation.md) | Stages 4–5 | Weak current and shadow production | A replacement strip lifts the charged tower. The portal abundance depends on the thermal history and a matched coupling. |
-| [P307](proposals/P307-v050-unified-b1-bound-state/attempts/0002/derivation.md) | Stages 2–5 | One baryon | Projection raises the impulse charges. Five stationary trials miss the joint mass, axial and weak targets. |
+| [P307](proposals/P307-v050-unified-b1-bound-state/attempts/0002/derivation.md) | Stages 2–5 | One baryon | Open. No state meets the joint targets yet. |
 | [P308](proposals/P308-v050-dynamical-vacuum-protection/attempts/0001/derivation.md) | Stages 2–5 | Vacuum and warm exit | Mean and scale constraints absorb affine terms. The matched warm history depends on flux data, initial conditions and the thermal model. |
 
 ---
@@ -221,7 +221,7 @@ cd formal && lake exe cache get && lake build
 5. **P304 baryons.** The coupled spectrum passes on three regulated radial spaces. A free finite coefficient prevents a unique mass prediction. Neither the scalar-arm recoil prescription nor a spinless Y string at the same tension reaches the nucleon mass.
 6. **P305 flavor.** Charm and three quark angles are matched. The linked CP phase was selected after comparison. Direct kaon and charged-lepton tests still expose discrepancies.
 7. **P306 weak currents and relic.** The strip overestimates the reference muon coupling at tree level. The paired relic match depends on reheating. Removing homogeneous vacuum and pressure terms via a global constraint requires separate scaling and boundary data.
-8. **P307 unified baryon.** The projected pole depends on the scalar constraint and orbital mass response. The one-pion truncation fails the dynamical axial identity.
+8. **P307 unified baryon.** Open. No state meets the joint targets yet.
 9. **P308 vacuum and reheating.** The late cap data, geometric constant and plateau parameters remain inputs. The absolute phase at 1 MeV depends on the equation of state.
 
 ---
