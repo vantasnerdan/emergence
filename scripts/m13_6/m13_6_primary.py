@@ -2637,14 +2637,13 @@ def main() -> int:
             allow_registered_runs=args.allow_registered_runs,
             t_match_ledger=t_match_ledger,
         )
-        # First-attempt retention: never overwrite a completed registered arm!
+        # Unconditional § 2 first-attempt retention: NEVER overwrite or demote ANY first
+        # returned registered record (complete OR incomplete/nonfinite) to aborted_attempts!
         existing_rec = payload["runs"].get(label)
-        if is_registered and isinstance(existing_rec, dict) and existing_rec.get("summary", {}).get("complete") is True:
+        if is_registered and isinstance(existing_rec, dict):
             payload["supplemental_repeats"].setdefault(label, []).append(rec)
-            print(f"[FIRST-ATTEMPT RETAINED] {label} already completed; archived repeat in supplemental_repeats.", flush=True)
+            print(f"[FIRST-ATTEMPT RETAINED] {label} already recorded in runs; archived repeat in supplemental_repeats.", flush=True)
         else:
-            if isinstance(existing_rec, dict):
-                payload["aborted_attempts"].setdefault(label, []).append(existing_rec)
             payload["runs"][label] = rec
         args.out.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 

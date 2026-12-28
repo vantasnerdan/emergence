@@ -21,15 +21,18 @@ Key properties:
     decompressed bytes and those exact parsed bytes are hashed against receipt slots
     (eliminating --primary-json / --g6-json substitution bypass).
   - Externally anchored solver pin: receipt separates archive_commit and solver_pin (both 40-hex);
-    CLI requires --expected-pin <40-hex> anchored to annotated tag openwave-m13-6-pin.
+    CLI requires --expected-pin <40-hex> anchored to annotated tag openwave-m13-6-pin-v2.
   - Scale-aware summary verification (1e-10 relative, <= 1e-30 at zero; no loose absolute floor)
     plus archive_binding tied to verified archive SHA-256 and solver_pin.
   - Strict P1 -> P2 -> P3 -> P4 precedence (P1 always before P2; missing primary sets G2/G3/G4/G5
-    False, never True when uncomputed), matched [0, 5.5] R2_dt2 vs R2_per ledger comparison with
-    strict '<' above 1e-6 floor, strict '<' G3 refinement above clean floors, numeric validation of
-    all unit tests & G6 self-audit (rejecting null CUDA fallback), full G6 vs R1 same-side parity
-    across EVERY shared physical limit (2D BVP, per/spg, shear005, tor_rev), and 52 targeted
-    single-fault mutation fixtures (--run-fixtures).
+    False, never True when uncomputed), unconditional § 2 first-attempt retention & chronological
+    audit (requiring valid ISO-8601 UTC launch_utc & attempt_id, rejecting numerical demotions in
+    aborted_attempts, and rejecting supplemental_repeats with launch_utc <= scored.launch_utc),
+    matched [0, 5.5] R2_dt2 vs R2_per ledger comparison with strict '<' above 1e-6 floor, strict '<'
+    G3 refinement above clean floors, numeric validation of all unit tests & G6 self-audit
+    (rejecting null CUDA fallback), full G6 vs R1 same-side parity across EVERY shared physical
+    limit (2D BVP, per/spg, shear005, tor_rev), and 57 targeted single-fault mutation fixtures
+    (--run-fixtures).
 """
 from __future__ import annotations
 
@@ -47,6 +50,7 @@ for _blas_var in (
 
 import argparse
 import copy
+from datetime import datetime, timezone
 import gzip
 import hashlib
 import io
@@ -156,6 +160,102 @@ def safe_load_json_with_bytes(path: Path) -> tuple[Any, bytes | None, str | None
         return obj, raw, None
     except (OSError, ValueError, EOFError, UnicodeDecodeError, gzip.BadGzipFile) as exc:
         return None, None, f"json_load_error:{path.name}:{type(exc).__name__}"
+
+
+ISO8601_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$")
+
+
+def parse_utc_iso8601(val: Any) -> datetime | None:
+    """Parse strict RFC-3339 / ISO-8601 UTC timestamp string into aware UTC datetime, or None."""
+    if not isinstance(val, str) or not ISO8601_UTC_RE.match(val):
+        return None
+    norm = val[:-1] + "+00:00" if val.endswith("Z") else val
+    try:
+        dt = datetime.fromisoformat(norm)
+    except ValueError:
+        return None
+    if dt.tzinfo is None or dt.utcoffset() != timezone.utc.utcoffset(dt):
+        return None
+    return dt.astimezone(timezone.utc)
+
+
+def audit_attempt_provenance(
+    payload: dict[str, Any],
+    scored_res: dict[str, dict[str, Any]],
+    expected_labels: set[str],
+    *,
+    prefix: str,
+) -> list[str]:
+    """
+    Enforce § 2 unconditional first-attempt retention & chronological provenance:
+      - Any entry in aborted_attempts for a scored arm MUST carry hardware_interruption_recovery == True
+        and MUST NOT carry nonfinite_at, numerical snapshots (non-empty series), or numerical errors.
+      - Any entry in supplemental_repeats for a scored arm MUST carry valid ISO-8601 UTC launch_utc
+        strictly later than the scored run's launch_utc.
+    """
+    errs: list[str] = []
+
+    aborted = payload.get("aborted_attempts")
+    if aborted is not None:
+        if not isinstance(aborted, dict):
+            errs.append(f"{prefix}:aborted_attempts_not_dict")
+        else:
+            for label, entries in aborted.items():
+                if label not in expected_labels:
+                    continue
+                if not isinstance(entries, list):
+                    errs.append(f"{prefix}:aborted_attempts_entries_not_list:{label}")
+                    continue
+                for idx, ent in enumerate(entries):
+                    if not isinstance(ent, dict):
+                        errs.append(f"{prefix}:aborted_attempts_entry_not_dict:{label}[{idx}]")
+                        continue
+                    if ent.get("hardware_interruption_recovery") is not True:
+                        errs.append(f"{prefix}:aborted_attempts_missing_hw_recovery_flag:{label}[{idx}]")
+                    ent_sum = ent.get("summary") if isinstance(ent.get("summary"), dict) else {}
+                    if ent.get("nonfinite_at") is not None or ent_sum.get("nonfinite_at") is not None:
+                        errs.append(f"{prefix}:aborted_attempts_has_nonfinite:{label}[{idx}]")
+                    ent_ser = ent.get("series")
+                    if isinstance(ent_ser, list) and len(ent_ser) > 0:
+                        errs.append(f"{prefix}:aborted_attempts_has_snapshots:{label}[{idx}]")
+                    elif ent_ser is not None and not isinstance(ent_ser, list):
+                        errs.append(f"{prefix}:aborted_attempts_malformed_series:{label}[{idx}]")
+                    if (
+                        ent.get("numerical_error")
+                        or ent_sum.get("numerical_error")
+                        or ent.get("error_type") == "numerical"
+                        or ent_sum.get("complete") is True
+                    ):
+                        errs.append(f"{prefix}:aborted_attempts_has_numerical_error:{label}[{idx}]")
+
+    repeats = payload.get("supplemental_repeats")
+    if repeats is not None:
+        if not isinstance(repeats, dict):
+            errs.append(f"{prefix}:supplemental_repeats_not_dict")
+        else:
+            for label, entries in repeats.items():
+                if label not in expected_labels:
+                    continue
+                if not isinstance(entries, list):
+                    errs.append(f"{prefix}:supplemental_repeats_entries_not_list:{label}")
+                    continue
+                scored_dt = scored_res[label].get("launch_dt") if label in scored_res else None
+                for idx, ent in enumerate(entries):
+                    if not isinstance(ent, dict):
+                        errs.append(f"{prefix}:supplemental_repeat_not_dict:{label}[{idx}]")
+                        continue
+                    ent_sum = ent.get("summary") if isinstance(ent.get("summary"), dict) else {}
+                    rep_utc = ent_sum.get("launch_utc") if "launch_utc" in ent_sum else ent.get("launch_utc")
+                    rep_dt = parse_utc_iso8601(rep_utc)
+                    if rep_dt is None:
+                        errs.append(f"{prefix}:supplemental_repeat_invalid_launch_utc:{label}[{idx}]")
+                    elif scored_dt is not None and rep_dt <= scored_dt:
+                        errs.append(
+                            f"{prefix}:supplemental_repeat_not_after_scored:{label}[{idx}]"
+                            f"({rep_utc}<={scored_res[label].get('launch_utc')})"
+                        )
+
+    return errs
 
 
 def is_finite_num(x: Any) -> bool:
@@ -431,6 +531,15 @@ def analyze_single_rot_run(
     if s_emb.get("complete") is not True or s_emb.get("nonfinite_at") is not None:
         integ_fails.append(f"{label}:incomplete_or_nonfinite_flag")
 
+    # Strict § 2 first-attempt provenance metadata (valid ISO-8601 UTC launch_utc & non-empty attempt_id)
+    launch_utc = s_emb.get("launch_utc")
+    launch_dt = parse_utc_iso8601(launch_utc)
+    if launch_dt is None:
+        integ_fails.append(f"{label}:invalid_or_missing_launch_utc")
+    attempt_id = s_emb.get("attempt_id")
+    if not isinstance(attempt_id, str) or not attempt_id.strip():
+        integ_fails.append(f"{label}:invalid_or_missing_attempt_id")
+
     # Strict parameter match (N, L, T, dt, cfl/n_iter, gamma_max, delta_shear, tor_sign, Omega_ref, A0)
     if not is_exact_int(s_emb.get("N")) or int(round(float(s_emb["N"]))) != exp_N:
         integ_fails.append(f"{label}:N_mismatch")
@@ -497,7 +606,13 @@ def analyze_single_rot_run(
                 integ_fails.append(f"{label}:malformed_deg@{idx}")
 
     if integ_fails:
-        return {"integ_ok": False, "integ_fails": integ_fails, "replay_mismatches": replay_mismatches}
+        return {
+            "integ_ok": False,
+            "integ_fails": integ_fails,
+            "replay_mismatches": replay_mismatches,
+            "launch_dt": launch_dt,
+            "launch_utc": launch_utc,
+        }
 
     A0 = float(s_emb["A0"])
     H0 = float(ser[0]["H_tot"])
@@ -710,6 +825,8 @@ def analyze_single_rot_run(
         "max_ledger_rel_step_t55": max_ledg_step_t55,
         "max_hdef_step": max_hdef_step,
         "max_b_rel": max_b_rel,
+        "launch_dt": launch_dt,
+        "launch_utc": launch_utc,
     }
 
 
@@ -975,6 +1092,10 @@ def evaluate_m13_6(
             p_res[label] = r
             reasons["G1"].extend(r["integ_fails"])
             reasons["G6"].extend([f"replay_mismatch:{m}" for m in r["replay_mismatches"]])
+        if isinstance(prim, dict):
+            reasons["G1"].extend(
+                audit_attempt_provenance(prim, p_res, set(EXPECTED_PRIMARY_ARMS.keys()), prefix="primary")
+            )
 
     def _has_obs(res_map: dict[str, dict[str, Any]], key: str) -> bool:
         return key in res_map and "Omega_fit" in res_map[key]
@@ -1135,6 +1256,9 @@ def evaluate_m13_6(
                 if not r["integ_ok"]:
                     reasons["G6"].extend([f"g6_native:{m}" for m in r["integ_fails"]])
                 reasons["G6"].extend([f"g6_replay_mismatch:{m}" for m in r["replay_mismatches"]])
+            reasons["G6"].extend(
+                audit_attempt_provenance(g6, g6_res, set(EXPECTED_G6_ARMS.keys()), prefix="g6")
+            )
 
             if all(_has_obs(g6_res, k) for k in EXPECTED_G6_ARMS):
                 g6_g2_flags, _, g6_g2_m = _eval_g2_rung("G6", g6_res["G6_R1_per"], g6_res["G6_R1_spg"])
@@ -1482,7 +1606,7 @@ def _make_receipt(
 
 
 def run_fixtures() -> int:
-    """Run 52 targeted single-fault mutation fixtures (targeted isolation, not claiming exhaustive compound coverage)."""
+    """Run 57 targeted single-fault mutation fixtures (targeted isolation, not claiming exhaustive compound coverage)."""
     passed = 0
     total = 0
     dt_r2 = 0.25 / 30.0
@@ -2188,6 +2312,104 @@ def run_fixtures() -> int:
         ),
     )
 
+    # 53. Valid evidenced hardware_interruption_recovery in aborted_attempts + later repeat stays P3
+    p, g = make_clean_m13_6_fixture()
+    p["aborted_attempts"] = {
+        "R2_per": [{
+            "hardware_interruption_recovery": True,
+            "reason": "GPU power-loss reset prior to step 1; zero numerical snapshots",
+            "launch_utc": "2026-12-27T23:50:00Z",
+            "attempt_id": "00000000-0000-0000-0000-000000000099",
+            "series": [],
+        }]
+    }
+    rep_later = copy.deepcopy(p["runs"]["R2_per"])
+    rep_later["summary"]["launch_utc"] = "2026-12-28T01:30:00Z"
+    p["supplemental_repeats"] = {"R2_per": [rep_later]}
+    _assert_fixture(
+        "53_valid_hw_recovery_aborted_and_later_repeat_p3", evaluate_m13_6(p, g), 3, VERDICT_P3,
+        lambda r: all(r["gates"].values()) and not _nonempty_reason_keys(r),
+    )
+
+    # 54. Primary aborted_attempts carrying numerical demotion (no hw flag / nonfinite / snapshots) -> P1 G1 alone
+    p, g = make_clean_m13_6_fixture()
+    p["aborted_attempts"] = {
+        "R2_per": [{
+            "summary": {"complete": False, "incomplete": True, "nonfinite_at": 1.25},
+            "series": [p["runs"]["R2_per"]["series"][0]],
+        }]
+    }
+    _assert_fixture(
+        "54_aborted_attempts_numerical_demotion_primary_p1", evaluate_m13_6(p, g), 1, VERDICT_P1,
+        lambda r: (
+            _nonempty_reason_keys(r) == ["G1"]
+            and any("primary:aborted_attempts_missing_hw_recovery_flag:R2_per[0]" in s for s in r["reasons"]["G1"])
+            and any("primary:aborted_attempts_has_nonfinite:R2_per[0]" in s for s in r["reasons"]["G1"])
+            and any("primary:aborted_attempts_has_snapshots:R2_per[0]" in s for s in r["reasons"]["G1"])
+        ),
+    )
+
+    # 55. G6 aborted_attempts carrying numerical demotion -> P2 G6 alone
+    p, g = make_clean_m13_6_fixture()
+    g["aborted_attempts"] = {
+        "G6_R1_per": [{
+            "hardware_interruption_recovery": True,
+            "nonfinite_at": 2.5,
+            "series": [],
+        }]
+    }
+    _assert_fixture(
+        "55_aborted_attempts_numerical_demotion_g6_p2", evaluate_m13_6(p, g), 2, VERDICT_P2,
+        lambda r: (
+            _nonempty_reason_keys(r) == ["G6"]
+            and any("g6:aborted_attempts_has_nonfinite:G6_R1_per[0]" in s for s in r["reasons"]["G6"])
+        ),
+    )
+
+    # 56. Earlier/equal supplemental_repeats launch_utc rejected (P1 primary, P2 G6)
+    p1, g1 = make_clean_m13_6_fixture()
+    rep_early = copy.deepcopy(p1["runs"]["R2_per"])
+    rep_early["summary"]["launch_utc"] = "2026-12-27T23:59:59Z"
+    p1["supplemental_repeats"] = {"R2_per": [rep_early]}
+    res_56a = evaluate_m13_6(p1, g1)
+
+    p2, g2 = make_clean_m13_6_fixture()
+    rep_eq = copy.deepcopy(g2["runs"]["G6_R1_per"])
+    rep_eq["summary"]["launch_utc"] = g2["runs"]["G6_R1_per"]["summary"]["launch_utc"]
+    g2["supplemental_repeats"] = {"G6_R1_per": [rep_eq]}
+    res_56b = evaluate_m13_6(p2, g2)
+    _assert_fixture(
+        "56_supplemental_repeat_not_after_scored_p1_and_p2", res_56a, 1, VERDICT_P1,
+        lambda r: (
+            _nonempty_reason_keys(r) == ["G1"]
+            and any("primary:supplemental_repeat_not_after_scored:R2_per[0]" in s for s in r["reasons"]["G1"])
+            and res_56b["priority"] == 2
+            and _nonempty_reason_keys(res_56b) == ["G6"]
+            and any("g6:supplemental_repeat_not_after_scored:G6_R1_per[0]" in s for s in res_56b["reasons"]["G6"])
+        ),
+    )
+
+    # 57. Deleted launch_utc / attempt_id rejected (P1 primary, P2 G6)
+    p1, g1 = make_clean_m13_6_fixture()
+    p1["runs"]["R2_per"]["summary"].pop("launch_utc")
+    p1["runs"]["R2_per"]["summary"]["attempt_id"] = ""
+    res_57a = evaluate_m13_6(p1, g1)
+
+    p2, g2 = make_clean_m13_6_fixture()
+    g2["runs"]["G6_R1_per"]["summary"]["launch_utc"] = "not-a-timestamp"
+    g2["runs"]["G6_R1_per"]["summary"].pop("attempt_id")
+    res_57b = evaluate_m13_6(p2, g2)
+    _assert_fixture(
+        "57_missing_launch_utc_or_attempt_id_p1_and_p2", res_57a, 1, VERDICT_P1,
+        lambda r: (
+            any("R2_per:invalid_or_missing_launch_utc" in s for s in r["reasons"]["G1"])
+            and any("R2_per:invalid_or_missing_attempt_id" in s for s in r["reasons"]["G1"])
+            and res_57b["priority"] == 2
+            and any("G6_R1_per:invalid_or_missing_launch_utc" in s for s in res_57b["reasons"]["G6"])
+            and any("G6_R1_per:invalid_or_missing_attempt_id" in s for s in res_57b["reasons"]["G6"])
+        ),
+    )
+
     print(f"\nM13.6 TARGETED FIXTURE SUITE: {passed}/{total} PASS")
     return 0 if passed == total else 1
 
@@ -2204,7 +2426,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--primary-json", type=Path, help="Explicit path to m13_6_primary.json[.gz] (bound directly to receipt slot).")
     ap.add_argument("--g6-json", type=Path, help="Explicit path to m13_6_g6.json[.gz] (bound directly to receipt slot).")
     ap.add_argument("--receipt-json", type=Path, help="Required receipt JSON verifying SHA-256, decompressed bytes, archive_commit & solver_pin.")
-    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-6-pin.")
+    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-6-pin-v2.")
     ap.add_argument("--summary-json", type=Path, help="Summary JSON to cross-check against recomputed verdicts, gates, reasons, binding & scalars.")
     ap.add_argument("--write-summary", type=Path, help="Write recomputed summary JSON to this path.")
     ap.add_argument("--json", action="store_true", help="Print full JSON verdict payload to stdout.")
