@@ -57,7 +57,7 @@ import zlib
 
 import numpy as np
 
-SCHEMA_VERSION = "m13_11_v2"
+SCHEMA_VERSION = "m13_11_v3"
 VERDICT_P1 = "INCONCLUSIVE — NUMERICS"
 VERDICT_P2 = "AUDIT CONFLICT — UNRESOLVED"
 VERDICT_P3 = "PASSES ON P281/P283/P278 BENCHMARK (DISCRETE/COMPATIBILITY SCOPE LABELED)"
@@ -71,6 +71,8 @@ PMNS_CONV = 2.53386538
 DM21_SQ_REF = 7.42e-5
 DM31_SQ_REF = 2.515e-3
 M_TAU_EV = 1.77686e9
+M_E_OVER_M_TAU_PDG = 0.51099895 / 1776.86
+M_MU_OVER_M_TAU_PDG = 105.6583755 / 1776.86
 M1_EV_REF = 0.001
 MU_NU_REF = 2.0
 NU_Y_HALF = 14.0
@@ -413,8 +415,17 @@ def validate_doc_provenance(
             shared_errs.append(f"{expected_role}_invalid_finish_utc")
         elif t_launch is not None and t_launch > t_finish:
             shared_errs.append(f"{expected_role}_launch_after_finish")
-    elif meta_complete is False and meta_finish_raw is None and has_incomplete_or_missing_row:
-        pass
+        elif has_incomplete_or_missing_row:
+            shared_errs.append(f"{expected_role}_metadata_claims_complete_with_incomplete_rows")
+    elif meta_complete is False and has_incomplete_or_missing_row:
+        # Both mid-run crash (finish_utc is None) AND terminal partial finalization
+        # (valid finish_utc >= launch_utc): scope partial failure locally to the affected row ONLY!
+        if meta_finish_raw is not None:
+            t_finish = parse_utc_iso8601(meta_finish_raw)
+            if t_finish is None:
+                shared_errs.append(f"{expected_role}_invalid_finish_utc")
+            elif t_launch is not None and t_launch > t_finish:
+                shared_errs.append(f"{expected_role}_launch_after_finish")
     else:
         shared_errs.append(f"{expected_role}_metadata_incomplete_or_inconsistent")
 
@@ -428,6 +439,8 @@ def validate_doc_provenance(
                 if not isinstance(entries, list):
                     target_list.append(f"{expected_role}_aborted_not_list:{label}")
                     continue
+                scored_dt = scored_dts.get(label)
+                prev_abort_dt: datetime | None = None
                 for idx, ent in enumerate(entries):
                     if not isinstance(ent, dict):
                         target_list.append(f"{expected_role}_aborted_entry_not_dict:{label}[{idx}]")
@@ -435,14 +448,29 @@ def validate_doc_provenance(
                     extra = set(ent.keys()) - ABORTED_ALLOWED_KEYS
                     if extra:
                         target_list.append(f"{expected_role}_aborted_disallowed_keys:{label}[{idx}]({sorted(extra)})")
-                    if ent.get("hardware_interruption_recovery") is not True or ent.get("complete") is not False:
+                    if ent.get("hardware_interruption_recovery") is not True or ent.get("complete") is not False or ent.get("incomplete") is not True:
                         target_list.append(f"{expected_role}_aborted_not_hw_recovery:{label}[{idx}]")
+                    reason = ent.get("recovery_reason")
+                    if not isinstance(reason, str) or len(reason.strip()) < 4:
+                        target_list.append(f"{expected_role}_aborted_missing_recovery_reason:{label}[{idx}]")
                     if not is_valid_uuid(ent.get("attempt_id")):
                         target_list.append(f"{expected_role}_aborted_invalid_uuid:{label}[{idx}]")
-                    if parse_utc_iso8601(ent.get("launch_utc")) is None:
+                    a_launch = parse_utc_iso8601(ent.get("launch_utc"))
+                    a_abort = parse_utc_iso8601(ent.get("aborted_utc"))
+                    if a_launch is None:
                         target_list.append(f"{expected_role}_aborted_invalid_launch_utc:{label}[{idx}]")
-                    if "aborted_utc" in ent and parse_utc_iso8601(ent.get("aborted_utc")) is None:
-                        target_list.append(f"{expected_role}_aborted_invalid_aborted_utc:{label}[{idx}]")
+                    if a_abort is None:
+                        target_list.append(f"{expected_role}_aborted_missing_or_invalid_aborted_utc:{label}[{idx}]")
+                    if a_launch is not None and a_abort is not None:
+                        if a_launch > a_abort:
+                            target_list.append(f"{expected_role}_aborted_launch_after_aborted_utc:{label}[{idx}]")
+                        if t_merge is not None and a_launch < t_merge:
+                            target_list.append(f"{expected_role}_aborted_before_prereg_merge:{label}[{idx}]")
+                        if prev_abort_dt is not None and a_launch < prev_abort_dt:
+                            target_list.append(f"{expected_role}_aborted_nonchronological:{label}[{idx}]")
+                        if scored_dt is not None and a_abort > scored_dt:
+                            target_list.append(f"{expected_role}_aborted_after_scored_launch:{label}[{idx}]")
+                        prev_abort_dt = a_abort
 
     repeats = doc.get("supplemental_repeats")
     if repeats is not None:
@@ -648,7 +676,23 @@ def verify_summary_payload(summary: Any, base_res: dict[str, Any]) -> tuple[list
     return shared_errs, per_row_errs
 
 
+def _sanitize_scalars(scalars: dict[str, Any]) -> dict[str, Any]:
+    """Ensure NO non-finite float ever enters JSON output (prevents strict_json_dumps ValueError on 1e308 inputs)."""
+    clean: dict[str, Any] = {}
+    for k, v in scalars.items():
+        if isinstance(v, float):
+            if math.isfinite(v):
+                clean[k] = v
+        elif isinstance(v, list):
+            if all((not isinstance(x, float)) or math.isfinite(x) for x in v):
+                clean[k] = v
+        else:
+            clean[k] = v
+    return clean
+
+
 def _route_verdict(row: int, p1: list[str], p2: list[str], p4: list[str], scalars: dict[str, Any]) -> dict[str, Any]:
+    scalars = _sanitize_scalars(scalars)
     primary_ok = len(p1) == 0
     audit_ok = len(p2) == 0
     physical_ok = primary_ok and len(p4) == 0
@@ -750,8 +794,9 @@ def _evaluate_row11(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
             scalars["disc3_rank"] = d3_rank
             if d1_err > 1e-12:
                 p1.append(f"disc1_identity_fail({d1_err:.2e})")
-            if d2_diff > 1e-12:
-                p1.append(f"disc2_degeneracy_fail({d2_diff:.2e})")
+            # Require nontrivial full-rank nonzero scale on disc2 (rejects zero/rank-deficient matrix!)
+            if d2_diff > 1e-12 or float(sv336[0]) <= 1e-2 or float(sv336[2]) <= 0.5:
+                p1.append(f"disc2_degeneracy_or_scale_fail(diff={d2_diff:.2e},s0={sv336[0]:.3e},s2={sv336[2]:.3e})")
             if d3_rank != 6 or d3_smin <= 0.1:
                 p1.append(f"disc3_rank_fail(rank={d3_rank},smin={d3_smin:.3f})")
 
@@ -786,6 +831,25 @@ def _evaluate_row11(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
         scalars["p281_r2_tau_mu"] = r2_g[ng_fine]
         if g_diff > 1e-8:
             p1.append(f"p281_grid_conv_fail({g_diff:.3e})")
+
+    # 0-parameter algebraic modulus benchmark tau = i*sqrt(3/2)
+    r1_alg_p: float | None = None
+    r2_alg_p: float | None = None
+    Y4_alg = as_complex_matrix(sec.get(f"p281_Y4_tau_alg_Ng{ng_fine}"), (3, 3))
+    if Y4_alg is None:
+        p1.append(f"missing_p281_tau_alg_Ng{ng_fine}")
+    else:
+        svd_alg = _svd_sorted_safe(Y4_alg)
+        if svd_alg is None or svd_alg[1][0] <= 0.0 or svd_alg[1][1] <= 0.0:
+            p1.append("svd_fail_p281_tau_alg")
+        else:
+            r1_alg_p = safe_div(float(svd_alg[1][1]), float(svd_alg[1][0]))
+            r2_alg_p = safe_div(float(svd_alg[1][2]), float(svd_alg[1][1]))
+            if r1_alg_p is None or r2_alg_p is None:
+                p1.append("singular_p281_tau_alg")
+            else:
+                scalars["p281_alg_r1"] = r1_alg_p
+                scalars["p281_alg_r2"] = r2_alg_p
 
     Y0_fine = as_complex_matrix(sec.get(f"p281_Y0_Tstar_Ng{ng_fine}"), (3, 3))
     if Y0_fine is None or U4_fine is None:
@@ -834,6 +898,8 @@ def _evaluate_row11(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
             p1.append(f"ako_3gen_count_fail({three_gen})")
 
     V_ref: np.ndarray | None = None
+    p283_V_by_phase: dict[str, np.ndarray] = {}
+    p283_J_by_phase: dict[str, float] = {}
     max_jcp = 0.0
     max_v_shift = 0.0
     for tr in EXPECTED_TAU_RE:
@@ -852,11 +918,30 @@ def _evaluate_row11(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
         if not math.isfinite(jcp):
             p1.append(f"nonfinite_jcp_{tag}")
             continue
+        V_abs = np.abs(V)
+        p283_V_by_phase[tag] = V_abs
+        p283_J_by_phase[tag] = jcp
         max_jcp = max(max_jcp, jcp)
         if tr == 0.0:
-            V_ref = np.abs(V)
+            V_ref = V_abs
         elif V_ref is not None:
-            max_v_shift = max(max_v_shift, float(np.max(np.abs(np.abs(V) - V_ref))))
+            max_v_shift = max(max_v_shift, float(np.max(np.abs(V_abs - V_ref))))
+
+    # Check multi-grid P283 alignment convergence (ng_coarse vs ng_fine at Re(tau)=0)
+    Y1_c = as_complex_matrix(sec.get(f"p283_Y1_Re_0p00_Ng{ng_coarse}"), (3, 3))
+    Y2_c = as_complex_matrix(sec.get(f"p283_Y2_Re_0p00_Ng{ng_coarse}"), (3, 3))
+    if Y1_c is None or Y2_c is None:
+        p1.append(f"missing_p283_coarse_Ng{ng_coarse}")
+    elif V_ref is not None:
+        sc1, sc2 = _svd_sorted_safe(Y1_c), _svd_sorted_safe(Y2_c)
+        if sc1 is None or sc2 is None:
+            p1.append("svd_fail_p283_coarse")
+        else:
+            Vc = np.abs(sc1[0].conj().T @ sc2[0])
+            p283_gdiff = float(np.max(np.abs(Vc - V_ref)))
+            scalars["p283_grid_conv"] = p283_gdiff
+            if p283_gdiff > 1e-6:
+                p1.append(f"p283_grid_conv_fail({p283_gdiff:.3e})")
 
     min_diag: float | None = None
     if V_ref is not None:
@@ -864,6 +949,27 @@ def _evaluate_row11(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
         scalars["p283_min_diag_V"] = min_diag
         scalars["p283_max_J_CP"] = max_jcp
         scalars["p283_max_V_shift_Re_tau"] = max_v_shift
+
+    # Verify P278 fitted 3-lepton smooth-overlap comparator vs coincident s=0 control
+    comp = sec.get("p278_lepton_comparator")
+    if not (isinstance(comp, dict) and comp.get("fitted_compat_only") is True):
+        p1.append("missing_p278_lepton_comparator")
+    else:
+        s_mu_c = safe_float(comp.get("s_mu_over_w"))
+        s_e_c = safe_float(comp.get("s_e_over_w"))
+        ov_t = safe_float(comp.get("ov_abs_tau"))
+        ov_m = safe_float(comp.get("ov_abs_mu"))
+        ov_e = safe_float(comp.get("ov_abs_e"))
+        c_mu = safe_float(comp.get("coincident_mu_over_tau"))
+        c_e = safe_float(comp.get("coincident_e_over_tau"))
+        if any(v is None or v <= 0.0 for v in (s_mu_c, s_e_c, ov_t, ov_m, ov_e, c_mu, c_e)):
+            p1.append("bad_p278_lepton_comparator_fields")
+        else:
+            assert s_mu_c is not None and s_e_c is not None and ov_t is not None and ov_m is not None and ov_e is not None and c_mu is not None and c_e is not None
+            if abs((ov_m / ov_t) - M_MU_OVER_M_TAU_PDG) > 1e-4 * M_MU_OVER_M_TAU_PDG or abs((ov_e / ov_t) - M_E_OVER_M_TAU_PDG) > 1e-4 * M_E_OVER_M_TAU_PDG:
+                p1.append("p278_lepton_displaced_ratio_mismatch")
+            if abs(c_mu - 1.0) > 1e-12 or abs(c_e - 1.0) > 1e-12:
+                p1.append("p278_coincident_center_mut_fail")
 
     coinc = safe_float(sec.get("p278_mutation_coincident_ratio"))
     if coinc is None or abs(coinc - 1.0) > 1e-12:
@@ -898,43 +1004,75 @@ def _evaluate_row11(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
             if abs(T_aud - T_star) > 1e-6:
                 p2.append(f"row11_audit_T_star_disagree({abs(T_aud - T_star):.3e})")
 
-        Ya4 = as_complex_matrix(aud.get("p281_Y4_Tstar"), (3, 3))
-        Ya1 = as_complex_matrix(aud.get("p283_Y1_Re_0p00"), (3, 3))
-        Ya2 = as_complex_matrix(aud.get("p283_Y2_Re_0p00"), (3, 3))
-        Ya1c = as_complex_matrix(aud.get("p283_Y1_Re_0p25"), (3, 3))
-        Ya2c = as_complex_matrix(aud.get("p283_Y2_Re_0p25"), (3, 3))
         aud_ako = to_exact_int(aud.get("ako_3gen_count"))
         if aud_ako != 16:
             p2.append(f"row11_audit_ako_count_fail({aud.get('ako_3gen_count')})")
-        if any(m is None for m in (Ya4, Ya1, Ya2, Ya1c, Ya2c)):
-            p2.append("row11_audit_missing_matrices")
+
+        Ya4 = as_complex_matrix(aud.get("p281_Y4_Tstar"), (3, 3))
+        Ya4_alg = as_complex_matrix(aud.get("p281_Y4_tau_alg"), (3, 3))
+        if Ya4 is None or Ya4_alg is None:
+            p2.append("row11_audit_missing_p281_matrices")
         else:
-            assert Ya4 is not None and Ya1 is not None and Ya2 is not None and Ya1c is not None and Ya2c is not None
-            sa4, sa1, sa2, sa1c, sa2c = _svd_sorted_safe(Ya4), _svd_sorted_safe(Ya1), _svd_sorted_safe(Ya2), _svd_sorted_safe(Ya1c), _svd_sorted_safe(Ya2c)
-            if any(x is None for x in (sa4, sa1, sa2, sa1c, sa2c)):
-                p2.append("row11_audit_svd_fail")
+            sa4 = _svd_sorted_safe(Ya4)
+            sa4_alg = _svd_sorted_safe(Ya4_alg)
+            if sa4 is None or sa4_alg is None or sa4[1][0] <= 0.0 or sa4_alg[1][0] <= 0.0:
+                p2.append("row11_audit_svd_fail_p281")
             else:
-                assert sa4 is not None and sa1 is not None and sa2 is not None and sa1c is not None and sa2c is not None
                 ar1 = safe_div(float(sa4[1][1]), float(sa4[1][0]))
                 ar2 = safe_div(float(sa4[1][2]), float(sa4[1][1]))
-                if ar1 is None or ar2 is None or sa4[1][0] <= 0.0:
+                ar1_alg = safe_div(float(sa4_alg[1][1]), float(sa4_alg[1][0]))
+                ar2_alg = safe_div(float(sa4_alg[1][2]), float(sa4_alg[1][1]))
+                if any(v is None for v in (ar1, ar2, ar1_alg, ar2_alg)):
                     p2.append("row11_audit_singular_Y4")
                 else:
-                    Va0 = sa1[0].conj().T @ sa2[0]
-                    Vac = sa1c[0].conj().T @ sa2c[0]
-                    amdiag = float(min(abs(Va0[0, 0]), abs(Va0[1, 1]), abs(Va0[2, 2])))
-                    ajcp = max(abs(_jarlskog(Va0)), abs(_jarlskog(Vac)))
-                    avsh = float(np.max(np.abs(np.abs(Vac) - np.abs(Va0))))
+                    assert ar1 is not None and ar2 is not None and ar1_alg is not None and ar2_alg is not None
                     scalars["audit_p281_r2"] = ar2
-                    scalars["audit_p283_min_diag"] = amdiag
-                    if ng_fine in r1_g and V_ref is not None and p_preds is not None:
-                        if abs(ar1 - r1_g[ng_fine]) > 1e-6 or abs(ar2 - r2_g[ng_fine]) > 1e-6:
-                            p2.append("row11_audit_p281_ratio_disagree")
-                        if float(np.max(np.abs(np.abs(Va0) - V_ref))) > 1e-6:
-                            p2.append("row11_audit_p283_V_disagree")
-                        if abs(ajcp - max_jcp) > 1e-11:
-                            p2.append("row11_audit_jcp_disagree")
-                        a_preds = phys_preds(ar1, ar2, amdiag, ajcp, avsh)
+                    if ng_fine in r1_g and (abs(ar1 - r1_g[ng_fine]) > 1e-6 or abs(ar2 - r2_g[ng_fine]) > 1e-6):
+                        p2.append("row11_audit_p281_ratio_disagree")
+                    if r1_alg_p is not None and r2_alg_p is not None and (abs(ar1_alg - r1_alg_p) > 1e-6 or abs(ar2_alg - r2_alg_p) > 1e-6):
+                        p2.append("row11_audit_p281_alg_disagree")
+
+                    # Compare |V(tau_R)| AND J_CP(tau_R) at EVERY MATCHING PHASE in EXPECTED_TAU_RE before taking extrema!
+                    aud_Va0: np.ndarray | None = None
+                    aud_max_jcp = 0.0
+                    aud_max_vsh = 0.0
+                    all_phases_ok = True
+                    for tr in EXPECTED_TAU_RE:
+                        tag = f"Re_{tr:.2f}".replace(".", "p")
+                        Ya1 = as_complex_matrix(aud.get(f"p283_Y1_{tag}"), (3, 3))
+                        Ya2 = as_complex_matrix(aud.get(f"p283_Y2_{tag}"), (3, 3))
+                        if Ya1 is None or Ya2 is None:
+                            p2.append(f"row11_audit_missing_p283_{tag}")
+                            all_phases_ok = False
+                            continue
+                        sa1, sa2 = _svd_sorted_safe(Ya1), _svd_sorted_safe(Ya2)
+                        if sa1 is None or sa2 is None:
+                            p2.append(f"row11_audit_svd_fail_p283_{tag}")
+                            all_phases_ok = False
+                            continue
+                        Va = sa1[0].conj().T @ sa2[0]
+                        Va_abs = np.abs(Va)
+                        aj = abs(_jarlskog(Va))
+                        if not math.isfinite(aj):
+                            p2.append(f"row11_audit_nonfinite_jcp_{tag}")
+                            all_phases_ok = False
+                            continue
+                        aud_max_jcp = max(aud_max_jcp, aj)
+                        if tr == 0.0:
+                            aud_Va0 = Va_abs
+                        elif aud_Va0 is not None:
+                            aud_max_vsh = max(aud_max_vsh, float(np.max(np.abs(Va_abs - aud_Va0))))
+                        if tag in p283_V_by_phase:
+                            if float(np.max(np.abs(Va_abs - p283_V_by_phase[tag]))) > 1e-6:
+                                p2.append(f"row11_audit_p283_V_disagree_{tag}")
+                        if tag in p283_J_by_phase:
+                            if abs(aj - p283_J_by_phase[tag]) > 1e-11:
+                                p2.append(f"row11_audit_jcp_disagree_{tag}")
+
+                    if all_phases_ok and aud_Va0 is not None and ng_fine in r1_g and p_preds is not None:
+                        amdiag = float(min(aud_Va0[0, 0], aud_Va0[1, 1], aud_Va0[2, 2]))
+                        scalars["audit_p283_min_diag"] = amdiag
+                        a_preds = phys_preds(ar1, ar2, amdiag, aud_max_jcp, aud_max_vsh)
                         for pk in p_preds:
                             if a_preds[pk] != p_preds[pk]:
                                 p2.append(f"row11_audit_opposite_side:{pk}")
@@ -947,14 +1085,14 @@ def _check_smooth_nu(
     *,
     expected_N: int,
     expected_m1_eV: float,
-) -> tuple[bool, float, float, float, float, str]:
-    """Recompute ODE residual, unit norms, AND exact overlap ratio ov(s)/ov(0) == m3/m_tau from raw (y, fL, fN)."""
+) -> tuple[bool, float, float, float, float, float, float, str]:
+    """Recompute ODE residual, unit norms, absolute overlaps ov0/ov_s, AND exact overlap ratio ov(s)/ov(0) == m3/m_tau."""
     if not isinstance(rec, dict):
-        return False, 0.0, 0.0, 0.0, 0.0, "missing_nu_rec"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "missing_nu_rec"
     if rec.get("solver_method") != "brentq_trapezoid":
-        return False, 0.0, 0.0, 0.0, 0.0, "nu_solver_method_mismatch"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "nu_solver_method_mismatch"
     if to_exact_int(rec.get("N")) != expected_N:
-        return False, 0.0, 0.0, 0.0, 0.0, f"nu_N_mismatch(expected={expected_N})"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, f"nu_N_mismatch(expected={expected_N})"
 
     y = as_finite_array(rec.get("y_grid"), min_len=51)
     fL = as_finite_array(rec.get("fL"), min_len=51)
@@ -963,25 +1101,25 @@ def _check_smooth_nu(
     muf = safe_float(rec.get("mu"))
     m1f = safe_float(rec.get("m1_eV"))
     if y is None or fL is None or fN is None or not (len(y) == len(fL) == len(fN) == expected_N) or not bool(np.all(np.diff(y) > 0.0)):
-        return False, 0.0, 0.0, 0.0, 0.0, "bad_nu_arrays"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "bad_nu_arrays"
     if abs(float(y[0]) + NU_Y_HALF) > 1e-9 or abs(float(y[-1]) - NU_Y_HALF) > 1e-9:
-        return False, 0.0, 0.0, 0.0, 0.0, "nu_y_domain_mismatch"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "nu_y_domain_mismatch"
     if sf is None or muf is None or m1f is None or sf <= 0.0 or muf <= 0.0 or m1f <= 0.0:
-        return False, 0.0, 0.0, 0.0, 0.0, "bad_nu_scalars"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "bad_nu_scalars"
     if abs(muf - MU_NU_REF) > 1e-12:
-        return False, 0.0, 0.0, 0.0, 0.0, f"nu_mu_mismatch({muf})"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, f"nu_mu_mismatch({muf})"
     if abs(m1f - expected_m1_eV) > 1e-9 * abs(expected_m1_eV):
-        return False, 0.0, 0.0, 0.0, 0.0, f"nu_m1_mismatch({m1f}!={expected_m1_eV})"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, f"nu_m1_mismatch({m1f}!={expected_m1_eV})"
 
     dfL = np.gradient(fL, y, edge_order=2)
     dfN = np.gradient(fN, y, edge_order=2)
     if not (bool(np.all(np.isfinite(dfL))) and bool(np.all(np.isfinite(dfN)))):
-        return False, 0.0, 0.0, 0.0, 0.0, "nonfinite_nu_grad"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "nonfinite_nu_grad"
     resL = float(np.max(np.abs(dfL + muf * (y + 0.5 * sf) * fL)))
     resN = float(np.max(np.abs(dfN + muf * (y - 0.5 * sf) * fN)))
     ode_res = max(resL, resN)
     if not math.isfinite(ode_res):
-        return False, 0.0, 0.0, 0.0, 0.0, "nonfinite_ode_res"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "nonfinite_ode_res"
 
     y_clip = np.clip(y, -350.0, 350.0)
     H = 1.0 / (np.cosh(y_clip) ** 2)
@@ -989,17 +1127,17 @@ def _check_smooth_nu(
     f0 = np.exp(arg0)
     f0_sq = _trapz(f0 * f0, y)
     if f0_sq is None or f0_sq <= 0.0:
-        return False, 0.0, 0.0, 0.0, 0.0, "zero_f0_norm"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "zero_f0_norm"
     f0 = f0 / math.sqrt(f0_sq)
     ov0 = _trapz(H * f0 * f0, y)
     nL_sq = _trapz(fL * fL, y)
     nN_sq = _trapz(fN * fN, y)
     ov_s = _trapz(H * fL * fN, y)
     if any(v is None or v <= 0.0 for v in (ov0, nL_sq, nN_sq, ov_s)):
-        return False, 0.0, 0.0, 0.0, 0.0, "zero_norm_or_overlap"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "zero_norm_or_overlap"
     assert ov0 is not None and nL_sq is not None and nN_sq is not None and ov_s is not None
     if abs(nL_sq - 1.0) > 1e-5 or abs(nN_sq - 1.0) > 1e-5:
-        return False, 0.0, 0.0, 0.0, 0.0, f"nu_unnormalized_modes({nL_sq:.6f},{nN_sq:.6f})"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, f"nu_unnormalized_modes({nL_sq:.6f},{nN_sq:.6f})"
 
     m2 = math.sqrt(m1f * m1f + DM21_SQ_REF)
     m3 = math.sqrt(m1f * m1f + DM31_SQ_REF)
@@ -1007,11 +1145,11 @@ def _check_smooth_nu(
     target_ratio = m3 / M_TAU_EV
     actual_ratio = safe_div(ov_s, ov0)
     if actual_ratio is None:
-        return False, 0.0, 0.0, 0.0, 0.0, "nu_overlap_div_fail"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "nu_overlap_div_fail"
     ov_rel_err = abs(actual_ratio - target_ratio) / target_ratio
     if not math.isfinite(ov_rel_err):
-        return False, 0.0, 0.0, 0.0, 0.0, "nu_overlap_nonfinite"
-    return True, ode_res, sf, sum_m, ov_rel_err, "ok"
+        return False, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "nu_overlap_nonfinite"
+    return True, ode_res, sf, sum_m, ov_rel_err, ov0, ov_s, "ok"
 
 
 def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], mode: str) -> dict[str, Any]:
@@ -1031,8 +1169,8 @@ def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
     n1_e, n2_e = int(rungs["nu_N"][0]), int(rungs["nu_N"][1])
     m1_ref = float(_ACTIVE_SPEC["m1_eV"])
 
-    ok1, res1, s1, sum1, ov1, m1 = _check_smooth_nu(sec.get("nu_R1"), expected_N=n1_e, expected_m1_eV=m1_ref)
-    ok2, res2, s2, sum2, ov2, m2 = _check_smooth_nu(sec.get("nu_R2"), expected_N=n2_e, expected_m1_eV=m1_ref)
+    ok1, res1, s1, sum1, ov1, _ov0_1, _ovs_1, m1 = _check_smooth_nu(sec.get("nu_R1"), expected_N=n1_e, expected_m1_eV=m1_ref)
+    ok2, res2, s2, sum2, ov2, ov0_2, ovs_2, m2 = _check_smooth_nu(sec.get("nu_R2"), expected_N=n2_e, expected_m1_eV=m1_ref)
     if not ok1:
         p1.append(f"nu_R1:{m1}")
     if not ok2:
@@ -1041,6 +1179,8 @@ def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
         scalars["ode_residual_R1"] = res1
         scalars["ode_residual_R2"] = res2
         scalars["overlap_rel_err_R2"] = ov2
+        scalars["ov_abs_0_R2"] = ov0_2
+        scalars["ov_abs_s_R2"] = ovs_2
         scalars["s_nu3_over_w_R2"] = s2
         scalars["sum_mnu_eV"] = sum2
         if abs(s2 - s1) > 1e-7:
@@ -1051,6 +1191,33 @@ def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
             p1.append(f"nu_ode_residual_fail(R1={res1:.3e},R2={res2:.3e})")
         if ov1 > 1e-4 or ov2 > 1e-4:
             p1.append(f"nu_overlap_equation_fail(R1={ov1:.3e},R2={ov2:.3e})")
+
+    # Verify coincident s=0 control from its actual archived (y_grid, fL, fN) profiles (production mapping!)
+    cc = sec.get("coincident_control")
+    if not isinstance(cc, dict):
+        p1.append("missing_row9_coincident_control")
+    else:
+        cy = as_finite_array(cc.get("y_grid"), min_len=51)
+        cfL = as_finite_array(cc.get("fL"), min_len=51)
+        cfN = as_finite_array(cc.get("fN"), min_len=51)
+        cs = safe_float(cc.get("s_over_w"))
+        if (
+            cc.get("solver_method") != "brentq_trapezoid"
+            or to_exact_int(cc.get("N")) != n2_e
+            or cs is None or abs(cs) > 1e-12
+            or cy is None or cfL is None or cfN is None
+            or not (len(cy) == len(cfL) == len(cfN) == n2_e)
+        ):
+            p1.append("bad_row9_coincident_control")
+        else:
+            c_nL = _trapz(cfL * cfL, cy)
+            c_nN = _trapz(cfN * cfN, cy)
+            c_H = 1.0 / (np.cosh(np.clip(cy, -350.0, 350.0)) ** 2)
+            c_ov = _trapz(c_H * cfL * cfN, cy)
+            if c_nL is None or c_nN is None or c_ov is None or abs(c_nL - 1.0) > 1e-5 or abs(c_nN - 1.0) > 1e-5 or c_ov <= 0.0:
+                p1.append("row9_coincident_control_norm_fail")
+            elif ok2 and abs(c_ov / ov0_2 - 1.0) > 1e-6:
+                p1.append("row9_coincident_control_overlap_mismatch")
 
     mut_c = safe_float(sec.get("mutation_coincident_overlap_ratio"))
     if mut_c is None or abs(mut_c - 1.0) > 1e-12:
@@ -1076,16 +1243,29 @@ def _evaluate_row9(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
             p2.append("row9_audit_m1_mismatch")
         sa = safe_float(aud.get("s_nu3_over_w"))
         sma = safe_float(aud.get("sum_mnu_eV"))
-        if sa is None or sma is None:
-            p2.append("row9_audit_nonfinite")
-        elif ok2 and p_preds is not None:
-            scalars["audit_s_nu3_over_w"] = sa
-            if abs(sa - s2) > 1e-6:
-                p2.append(f"row9_audit_disagree({abs(sa - s2):.3e})")
-            a_preds = phys_preds(sa, sma)
-            for pk in p_preds:
-                if a_preds[pk] != p_preds[pk]:
-                    p2.append(f"row9_audit_opposite_side:{pk}")
+        ov0_gh = safe_float(aud.get("ov_abs_0_gh"))
+        ovs_gh = safe_float(aud.get("ov_abs_s_gh"))
+        if sa is None or sma is None or ov0_gh is None or ovs_gh is None or ov0_gh <= 0.0 or ovs_gh <= 0.0:
+            p2.append("row9_audit_nonfinite_or_missing_gh_overlaps")
+        else:
+            # Bind audit sum_mnu_eV to positive algebraic sum from m1_a and NuFIT splittings (rejects -7!)
+            if m1_a is not None and m1_a > 0.0:
+                exp_sum_a = m1_a + math.sqrt(m1_a * m1_a + DM21_SQ_REF) + math.sqrt(m1_a * m1_a + DM31_SQ_REF)
+                if sma <= 0.0 or abs(sma - exp_sum_a) > 1e-9 * exp_sum_a:
+                    p2.append(f"row9_audit_sum_mnu_algebraic_mismatch({sma}!={exp_sum_a})")
+            if ok2 and p_preds is not None:
+                scalars["audit_s_nu3_over_w"] = sa
+                scalars["audit_ov_abs_0_gh"] = ov0_gh
+                scalars["audit_ov_abs_s_gh"] = ovs_gh
+                if abs(sa - s2) > 1e-6:
+                    p2.append(f"row9_audit_disagree({abs(sa - s2):.3e})")
+                # Score NONCANCELLED absolute Gauss-Hermite overlaps vs primary trapezoidal overlaps!
+                if abs(ov0_gh - ov0_2) > 1e-5 * ov0_2 or abs(ovs_gh - ovs_2) > 1e-5 * ovs_2:
+                    p2.append("row9_audit_noncancelled_gh_overlap_disagree")
+                a_preds = phys_preds(sa, sma)
+                for pk in p_preds:
+                    if a_preds[pk] != p_preds[pk]:
+                        p2.append(f"row9_audit_opposite_side:{pk}")
 
     return _route_verdict(9, p1, p2, p4, scalars)
 
@@ -1126,16 +1306,19 @@ def _check_pmns_trace(
         return False, {}, f"bad_osc_arrays(expected_len={expected_len})"
     if not bool(np.all(np.diff(xs) > 0.0)):
         return False, {}, "nonmonotonic_L_over_E"
-    if abs(float(xs[0])) > 1e-12 or abs(float(xs[-1]) - expected_x_end) > 1e-6 * expected_x_end:
-        return False, {}, "osc_baseline_endpoint_mismatch"
+    # Validate FULL UNIFORM GRID (not just endpoints — catches quadratic x = x_end * linspace(0,1,n)^2!)
+    expected_grid = np.linspace(0.0, expected_x_end, expected_len)
+    if float(np.max(np.abs(xs - expected_grid))) > 1e-6 * max(1.0, abs(expected_x_end)):
+        return False, {}, "osc_nonuniform_or_endpoint_grid_mismatch"
 
     probs = np.vstack([Pe, Pm, Pt])
     max_sum_err = float(np.max(np.abs(np.sum(probs, axis=0) - 1.0)))
-    c0 = U.conj().T @ psi0
-    phases = np.exp(-1j * PMNS_CONV * np.outer(dm_sq, xs))
-    psi_ex = U @ (phases * c0[:, None])
-    probs_ex = np.abs(psi_ex) ** 2
-    max_prop_err = float(np.max(np.abs(probs - probs_ex)))
+    with np.errstate(over="ignore", invalid="ignore"):
+        c0 = U.conj().T @ psi0
+        phases = np.exp(-1j * PMNS_CONV * np.outer(dm_sq, xs))
+        psi_ex = U @ (phases * c0[:, None])
+        probs_ex = np.abs(psi_ex) ** 2
+        max_prop_err = float(np.max(np.abs(probs - probs_ex)))
     if not (math.isfinite(max_sum_err) and math.isfinite(max_prop_err)):
         return False, {}, "nonfinite_osc_err"
     return True, {
@@ -1166,20 +1349,31 @@ def _evaluate_row10(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
     if U is None:
         return _route_verdict(10, p1 + ["missing_U_pmns"], p2, [], {})
 
-    u_err = float(np.max(np.abs(U.conj().T @ U - np.eye(3))))
-    scalars["pmns_unitarity_err"] = u_err
-    if u_err > 1e-13:
-        p1.append(f"pmns_unitarity_fail({u_err:.2e})")
+    # Guard derived matrix products against 1e308 overflow -> inf before storing into scalars!
+    with np.errstate(over="ignore", invalid="ignore"):
+        u_err = float(np.max(np.abs(U.conj().T @ U - np.eye(3))))
+    if not math.isfinite(u_err):
+        p1.append("pmns_unitarity_overflow")
+    else:
+        scalars["pmns_unitarity_err"] = u_err
+        if u_err > 1e-13:
+            p1.append(f"pmns_unitarity_fail({u_err:.2e})")
 
     U_ref, j_nufit_ref = _make_nufit_U_ref()
-    if float(np.max(np.abs(U - U_ref))) > 1e-12:
+    with np.errstate(over="ignore", invalid="ignore"):
+        u_diff = float(np.max(np.abs(U - U_ref)))
+    if not math.isfinite(u_diff) or u_diff > 1e-12:
         p1.append("pmns_U_nufit_mismatch")
 
-    j_cp = float(np.imag(U[0, 0] * U[1, 1] * np.conj(U[0, 1]) * np.conj(U[1, 0])))
+    with np.errstate(over="ignore", invalid="ignore"):
+        j_cp = float(np.imag(U[0, 0] * U[1, 1] * np.conj(U[0, 1]) * np.conj(U[1, 0])))
     j_ref = safe_float(sec.get("J_cp_analytic"))
-    scalars["J_cp"] = j_cp
-    if j_ref is None or abs(j_cp - j_ref) > 1e-13 or abs(j_cp - j_nufit_ref) > 1e-13:
-        p1.append("pmns_jarlskog_identity_fail")
+    if not math.isfinite(j_cp):
+        p1.append("pmns_jarlskog_overflow")
+    else:
+        scalars["J_cp"] = j_cp
+        if j_ref is None or abs(j_cp - j_ref) > 1e-13 or abs(j_cp - j_nufit_ref) > 1e-13:
+            p1.append("pmns_jarlskog_identity_fail")
 
     dm_phys = np.array([0.0, DM21_SQ_REF, DM31_SQ_REF], dtype=np.float64)
     psi_mu = np.array([0.0, 1.0, 0.0], dtype=np.complex128)
@@ -1207,13 +1401,12 @@ def _evaluate_row10(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
             ref_diff = float(np.max(np.abs(d2["probs"] - d1["probs"])))
             if ref_diff > 1e-8:
                 p1.append(f"{base_name}_refinement_fail({ref_diff:.3e})")
-            # Enforce probability conservation & exact-propagator accuracy on BOTH R1 (rtol~1e-9 -> <=1e-6)
-            # AND R2 (rtol~1e-12 -> <=1e-10 sum, <=1e-9 prop)!
             if d1["max_sum_err"] > 1e-6 or d2["max_sum_err"] > 1e-10:
                 p1.append(f"{base_name}_prob_conservation_fail(R1={d1['max_sum_err']:.3e},R2={d2['max_sum_err']:.3e})")
             if d1["max_prop_err"] > 1e-6 or d2["max_prop_err"] > 1e-9:
                 p1.append(f"{base_name}_exact_prop_fail(R1={d1['max_prop_err']:.3e},R2={d2['max_prop_err']:.3e})")
 
+    # Degenerate zero-splitting control MUST satisfy ALL 3 flavors (P_e=0, P_mu=1, P_tau=0), conservation, & propagator!
     okm, dm, mm = _check_pmns_trace(
         sec.get("mutation_degenerate_atm"), U, psi_mu, np.zeros(3),
         expected_len=osc_len, expected_x_end=LE_ATM_REF, expected_method="DOP853", expected_rtol=rt2, expected_atol=at2,
@@ -1221,10 +1414,13 @@ def _evaluate_row10(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
     if not okm:
         p1.append(f"mutation_deg:{mm}")
     else:
-        max_dev = float(np.max(np.abs(dm["probs"][1] - 1.0)))
+        max_dev_e = float(np.max(np.abs(dm["probs"][0])))
+        max_dev_mu = float(np.max(np.abs(dm["probs"][1] - 1.0)))
+        max_dev_tau = float(np.max(np.abs(dm["probs"][2])))
+        max_dev = max(max_dev_e, max_dev_mu, max_dev_tau)
         scalars["mutation_deg_max_dev"] = max_dev
-        if max_dev > 1e-12:
-            p1.append(f"degenerate_mutation_failed({max_dev:.3e})")
+        if max_dev > 1e-12 or dm["max_sum_err"] > 1e-10 or dm["max_prop_err"] > 1e-9:
+            p1.append(f"degenerate_mutation_failed(dev={max_dev:.3e},sum={dm['max_sum_err']:.3e},prop={dm['max_prop_err']:.3e})")
 
     def phys_preds(res_map: dict[str, dict[str, Any]]) -> dict[str, bool]:
         if "atm" not in res_map or "sol" not in res_map:
@@ -1429,6 +1625,12 @@ def _make_nu_rec(N: int = 1201, *, m1_eV: float | None = None, s_override: float
     m3_v = math.sqrt(m1_v * m1_v + DM31_SQ_REF)
     s_nu3 = s_override if s_override is not None else math.sqrt(-(4.0 / mu) * math.log(m3_v / M_TAU_EV))
     y = np.linspace(-NU_Y_HALF, NU_Y_HALF, N)
+    H = 1.0 / (np.cosh(np.clip(y, -350.0, 350.0)) ** 2)
+    f0 = np.exp(-0.5 * mu * (y ** 2))
+    n0 = _trapz(f0 * f0, y)
+    assert n0 is not None
+    f0 /= math.sqrt(n0)
+    ov0 = _trapz(H * f0 * f0, y)
     fL = np.exp(-0.5 * mu * ((y + 0.5 * s_nu3) ** 2))
     nL = _trapz(fL * fL, y)
     assert nL is not None
@@ -1437,6 +1639,8 @@ def _make_nu_rec(N: int = 1201, *, m1_eV: float | None = None, s_override: float
     nN = _trapz(fN * fN, y)
     assert nN is not None
     fN /= math.sqrt(nN)
+    ov_s = _trapz(H * fL * fN, y)
+    assert ov0 is not None and ov_s is not None
     return {
         "solver_method": "brentq_trapezoid",
         "N": int(N),
@@ -1444,6 +1648,8 @@ def _make_nu_rec(N: int = 1201, *, m1_eV: float | None = None, s_override: float
         "fL": fL.tolist(),
         "fN": fN.tolist(),
         "s_nu3_over_w": s_nu3,
+        "ov_abs_0": ov0,
+        "ov_abs_s": ov_s,
         "mu": mu,
         "m1_eV": m1_v,
     }
@@ -1459,6 +1665,7 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
     osc_n = int(_ACTIVE_SPEC["osc_n_pts"])
 
     Y4_clean = np.diag([1.0, M_MU_OVER_M_E_PDG, M_MU_OVER_M_E_PDG * 19.1]).astype(np.complex128)
+    Y4_alg = np.diag([1.0, 189.14, 189.14 * 18.45]).astype(np.complex128)
     P_inv = np.array([[0.0, 0.0, 1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]], dtype=np.complex128)
     Y0_inv = P_inv @ np.diag([1.0, 10.0, 100.0])
     th12, th23 = 0.048, 0.146
@@ -1489,18 +1696,44 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
         "disc2_Y_336_k0": mat_to_dict(np.array([[1.3, 0.0, 0.0], [0.0, 0.0, 0.42], [0.0, 0.42, 0.0]], dtype=np.complex128)),
         "disc3_M_iso_6x6": mat_to_dict(np.eye(6, dtype=np.complex128) * 0.9),
         "ako_bundle_counts_M3_to_M8": ako_table,
+        "p278_lepton_comparator": {
+            "fitted_compat_only": True,
+            "s_tau_over_w": 0.0,
+            "s_mu_over_w": math.sqrt(-2.0 * math.log(M_MU_OVER_M_TAU_PDG)),
+            "s_e_over_w": math.sqrt(-2.0 * math.log(M_E_OVER_M_TAU_PDG)),
+            "ov_abs_tau": 0.72,
+            "ov_abs_mu": 0.72 * M_MU_OVER_M_TAU_PDG,
+            "ov_abs_e": 0.72 * M_E_OVER_M_TAU_PDG,
+            "displaced_mu_over_tau": M_MU_OVER_M_TAU_PDG,
+            "displaced_e_over_tau": M_E_OVER_M_TAU_PDG,
+            "coincident_mu_over_tau": 1.0,
+            "coincident_e_over_tau": 1.0,
+        },
         "p278_mutation_coincident_ratio": 1.0,
     }
     for ng in ng_rungs:
         r11[f"p281_Y4_Tstar_Ng{ng}"] = mat_to_dict(Y4_clean)
     r11[f"p281_Y0_Tstar_Ng{ng_rungs[-1]}"] = mat_to_dict(Y0_inv)
+    r11[f"p281_Y4_tau_alg_Ng{ng_rungs[-1]}"] = mat_to_dict(Y4_alg)
+    r11[f"p283_Y1_Re_0p00_Ng{ng_rungs[0]}"] = mat_to_dict(S1.astype(np.complex128))
+    r11[f"p283_Y2_Re_0p00_Ng{ng_rungs[0]}"] = mat_to_dict((V_orth @ S2).astype(np.complex128))
 
+    aud_r11: dict[str, Any] = {
+        "solver_method": "jacobi_theta_1d",
+        "theta_lmax": int(aud_cfg["theta_lmax"]),
+        "ako_3gen_count": 16,
+        "T_star_analytic": 1.24297,
+        "p281_Y4_Tstar": mat_to_dict(Y4_clean),
+        "p281_Y4_tau_alg": mat_to_dict(Y4_alg),
+    }
     for tr in EXPECTED_TAU_RE:
         tag = f"Re_{tr:.2f}".replace(".", "p")
         D_L = np.diag(np.exp(1j * tr * np.array([0.3, 1.1, 2.7])))
         D_R = np.diag(np.exp(1j * tr * np.array([0.5, -0.8, 1.4])))
         r11[f"p283_Y1_{tag}"] = mat_to_dict(D_L @ S1)
         r11[f"p283_Y2_{tag}"] = mat_to_dict(D_L @ V_orth @ S2 @ D_R)
+        aud_r11[f"p283_Y1_{tag}"] = copy.deepcopy(r11[f"p283_Y1_{tag}"])
+        aud_r11[f"p283_Y2_{tag}"] = copy.deepcopy(r11[f"p283_Y2_{tag}"])
 
     U, j_ex = _make_nufit_U_ref()
     dm_phys = np.array([0.0, DM21_SQ_REF, DM31_SQ_REF], dtype=np.float64)
@@ -1509,6 +1742,13 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
     rt1, rt2 = float(rungs["ode_rtol"][0]), float(rungs["ode_rtol"][1])
     at1, at2 = float(rungs["ode_atol"][0]), float(rungs["ode_atol"][1])
     nu1, nu2 = int(rungs["nu_N"][0]), int(rungs["nu_N"][1])
+    nu_r1_rec = _make_nu_rec(N=nu1, m1_eV=m1_v)
+    nu_r2_rec = _make_nu_rec(N=nu2, m1_eV=m1_v)
+    y_c2 = np.linspace(-NU_Y_HALF, NU_Y_HALF, nu2)
+    f0_c2 = np.exp(-0.5 * MU_NU_REF * (y_c2 ** 2))
+    n0_c2 = _trapz(f0_c2 * f0_c2, y_c2)
+    assert n0_c2 is not None
+    f0_c2 /= math.sqrt(n0_c2)
 
     primary: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
@@ -1539,8 +1779,18 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
             "row9": _wrap_run({
                 "disclosures": {"neutrino_scale_fitted_compat": True},
                 "Q_EM_neutrinos": 0,
-                "nu_R1": _make_nu_rec(N=nu1, m1_eV=m1_v),
-                "nu_R2": _make_nu_rec(N=nu2, m1_eV=m1_v),
+                "nu_R1": nu_r1_rec,
+                "nu_R2": nu_r2_rec,
+                "coincident_control": {
+                    "solver_method": "brentq_trapezoid",
+                    "N": int(nu2),
+                    "s_over_w": 0.0,
+                    "mu": MU_NU_REF,
+                    "y_grid": y_c2.tolist(),
+                    "fL": f0_c2.tolist(),
+                    "fN": f0_c2.tolist(),
+                    "ov_abs": nu_r2_rec["ov_abs_0"],
+                },
                 "mutation_coincident_overlap_ratio": 1.0,
             }, 11),
             "row10": _wrap_run({
@@ -1571,22 +1821,14 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
         "aborted_attempts": {},
         "supplemental_repeats": {},
         "runs": {
-            "row11": _wrap_run({
-                "solver_method": "jacobi_theta_1d",
-                "theta_lmax": int(aud_cfg["theta_lmax"]),
-                "ako_3gen_count": 16,
-                "T_star_analytic": 1.24297,
-                "p281_Y4_Tstar": mat_to_dict(Y4_clean),
-                "p283_Y1_Re_0p00": copy.deepcopy(r11["p283_Y1_Re_0p00"]),
-                "p283_Y2_Re_0p00": copy.deepcopy(r11["p283_Y2_Re_0p00"]),
-                "p283_Y1_Re_0p25": copy.deepcopy(r11["p283_Y1_Re_0p25"]),
-                "p283_Y2_Re_0p25": copy.deepcopy(r11["p283_Y2_Re_0p25"]),
-            }, 20),
+            "row11": _wrap_run(aud_r11, 20),
             "row9": _wrap_run({
                 "solver_method": "gauss_hermite_newton",
                 "gh_order": int(aud_cfg["gh_order"]),
                 "m1_eV": m1_v,
                 "s_nu3_over_w": s_exact,
+                "ov_abs_0_gh": nu_r2_rec["ov_abs_0"],
+                "ov_abs_s_gh": nu_r2_rec["ov_abs_s"],
                 "sum_mnu_eV": m1_v + m2_v + m3_v,
             }, 21),
             "row10": _wrap_run({
@@ -1759,6 +2001,7 @@ def run_fixtures() -> int:
 
         # 19. Missing primary row sets affected row gates False
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["metadata"]["complete"] = False
         p["runs"].pop("row9")
         r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
         check("19_missing_primary_sets_gates_false", r["rows"]["row9"]["priority"] == 1 and r["rows"]["row9"]["gates"]["primary"] is False and r["rows"]["row9"]["gates"]["physical"] is False and r["rows"]["row11"]["priority"] == 3)
@@ -1890,12 +2133,16 @@ def run_fixtures() -> int:
         r_mm = evaluate_m13_11(copy.deepcopy(p0), copy.deepcopy(a0), mode="registered", expected_pin=SYNTH_PIN)
         check("33_mode_and_rung_mismatch_rejected", all(r_mm["rows"][k]["priority"] == 1 for k in ALL_ROWS))
 
-        # 34. Incomplete first attempt -> P1 isolated
+        # 34. Incomplete first attempt -> P1 isolated (and complete=True with incomplete row caught!)
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["metadata"]["complete"] = False
         p["runs"]["row10"]["complete"] = False
         p["runs"]["row10"]["incomplete"] = True
         r = evaluate_m13_11(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-        check("34_incomplete_first_attempt_p1", r["rows"]["row10"]["priority"] == 1 and r["rows"]["row11"]["priority"] == 3)
+        p_bog = copy.deepcopy(p)
+        p_bog["metadata"]["complete"] = True
+        r_bog = evaluate_m13_11(p_bog, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("34_incomplete_first_attempt_p1", r["rows"]["row10"]["priority"] == 1 and r["rows"]["row11"]["priority"] == 3 and r_bog["rows"]["row11"]["priority"] == 1)
 
         # 35. Row 10 wrong endpoint L_over_E[-1] rejected -> P1
         p = copy.deepcopy(p0)
@@ -1952,6 +2199,7 @@ def run_fixtures() -> int:
 
             # 39. P1-first over malformed g_audit & malformed receipt (missing row9 stays P1!)
             p_miss = copy.deepcopy(p0)
+            p_miss["metadata"]["complete"] = False
             p_miss["runs"].pop("row9")
             p_miss_path = tdp / "p_miss.json"
             p_miss_path.write_text(strict_json_dumps(p_miss), encoding="utf-8")
@@ -2023,6 +2271,7 @@ def run_fixtures() -> int:
 
             # 46. Malformed summary preserves P1-first routing (missing row10 stays P1, others P2!)
             p_m10 = copy.deepcopy(p0)
+            p_m10["metadata"]["complete"] = False
             p_m10["runs"].pop("row10")
             p_m10_path = tdp / "p_m10.json"
             p_m10_path.write_text(strict_json_dumps(p_m10), encoding="utf-8")
@@ -2033,6 +2282,109 @@ def run_fixtures() -> int:
                 main(["--primary-json", str(p_m10_path), "--g-audit-json", str(a_path), "--receipt-json", str(rec_path), "--expected-pin", SYNTH_PIN, "--summary-json", str(bad_sum2), "--mode", "calibration", "--json"])
             rep_s2 = strict_json_loads(buf10.getvalue())
             check("46_malformed_summary_preserves_p1_first", rep_s2["rows"]["row10"]["priority"] == 1 and rep_s2["rows"]["row11"]["priority"] == 2)
+
+        # 47-55. Targeted Marvin D17 entries 1455, 1459, 1462 exposing fixtures!
+        # 47. entry_1455(2): terminal partial finish (complete=False with non-null finish_utc) scoped locally on BOTH primary & audit!
+        p_tp, a_tp = copy.deepcopy(p0), copy.deepcopy(a0)
+        p_tp["metadata"]["complete"] = False
+        p_tp["metadata"]["finish_utc"] = "2026-12-28T00:05:25.000000Z"
+        p_tp["runs"]["row9"] = {"attempt_id": _synth_uuid(71), "launch_utc": "2026-12-28T00:05:02.000000Z", "finish_utc": None, "complete": False, "incomplete": True}
+        r_tp_p = evaluate_m13_11(p_tp, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)
+        a_tp["metadata"]["complete"] = False
+        a_tp["metadata"]["finish_utc"] = "2026-12-28T00:05:26.000000Z"
+        a_tp["runs"]["row10"] = {"attempt_id": _synth_uuid(72), "launch_utc": "2026-12-28T00:05:03.000000Z", "finish_utc": None, "complete": False, "incomplete": True}
+        r_tp_a = evaluate_m13_11(copy.deepcopy(p0), a_tp, mode="calibration", expected_pin=SYNTH_PIN)
+        check(
+            "47_entry1455_terminal_partial_finish_scoped_locally",
+            r_tp_p["rows"]["row9"]["priority"] == 1 and r_tp_p["rows"]["row11"]["priority"] == 3 and r_tp_p["rows"]["row10"]["priority"] == 3
+            and r_tp_a["rows"]["row10"]["priority"] == 2 and r_tp_a["rows"]["row11"]["priority"] == 3 and r_tp_a["rows"]["row9"]["priority"] == 3,
+        )
+
+        # 48. entry_1455(3): bare abort missing aborted_utc / incomplete / recovery_reason, or bad chronology rejected!
+        p_bare = copy.deepcopy(p0)
+        p_bare["aborted_attempts"]["row11"] = [{"attempt_id": _synth_uuid(73), "launch_utc": "2026-12-28T00:04:00.000000Z", "complete": False, "hardware_interruption_recovery": True}]
+        p_chron = copy.deepcopy(p0)
+        p_chron["aborted_attempts"]["row11"] = [{
+            "attempt_id": _synth_uuid(74), "launch_utc": "2026-12-28T00:04:00.000000Z", "aborted_utc": "2026-12-28T00:09:00.000000Z",
+            "complete": False, "incomplete": True, "hardware_interruption_recovery": True, "recovery_reason": "oom_kill",
+        }]
+        check(
+            "48_entry1455_bare_abort_and_bad_chronology_rejected",
+            evaluate_m13_11(p_bare, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1
+            and evaluate_m13_11(p_chron, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1,
+        )
+
+        # 49. entry_1459: left-rotate toy audit p283_Y2_Re_0p25 by real 1-2 rotation 5e-5 rad -> caught P2!
+        a_rot = copy.deepcopy(a0)
+        Y2_25 = as_complex_matrix(a_rot["runs"]["row11"]["p283_Y2_Re_0p25"], (3, 3))
+        assert Y2_25 is not None
+        th = 5.0e-5
+        R12_eps = np.array([[math.cos(th), math.sin(th), 0.0], [-math.sin(th), math.cos(th), 0.0], [0.0, 0.0, 1.0]], dtype=np.complex128)
+        a_rot["runs"]["row11"]["p283_Y2_Re_0p25"] = mat_to_dict(R12_eps @ Y2_25)
+        r49 = evaluate_m13_11(copy.deepcopy(p0), a_rot, mode="calibration", expected_pin=SYNTH_PIN)
+        check("49_entry1459_audit_Re0p25_5e-5_rotation_caught_p2", r49["rows"]["row11"]["priority"] == 2 and r49["rows"]["row9"]["priority"] == 3)
+
+        # 50. entry_1459: zero disc2_Y_336_k0 matrix fails nontrivial scale check -> P1!
+        p_z2 = copy.deepcopy(p0)
+        p_z2["runs"]["row11"]["disc2_Y_336_k0"] = mat_to_dict(np.zeros((3, 3), dtype=np.complex128))
+        check("50_entry1459_zero_disc2_matrix_caught_p1", evaluate_m13_11(p_z2, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1)
+
+        # 51. entry_1459: 0-param tau=i*sqrt(3/2) audit disagree (P2) & P283 coarse grid mismatch (P1) caught!
+        a_alg = copy.deepcopy(a0)
+        a_alg["runs"]["row11"]["p281_Y4_tau_alg"]["re"][2][2] *= 1.01
+        p_cg = copy.deepcopy(p0)
+        p_cg["runs"]["row11"]["p283_Y2_Re_0p00_Ng24"] = mat_to_dict(np.diag([1.0, 226.0, 226.0 * 20.4]).astype(np.complex128))
+        check(
+            "51_entry1459_tau_alg_and_p283_coarse_disagree_caught",
+            evaluate_m13_11(copy.deepcopy(p0), a_alg, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 2
+            and evaluate_m13_11(p_cg, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row11"]["priority"] == 1,
+        )
+
+        # 52. entry_1462: Row 9 audit sum_mnu_eV=-7 AND noncancelled GH overlap mismatch caught -> P2!
+        a_neg7 = copy.deepcopy(a0)
+        a_neg7["runs"]["row9"]["sum_mnu_eV"] = -7.0
+        a_gh = copy.deepcopy(a0)
+        a_gh["runs"]["row9"]["ov_abs_0_gh"] *= 1.01
+        check(
+            "52_entry1462_row9_audit_sum_neg7_and_gh_abs_overlap_caught_p2",
+            evaluate_m13_11(copy.deepcopy(p0), a_neg7, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row9"]["priority"] == 2
+            and evaluate_m13_11(copy.deepcopy(p0), a_gh, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row9"]["priority"] == 2,
+        )
+
+        # 53. entry_1462: Row 10 degenerate trace P_e[:]=1 alongside P_mu=1 caught -> P1!
+        p_pe1 = copy.deepcopy(p0)
+        p_pe1["runs"]["row10"]["mutation_degenerate_atm"]["P_e"] = [1.0] * len(p_pe1["runs"]["row10"]["mutation_degenerate_atm"]["P_e"])
+        check("53_entry1462_row10_degenerate_Pe1_alongside_Pmu1_caught_p1", evaluate_m13_11(p_pe1, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1)
+
+        # 54. entry_1462: Row 10 quadratic L/E grid x = x_end * linspace(0,1,n)^2 with exact probs caught -> P1 & P2!
+        U_ref, _ = _make_nufit_U_ref()
+        dm_phys = np.array([0.0, DM21_SQ_REF, DM31_SQ_REF], dtype=np.float64)
+        psi_e = np.array([1.0, 0.0, 0.0], dtype=np.complex128)
+        osc_n = int(_ACTIVE_SPEC["osc_n_pts"])
+        x_quad = LE_SOL_REF * (np.linspace(0.0, 1.0, osc_n) ** 2)
+        c0_q = U_ref.conj().T @ psi_e
+        probs_q = np.abs(U_ref @ (np.exp(-1j * PMNS_CONV * np.outer(dm_phys, x_quad)) * c0_q[:, None])) ** 2
+        rungs_c = _ACTIVE_SPEC["mode_rungs"]["calibration"]
+        aud_c = _ACTIVE_SPEC["mode_audit_config"]["calibration"]
+        p_q, a_q = copy.deepcopy(p0), copy.deepcopy(a0)
+        for key, rt_v, at_v in (("sol_R1", float(rungs_c["ode_rtol"][0]), float(rungs_c["ode_atol"][0])), ("sol_R2", float(rungs_c["ode_rtol"][1]), float(rungs_c["ode_atol"][1]))):
+            p_q["runs"]["row10"][key] = {"solver_method": "DOP853", "rtol": rt_v, "atol": at_v, "L_over_E": x_quad.tolist(), "P_e": probs_q[0].tolist(), "P_mu": probs_q[1].tolist(), "P_tau": probs_q[2].tolist()}
+        a_q["runs"]["row10"]["sol"] = {"solver_method": "pade22_crank_nicolson", "cn_nsub": int(aud_c["cn_nsub"]), "L_over_E": x_quad.tolist(), "P_e": probs_q[0].tolist(), "P_mu": probs_q[1].tolist(), "P_tau": probs_q[2].tolist()}
+        check(
+            "54_entry1462_row10_quadratic_solar_grid_caught_p1_and_p2",
+            evaluate_m13_11(p_q, a_q, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 1
+            and evaluate_m13_11(copy.deepcopy(p0), a_q, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row10"]["priority"] == 2,
+        )
+
+        # 55. entry_1462: finite U_pmns.re[0][0] = 1e308 routes cleanly to local P1 with JSON-safe output (zero ValueError!)
+        p_308 = copy.deepcopy(p0)
+        p_308["runs"]["row10"]["U_pmns"]["re"][0][0] = 1.0e308
+        r55 = evaluate_m13_11(p_308, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)
+        js55 = strict_json_dumps(r55)
+        check(
+            "55_entry1462_row10_U_pmns_1e308_overflow_json_safe_p1",
+            r55["rows"]["row10"]["priority"] == 1 and r55["rows"]["row11"]["priority"] == 3 and r55["rows"]["row9"]["priority"] == 3 and len(js55) > 50,
+        )
 
     dt = time.perf_counter() - t0
     print(f"\nM13.11 Fixtures: {passed}/{total} PASS ({dt:.3f} s)")
@@ -2047,7 +2399,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--g-audit-json", "--audit-json", dest="g_audit_json", type=Path, help="Independent G_audit raw JSON(.gz) bound directly to receipt slot")
     ap.add_argument("--receipt-json", type=Path, help="Required SHA-256 receipt JSON verifying decompressed bytes, archive_commit & solver_pin")
     ap.add_argument("--summary-json", type=Path, help="Required summary JSON to cross-check (required unless --write-summary is given)")
-    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-11-pin-v2")
+    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-11-pin-v3")
     ap.add_argument("--mode", choices=("registered", "calibration"), default="registered", help="Verification rung mode")
     ap.add_argument("--prereg-merge-utc", type=str, default=None, help="Optional ISO-8601 UTC pre-registration merge floor")
     ap.add_argument("--write-summary", type=Path, default=None, help="Write recomputed summary JSON")

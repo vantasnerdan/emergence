@@ -53,13 +53,17 @@ import numpy as np
 from scipy.integrate import solve_ivp, trapezoid
 from scipy.optimize import brentq
 
-SCHEMA_VERSION = "m13_11_v2"
+SCHEMA_VERSION = "m13_11_v3"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 PMNS_CONV = 2.53386538
 DM21_SQ = 7.42e-5
 DM31_SQ = 2.515e-3
 M_MU_OVER_M_E_PDG = 206.76828
+M_E_OVER_M_TAU_PDG = 0.51099895 / 1776.86
+M_MU_OVER_M_TAU_PDG = 105.6583755 / 1776.86
 EXPECTED_TAU_RE = [0.0, 0.15, 0.25, 0.35]
+ALL_ROWS = ("row11", "row9", "row10")
+_FRESH_SESSION_PREARMS: dict[str, dict[str, str]] = {}
 
 HELD_OUT_NG = {32, 48, 64}
 HELD_OUT_NU_N = {2801, 5601}
@@ -346,6 +350,8 @@ def _compute_row11(cfg: dict[str, Any]) -> dict[str, Any]:
     for ng in ng_rungs:
         r11[f"p281_Y4_Tstar_Ng{ng}"] = _mat_to_dict(eval_459_Y(1j * T_star, ng, 4))
     r11[f"p281_Y0_Tstar_Ng{ng_fine}"] = _mat_to_dict(eval_459_Y(1j * T_star, ng_fine, 0))
+    # 0-parameter algebraic modulus benchmark tau = i * sqrt(3/2)
+    r11[f"p281_Y4_tau_alg_Ng{ng_fine}"] = _mat_to_dict(eval_459_Y(1j * math.sqrt(1.5), ng_fine, 4))
 
     Xg_c, Yg_c = _make_torus_grid(ng_rungs[0])
     ako_table = []
@@ -356,6 +362,15 @@ def _compute_row11(cfg: dict[str, Any]) -> dict[str, Any]:
                     n_m = len(_z2_basis(M, 1.35j, a, b, eta, Xg_c, Yg_c, 6))
                     ako_table.append({"M": M, "alpha": a, "beta": b, "eta": eta, "n_modes": n_m})
     r11["ako_bundle_counts_M3_to_M8"] = ako_table
+
+    # Multi-grid P283 alignment convergence check at coarse grid Ng = ng_rungs[0]
+    bQ_c = _z2_basis(5, 1.35j, 0.0, 0.0, 1, Xg_c, Yg_c, nm83)
+    bR1_c = _z2_basis(6, 1.35j, 0.0, 0.5, -1, Xg_c, Yg_c, nm83)
+    bH1_c = _z2_basis(11, 1.35j, 0.0, 0.5, -1, Xg_c, Yg_c, nm83)
+    bR2_c = _z2_basis(7, 1.35j, 0.0, 0.5, -1, Xg_c, Yg_c, nm83)
+    bH2_c = _z2_basis(12, 1.35j, 0.0, 0.5, -1, Xg_c, Yg_c, nm83)
+    r11[f"p283_Y1_Re_0p00_Ng{ng_rungs[0]}"] = _mat_to_dict(np.array([[np.mean(bQ_c[i] * bR1_c[j] * np.conj(bH1_c[4])) for j in range(3)] for i in range(3)], dtype=np.complex128))
+    r11[f"p283_Y2_Re_0p00_Ng{ng_rungs[0]}"] = _mat_to_dict(np.array([[np.mean(bQ_c[i] * bR2_c[j] * np.conj(bH2_c[4])) for j in range(3)] for i in range(3)], dtype=np.complex128))
 
     for tr in EXPECTED_TAU_RE:
         tau = complex(tr, 1.35)
@@ -370,36 +385,56 @@ def _compute_row11(cfg: dict[str, Any]) -> dict[str, Any]:
         r11[f"p283_Y1_{tag}"] = _mat_to_dict(Y1)
         r11[f"p283_Y2_{tag}"] = _mat_to_dict(Y2)
 
+    # P278 fitted 3-lepton smooth-overlap comparator vs coincident s=0 control through the SAME production mapping!
     y_c = np.linspace(-10.0, 10.0, 2001)
-    H_c = 1.0 / (np.cosh(y_c) ** 2)
-    f0 = np.exp(-1.0 * (y_c ** 2))
-    f0 /= math.sqrt(float(trapezoid(f0 * f0, y_c)))
-    ov0 = float(trapezoid(H_c * f0 * f0, y_c))
-    r11["p278_mutation_coincident_ratio"] = float(trapezoid(H_c * f0 * f0, y_c)) / ov0
+    _, _, ov_tau = _eval_smooth_overlap_pair(y_c, 0.0, 2.0)
+    s_mu = float(brentq(lambda s: _eval_smooth_overlap_pair(y_c, s, 2.0)[2] / ov_tau - M_MU_OVER_M_TAU_PDG, 0.5, 8.0, xtol=1e-13, rtol=1e-13))
+    s_e = float(brentq(lambda s: _eval_smooth_overlap_pair(y_c, s, 2.0)[2] / ov_tau - M_E_OVER_M_TAU_PDG, 1.0, 12.0, xtol=1e-13, rtol=1e-13))
+    _, _, ov_mu = _eval_smooth_overlap_pair(y_c, s_mu, 2.0)
+    _, _, ov_e = _eval_smooth_overlap_pair(y_c, s_e, 2.0)
+    _, _, ov_coinc_mu = _eval_smooth_overlap_pair(y_c, 0.0, 2.0)
+    _, _, ov_coinc_e = _eval_smooth_overlap_pair(y_c, 0.0, 2.0)
+    r11["p278_lepton_comparator"] = {
+        "fitted_compat_only": True,
+        "s_tau_over_w": 0.0,
+        "s_mu_over_w": s_mu,
+        "s_e_over_w": s_e,
+        "ov_abs_tau": ov_tau,
+        "ov_abs_mu": ov_mu,
+        "ov_abs_e": ov_e,
+        "displaced_mu_over_tau": ov_mu / ov_tau,
+        "displaced_e_over_tau": ov_e / ov_tau,
+        "coincident_mu_over_tau": ov_coinc_mu / ov_tau,
+        "coincident_e_over_tau": ov_coinc_e / ov_tau,
+    }
+    r11["p278_mutation_coincident_ratio"] = ov_coinc_e / ov_tau
     return r11
+
+
+def _eval_smooth_overlap_pair(y: np.ndarray, sep: float, mu: float = 2.0) -> tuple[np.ndarray, np.ndarray, float]:
+    """Single production smooth-overlap mapping used for BOTH displaced (sep>0) and coincident (sep=0) modes."""
+    H = 1.0 / (np.cosh(y) ** 2)
+    raw_L = np.exp(-0.5 * mu * ((y + 0.5 * sep) ** 2))
+    raw_N = np.exp(-0.5 * mu * ((y - 0.5 * sep) ** 2))
+    fL = raw_L / math.sqrt(float(trapezoid(raw_L * raw_L, y)))
+    fN = raw_N / math.sqrt(float(trapezoid(raw_N * raw_N, y)))
+    ov = float(trapezoid(H * fL * fN, y))
+    return fL, fN, ov
 
 
 def _solve_smooth_nu(N: int) -> dict[str, Any]:
     y = np.linspace(-14.0, 14.0, N)
     mu = 2.0
-    H = 1.0 / (np.cosh(y) ** 2)
-
-    def mode(y0: float) -> np.ndarray:
-        raw = np.exp(-0.5 * mu * ((y - y0) ** 2))
-        return raw / math.sqrt(float(trapezoid(raw * raw, y)))
-
-    f0 = mode(0.0)
-    ov0 = float(trapezoid(H * f0 * f0, y))
+    fL0, fN0, ov0 = _eval_smooth_overlap_pair(y, 0.0, mu)
     m1_eV = 0.001
     m3_eV = math.sqrt(m1_eV * m1_eV + DM31_SQ)
     target = m3_eV / 1.77686e9
 
     def ov_ratio(sep: float) -> float:
-        return float(trapezoid(H * mode(-0.5 * sep) * mode(0.5 * sep), y)) / ov0
+        return _eval_smooth_overlap_pair(y, sep, mu)[2] / ov0
 
     s_nu3 = float(brentq(lambda s: ov_ratio(s) - target, 4.0, 12.0, xtol=1e-13, rtol=1e-13))
-    fL = mode(-0.5 * s_nu3)
-    fN = mode(+0.5 * s_nu3)
+    fL, fN, ov_s = _eval_smooth_overlap_pair(y, s_nu3, mu)
     return {
         "solver_method": "brentq_trapezoid",
         "N": int(N),
@@ -407,6 +442,8 @@ def _solve_smooth_nu(N: int) -> dict[str, Any]:
         "fL": fL.tolist(),
         "fN": fN.tolist(),
         "s_nu3_over_w": s_nu3,
+        "ov_abs_0": ov0,
+        "ov_abs_s": ov_s,
         "mu": mu,
         "m1_eV": m1_eV,
     }
@@ -414,17 +451,26 @@ def _solve_smooth_nu(N: int) -> dict[str, Any]:
 
 def _compute_row9(cfg: dict[str, Any]) -> dict[str, Any]:
     n1, n2 = int(cfg["nu_N"][0]), int(cfg["nu_N"][1])
+    nu_r1 = _solve_smooth_nu(n1)
+    nu_r2 = _solve_smooth_nu(n2)
     y = np.linspace(-14.0, 14.0, n2)
-    H = 1.0 / (np.cosh(y) ** 2)
-    f0 = np.exp(-1.0 * (y ** 2))
-    f0 /= math.sqrt(float(trapezoid(f0 * f0, y)))
-    ov0 = float(trapezoid(H * f0 * f0, y))
+    fL0, fN0, ov_coinc = _eval_smooth_overlap_pair(y, 0.0, 2.0)
     return {
         "disclosures": {"neutrino_scale_fitted_compat": True},
         "Q_EM_neutrinos": 0,
-        "nu_R1": _solve_smooth_nu(n1),
-        "nu_R2": _solve_smooth_nu(n2),
-        "mutation_coincident_overlap_ratio": float(trapezoid(H * f0 * f0, y)) / ov0,
+        "nu_R1": nu_r1,
+        "nu_R2": nu_r2,
+        "coincident_control": {
+            "solver_method": "brentq_trapezoid",
+            "N": int(n2),
+            "s_over_w": 0.0,
+            "mu": 2.0,
+            "y_grid": y.tolist(),
+            "fL": fL0.tolist(),
+            "fN": fN0.tolist(),
+            "ov_abs": ov_coinc,
+        },
+        "mutation_coincident_overlap_ratio": ov_coinc / nu_r2["ov_abs_0"],
     }
 
 
@@ -491,6 +537,20 @@ def _compute_row10(cfg: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _prearm_all_rows(doc: dict[str, Any], out_path: Path) -> None:
+    """Pre-arm ALL planned target rows atomically BEFORE any computation starts."""
+    meta_aid = str(doc["metadata"]["attempt_id"])
+    t_launch = str(doc["metadata"]["launch_utc"])
+    prearms: dict[str, str] = {}
+    for rk in ALL_ROWS:
+        att_id = str(uuid.uuid4())
+        doc["runs"][rk] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": None, "complete": False, "incomplete": True}
+        prearms[rk] = att_id
+    doc["metadata"]["prearmed_rows"] = list(ALL_ROWS)
+    _FRESH_SESSION_PREARMS[meta_aid] = prearms
+    _atomic_write_json(out_path, doc)
+
+
 def _execute_row_with_checkpoint(
     doc: dict[str, Any],
     out_path: Path,
@@ -499,9 +559,25 @@ def _execute_row_with_checkpoint(
     *,
     recover_hw: bool,
     recovery_reason: str,
+    is_resume: bool | None = None,
 ) -> None:
-    runs = doc["runs"]
+    runs = doc.setdefault("runs", {})
+    doc.setdefault("aborted_attempts", {})
+    doc.setdefault("supplemental_repeats", {})
+    meta = doc.get("metadata", {})
+    meta_aid = str(meta.get("attempt_id", ""))
+    fresh_map = _FRESH_SESSION_PREARMS.get(meta_aid, {})
+    valid_reason = isinstance(recovery_reason, str) and len(recovery_reason.strip()) >= 4
+
     existing = runs.get(row_key)
+    if isinstance(existing, dict) and existing.get("complete") is False and fresh_map.get(row_key) == existing.get("attempt_id"):
+        att_id = str(existing["attempt_id"])
+        t_launch = str(existing["launch_utc"])
+        payload = compute_fn()
+        runs[row_key] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": _utc_now(), "complete": True, "incomplete": False, **payload}
+        _atomic_write_json(out_path, doc)
+        return
+
     if isinstance(existing, dict):
         if existing.get("complete") is True:
             t0 = _utc_now()
@@ -512,16 +588,17 @@ def _execute_row_with_checkpoint(
             _atomic_write_json(out_path, doc)
             return
         is_pure_placeholder = existing.get("complete") is False and set(existing.keys()).issubset(PLACEHOLDER_ALLOWED_KEYS)
-        if recover_hw and is_pure_placeholder:
+        if recover_hw and valid_reason and is_pure_placeholder:
+            t_abort = _utc_now()
             doc["aborted_attempts"].setdefault(row_key, []).append(
                 {
                     "attempt_id": existing.get("attempt_id"),
                     "launch_utc": existing.get("launch_utc"),
-                    "aborted_utc": _utc_now(),
+                    "aborted_utc": t_abort,
                     "complete": False,
                     "incomplete": True,
                     "hardware_interruption_recovery": True,
-                    "recovery_reason": recovery_reason,
+                    "recovery_reason": recovery_reason.strip(),
                 }
             )
             runs.pop(row_key, None)
@@ -534,6 +611,45 @@ def _execute_row_with_checkpoint(
             )
             _atomic_write_json(out_path, doc)
             return
+    else:
+        resumed = (
+            is_resume is True
+            or (is_resume is None and (
+                meta.get("resumed_from_existing") is True
+                or (meta_aid not in _FRESH_SESSION_PREARMS and out_path.is_file())
+            ))
+        )
+        if resumed:
+            prior_launch = str(meta.get("launch_utc") or _utc_now())
+            if recover_hw and valid_reason:
+                t_abort = _utc_now()
+                doc["aborted_attempts"].setdefault(row_key, []).append(
+                    {
+                        "attempt_id": str(uuid.uuid4()),
+                        "launch_utc": prior_launch,
+                        "aborted_utc": t_abort,
+                        "complete": False,
+                        "incomplete": True,
+                        "hardware_interruption_recovery": True,
+                        "recovery_reason": recovery_reason.strip(),
+                    }
+                )
+                _atomic_write_json(out_path, doc)
+            else:
+                runs[row_key] = {
+                    "attempt_id": str(uuid.uuid4()),
+                    "launch_utc": prior_launch,
+                    "finish_utc": None,
+                    "complete": False,
+                    "incomplete": True,
+                }
+                t0 = _utc_now()
+                payload = compute_fn()
+                doc["supplemental_repeats"].setdefault(row_key, []).append(
+                    {"attempt_id": str(uuid.uuid4()), "launch_utc": t0, "finish_utc": _utc_now(), "complete": True, "incomplete": False, **payload}
+                )
+                _atomic_write_json(out_path, doc)
+                return
 
     att_id = str(uuid.uuid4())
     t_launch = _utc_now()
@@ -577,7 +693,12 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = enforce_registered_interlock(args.mode, args.allow_registered_runs, cfg)
 
-    if args.out.is_file():
+    if args.recover_hardware_interruption and len(args.recovery_reason.strip()) < 4:
+        sys.stderr.write("[CONFIG ERROR — EXIT 2] --recovery-reason must be a non-empty explanation (>= 4 chars).\n")
+        return 2
+
+    is_resume = args.out.is_file()
+    if is_resume:
         doc = json.loads(args.out.read_text(encoding="utf-8"))
         em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
         mismatch = (
@@ -595,6 +716,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"(role={em.get('role')!r}, mode={em.get('mode')!r}, pin={em.get('commit_pin')!r}).\n"
             )
             return 2
+        doc["metadata"]["resumed_from_existing"] = True
         doc.setdefault("aborted_attempts", {})
         doc.setdefault("supplemental_repeats", {})
         doc.setdefault("runs", {})
@@ -619,7 +741,7 @@ def main(argv: list[str] | None = None) -> int:
             "supplemental_repeats": {},
             "runs": {},
         }
-        _atomic_write_json(args.out, doc)
+        _prearm_all_rows(doc, args.out)
 
     for rk, fn in (
         ("row11", lambda: _compute_row11(cfg)),
@@ -633,12 +755,13 @@ def main(argv: list[str] | None = None) -> int:
             fn,
             recover_hw=args.recover_hardware_interruption,
             recovery_reason=args.recovery_reason,
+            is_resume=is_resume,
         )
 
     doc["metadata"]["finish_utc"] = _utc_now()
     doc["metadata"]["complete"] = all(
         isinstance(doc["runs"].get(rk), dict) and doc["runs"][rk].get("complete") is True
-        for rk in ("row11", "row9", "row10")
+        for rk in ALL_ROWS
     )
     _atomic_write_json(args.out, doc)
     print(f"[M13.11 primary/{args.mode}] Wrote {args.out} (lean_live={doc['lean_receipt']['verified_live']}, zero_custom_axioms={doc['lean_receipt']['zero_custom_axioms']})")

@@ -45,12 +45,15 @@ from typing import Any
 import numpy as np
 from numpy.polynomial.hermite import hermgauss
 
-SCHEMA_VERSION = "m13_11_v2"
+SCHEMA_VERSION = "m13_11_v3"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 PMNS_CONV = 2.53386538
 DM21_SQ = 7.42e-5
 DM31_SQ = 2.515e-3
 M_MU_OVER_M_E_PDG = 206.76828
+EXPECTED_TAU_RE = [0.0, 0.15, 0.25, 0.35]
+ALL_ROWS = ("row11", "row9", "row10")
+_FRESH_SESSION_PREARMS: dict[str, dict[str, str]] = {}
 
 AUDIT_CONFIG: dict[str, dict[str, Any]] = {
     "calibration": {"theta_lmax": 14, "gh_order": 64, "cn_nsub": 128},
@@ -231,22 +234,24 @@ def _audit_row11(cfg: dict[str, Any]) -> dict[str, Any]:
     T_star = t1
 
     Y4_star = _analytic_z2_yukawa(4, 0.0, 0.0, 1, 5, 0.0, 0.0, 1, 9, 0.0, 0.0, 1, 4, 1j * T_star, l_max)
-    Y1_0 = _analytic_z2_yukawa(5, 0.0, 0.0, 1, 6, 0.0, 0.5, -1, 11, 0.0, 0.5, -1, 4, 1.35j, l_max)
-    Y2_0 = _analytic_z2_yukawa(5, 0.0, 0.0, 1, 7, 0.0, 0.5, -1, 12, 0.0, 0.5, -1, 4, 1.35j, l_max)
-    Y1_c = _analytic_z2_yukawa(5, 0.0, 0.0, 1, 6, 0.0, 0.5, -1, 11, 0.0, 0.5, -1, 4, 0.25 + 1.35j, l_max)
-    Y2_c = _analytic_z2_yukawa(5, 0.0, 0.0, 1, 7, 0.0, 0.5, -1, 12, 0.0, 0.5, -1, 4, 0.25 + 1.35j, l_max)
-
-    return {
+    Y4_alg = _analytic_z2_yukawa(4, 0.0, 0.0, 1, 5, 0.0, 0.0, 1, 9, 0.0, 0.0, 1, 4, 1j * math.sqrt(1.5), l_max)
+    out: dict[str, Any] = {
         "solver_method": "jacobi_theta_1d",
         "theta_lmax": l_max,
         "ako_3gen_count": three_gen,
         "T_star_analytic": T_star,
         "p281_Y4_Tstar": _mat_to_dict(Y4_star),
-        "p283_Y1_Re_0p00": _mat_to_dict(Y1_0),
-        "p283_Y2_Re_0p00": _mat_to_dict(Y2_0),
-        "p283_Y1_Re_0p25": _mat_to_dict(Y1_c),
-        "p283_Y2_Re_0p25": _mat_to_dict(Y2_c),
+        "p281_Y4_tau_alg": _mat_to_dict(Y4_alg),
     }
+    # Compute ALL FOUR matching Re(tau) phases so every scored phase is cross-checked 1-to-1!
+    for tr in EXPECTED_TAU_RE:
+        tau = complex(tr, 1.35)
+        tag = f"Re_{tr:.2f}".replace(".", "p")
+        Y1 = _analytic_z2_yukawa(5, 0.0, 0.0, 1, 6, 0.0, 0.5, -1, 11, 0.0, 0.5, -1, 4, tau, l_max)
+        Y2 = _analytic_z2_yukawa(5, 0.0, 0.0, 1, 7, 0.0, 0.5, -1, 12, 0.0, 0.5, -1, 4, tau, l_max)
+        out[f"p283_Y1_{tag}"] = _mat_to_dict(Y1)
+        out[f"p283_Y2_{tag}"] = _mat_to_dict(Y2)
+    return out
 
 
 def _audit_row9(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -274,11 +279,14 @@ def _audit_row9(cfg: dict[str, Any]) -> dict[str, Any]:
         s -= step
         if abs(step) < 1e-15:
             break
+    ov_s_gh = math.exp(-0.25 * mu * s * s) * base_int
     return {
         "solver_method": "gauss_hermite_newton",
         "gh_order": gh_ord,
         "m1_eV": m1_eV,
         "s_nu3_over_w": s,
+        "ov_abs_0_gh": base_int,
+        "ov_abs_s_gh": ov_s_gh,
         "sum_mnu_eV": m1_eV + m2_eV + m3_eV,
     }
 
@@ -338,6 +346,20 @@ def _audit_row10(cfg: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _prearm_all_rows(doc: dict[str, Any], out_path: Path) -> None:
+    """Pre-arm ALL planned target rows atomically BEFORE any computation starts."""
+    meta_aid = str(doc["metadata"]["attempt_id"])
+    t_launch = str(doc["metadata"]["launch_utc"])
+    prearms: dict[str, str] = {}
+    for rk in ALL_ROWS:
+        att_id = str(uuid.uuid4())
+        doc["runs"][rk] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": None, "complete": False, "incomplete": True}
+        prearms[rk] = att_id
+    doc["metadata"]["prearmed_rows"] = list(ALL_ROWS)
+    _FRESH_SESSION_PREARMS[meta_aid] = prearms
+    _atomic_write_json(out_path, doc)
+
+
 def _execute_row_with_checkpoint(
     doc: dict[str, Any],
     out_path: Path,
@@ -346,9 +368,25 @@ def _execute_row_with_checkpoint(
     *,
     recover_hw: bool,
     recovery_reason: str,
+    is_resume: bool | None = None,
 ) -> None:
-    runs = doc["runs"]
+    runs = doc.setdefault("runs", {})
+    doc.setdefault("aborted_attempts", {})
+    doc.setdefault("supplemental_repeats", {})
+    meta = doc.get("metadata", {})
+    meta_aid = str(meta.get("attempt_id", ""))
+    fresh_map = _FRESH_SESSION_PREARMS.get(meta_aid, {})
+    valid_reason = isinstance(recovery_reason, str) and len(recovery_reason.strip()) >= 4
+
     existing = runs.get(row_key)
+    if isinstance(existing, dict) and existing.get("complete") is False and fresh_map.get(row_key) == existing.get("attempt_id"):
+        att_id = str(existing["attempt_id"])
+        t_launch = str(existing["launch_utc"])
+        payload = compute_fn()
+        runs[row_key] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": _utc_now(), "complete": True, "incomplete": False, **payload}
+        _atomic_write_json(out_path, doc)
+        return
+
     if isinstance(existing, dict):
         if existing.get("complete") is True:
             t0 = _utc_now()
@@ -359,16 +397,17 @@ def _execute_row_with_checkpoint(
             _atomic_write_json(out_path, doc)
             return
         is_pure_placeholder = existing.get("complete") is False and set(existing.keys()).issubset(PLACEHOLDER_ALLOWED_KEYS)
-        if recover_hw and is_pure_placeholder:
+        if recover_hw and valid_reason and is_pure_placeholder:
+            t_abort = _utc_now()
             doc["aborted_attempts"].setdefault(row_key, []).append(
                 {
                     "attempt_id": existing.get("attempt_id"),
                     "launch_utc": existing.get("launch_utc"),
-                    "aborted_utc": _utc_now(),
+                    "aborted_utc": t_abort,
                     "complete": False,
                     "incomplete": True,
                     "hardware_interruption_recovery": True,
-                    "recovery_reason": recovery_reason,
+                    "recovery_reason": recovery_reason.strip(),
                 }
             )
             runs.pop(row_key, None)
@@ -381,6 +420,45 @@ def _execute_row_with_checkpoint(
             )
             _atomic_write_json(out_path, doc)
             return
+    else:
+        resumed = (
+            is_resume is True
+            or (is_resume is None and (
+                meta.get("resumed_from_existing") is True
+                or (meta_aid not in _FRESH_SESSION_PREARMS and out_path.is_file())
+            ))
+        )
+        if resumed:
+            prior_launch = str(meta.get("launch_utc") or _utc_now())
+            if recover_hw and valid_reason:
+                t_abort = _utc_now()
+                doc["aborted_attempts"].setdefault(row_key, []).append(
+                    {
+                        "attempt_id": str(uuid.uuid4()),
+                        "launch_utc": prior_launch,
+                        "aborted_utc": t_abort,
+                        "complete": False,
+                        "incomplete": True,
+                        "hardware_interruption_recovery": True,
+                        "recovery_reason": recovery_reason.strip(),
+                    }
+                )
+                _atomic_write_json(out_path, doc)
+            else:
+                runs[row_key] = {
+                    "attempt_id": str(uuid.uuid4()),
+                    "launch_utc": prior_launch,
+                    "finish_utc": None,
+                    "complete": False,
+                    "incomplete": True,
+                }
+                t0 = _utc_now()
+                payload = compute_fn()
+                doc["supplemental_repeats"].setdefault(row_key, []).append(
+                    {"attempt_id": str(uuid.uuid4()), "launch_utc": t0, "finish_utc": _utc_now(), "complete": True, "incomplete": False, **payload}
+                )
+                _atomic_write_json(out_path, doc)
+                return
 
     att_id = str(uuid.uuid4())
     t_launch = _utc_now()
@@ -414,7 +492,12 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = resolve_and_enforce_interlock(args.mode, args.allow_registered_runs, cfg)
 
-    if args.out.is_file():
+    if args.recover_hardware_interruption and len(args.recovery_reason.strip()) < 4:
+        sys.stderr.write("[CONFIG ERROR — EXIT 2] --recovery-reason must be a non-empty explanation (>= 4 chars).\n")
+        return 2
+
+    is_resume = args.out.is_file()
+    if is_resume:
         doc = json.loads(args.out.read_text(encoding="utf-8"))
         em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
         mismatch = (
@@ -432,6 +515,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"(role={em.get('role')!r}, mode={em.get('mode')!r}, pin={em.get('commit_pin')!r}).\n"
             )
             return 2
+        doc["metadata"]["resumed_from_existing"] = True
         doc.setdefault("aborted_attempts", {})
         doc.setdefault("supplemental_repeats", {})
         doc.setdefault("runs", {})
@@ -453,7 +537,7 @@ def main(argv: list[str] | None = None) -> int:
             "supplemental_repeats": {},
             "runs": {},
         }
-        _atomic_write_json(args.out, doc)
+        _prearm_all_rows(doc, args.out)
 
     for rk, fn in (
         ("row11", lambda: _audit_row11(cfg)),
@@ -467,6 +551,7 @@ def main(argv: list[str] | None = None) -> int:
             fn,
             recover_hw=args.recover_hardware_interruption,
             recovery_reason=args.recovery_reason,
+            is_resume=is_resume,
         )
 
     doc["metadata"]["finish_utc"] = _utc_now()
