@@ -103,7 +103,14 @@ theorem z3_triality_charge_closure_qqbar {t1 t2 k1 k2 : ℤ}
   refine ⟨a1 + a2 - at_, ?_⟩
   linarith
 
-/-- 7. Wrong-triality exposing control: any `qq` diquark (`t_1 = t_2 = 1`) fails `Z_3` neutrality
+/-- Quotient compatibility is preserved even for a nonsinglet pair.
+Changing only its total integer charge label by one breaks compatibility. -/
+theorem diquark_quotient_mutation {k1 k2 : ℤ}
+    (h1 : (3 : ℤ) ∣ 1 + k1) (h2 : (3 : ℤ) ∣ 1 + k2) :
+    (3 : ℤ) ∣ 2 + k1 + k2 ∧ ¬ ((3 : ℤ) ∣ 2 + k1 + k2 + 1) := by
+  omega
+
+/-- 7. Nonsinglet control: any `qq` diquark (`t_1 = t_2 = 1`) fails `Z_3` neutrality
 and cannot carry an integer electric charge. -/
 theorem z3_diquark_fails_closure {k1 k2 : ℤ}
     (h1 : (3 : ℤ) ∣ 1 + k1) (h2 : (3 : ℤ) ∣ 1 + k2) :

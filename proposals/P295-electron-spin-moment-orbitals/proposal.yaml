@@ -4,161 +4,62 @@ status: active
 campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@5f409928'
-source_baseline: 'emergence@5f409928'
+source_baseline: 'emergence@74174bd'
 canonical_issue: "252"
-comparators_blinded_until: >-
-  Not applicable (Wave 4B on the actual P290 warped 5D Dirac electron over the P282 UV-capped
-  6D Einstein AdS_6 soliton antipodal diameter probe — zero P259 dielectric: advancing
-  row-05-magnetic-moment-g2, row-06-angular-momentum-spin, and row-31-orbital-quantization
-  with exact analytic derivations, 3D FFT & W-weighted FEM & Chebyshev numerical verification,
-  Lean 4.37.1 machine-checked proofs, and blind PySR 2.7.3 symbolic law discovery).
-question: >-
-  On the actual P290 warped 5D Dirac electron mode over the P282 NEC-exact metric
-  a(s) = cosh^{2/5}(5s/2) (S = 2.579843, U = 413.247 MeV, zero P259 dielectric), can we
-  (1) derive and verify exact tree-level rest g = 2 (via Breit-frame F_1(0)=1, F_2(0)=0,
-  weak-field Larmor precession |Omega_spin| = 2 Omega_orb, and Dirac Landau degeneracy) while
-  distinguishing dimensionless g = 2 from absolute |mu| = 0.71789 mu_B at zero-fit m_0 = 0.711804 MeV;
-  (2) prove and verify on 3D position-space grids that the 5D Hilbert/Belinfante momentum density
-  yields J_z = L_z + S_z = 1/2 identically for EVERY radial wavepacket width while the magnetic
-  moment obeys mu_z/(q/2m) = <m(2 + m/E)/(3E)> (= 5/12 at E = 2m, extrapolating to 1 at rest); and
-  (3) derive the exact all-KK 1D flux-primitive Hydrogen contact shift C_ep(eta) - C_ep(0) = K eta^2
-  (K = g_5^2 V_s (1-d)^2 / (2 U^2) = 1.1511e-4 MeV^-2, profile-independent for all even sources),
-  cross-checked by the W-weighted FEM eigenproblem, yielding the leading-vector-exchange
-  face-asymmetry 2S-2P diagnostic -57.33 MHz * eta^2 (-154.85 MHz * eta^2 at P290 m_0) and
-  tolerance bound |eta| <= sqrt(sigma / 57.33)?
-positive_objective: >-
-  Establish Wave 4B closure on the actual P290 warped 5D Dirac electron (zero P259 dielectric):
-  (1) Exact P290 chiral norm balance ||L||_z^2 = ||R||_z^2 = 1 -> int rho_V = 1, int rho_A = 0
-  identically (even under asymmetric warp control), SymPy spin-connection cancellation in 5D
-  Hilbert T_{0i}, Breit-frame F_1(0)=1, F_2(0)=0 (g=2), weak-field Larmor |Omega_spin|/Omega_orb = 2,
-  and honest separation of g = 2 from absolute |mu| = 0.71789 mu_B at m_0 = 0.711804 MeV;
-  (2) Direct 3D Cartesian FFT position-space verification across Gaussian radial widths
-  sigma_p/m in {0.02, 0.1, 0.3, 0.7, 1.5} (at t=0 and t=0.5/m) plus thin momentum shells
-  E/m in [1.01, 4.0] confirming J_z = L_z + S_z = 1/2 (max err 2.29e-10) for EVERY width vs
-  mu_z/(q/2m) = <m(2+m/E)/(3E)> (= 5/12 at E=2m, rest extrapolation g = 2.000000), with exposing
-  controls (dropping Belinfante spin-curl collapses J_z to L_z < 1/2; spin reversal flips all signs);
-  (3) Exact all-KK 1D flux-primitive C_ep = (g_5^2/U^2) int [F_e-F_P][F_p-F_P] ds/a^2 cross-checked
-  by independent W-weighted P1 FEM generalized eigenproblem (N_KK=40, 80, 120; rel err 8.32e-5;
-  Poincare lower bound m_1 >= 27.98 MeV vs FEM m_1(eta=0) = 28.02 MeV, m_1(eta=1) = 228.03 MeV),
-  profile-independent C_ep(eta) - C_ep(0) = K eta^2 verified to < 5.4e-18 across 4 distinct even
-  profiles (explicitly documenting the nonzero symmetric baseline C_ep(0) = 1.471e-6 MeV^-2 for
-  P290/P282), asymmetric-source control exposing the linear term while exact second difference
-  C(eta)+C(-eta)-2C(0) = 2 K eta^2 holds to 6.1e-18, direct even-Chebyshev spectral Hydrogen
-  radial solver (n=1..6, l=0,1,2) confirming E_n = -mu alpha_4^2/(2n^2) (18.9379 eV at 0.7118 MeV;
-  13.5983 eV at 0.5110 MeV; zero-face-term control alpha_bulk = 0.8442), 1/n^3 S-wave contact
-  shifts (zero for l>0), and face-asymmetry diagnostic Delta nu_turn(2S-2P) = -57.33 MHz * eta^2
-  (matched m_e; -154.85 MHz * eta^2 at P290 m_0; equivalent Delta<r^2> = -293.27 fm^2 at eta=1)
-  giving |eta| <= sqrt(sigma / 57.33) after baseline matching;
-  (4) 19 explicit machine-checked Lean 4.37.1 theorems (36 checked theorem declarations) in
-  formal/Emergence/ElectronSpinMomentOrbitals.lean (zero sorry, standard axioms only); and
-  (5) Blind PySR 2.7.3 symbolic law discovery recovering (2 + 1/x)/(3x) (test R^2 = 1.000000000000),
-  K eta^2 on held-out FEM eta values (test R^2 = 1.000000000000, K rel err 1.51e-4), and -c/n^3
-  on spectral Hydrogen nS shifts (unseen n=7,8 extrap err 1.50e-4).
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The physical-mass baseline used the original hadronic electron profile.
+    withdrawn_licenses: [L1_warped_p290_rest_g2_and_chiral_currents, L2_finite_width_belinfante_spin_and_moment, L3_all_kk_flux_primitive_hydrogen_contact_shift, L4_lean4_and_pysr_symbolic_discovery]
+    evidence: proposals/P295-electron-spin-moment-orbitals/attempts/0001/results.json
+question: How does matching the electron change the symmetric contact shift at fixed photon measure?
 claims_proposed: []
-invariants:
-  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1); deterministic SymPy/ODE/3D-FFT/FEM/Chebyshev/PySR execution; strict RFC-8259 JSON output.
-  - Exposing controls explicitly verified: asymmetric warp control preserving int rho_A = 0; dropping Belinfante spin-curl collapsing J_z to L_z < 1/2; spin reversal flipping L_z, S_z, J_z, mu_z; zero-fit |mu|/mu_B = 0.71789 vs g = 2; asymmetric proton source exposing linear-in-eta term while second difference 2 K eta^2 holds; zero-face-term gauge control alpha_bulk = 0.8442 invalidating NR Hydrogen.
-  - Honest scope boundaries documented (Marvin entry_1638, 1639, 1640, 1641, 1649): tree-level g = 2 plus ordinary zero-mode QED loop a_e = alpha_4/(2pi) is not a full regulator-independent 5D loop claim; Belinfante J_z = 1/2 establishes field-carried Noether value given a Dirac representation, not why microscopic matter carries that representation; Hydrogen -57.33 MHz * eta^2 is a leading-vector-exchange turn of the same total face term at fixed profiles on top of a generally nonzero symmetric baseline C_ep(0), giving a tolerance bound |eta| <= sqrt(sigma / 57.33) after independent baseline matching rather than an unconditional proof of exact tau_+ = tau_-; a purely 4D induced photon with no P282 bulk extension does not automatically carry this KK tower.
 allowed_imports:
-  - P282 UV-capped 6D AdS_6 soliton antipodal diameter probe a(s) = cosh^{2/5}(5s/2), P290 warped 5D Dirac electron mode, 5D Hilbert/Belinfante stress-energy tensor, Breit-frame form factors, weak-field Larmor precession, W-weighted 5D photon static Green's function and radial Hydrogen Schrodinger equation.
+  - Minimal Dirac coupling, P282 photon extension, fixed fine structure constant and physical proton mass.
 candidates:
   - id: A_p290_warped_dirac_belinfante_and_all_kk_flux_primitive
-    description: >-
-      Wave 4B closure on the actual P290 warped 5D Dirac electron (zero P259 dielectric):
-      exact rest g = 2, finite-width Belinfante J_z = 1/2 vs mu_z/(q/2m) = <m(2+m/E)/(3E)>,
-      and exact all-KK 1D flux-primitive Hydrogen contact shift C_ep(eta) - C_ep(0) = K eta^2
-      with W-weighted FEM cross-check and face-asymmetry tolerance diagnostic.
+    description: Recompute each profile and its contact coefficient using the flux primitive and FEM tower.
   - id: B_dropped_belinfante_asymmetric_source_or_no_face_controls
-    description: >-
-      Exposing controls: dropping Belinfante improvement (J_z -> L_z < 1/2), spin reversal,
-      asymmetric proton profile (nonzero linear-in-eta shift), and zero-face-term bulk gauge
-      coupling (alpha_bulk = 0.8442 invalidating NR Hydrogen).
-uniqueness_evidence: null
-selection_criteria:
-  - Exact SymPy spin-connection cancellation in 5D Hilbert T_{0i} and exact chiral balance int rho_V = 1, int rho_A = 0 (even under asymmetric warp control).
-  - Exact Breit-frame F_1(0) = 1, F_2(0) = 0, weak-field Larmor |Omega_spin|/Omega_orb = 2, and 3D FFT position-space verification of J_z = 1/2 (max err < 1e-9) and mu_z/(q/2m) = <m(2+m/E)/(3E)> across Gaussian widths and thin shells (including E=2m -> 5/12).
-  - Exact agreement between 1D flux-primitive C_ep and independent W-weighted FEM eigenproblem (N_KK=40, 80, 120; rel err < 1e-4; Poincare gap bound satisfied), profile-independent K eta^2 across 4 even profiles (< 1e-17), and spectral Hydrogen n=1..6 verification of E_n = -mu alpha_4^2/(2n^2) and -57.33 MHz * eta^2 (-154.85 MHz * eta^2 at P290 m_0).
-  - Machine-checked Lean 4.37.1 proofs in formal/Emergence/ElectronSpinMomentOrbitals.lean (zero sorry, standard axioms only) and blind PySR 2.7.3 recovery of (2+1/x)/(3x), K eta^2, and -c/n^3.
+    description: Compare with the mismatched baseline and test asymmetric profiles.
 candidate_universe:
-  scope: >-
-    Wave 4B advancing row-05-magnetic-moment-g2, row-06-angular-momentum-spin, and
-    row-31-orbital-quantization on the actual P290 warped 5D Dirac electron over P282's
-    NEC-exact metric with zero P259 dielectric.
+  scope: Tree-level spin observables, even sources and leading vector exchange.
   frozen_from:
     - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
     - proposals/P290-warped-dirac-and-charge/proposal.yaml
-  route_families:
-    - A_p290_warped_dirac_belinfante_and_all_kk_flux_primitive
-    - B_dropped_belinfante_asymmetric_source_or_no_face_controls
-  append_only_expansions: []
+  route_families: [A_p290_warped_dirac_belinfante_and_all_kk_flux_primitive, B_dropped_belinfante_asymmetric_source_or_no_face_controls]
+  append_only_expansions: ['0002']
 license_registry:
-  - id: L1_warped_p290_rest_g2_and_chiral_currents
-    proposition: >-
-      On the actual P290 warped 5D Dirac electron mode (a(s) = cosh^{2/5}(5s/2), m_0 = 0.711804 MeV),
-      exact L/R chiral norm balance yields int rho_V = 1 and int rho_A = 0 identically (even under
-      asymmetric warp control), Breit-frame static form factors F_1(0) = 1, F_2(0) = 0, weak-field
-      Larmor precession |Omega_spin|/Omega_orb = 2, and exact Dirac Landau degeneracy E_{0,up}=E_{1,dn},
-      while honestly separating exact g = 2 from absolute |mu|/mu_B = 0.71789 at zero-fit m_0.
+  - id: L5_minimal_vertex
+    proposition: The minimally coupled tree-level vertex gives g=2. The absolute moment depends on mass.
     status: earned
     evidence: proposals/P295-electron-spin-moment-orbitals/attempts/0001/results.json
-    earned_by: proposals/P295-electron-spin-moment-orbitals/attempts/0001/derivation.md
-  - id: L2_finite_width_belinfante_spin_and_moment
-    proposition: >-
-      SymPy confirms exact spin-connection cancellation in 5D Hilbert T_{0i}, reducing to 4D
-      Belinfante T^{0i} = Re(psi^dag(-i d_i)psi) + 1/4 curl(psi^dag Sigma psi)_i; direct 3D FFT
-      position-space integration across Gaussian widths sigma_p/m in {0.02..1.5} (at t=0 and t=0.5/m)
-      and thin momentum shells E/m in [1.01, 4.0] proves J_z = L_z + S_z = 1/2 (max err 2.29e-10)
-      for EVERY radial width while mu_z/(q/2m) = <m(2+m/E)/(3E)> (= 5/12 at E=2m, extrapolating
-      to 1 - 2<p^2>/(3m^2) -> g = 2 at rest), with drop-improvement and spin-flip controls passed.
+    earned_by: proposals/P295-electron-spin-moment-orbitals/attempts/0002/derivation.md
+  - id: L6_packet_spin
+    proposition: The tested radial Dirac packets give Jz=1/2 including the Belinfante spin curl.
     status: earned
     evidence: proposals/P295-electron-spin-moment-orbitals/attempts/0001/results.json
-    earned_by: proposals/P295-electron-spin-moment-orbitals/attempts/0001/derivation.md
-  - id: L3_all_kk_flux_primitive_hydrogen_contact_shift
-    proposition: >-
-      Exact 1D flux-primitive C_ep matches the independent W-weighted P1 FEM generalized eigenproblem
-      (N_KK=40, 80, 120; rel err 8.32e-5; Poincare gap m_1 >= 27.98 MeV vs FEM m_1(0) = 28.02 MeV),
-      proves profile-independent C_ep(eta) - C_ep(0) = K eta^2 (K = 1.1511e-4 MeV^-2, err < 5.4e-18
-      across 4 even profiles, nonzero baseline C_ep(0) = 1.471e-6 MeV^-2 documented; asymmetric-source
-      second difference 2 K eta^2 err 6.1e-18), and spectral radial Hydrogen (n=1..6, l=0,1,2) verifies
-      E_n = -mu alpha_4^2/(2n^2), 1/n^3 S-wave shifts, zero-face control alpha_bulk = 0.8442, and
-      face-asymmetry turn Delta nu(2S-2P) = -57.33 MHz * eta^2 (-154.85 MHz * eta^2 at P290 m_0;
-      Delta<r^2> = -293.27 fm^2 at eta=1; tolerance bound |eta| <= sqrt(sigma / 57.33)).
+    earned_by: proposals/P295-electron-spin-moment-orbitals/attempts/0002/derivation.md
+  - id: L7_matched_contact
+    proposition: The matched symmetric shift is -0.647 MHz. The respective hadronic and matched turns are -154.85 and -57.33 MHz per eta squared.
     status: earned
-    evidence: proposals/P295-electron-spin-moment-orbitals/attempts/0001/results.json
-    earned_by: proposals/P295-electron-spin-moment-orbitals/attempts/0001/derivation.md
-  - id: L4_lean4_and_pysr_symbolic_discovery
-    proposition: >-
-      19 explicit Lean 4.37.1 theorems (36 checked theorem declarations) in
-      formal/Emergence/ElectronSpinMomentOrbitals.lean compile with zero sorry and standard axioms
-      only, and blind PySR 2.7.3 symbolic regression independently discovers (2+1/x)/(3x), K eta^2
-      on held-out FEM eta values, and -c/n^3 on spectral Hydrogen nS contact shifts.
-    status: earned
-    evidence: proposals/P295-electron-spin-moment-orbitals/attempts/0001/p295_pysr_results.json
-    earned_by: proposals/P295-electron-spin-moment-orbitals/attempts/0001/derivation.md
+    evidence: proposals/P295-electron-spin-moment-orbitals/attempts/0002/results.json
+    earned_by: proposals/P295-electron-spin-moment-orbitals/attempts/0002/derivation.md
 obligation_graph:
   nodes:
-    - id: row-05-warped-electron-g2
-      positive_intent: Derive and verify exact tree-level rest g=2, chiral current cancellation, Breit-frame form factors, and Larmor precession on the actual P290 mode.
+    - id: row-05-magnetic-moment-g2
+      positive_intent: Verify tree-level form factors and distinguish the absolute moment.
       requires: []
-      pass_licenses: [L1_warped_p290_rest_g2_and_chiral_currents]
+      pass_licenses: [L5_minimal_vertex]
       status: established
-    - id: row-06-finite-width-belinfante-spin
-      positive_intent: Prove and verify width-independent Belinfante J_z = L_z + S_z = 1/2 vs finite-width mu_z/(q/2m) = <m(2+m/E)/(3E)> on 3D FFT position grids and thin shells.
-      requires: [L1_warped_p290_rest_g2_and_chiral_currents]
-      pass_licenses: [L2_finite_width_belinfante_spin_and_moment]
+    - id: row-06-angular-momentum-spin
+      positive_intent: Check the Belinfante spin curl on the sampled packets.
+      requires: []
+      pass_licenses: [L6_packet_spin]
       status: established
-    - id: row-31-all-kk-hydrogen-contact-shift
-      positive_intent: Prove and verify exact all-KK 1D flux-primitive Hydrogen contact shift, FEM cross-check, profile-independent K eta^2 turn, and face-asymmetry tolerance diagnostic.
-      requires: [L1_warped_p290_rest_g2_and_chiral_currents]
-      pass_licenses: [L3_all_kk_flux_primitive_hydrogen_contact_shift]
-      status: established
-    - id: formal-and-pysr-discovery-closure
-      positive_intent: Formalize all analytic identities in Lean 4.37.1 and perform blind PySR 2.7.3 symbolic law discovery.
-      requires:
-        - L1_warped_p290_rest_g2_and_chiral_currents
-        - L2_finite_width_belinfante_spin_and_moment
-        - L3_all_kk_flux_primitive_hydrogen_contact_shift
-      pass_licenses: [L4_lean4_and_pysr_symbolic_discovery]
+    - id: row-31-orbital-quantization
+      positive_intent: Recompute both electron profiles and check the contact term against the FEM tower.
+      requires: []
+      pass_licenses: [L7_matched_contact]
       status: established
 route_frontier:
   active_obligation: wave-4b-electron-spin-moment-orbitals
@@ -166,6 +67,7 @@ route_frontier:
     - A_p290_warped_dirac_belinfante_and_all_kk_flux_primitive
     - B_dropped_belinfante_asymmetric_source_or_no_face_controls
   tried:
+    - matched-profile-baseline
     - p290-warped-dirac-chiral-currents-and-breit-larmor
     - sympy-5d-hilbert-spin-connection-cancellation
     - 3d-fft-gaussian-and-thin-shell-belinfante-sweep
@@ -182,4 +84,4 @@ route_frontier:
     - microscopic-derivation-of-why-matter-carries-dirac-representation
     - independent-matching-of-symmetric-baseline-Cep0-and-absolute-photon-normalization
 execution_state: complete
-objective_state: complete
+objective_state: open

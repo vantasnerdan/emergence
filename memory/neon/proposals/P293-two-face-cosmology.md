@@ -14,8 +14,10 @@ tags:
 - lean4
 category: proposals
 confidence: exploratory
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P293-two-face-cosmology/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P293 (Row 28: Two-Face Discrete Shadow-Scalar Boundary Swap Cosmology)
 

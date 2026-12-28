@@ -31,7 +31,7 @@ Machine-checked formal theorems for OpenWave Matrix Rows 23, 24, and 25
      `d/dx [f'(x)/(4x)] = 2 (1 - x)^3 / x^2 > 0`, strict antitonicity on `(0, 1]`,
      and strict positivity `f(x) > 0` for all `x in (0, 1)`.
 3. **Row 25 (`row-25-weak-beta-decay`)**:
-   - Complete 3-threshold kinematic trichotomy separating Hydrogen 1S capture (`Delta < m_e - B`),
+   - Massless-neutrino thresholds separating Hydrogen 1S capture (`Delta < m_e - B`),
      the binding-width gap (`m_e - B < Delta < m_e`, where only bound `n -> H + nu_bar` is open),
      and free neutron `beta^-` (`Delta > m_e`), plus isolated proton `beta^+` closure (`-m_e < Delta`).
    - Exact singlet vs triplet capture spin factors: triplet `(1 - g_A)^2 = 0 <-> g_A = 1`,
@@ -45,6 +45,14 @@ Machine-checked formal theorems for OpenWave Matrix Rows 23, 24, and 25
 -/
 
 namespace Emergence.RunningCouplingWeakDecays
+
+/-- For a neutrino mass eigenstate of mass m there is a closed interval
+    of width 2m between hydrogen capture and reverse bound beta decay.
+    Equality leaves no phase space. -/
+theorem bound_channels_closed {Δ me B m : ℝ} :
+    ((me - B) - Δ ≤ m ∧ Δ - (me - B) ≤ m) ↔
+      me - B - m ≤ Δ ∧ Δ ≤ me - B + m := by
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
 
 /-- Muon 3-body phase-space factor `f(x) = 1 - 8x + 8x^3 - x^4 - 12 x^2 ln x`. -/
 noncomputable def muonPhaseSpace (x : ℝ) : ℝ :=

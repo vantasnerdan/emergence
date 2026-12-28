@@ -4,127 +4,48 @@ status: active
 campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@5f40992'
-source_baseline: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
 canonical_issue: "252"
-comparators_blinded_until: >-
-  Not applicable (Wave 3E row-19-dark-matter: zero-parameter shadow conformal-scalar dark matter
-  spectrum from the P293 two-face swap + universal Einstein-frame dynamical-to-lensing bound +
-  explicit honest disclosure that the P293 GeV-slab de Sitter horizon excludes static galaxy fits).
-question: >-
-  On the P293 two-face radion-stabilized shadow sector (discrete swap RR,DD -> RD,DR on 1 of 4
-  real conformal scalars), does the surviving O(3)/Z_2-symmetric NN triplet yield a stable neutral
-  massive dark-matter candidate (m_chi = b U = 10.362745 GeV) with exact universal unscreened
-  dynamical-to-lensing mass ratio 1 <= M_dyn/M_lens <= 4/3 (K >= 0) and collisionless dust/halo
-  consistency, and what exact horizon and Planck-scale obstructions bound its astrophysical scope?
-positive_objective: >-
-  (1) Independently verify the P293 background (b = 25.076400645, U = 413.246905 MeV,
-  L = 2.30746108, V = 2.46555e-40 MeV^4, D = 0.01443268 MeV^2, H = 7.54611e-20 MeV) and all four
-  spin-0 KK boundary spectra (NN, ND, DN, DD) via Chebyshev collocation (< 4e-15 rel err) and
-  O(h^2) finite differences, confirming m_chi = 10.362745 GeV < m_RD/DR,0 = 10.366563 GeV <
-  m_NN/DD,1 = 10.378007 GeV and exact O(3)/Z_2 parity selection (exposing odd-portal decay mutation);
-  (2) Verify adiabatic FRW WKB dust scaling (<w_chi> -> 0), particle-spacing vs coherent Jeans
-  scale (d_part = 68.61 m vs lambda_J = 28.33 um, N_J = 7.04e-20), universal fifth-force bound
-  0 <= eta <= 1/3 (1 <= M_dyn/M_lens <= 4/3 for K >= 0, exposing K < 0 ghost violation), and
-  dimensionless collisionless King-de Sitter halos with exact lensing scalar cancellation;
-  (3) Blindly discover m_n^2/U^2 - b^2 = pi^2 n^2 / L^2 (pi^2 rel err 7.02e-15) and
-  eta = y / (2x + 3y) (rel err 1.09e-11) via PySR 2.7.3 on conner;
-  (4) Machine-check 9 public theorems (23 declarations) in Lean 4.37.1 with zero sorry; and
-  (5) Explicitly calculate and disclose the exact 2615 km de Sitter horizon conflict vs NGC 3198
-  (3.03e14 R_H), strong-gravity coupling G_ind m_chi^2 = 2.96e8 >> 1, and absence of a relic
-  abundance derivation.
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The warped electron mass varies with the separation. Negative Jordan K alone does not imply a ghost.
+    withdrawn_licenses: [L1_o3_z2_shadow_kk_spectrum_and_parity, L2_universal_lensing_bound_and_collisionless_halo, L3_pysr_symbolic_discovery_and_lean4_proofs]
+    evidence: proposals/P294-shadow-dark-matter/attempts/0001/results.json
+question: Which Jordan masses obey the unscreened scalar bound?
 claims_proposed: []
-invariants:
-  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1); deterministic ODE/Chebyshev/FD solvers (< 5 s total runtime).
-  - Exposing controls: Z_2-breaking odd portal mutation (-lambda_odd U chi phi^2) triggering rapid decay, negative-K ghost mutation violating eta <= 1/3, and supercritical cosmological parameter lambda_Lambda destroying static King-de Sitter halos.
-  - Honest scope gate: no galaxy rotation-curve fit attempted on the P293 GeV-slab branch because NGC 3198 (25.7 kpc) spans 3.03e14 de Sitter horizons.
 allowed_imports:
-  - P292/P293 two-face induced-gravity and discrete shadow swap action (Marvin entries 1608, 1618, 1619, 1625-1628).
-  - Standard King (1966) truncated-isothermal collisionless distribution function and Brans-Dicke / Einstein-frame conformal scalar-tensor reduction.
+  - Conditional shadow spectrum, parity and weak-field mass contributions. Dimensionless halo examples have no empirical galaxy interpretation.
 candidates:
-  - id: A_o3_z2_shadow_scalar_and_universal_lensing_bound
-    description: >-
-      Three surviving RR (NN) neutral real conformal scalars carrying O(3)/Z_2 protection with
-      lightest odd mass m_chi = b U = 10.362745 GeV, WKB FRW dust behavior, collisionless
-      subhorizon King-de Sitter halos, and universal unscreened dynamical-to-lensing mass ratio
-      1 <= M_dyn/M_lens = 1 + eta <= 4/3 (for K >= 0), paired with explicit horizon/Planck-scale
-      scope disclosures.
-  - id: B_exposing_mutations_and_scope_obstructions
-    description: >-
-      Exposing controls: Z_2-breaking odd portal decay (tau ~ 1.0e-15 s at lambda_odd = 1e-3),
-      K < 0 fifth-force bound violation (eta = 1/2 > 1/3), turnaround-destroyed King halos,
-      coherent-wave Jeans breakdown (N_J = 7.04e-20), and GeV-slab horizon/strong-gravity bounds.
-uniqueness_evidence: null
-selection_criteria:
-  - Chebyshev (N=48) and O(h^2) finite-difference solvers independently recover all 4 BC KK spectra (NN, ND, DN, DD) to < 1e-10 relative error, confirming m_chi = 10.362745 GeV < 10.366563 GeV < 10.378007 GeV.
-  - Fock-space Z_2 parity selection gives max odd decay amplitude < 1e-15 while pair annihilation is nonzero, and odd-portal mutation immediately triggers decay.
-  - Independent Einstein-frame finite-difference check of P293 D(S) confirms eta = (D'/D)^2 / [2(K/D) + 3(D'/D)^2] <= 1/3 (M_dyn/M_lens <= 4/3) for K >= 0 and violation for K < 0.
-  - Dimensionless King-de Sitter halos satisfy -xi W' = m(xi)/xi - (lambda_Lambda/3) xi^2 to < 1e-10 and exact lensing scalar cancellation Phi_dyn + Psi = 2 Phi_N to < 1e-13 across eta in [0, 1/3].
-  - PySR 2.7.3 blindly recovers pi^2 n^2 / L^2 (pi^2 rel err < 1e-12) and y / (2x + 3y) (rel err < 1e-10) on held-out test sets.
-  - Lean 4.37.1 module formal/Emergence/ShadowDarkMatter.lean builds with zero sorry and standard axioms only.
+  - id: species_response
+    description: At fixed b and U the protected quadratic NN triplet obeys the 4/3 self-force ceiling for K >= 0. Mixed tracers can fall below unity. The old negative-K control has positive canonical kinetic energy.
 candidate_universe:
-  scope: >-
-    Row-19 dark matter microphysics and weak-field universal lensing bound on the P293 two-face
-    shadow sector, strictly separating exact conditional microphysical/dimensionless results from
-    unresolved astrophysical Planck-scale / horizon / relic-abundance requirements.
+  scope: Conditional shadow spectrum, parity and weak-field mass contributions. Dimensionless halo examples have no empirical galaxy interpretation.
   frozen_from:
+    - proposals/P290-warped-dirac-and-charge/proposal.yaml
+    - proposals/P292-two-face-induced-gravity/proposal.yaml
+    - proposals/P293-two-face-cosmology/proposal.yaml
     - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
-  route_families:
-    - A_o3_z2_shadow_scalar_and_universal_lensing_bound
-    - B_exposing_mutations_and_scope_obstructions
-  append_only_expansions: []
+  route_families: [species_response]
+  append_only_expansions: ['0002']
 license_registry:
-  - id: L1_o3_z2_shadow_kk_spectrum_and_parity
-    proposition: >-
-      After the P293 discrete swap (RR,DD -> RD,DR on 1 of 4 real conformal scalars), the three
-      surviving RR (NN) neutral scalars have exact ground mass m_chi = b U = 10.362745 GeV
-      strictly below mixed RD/DR (10.366563 GeV) and DD/NN n=1 (10.378007 GeV), verified by
-      Chebyshev (< 4e-15) and O(h^2) FD solvers, with exact O(3)/Z_2 parity forbidding odd-leg
-      decays in the stated quadratic + metric/radion action (exposed by odd-portal mutation).
+  - id: L4_species_response
+    proposition: At fixed b and U the protected quadratic NN triplet obeys the 4/3 self-force ceiling for K >= 0. Mixed tracers can fall below unity. The old negative-K control has positive canonical kinetic energy.
     status: earned
-    evidence: proposals/P294-shadow-dark-matter/attempts/0001/results.json
-    earned_by: proposals/P294-shadow-dark-matter/attempts/0001/derivation.md
-  - id: L2_universal_lensing_bound_and_collisionless_halo
-    proposition: >-
-      In the Einstein-frame reduction of the P293 Jordan action, the unscreened weak-field scalar
-      fifth force obeys 0 <= eta = (D'/D)^2 / [2(K/D) + 3(D'/D)^2] <= 1/3 for all K >= 0 (equality
-      iff K = 0), yielding universal dynamical-to-lensing mass ratio 1 <= M_dyn/M_lens = 1 + eta <= 4/3
-      with exact null-ray scalar cancellation Phi_dyn + Psi = 2 Phi_N; verified alongside FRW WKB
-      dust scaling and dimensionless collisionless King-de Sitter halos.
-    status: earned
-    evidence: proposals/P294-shadow-dark-matter/attempts/0001/results.json
-    earned_by: proposals/P294-shadow-dark-matter/attempts/0001/derivation.md
-  - id: L3_pysr_symbolic_discovery_and_lean4_proofs
-    proposition: >-
-      PySR 2.7.3 blindly recovers both m_n^2/U^2 - b^2 = pi^2 n^2 / L^2 (pi^2 rel err 7.02e-15,
-      held-out R^2 = 1.0) and eta = y / (2x + 3y) (K=0 rel err 1.09e-11, held-out R^2 = 1.0);
-      Lean 4.37.1 formally verifies Rayleigh lower bound, strict KK hierarchy, Z_2 parity selection,
-      0 < eta <= 1/3, 1 < 1+eta <= 4/3, lensing cancellation, subhorizon inequality, and
-      identical-package Hubble invariance with zero sorry.
-    status: earned
-    evidence: proposals/P294-shadow-dark-matter/attempts/0001/p294_pysr_results.json
-    earned_by: formal/Emergence/ShadowDarkMatter.lean
+    evidence: proposals/P294-shadow-dark-matter/attempts/0002/results.json
+    earned_by: proposals/P294-shadow-dark-matter/attempts/0002/derivation.md
 obligation_graph:
   nodes:
-    - id: shadow-kk-spectrum-and-z2-parity
-      positive_intent: Independently solve all 4 BC KK spectra and verify O(3)/Z_2 parity selection plus odd-portal mutation.
+    - id: row-19-dark-matter
+      positive_intent: Which Jordan masses obey the unscreened scalar bound?
       requires: []
-      pass_licenses: [L1_o3_z2_shadow_kk_spectrum_and_parity]
-      status: established
-    - id: universal-lensing-bound-and-halos
-      positive_intent: Verify universal 0 <= eta <= 1/3 bound, FRW WKB dust, Jeans vs spacing audit, dimensionless King-de Sitter halos, and honest horizon/Planck scope disclosures.
-      requires: [L1_o3_z2_shadow_kk_spectrum_and_parity]
-      pass_licenses: [L2_universal_lensing_bound_and_collisionless_halo]
-      status: established
-    - id: symbolic-discovery-and-formal-proofs
-      positive_intent: Blindly rediscover KK dispersion and fifth-force ratio via PySR 2.7.3 and certify all analytic inequalities in Lean 4.37.1.
-      requires: [L2_universal_lensing_bound_and_collisionless_halo]
-      pass_licenses: [L3_pysr_symbolic_discovery_and_lean4_proofs]
+      pass_licenses: [L4_species_response]
       status: established
 route_frontier:
-  active_obligation: row-19-dark-matter-shadow-candidate
-  considered: [A_o3_z2_shadow_scalar_and_universal_lensing_bound, B_exposing_mutations_and_scope_obstructions]
-  tried: [p293-background-resolve, chebyshev-and-fd-4bc-kk-spectra, fock-z2-parity-and-odd-portal-mutation, frw-wkb-dust-and-jeans-spacing, einstein-frame-eta-and-k-neg-mutation, king-de-sitter-dimensionless-halos, pysr-2.7.3-discovery, lean4-shadow-dark-matter]
-  failure_generated: [odd-portal-rapid-decay, negative-k-violates-four-thirds, supercritical-lambda-destroys-king-halo, gev-slab-horizon-excludes-galaxy-fits, strong-gravity-G-mchi-sq-exceeds-unity]
-  remaining: [induced-planck-scale-hierarchy-D-to-Mpl2, cosmological-relic-abundance-derivation, solar-system-radion-screening-or-K-over-D]
+  active_obligation: composite-scalar-charges
+  considered: [species_response]
+  tried: [species_response]
+  failure_generated: [negative-kinetic-coefficient, varying-electron-mass, odd-portal]
+  remaining: [composite-scalar-charges, scale-separation, relic-density]
 execution_state: complete
-objective_state: complete
+objective_state: open

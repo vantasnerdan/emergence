@@ -16,8 +16,10 @@ tags:
 - lean4
 category: proposals
 confidence: exploratory
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P287-emergent-klein-gordon/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P287 (Emergent Klein–Gordon Dispersion & Nonlinear Self-Coupling Discriminator)
 

@@ -23,15 +23,31 @@ Machine-checked analytic theorems for `P294` (incorporating Marvin handoff `entr
 4. Exact `Z_2` parity selection rule: any odd-degree monomial `c * chi^(2k+1)` changes sign under
    `chi -> -chi`, while any even-degree monomial `c * chi^(2k)` is invariant; therefore any amplitude
    that is simultaneously `Z_2`-invariant and `Z_2`-odd vanishes identically.
-5. Exact universal scalar fifth-force bound `0 < eta = y / (2x + 3y) <= 1/3` for `x = K/D >= 0, y = (D'/D)^2 > 0`,
+5. For constant Jordan masses, `0 < eta = y / (2x + 3y) <= 1/3` for `x = K/D >= 0, y = (D'/D)^2 > 0`,
    with equality `eta = 1/3` iff `x = 0`.
-6. Universal dynamical-to-lensing mass ratio `1 < 1 + eta <= 4/3`, exact null-ray lensing scalar
+6. In this same limit, dynamical-to-lensing mass ratio `1 < 1 + eta <= 4/3`, exact null-ray lensing scalar
    cancellation `(1 + eta) Phi_N + (1 - eta) Phi_N = 2 Phi_N`, and exact PPN `gamma = (1 - eta)/(1 + eta) >= 1/2`.
 7. Exact subhorizon circular-velocity inequality and super-velocity / horizon exclusion bound, plus
    exact identical-package Hubble invariance `(N * V) / (3 * (N * D)) = V / (3 * D)`.
 -/
 
 namespace Emergence.ShadowDarkMatter
+
+/-- For fixed Jordan masses, positivity of the canonical kinetic coefficient
+is weaker than the condition for the one-third bound. -/
+theorem canonical_kinetic_and_bound {x y : ℝ} (hz : 0 < x + 3*y/2) :
+    y / (2*x + 3*y) ≤ 1/3 ↔ 0 ≤ x := by
+  rw [div_le_iff₀ (by linarith : 0 < 2*x + 3*y)]
+  constructor <;> intro h <;> linarith
+
+/-- A constant Jordan mass and a species with a sufficiently steep mass
+slope have opposite scalar charges, even with a healthy kinetic term. -/
+theorem mixed_force_below_tensor {z d slope : ℝ} (hz : 0 < z)
+    (hd : d < 0) (hs : slope < d/2) :
+    1 + 2 * (0 - d/2) * (slope - d/2) / z < 1 := by
+  have h := mul_neg_of_pos_of_neg (show 0 < 2 * (0 - d/2) by linarith)
+    (sub_neg.mpr hs)
+  linarith [div_neg_of_neg_of_pos h hz]
 
 /-- Exact Rayleigh-quotient lower bound for the spin-0 `NN` eigenproblem `(-d_z^2 + b^2) f = lam f`:
 for `I_kin = int |f'|^2 >= 0` and `I_norm = int |f|^2 > 0`, `b^2 <= (I_kin + b^2 * I_norm) / I_norm`,
@@ -114,7 +130,7 @@ theorem z2_parity_selection_vanishes {A : ℝ → ℝ}
   have h2 := hodd chi
   linarith
 
-/-- Exact universal scalar fifth-force bound (`entry_1627`):
+/-- Constant-Jordan-mass scalar fifth-force bound (`entry_1627`):
 for `x = K / D >= 0` and `y = (D' / D)^2 > 0`, `eta = y / (2x + 3y)` satisfies
 `0 < eta <= 1/3`, with `eta = 1/3` if and only if `x = 0`. -/
 theorem fifth_force_eta_bounds {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y) :
@@ -138,7 +154,7 @@ theorem fifth_force_eta_bounds {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y) :
       field_simp [hy_ne]
       ring
 
-/-- Exact universal dynamical-to-lensing mass ratio `1 < 1 + eta <= 4/3`, exact null-ray
+/-- For constant Jordan masses, dynamical-to-lensing mass ratio `1 < 1 + eta <= 4/3`, exact null-ray
 lensing scalar cancellation `(1 + eta) Phi_N + (1 - eta) Phi_N = 2 Phi_N`, and exact
 PPN `gamma = (1 - eta) / (1 + eta) in [1/2, 1)` for `K/D = x >= 0` and `(D'/D)^2 = y > 0`. -/
 theorem dynamical_to_lensing_ratio_and_ppn {x y Phi_N : ℝ} (hx : 0 ≤ x) (hy : 0 < y) :

@@ -29,6 +29,7 @@ weak-field graviton exchange theorems for `P292` (advancing Fleet nodes
    factor cancellation `(p * C) * (B / p) / (A * D) = (B * C) / (1 + B * C)`.
 3. Exact discrete Cauchy–Schwarz lower bound on odd-flip positive paths:
    `(∑ a_k)^2 ≤ (∑ a_k exp(w_k)) * (∑ a_k exp(-w_k))`, yielding `B * C ≥ sinh^2(p L)`
+   given convergence of the three positive quadratures,
    and the monotone integrand upper bound
    `0 < log (1 + 1 / (B * C)) ≤ log (1 + 1 / sinh^2(p L)) = log ((cosh(p L) / sinh(p L))^2)`.
 4. Induced Newton constant positivity `G = 1 / (8 π M_ind^2) > 0`, universal ceiling propagation,
@@ -174,6 +175,18 @@ theorem odd_flip_cauchy_bound {ι : Type*} (s : Finset ι) (a w : ι → ℝ)
     rw [hadd]
   rw [hfg, hf2, hg2] at hcs
   exact hcs
+
+open Filter Topology in
+/-- Positive quadratures pass the reciprocal-weight bound to the limit.
+Identifying the three limits with transfer entries is an analytic input. -/
+theorem odd_flip_limit {ι : Type*} (s : ℕ → Finset ι) (a w : ℕ → ι → ℝ)
+    {B C p L : ℝ} (ha : ∀ n i, i ∈ s n → 0 ≤ a n i)
+    (hμ : Tendsto (fun n => ∑ i ∈ s n, a n i) atTop (𝓝 (Real.sinh (p * L))))
+    (hb : Tendsto (fun n => ∑ i ∈ s n, a n i * Real.exp (w n i)) atTop (𝓝 B))
+    (hc : Tendsto (fun n => ∑ i ∈ s n, a n i * Real.exp (-w n i)) atTop (𝓝 C)) :
+    (Real.sinh (p * L)) ^ 2 ≤ B * C :=
+  le_of_tendsto_of_tendsto (hμ.pow 2) (hb.mul hc)
+    (Eventually.of_forall fun n => odd_flip_cauchy_bound (s n) (a n) (w n) (ha n))
 
 /-- Strict positivity of `sinh x` for `x > 0`. -/
 theorem sinh_pos_of_pos {x : ℝ} (hx : 0 < x) : 0 < Real.sinh x := by

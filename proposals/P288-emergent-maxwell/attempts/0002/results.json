@@ -1,0 +1,10 @@
+{
+  "003": {
+    "max_relative_discrepancy": 0.0003509993924997179,
+    "min_relative_discrepancy": 3.546988624014702e-05
+  },
+  "0015": {
+    "max_relative_discrepancy": 8.588209987503426e-05,
+    "min_relative_discrepancy": 8.679818916279558e-06
+  }
+}

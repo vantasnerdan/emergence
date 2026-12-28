@@ -4,105 +4,57 @@ status: active
 campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@5f409928'
-source_baseline: 'emergence@5f409928'
+source_baseline: 'emergence@74174bd'
 canonical_issue: "252"
-comparators_blinded_until: >-
-  Strictly blinded post-numeric symbolic discovery: PySR 2.7.3 trained only on 6 modes at w=1.0
-  (and 3 modes at w=1.5 for 2D width scaling), leaving oblique mode (3,1,2) and the entire second
-  wall width w=0.5 (m_1 = 2 sqrt(3)) strictly held out for zero-leakage blind evaluation.
-question: >-
-  From a single 4+1D nonlinear phi^4 wall field with NO installed 4D Klein-Gordon mass m and NO
-  linearized Poeschl-Teller operator L in the evolution kernel, do (1) the projected 3+1D wall-localized
-  shape branch dynamically exhibit the exact emergent Klein-Gordon dispersion omega_1^2(k) = omega_0^2(k) + 3 Omega_*^2
-  with zero-parameter bulk ratio omega_1^2(0)/omega_bulk^2(0) = 3/4 and blind PySR recovery of
-  omega_1 = sqrt(k_eff^2 + 3/w^2), and (2) the +-eps sign-even transient and PySINDy nonlinear ODE
-  discovery cleanly distinguish the nonlinear wall origin from any linear Klein-Gordon update?
-positive_objective: >-
-  Advance Fleet node row-30-klein-gordon with complete analytic closure (Marvin entries 1544, 1545, 1557),
-  machine-checked Lean 4.37.1 HasDerivAt proofs in formal/Emergence/EmergentKleinGordon.lean (14 explicit
-  theorems, 30 Lean theorem declarations, zero sorry, standard axioms only), 100 full 4+1D nonlinear
-  wall PDE evolutions (16^3 x 481 grid, no symmetry reduction, no L or m in the kernel) verifying
-  omega_1^2 - omega_0^2 = 3 Omega_*^2 to < 1e-4 across axial, oblique, held-out (3,1,2), and held-out
-  width w=0.5 (scaling ratio 4.000000), zero-parameter bulk vacuum ratio 0.749921 vs 3/4, exact +-eps
-  nonlinear discriminator matching (pi/32)[cos(2 sqrt(3) tau) + 2 cos(sqrt(3) tau) - 3] to 3.56e-4 rel RMS
-  (vs linear KG control = 0.00e+00), blind PySR 2.7.3 recovery of sqrt(k_eff^2 + 2.999758/w^2) with
-  blind holdout rel err 1.29e-6 on (3,1,2) and 5.29e-6 on w=0.5, and PySINDy 2.1.0 recovery of both
-  the exact sign-even transient ODE (c2 = 1.76725 vs 9pi/16 = 1.76715, err 6.08e-5) and initial-kick
-  polynomial (-3a - (9pi/16)a^2 - (12/35)a^3) while documenting O(eps^3) orthogonal continuum feedback.
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: Standalone replay skipped the archived PDE and holdout checks.
+    withdrawn_licenses: [L1_darboux_analytic_and_lean4_closure, L2_full_4p1d_nonlinear_wall_and_blind_symbolic_discovery]
+    evidence: proposals/P287-emergent-klein-gordon/attempts/0001/results.json
+question: Does the projected wall shape branch obey the predicted gap across withheld modes and widths?
 claims_proposed: []
-invariants:
-  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1); deterministic C99/NumPy 4+1D Verlet evolution cross-checked to 3.82e-17.
-  - Accurate dimensionality labeling (4+1D parent nonlinear wall field vs 3+1D projected branch; 1+1D k=0 reduction explicitly labeled in fast CI oracle).
-  - Continuous VarPro frequency extraction (no bare FFT bins); static Hessian O(du^2) convergence separating bound states from continuum box floor (Y=12w vs Y=16w).
-  - Exposing controls: linear Klein-Gordon mutation control (sign-even discriminator identically 0), uniform bulk vacuum control (omega_bulk^2 = 4 Omega_*^2), strict blind holdout on (3,1,2) and w=0.5, and orthogonal continuum feedback diagnostic at O(eps^3).
 allowed_imports:
-  - Canonical 4+1D phi^4 double-well field theory, Darboux / Poeschl-Teller factorization, SymPy, SciPy, PySR 2.7.3, PySINDy 2.1.0, Mathlib4.
+  - The nonlinear phi^4 wall, measured Goldstone frequency and archived two-feature regression.
 candidates:
   - id: A_nonlinear_phi4_wall_emergent_kg_and_self_coupling
-    description: >-
-      Single 4+1D nonlinear phi^4 wall field yielding gapless Goldstone mode h_0 = sech^2(u)
-      (measuring c_par dynamically), emergent massive 3+1D Klein-Gordon shape branch h_1 = sech(u)tanh(u)
-      with m_1 = sqrt(3) Omega_* and bulk ratio 3/4, and non-vanishing exact +-eps nonlinear
-      self-coupling discriminator (pi/32)[cos(2 sqrt(3) tau) + 2 cos(sqrt(3) tau) - 3].
+    description: Compare the projected shape branch with the Goldstone mode.
   - id: B_linear_klein_gordon_installed_mass_control
-    description: >-
-      Exposing mutation control: linearized Klein-Gordon update around the wall background,
-      which reproduces linear dispersion but produces an identically vanishing +-eps sign-even
-      discriminator (max |g_lin| = 0.00e+00, PySINDy c_2 = 0.00e+00).
-uniqueness_evidence: null
-selection_criteria:
-  - Lean 4.37.1 formalization (formal/Emergence/EmergentKleinGordon.lean) proves static kink ODEs, HasDerivAt eigenmodes L h_0 = 0 and L h_1 = 3 h_1, Darboux intertwining, dispersion/bulk ratio 3/4, exact 2nd-harmonic ODE, and strict continuum leakage 16/7 - 27 pi^2/128 > 0 with zero sorry and standard axioms only.
-  - Full 4+1D nonlinear wall PDE (16^3 x 481) achieves |omega_1^2 - omega_0^2 - 3 Omega_*^2| / (3 Omega_*^2) < 1e-3 across all training, held-out oblique (3,1,2), and held-out width w=0.5 modes, with Y=16w vs Y=12w drift < 1e-6 and bulk ratio omega_1^2/omega_bulk^2 within 1e-3 of 3/4.
-  - Nonlinear +-eps discriminator matches (pi/32)[cos(2 sqrt(3) tau) + 2 cos(sqrt(3) tau) - 3] to < 5e-3 rel RMS while linear KG control gives < 1e-12.
-  - PySR 2.7.3 blindly recovers sqrt(k_eff^2 + 3) and sqrt(k_eff^2 + 3/w^2) with blind holdout error < 1e-3 on both (3,1,2) and w=0.5; PySINDy 2.1.0 recovers c_2 = 9pi/16 to < 1e-2 on the sign-even transient ODE (0 on linear KG control) and exact (3, 9pi/16, 12/35) on the initial-kick sweep while documenting O(eps^3) continuum feedback on finite-time trajectories.
+    description: Test linear evolution against the nonlinear sign-even transient.
 candidate_universe:
-  scope: >-
-    Row 30 (emergent massive Klein-Gordon dispersion + nonlinear self-coupling discriminator)
-    directly from one 4+1D nonlinear scalar wall field without installing a 4D mass term.
+  scope: Linear eigenfunctions and perturbative nonlinear response on a fixed wall.
   frozen_from:
     - proposals/P273-wall-uv-lorentz/proposal.yaml
-  route_families:
-    - A_nonlinear_phi4_wall_emergent_kg_and_self_coupling
-    - B_linear_klein_gordon_installed_mass_control
-  append_only_expansions: []
+  route_families: [A_nonlinear_phi4_wall_emergent_kg_and_self_coupling, B_linear_klein_gordon_installed_mass_control]
+  append_only_expansions: ['0002']
 license_registry:
-  - id: L1_darboux_analytic_and_lean4_closure
-    proposition: >-
-      Exact static kink ODE, Darboux factorization D_2^dag D_2 = L and D_2 D_2^dag = D_1^dag D_1 + 3,
-      HasDerivAt eigenmodes L h_0 = 0 and L h_1 = 3 h_1, emergent dispersion omega_1^2 - omega_0^2 = 3 Omega_*^2,
-      bulk ratio 3/4, exact 2nd-harmonic ODE for g(tau) = (pi/32)[cos(2 sqrt(3) tau) + 2 cos(sqrt(3) tau) - 3],
-      and strict orthogonal continuum leakage 16/7 - 27 pi^2/128 > 0 are proven in Lean 4.37.1 and SymPy.
+  - id: L3_wall_holdouts
+    proposition: The five held-out predictions have maximum relative error 5.30e-6 or less.
+    status: earned
+    evidence: proposals/P287-emergent-klein-gordon/attempts/0002/results.json
+    earned_by: proposals/P287-emergent-klein-gordon/attempts/0002/derivation.md
+  - id: L4_wall_perturbation
+    proposition: Lean checks the eigenfunctions, transient ODE and positivity of the evaluated source residual.
     status: earned
     evidence: formal/Emergence/EmergentKleinGordon.lean
-    earned_by: proposals/P287-emergent-klein-gordon/attempts/0001/derivation.md
-  - id: L2_full_4p1d_nonlinear_wall_and_blind_symbolic_discovery
-    proposition: >-
-      Full 4+1D nonlinear phi^4 wall PDE evolution (100 runs on 16^3 x 481, no L or m installed)
-      confirms emergent 3+1D Klein-Gordon dispersion to 9.13e-5, bulk ratio 3/4 to 1.06e-4, exact
-      width scaling 4.000000 at w=0.5, nonlinear +-eps discriminator to 3.56e-4 rel RMS (linear KG = 0),
-      blind PySR 2.7.3 discovery of sqrt(k_eff^2 + 2.999758/w^2) (holdout rel err 1.29e-6 on (3,1,2)
-      and 5.29e-6 on w=0.5), and PySINDy 2.1.0 nonlinear ODE discovery of c_2 = 9pi/16 (err 6.08e-5)
-      plus exact initial-kick (3, 9pi/16, 12/35) and O(eps^3) continuum-feedback shift.
-    status: earned
-    evidence: proposals/P287-emergent-klein-gordon/attempts/0001/p287_pysr_results.json
-    earned_by: proposals/P287-emergent-klein-gordon/attempts/0001/run_p287_nonlinear_wall.py
+    earned_by: proposals/P287-emergent-klein-gordon/attempts/0002/derivation.md
 obligation_graph:
   nodes:
-    - id: analytic-and-lean4-darboux-closure
-      positive_intent: Prove exact kink ODE, Darboux intertwining, HasDerivAt eigenmodes, bulk ratio 3/4, 2nd-harmonic ODE, and continuum leakage in Lean 4.37.1 and SymPy.
+    - id: row-30-klein-gordon
+      positive_intent: Compare the projected shape branch with the Goldstone mode.
       requires: []
-      pass_licenses: [L1_darboux_analytic_and_lean4_closure]
+      pass_licenses: [L3_wall_holdouts]
       status: established
-    - id: full-4p1d-nonlinear-wall-and-blind-pysr-pysindy
-      positive_intent: Evolve full 4+1D nonlinear wall PDE across axial/oblique/held-out modes and widths, verify +-eps nonlinear discriminator vs linear KG control, and blindly discover dispersion and nonlinear ODE via PySR & PySINDy.
-      requires: [L1_darboux_analytic_and_lean4_closure]
-      pass_licenses: [L2_full_4p1d_nonlinear_wall_and_blind_symbolic_discovery]
+    - id: wall-mode-identities
+      positive_intent: Verify the mode derivatives and the sign-even ODE using Lean.
+      requires: []
+      pass_licenses: [L4_wall_perturbation]
       status: established
 route_frontier:
   active_obligation: row-30-klein-gordon
   considered: [A_nonlinear_phi4_wall_emergent_kg_and_self_coupling, B_linear_klein_gordon_installed_mass_control]
-  tried: [sympy-darboux-and-integrals, lean4-emergent-klein-gordon, full-4p1d-nonlinear-wall-pde, linear-kg-exposing-control, pysr-blind-1d-2d-holdout, pysindy-sign-even-and-continuum-feedback]
+  tried: [holdout-reduction-replay, sympy-darboux-and-integrals, lean4-emergent-klein-gordon, full-4p1d-nonlinear-wall-pde, linear-kg-exposing-control, pysr-blind-1d-2d-holdout, pysindy-sign-even-and-continuum-feedback]
   failure_generated: [linear-kg-zero-discriminator, closed-1mode-cubic-ode-continuum-feedback]
   remaining: [radiative-decay-rate-gamma-at-O-eps4-manton-merabet]
 execution_state: complete
-objective_state: complete
+objective_state: open

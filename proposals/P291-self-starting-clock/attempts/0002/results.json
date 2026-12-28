@@ -1,0 +1,62 @@
+{
+  "finite_box": {
+    "isotropic_centered": {
+      "L": 14,
+      "n": 400,
+      "reference_MeV": 3.6701440885776043e-09,
+      "transition_MeV": 0.7118044008922554,
+      "shift_MeV": -3.6701440791157653e-09,
+      "pinned_reference_shift_MeV": 9.461839196683635e-18
+    },
+    "anisotropic_shifted": {
+      "L": 14,
+      "n": 400,
+      "reference_MeV": 1.3142681727342486e-10,
+      "transition_MeV": 0.7118044044309726,
+      "shift_MeV": -1.314268172612916e-10,
+      "pinned_reference_shift_MeV": 1.2133254717102548e-20
+    },
+    "tight_trap": {
+      "L": 14,
+      "n": 400,
+      "reference_MeV": 6.841709892880893e-17,
+      "transition_MeV": 0.7118044045623994,
+      "shift_MeV": -6.841709892880893e-17,
+      "pinned_reference_shift_MeV": 3.288051742748161e-33
+    },
+    "wide_asymmetric": {
+      "L": 14,
+      "n": 400,
+      "reference_MeV": 1.0009263520555373e-06,
+      "transition_MeV": 0.7118034036367512,
+      "shift_MeV": -1.0009256483133606e-06,
+      "pinned_reference_shift_MeV": 7.037421767954821e-13
+    }
+  },
+  "wide_fixed_h": [
+    {
+      "L": 10.5,
+      "n": 300,
+      "reference_MeV": 6.691332595726197e-05,
+      "transition_MeV": 0.711737494381543,
+      "shift_MeV": -6.691018085647862e-05,
+      "pinned_reference_shift_MeV": 3.1451007833561563e-09
+    },
+    {
+      "L": 14,
+      "n": 400,
+      "reference_MeV": 1.0009263520555373e-06,
+      "transition_MeV": 0.7118034036367512,
+      "shift_MeV": -1.0009256483133606e-06,
+      "pinned_reference_shift_MeV": 7.037421767954821e-13
+    },
+    {
+      "L": 17.5,
+      "n": 500,
+      "reference_MeV": 1.4972407170182105e-08,
+      "transition_MeV": 0.7118043895899924,
+      "shift_MeV": -1.4972407012714005e-08,
+      "pinned_reference_shift_MeV": 1.574681015127581e-16
+    }
+  ]
+}

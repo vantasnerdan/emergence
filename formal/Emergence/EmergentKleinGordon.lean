@@ -34,8 +34,8 @@ a single nonlinear `phi^4` wall field with no installed 4D Klein–Gordon mass):
 6. Exact second-harmonic inhomogeneous ODE for the sign-even `+-eps` nonlinear
    discriminator `g(tau) = (pi/32) (cos(2 sqrt(3) tau) + 2 cos(sqrt(3) tau) - 3)`:
    `g(0) = 0`, `g'(0) = 0`, and `g''(tau) + 3 g(tau) = -(9 pi / 16) cos^2(sqrt(3) tau)`
-   for all `tau : ℝ`, plus exact linear-KG vanishing and strict orthogonal
-   continuum excitation `16/7 - 27 pi^2 / 128 > 0`.
+   for all `tau : ℝ`, plus exact linear-KG vanishing and positivity of the evaluated
+   continuum residual `16/7 - 27 pi^2 / 128 > 0`.
 -/
 
 namespace Emergence.EmergentKleinGordon
@@ -368,12 +368,8 @@ theorem second_harmonic_discriminator_ode (tau : ℝ) :
     rw [hw2, hcos2]
     ring
 
-/-- Exact Parseval/Bessel orthogonal continuum leakage theorem (Marvin `entry_1557`):
-the total squared norm of the quadratic forcing `-6 f_0 h_1^2` is `16/7`, while
-its projection onto the bound shape mode `h_1` carries squared norm `27 pi^2 / 128`.
-The strictly positive orthogonal residual `16/7 - 27 pi^2 / 128 > 0` proves that
-odd continuum modes are driven at `O(eps^2)` and feed back into `a(tau)` at `O(eps^3)`,
-so `a(tau)` is NOT a closed 1-mode cubic ODE for arbitrary `tau > 0`. -/
+/- The projection integrals and spectral completeness argument are in the derivation.
+The theorem checks positivity of the resulting scalar residual. -/
 theorem orthogonal_continuum_leakage_strictly_positive :
     (0 : ℝ) < (16 / 7 : ℝ) - 27 * Real.pi ^ 2 / 128 := by
   have hpi_lt : Real.pi < 3.15 := Real.pi_lt_d2

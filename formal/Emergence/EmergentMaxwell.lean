@@ -30,16 +30,16 @@ implementing Marvin's `entry_1548` and `entry_1549` analytic handoff):
    - Exact 4D anisotropic & isotropic Ward contraction
      `∑_μ 2 * κ_μ * qhat_μ * s_μ(p, q) = D(p + q) - D(p)` and pointwise partial-fraction split.
 
-3. **Transverse projector `P_{μν} = δ_{μν} - qhat_μ qhat_ν / qhat^2` & exact 2-polarization count:**
+3. **Transverse projector `P_{μν} = δ_{μν} - qhat_μ qhat_ν / qhat^2` & spatial rank:**
    - Symmetry (`P μ ν = P ν μ`), transversality (`∑_ν P μ ν * qhat ν = 0`), idempotence (`P^2 = P`),
      4D Euclidean trace `Tr(P_4D) = 3`, and 3D spatial transverse trace `Tr(P_3D) = 2`
-     (establishing exactly 2 transverse spatial photon polarizations).
+     (the rank counts transverse directions, independently of pole structure).
 
 4. **Curl-curl gauge invariance, 4D Bianchi identity, longitudinal contact null, and anisotropic speed:**
    - Exact spatial curl gauge invariance `k · (e × k) = 0` and 3D curl-curl Lagrange identity
      `‖k × A‖^2 = ‖k‖^2 ‖A‖^2 - (k · A)^2`.
    - Exact 4D homogeneous Maxwell / Bianchi identity `q_ρ F_{μν} + q_μ F_{νρ} + q_ν F_{ρμ} = 0`.
-   - Exact longitudinal electric contact identity (correlator independent of `q_0`, zero propagating pole).
+   - Longitudinal contact identity for the leading Maxwell kernel only.
    - Exact anisotropic leading wave speed `c_γ^2 = β_{ij} / β_{0i} = (κ_s / κ_0)^2` and
      `O(κ^2)` renormalization difference `10 * (κ_0^2 - κ_s^2)`.
 -/

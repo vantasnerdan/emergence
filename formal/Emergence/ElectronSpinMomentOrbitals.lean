@@ -13,6 +13,8 @@ import Mathlib.Tactic.Ring
 # P295 (Wave 4B): Warped 5D Dirac Electron Magnetic Moment, Finite-Width Belinfante Spin,
 and All-KK Flux-Primitive Hydrogen Contact-Shift Face-Asymmetry Diagnostic
 
+These are reduced identities. The Dirac form factors, packet decomposition,
+flux primitive and radial eigenvalue formula are physical inputs to this file.
 Machine-checked theorems advancing Fleet nodes `row-05-magnetic-moment-g2`,
 `row-06-angular-momentum-spin`, and `row-31-orbital-quantization` on the `P282`/`P290`
 warped 6D `AdS_6` soliton metric (zero `P259` dielectric):
@@ -24,7 +26,7 @@ warped 6D `AdS_6` soliton metric (zero `P259` dielectric):
    `P_low`, exposing drop-improvement failure (`L_z < 1/2`), spin-reversal antisymmetry, and
    the exact finite-width magnetic-moment ratio `mu_z / (q/(2m)) = m (2 + m/E) / (3 E) in (0, 1]`
    (strictly decreasing in `E >= m`, equal to `1` iff `E = m`, and `5/12` at `E = 2m`).
-3. Exact profile-independent face-asymmetry quadratic theorem `C(eta) - C(0) = K eta^2`,
+3. For even profiles, the face-asymmetry quadratic theorem `C(eta) - C(0) = K eta^2`,
    general asymmetric second-difference identity `C(eta) + C(-eta) - 2 C(0) = 2 K eta^2`,
    explicit flux-primitive integral expansion for `K = g_5^2 V_s (1 - d)^2 / (2 U^2)`,
    even-source single-face positivity lower bound `C(1) >= K (1 - d / (1 - d)^2) > 0`,

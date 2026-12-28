@@ -15,8 +15,9 @@ import Mathlib.Tactic.Ring
 /-!
 # P296 (`row-08-antimatter`): Antimatter, 5D Charge Conjugation & Annihilation on `P282` + `P290`
 
-Machine-checked theorems establishing both pillars of antimatter in Emergence:
-1. Exact 5D warped charge-conjugation symmetry on `P282`'s antipodal `AdS_6` metric
+Machine-checked radial and algebraic results. The spinor algebra and discrete
+collision diagnostics are separate checks.
+1. Radial reflection on `P282`'s antipodal `AdS_6` metric
    `a(s) = cosh^{2/5}(5s/2)`: even warp symmetry `a(-s) = a(s)`, exact electron–positron
    mass degeneracy `m_{e^+} = m_{e^-}`, electric charge neutrality `q_{e^+} + q_{e^-} = 0`,
    opposite Dirac magnetic moments `μ_{e^+} + μ_{e^-} = 0`, and exposing symmetry-breaking
@@ -58,15 +59,28 @@ theorem warped_antipodal_pos (s : ℝ) : 0 < aWarp s := by
   unfold aWarp
   exact Real.rpow_pos_of_pos (Real.cosh_pos _) _
 
-/-- Exact electron–positron mass degeneracy under 5D warped charge conjugation:
-identical proper bulk mass `M`, half-length `S`, scale `U > 0`, and normalization `I > 0`
-yield `m_{e^+} = m_{e^-} > 0`. -/
-theorem warped_mass_degeneracy {U M S I : ℝ} (hU : 0 < U) (hI : 0 < I) :
-    let m_e := U * Real.exp (-2 * M * S) / I
-    let m_pos := U * Real.exp (-2 * M * S) / I
-    m_pos = m_e ∧ 0 < m_e := by
-  dsimp only
-  exact ⟨rfl, by positivity⟩
+/-- Opposite-face radial eigenproblem with a nonzero left endpoint.
+The profiles can be extended to an open neighborhood of the slab. -/
+def RadialMode (M S m : ℝ) (L R : ℝ → ℝ) : Prop :=
+  R (-S) = 0 ∧ L S = 0 ∧ L (-S) ≠ 0 ∧ R S ≠ 0 ∧
+  ∀ s : ℝ, |s| ≤ S →
+    HasDerivAt L (-M * L s + m * R s / aWarp s) s ∧
+    HasDerivAt R (M * R s - m * L s / aWarp s) s
+
+/-- The reflected and exchanged profiles solve the same eigenproblem at the
+same mass. Reflection is involutive, so it pairs the two radial spectra. -/
+theorem warped_mass_degeneracy {M S m : ℝ} {L R : ℝ → ℝ}
+    (h : RadialMode M S m L R) :
+    RadialMode M S m (fun s => R (-s)) (fun s => L (-s)) := by
+  obtain ⟨hr, hl, hl0, hr0, ode⟩ := h
+  refine ⟨by simpa using hl, hr, by simpa using hr0, hl0, ?_⟩
+  intro s hs
+  obtain ⟨left, right⟩ := ode (-s) (by simpa using hs)
+  rw [warped_antipodal_even] at left right
+  have neg : HasDerivAt (fun t : ℝ => -t) (-1) s := (hasDerivAt_id' s).neg
+  constructor
+  · convert right.comp s neg using 1 <;> first | rfl | ring
+  · convert left.comp s neg using 1 <;> first | rfl | ring
 
 /-- Exact electric charge cancellation `q_{e^+} + q_{e^-} = 0` and strict opposite-sign
 product `q_{e^+} * q_{e^-} < 0` for any nonzero elementary charge `q_e ≠ 0`. -/

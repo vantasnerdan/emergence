@@ -4,124 +4,103 @@ status: active
 campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@5f40992'
-source_baseline: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
 canonical_issue: "252"
-comparators_blinded_until: >-
-  Not applicable (Wave 5A nuclear physics closure: upgrading rows 15, 16, and 17 from
-  classical/estimate baselines to exact 1-loop pion Casimir renormalization, quantum
-  coupled-channel 3S1-3D1 deuteron bound-state physics, and rational-map multi-baryon
-  nuclei B=1..16 with Finkelstein-Rubinstein rotational selection rules).
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: >-
+      The truncated operator has negative modes. Deuteron binding was calibrated
+      separately per axial coupling. The old breakup check compared energies
+      per particle instead of total energies. Cluster geometries were imposed.
+    withdrawn_licenses: [L1_row15_exact_1loop_pion_casimir, L2_row16_quantum_3s1_3d1_deuteron, L3_row17_rational_map_nuclei_fr_bands]
+    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0001/results.json
 question: >-
-  On the NEC-clean UV-capped 6D AdS_6 stereoma backgrounds of P282 (kappa4 = 0.018927,
-  g_omega = 8.6883) and P298 (kappa4 = 0.028995 at PIBETA F_A = 0.0119), do (1) the exact
-  1-loop pion Casimir self-energy pull M_N from 1443/1574 MeV into the physical ~939 MeV
-  band, (2) the coupled-channel 3S1-3D1 Schrodinger equation with derived OPE and omega
-  repulsion yield shallow MeV deuteron binding (B_d = 2.225 MeV) with positive quadrupole
-  moment Q_d ~ 0.26 fm^2 and unbound 1S0 singlet, and (3) rational-map multi-baryon nuclei
-  B = 1..16 with Finkelstein-Rubinstein symmetry projections select Platonic magic shells
-  (4He O_h, 7Li 2I, 12C 3-alpha D_{3h}) and nuclear saturation scaling?
-positive_objective: >-
-  Deliver a self-contained, debt-free Wave 5A nuclear closure covering rows 15, 16, and 17:
-  (1) Exact left-invariant chiral fluctuation operator D = -D^2 + m_pi^2 + E(r) with
-  free-grid-subtracted coupled-channel Numerov phase shifts (K = 0..22), Levinson's theorem,
-  1st & 2nd Born heat-kernel subtraction (a1, a2), and exact MSbar renormalization (verified
-  to 0.06% against 3D 1-loop Feynman bubbles), giving Delta E_Cas(m_rho) = -538.8 MeV (P282,
-  M_N = 904.6 MeV, mu* = 0.91 m_rho) and -516.1 MeV (P298, M_N = 1058.1 MeV, mu* = 1.42 m_rho);
-  (2) Quantum coupled 3S1-3D1 deuteron with >91% kinetic cancellation, B_d = 2.225 MeV,
-  P_D = 6.60%, Q_d = +0.2609 fm^2, eta_d = 0.0256, r_m = 1.907 fm, mu_d = 0.8422 mu_N at
-  PDG g_A (and transparent side-by-side P282/P298 tree-g_A results) with unbound 1S0,
-  zero-tensor, and zero-omega controls;
-  (3) Exact spherical quadrature and coupled (F, omega_0) rational-map BVPs for B = 1..16
-  plus axial B=4 control (+348.5 / +503.3 MeV penalty), unbound B=5 on P298, alpha-cluster
-  saturation R_B ~ r_0 B^(1/3), and exact FR character projections for 4He (O_h), 7Li (2I),
-  and 12C (D_{3h}); plus blind PySR 2.7.3 symbolic discovery and 21 machine-checked Lean
-  4.37.1 theorems in formal/Emergence/NuclearCasimirDeuteronLevels.lean.
+  Does the truncated electric K=1 operator permit a real one-loop mass?
+  Which deuteron observables survive calibration, and does the B=5 shell lie
+  above the B=4 plus B=1 threshold on either background? Can a fifth nucleon
+  bind to the occupied alpha core with the same row 16 calibrated forces?
 claims_proposed: []
-invariants:
-  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1); deterministic < 12 s oracle replay.
-  - Exact SymPy left-invariant covariant chiral identity (residual = 0) and 0.06% MSbar Feynman-bubble cross-check.
-  - Exposing mutation controls for all three rows: vacuum F=0 (Delta E_Cas = 0.0), unsubtracted UV divergence, zero-tensor (P_D = Q_d = 0), unbound 1S0 singlet, zero-omega collapse, and axial B=4 z^4 symmetry-breaking penalty.
-  - Exact topological degree |B_quad - B| < 1e-10 and Cauchy-Schwarz I_B >= B^2 verified for all rational maps B = 1..16.
 allowed_imports:
-  - P282 UV-capped 6D AdS_6 soliton derived couplings (kappa4 = 0.018927, g_omega = 8.6883, m_V = 775.26 MeV, f_pi = 92.4 MeV) and P298 PIBETA-shifted Skyrme coupling (kappa4 = 0.028995).
-  - Standard chiral soliton 1-loop phase-shift / heat-kernel MSbar renormalization, coupled-channel radial Schrodinger BVP, rational-map ansatz, and Finkelstein-Rubinstein finite-group character theory.
+  - P282 and P298 tree backgrounds, radial hedgehog and rational-map solvers from attempt 0001.
+  - Empirical nucleon mass, deuteron binding input and separate empirical axial benchmark.
+  - Inert spin-isospin saturated alpha core, direct folding and orthogonality to the occupied radial orbital.
 candidates:
-  - id: A_wave5a_casimir_deuteron_rational_maps
-    description: >-
-      Full quantum 1-loop pion Casimir renormalization on P282/P298 hedgehogs, coupled-channel
-      3S1-3D1 quantum deuteron with OPE + P282 omega repulsion + intermediate scalar attraction,
-      and Platonic/alpha-cluster rational-map nuclei B=1..16 with exact FR rotational bands.
-  - id: B_exposing_mutation_controls
-    description: >-
-      Exposing failure controls: vacuum F=0, unsubtracted UV Casimir (no 2nd Born), zero-tensor
-      deuteron (V_T=0), singlet 1S0 channel, zero-omega collapse (g_omega=0), and axial B=4 z^4 map.
-uniqueness_evidence: null
-selection_criteria:
-  - Row 15: Exact MSbar 1-loop Casimir shift pulls both P282 and P298 nucleon masses into the physical 939 MeV band within mu in [m_rho/2, 2 m_rho], with Levinson's theorem verified and vacuum control = 0.0 to machine precision.
-  - Row 16: Coupled 3S1-3D1 deuteron yields B_d = 2.225 MeV with >90% kinetic cancellation, Q_d > +0.25 fm^2 and eta_d = 0.0256 at PDG g_A, while 1S0 is unbound, V_T = 0 gives P_D = Q_d = 0, and g_omega = 0 collapses to B_d > 40 MeV.
-  - Row 17: Exact quadrature verifies degree B to < 1e-10 and I_B >= B^2 for B = 1..16; cubic O_h B=4 beats axial z^4 by > 340 MeV; FR character projections yield exact integer multiplicities for 4He, 7Li, and 12C.
-  - Formal Lean 4.37.1 module formal/Emergence/NuclearCasimirDeuteronLevels.lean builds with >= 16 substantive theorems, zero sorry, zero warnings, and standard axioms only.
+  - id: spectral_diagnostic
+    description: Compute the lowest two squared frequencies and the free box floor independently.
+  - id: calibrated_deuteron
+    description: Compare tree couplings with the empirical case after separate fits and weaken the scalar attraction.
+  - id: total_energy_channels
+    description: Recompute B=1 through 5 energies, the B=4 axial control and triangle sensitivity.
+  - id: alpha_nucleon
+    description: Relax angular omega exchange and test the Pauli-allowed half-line Hamiltonian without fitting A=5.
 candidate_universe:
   scope: >-
-    Wave 5A nuclear physics closure (rows 15, 16, 17) built directly on the P282/P298
-    chiral-vector soliton backgrounds with blind PySR 2.7.3 symbolic discovery and Lean 4 proofs.
+    Two tree-level backgrounds. The historical shell sample comprises B=1 through 8,
+    12 and 16. The selected threshold test uses B=1 through 5. The quantum
+    channel uses the relaxed degree-four density and the row 16 interaction.
   frozen_from:
     - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
-    - proposals/P283-flavor-alignment-and-gauged-currents/proposal.yaml
-  route_families:
-    - A_wave5a_casimir_deuteron_rational_maps
-    - B_exposing_mutation_controls
-  append_only_expansions: []
+    - proposals/P298-meson-spectrum-ksrf/proposal.yaml
+  route_families: [spectral_diagnostic, calibrated_deuteron, total_energy_channels, alpha_nucleon]
+  append_only_expansions: ['0002']
 license_registry:
-  - id: L1_row15_exact_1loop_pion_casimir
+  - id: L4_truncated_negative_mode
     proposition: >-
-      Exact 1-loop MSbar pion Casimir renormalization on the P282 and P298 hedgehog solitons
-      shifts M_N from 1443.4 / 1574.2 MeV by -538.8 / -516.1 MeV at mu = m_rho to 904.6 /
-      1058.1 MeV (exact PDG 938.92 MeV at mu* = 0.91 / 1.42 m_rho), verified against 3D
-      Feynman bubbles (0.06% error), Levinson's theorem, and vacuum/UV mutation controls.
+      The electric K=1 pion operator used in attempt 0001 has negative squared
+      frequency on both backgrounds. Its real one-loop masses are withdrawn.
     status: earned
-    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0001/results.json
-    earned_by: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0001/derivation.md
-  - id: L2_row16_quantum_3s1_3d1_deuteron
+    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/results.json
+    earned_by: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/derivation.md
+  - id: L5_calibrated_deuteron
     proposition: >-
-      Coupled-channel 3S1-3D1 Schrodinger BVP with OPE, P282 omega repulsion, and single
-      intermediate scalar strength reproduces shallow MeV deuteron binding (B_d = 2.225 MeV,
-      >91% kinetic cancellation), Q_d = +0.2609 fm^2, P_D = 6.60%, eta_d = 0.0256, and passes
-      unbound-1S0, zero-tensor, and zero-omega mutation controls.
+      At fitted binding, P298 gives Q_d=0.1663 fm^2 and eta_d=0.01663.
+      Q_d=0.2609 fm^2 and eta_d=0.02557 use empirical g_A=1.2754.
     status: earned
-    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0001/results.json
-    earned_by: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0001/derivation.md
-  - id: L3_row17_rational_map_nuclei_fr_bands
+    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/results.json
+    earned_by: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/derivation.md
+  - id: L6_classical_separation
     proposition: >-
-      Exact spherical quadrature and coupled (F, omega_0) rational-map BVPs for B = 1..16
-      establish Platonic symmetry selection (B=4 O_h beats axial z^4 by +348.5 / +503.3 MeV),
-      unbound B=5 on P298, alpha-cluster saturation R_B ~ r_0 B^(1/3), exact FR rotational
-      bands (4He O_h, 7Li 2I, 12C D_{3h}), blind PySR scaling laws, and 21 Lean 4 theorems.
+      The 4+1 channel has the lowest positive separation energy among all six partitions on both classical rational-map backgrounds.
+      The B=4 cubic trial map beats the axial control. Cluster selection remains open.
     status: earned
-    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0001/p300_pysr_results.json
-    earned_by: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0001/derivation.md
+    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/results.json
+    earned_by: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/derivation.md
+  - id: L7_alpha_nucleon_gap
+    proposition: >-
+      The relaxed classical shell remains below 4+1. In the inert alpha plus
+      nucleon Hamiltonian, Pauli projection excludes binding in every partial
+      wave on both branches. The unprojected s wave binds.
+    status: earned
+    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/results.json
+    earned_by: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/alpha_n.md
 obligation_graph:
   nodes:
-    - id: row-15-baryons-exact-masses
-      positive_intent: Compute exact 1-loop pion Casimir self-energy on P282 and P298 solitons.
+    - id: row-15-spectrum-diagnostic
+      positive_intent: Resolve the negative mode against the free box floor.
       requires: []
-      pass_licenses: [L1_row15_exact_1loop_pion_casimir]
+      pass_licenses: [L4_truncated_negative_mode]
       status: established
-    - id: row-16-deuteron
-      positive_intent: Solve quantum coupled-channel 3S1-3D1 deuteron bound state and mutation controls.
-      requires: [L1_row15_exact_1loop_pion_casimir]
-      pass_licenses: [L2_row16_quantum_3s1_3d1_deuteron]
+    - id: row-16-calibration
+      positive_intent: Separate model results and empirical benchmarks.
+      requires: []
+      pass_licenses: [L5_calibrated_deuteron]
       status: established
-    - id: row-17-nuclear-structure
-      positive_intent: Solve rational-map multi-baryon nuclei B=1..16, FR bands, PySR laws, and Lean 4 proofs.
-      requires: [L2_row16_quantum_3s1_3d1_deuteron]
-      pass_licenses: [L3_row17_rational_map_nuclei_fr_bands]
+    - id: row-17-separation
+      positive_intent: Compare total energies within each background.
+      requires: []
+      pass_licenses: [L6_classical_separation]
+      status: established
+    - id: row-17-alpha-nucleon-gap
+      positive_intent: Decide subthreshold binding without a finite-box inference or an A=5 fit.
+      requires: [L5_calibrated_deuteron, L6_classical_separation]
+      pass_licenses: [L7_alpha_nucleon_gap]
       status: established
 route_frontier:
   active_obligation: wave-5a-nuclear-casimir-deuteron-levels
-  considered: [A_wave5a_casimir_deuteron_rational_maps, B_exposing_mutation_controls]
-  tried: [left-invariant-chiral-casimir, msbar-feynman-bubble-check, coupled-3s1-3d1-deuteron, rational-map-bvp-1-to-16, fr-character-projections, pysr-blind-discovery, lean4-21-theorems]
-  failure_generated: [unsubtracted-uv-divergence, singlet-1s0-unbound, zero-tensor-no-binding, zero-omega-collapse, axial-b4-energy-penalty, single-shell-large-B-pion-mass-rise]
-  remaining: [full-vector-meson-loop-casimir-and-vibrational-7Li-3half-inversion]
+  considered: [spectral_diagnostic, calibrated_deuteron, total_energy_channels, alpha_nucleon]
+  tried: [numerov-phase-shifts, radial-banded-eigenvalues, deuteron-refits, rational-map-bvp, geometric-sensitivity, angular-omega, half-line-kernel]
+  failure_generated: [negative-mode, fitted-binding, reversed-breakup-verdict, imposed-cluster-spacing, omitted-pauli-projection, excessive-attraction]
+  remaining: [full-coupled-fluctuation-determinant, independent-scalar-interaction, microscopic-cluster-selection]
 execution_state: complete
-objective_state: complete
+objective_state: open

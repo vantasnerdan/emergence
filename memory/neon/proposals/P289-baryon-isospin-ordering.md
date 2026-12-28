@@ -14,8 +14,10 @@ tags:
 - lean4
 category: proposals
 confidence: high
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P289-baryon-isospin-ordering/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P289 (Baryon Isospin Mass Ordering Audit, Exact $I_2 = 2\pi/f_\pi$ Correction & Consistent $\mathrm{SU}(3)$ EM Self-Energy)
 

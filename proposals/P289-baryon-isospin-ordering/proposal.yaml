@@ -4,132 +4,57 @@ status: active
 campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@5f40992'
-source_baseline: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
 canonical_issue: "252"
-comparators_blinded_until: >-
-  Not applicable (zero-baryon-fit audit and extension of row-14-baryons-mass-ordering on
-  P282/P283: independently auditing Marvin entries 1575/1585-1588 with meson-fixed tree L5+L8
-  chiral action, re-relaxed radial soliton BVP, exact I2 = 2*pi/f_pi strange inertia, and
-  consistent SU(3) electric + magnetic EM self-energies).
-question: >-
-  On the P282/P283 NEC-exact soliton extended by the meson-fixed tree L5 + L8 chiral action
-  (zero fitted baryon parameters), what is the exact neutron-proton mass splitting m_n - m_p
-  and neutron charge profile after (1) auditing and correcting the bare strange moment of
-  inertia I2_bare from pi/f_pi to exact 2*pi/f_pi, (2) re-relaxing the extended radial
-  soliton BVP (F, w0, psi), and (3) deriving the full consistent SU(3) electric AND magnetic
-  Noether EM currents and self-energies?
-positive_objective: >-
-  (1) Prove and expose via direct finite-difference of L_2^(Z) + L_4, chiral-limit R = (f_K/f_pi)^2
-  scaling, and Lean 4.37.1 that Marvin entries 1575/1585 undercounted the bare strange moment
-  of inertia by an exact factor of 2 (pi/f_pi vs exact 2*pi/f_pi = (1/2) A_F + Skyrme), which
-  violates f_K^2/f_pi^2 scaling (yielding 2R - 1 = 1.8465 instead of R = 1.4232) and caused the
-  spurious electric-only m_n > m_p sign (+0.314 / +0.645 MeV);
-  (2) Re-relax the extended L5 + L8 radial soliton BVP (F, w0, psi) on R_max = 7, 9 f_pi^-1 with
-  exact Derrick virial closure (< 1e-7) and derive the consistent SU(3) electric charge density
-  (Q_p = 1.000000, Q_n = 0.000000, positive-core / negative-shell neutron profile, <r_n^2> < 0)
-  and spatial dipole magnetic current (zero-fit SU(3) mu_p/mu_n = -1.481 LB / -1.496 Haar);
-  (3) Evaluate the full static EM self-energy (electric + magnetic via verified QED Legendre
-  transform Delta H_mag = -(1/2) int B^2 < 0) across frozen vs re-relaxed, EM-subtracted (6144.6)
-  vs LO Dashen (5160.9), Haar vs Laplace-Beltrami, transparently reporting that electric-only
-  is negative (-0.205 / -0.124 MeV) while full electric + quantum-operator magnetic EM brings
-  EM-subtracted LB to +0.064 MeV (> 0, razor-edge borderline) with Haar at -0.016 MeV and LO
-  Dashen negative (-0.091 / -0.019 MeV), plus PySR 2.7.3 sensitivity law and Lean 4.37.1 proofs.
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: Squared mean electric charge and magnetic operator correlators sample different fluctuations.
+    withdrawn_licenses: [L2_consistent_su3_em_and_honest_ordering_audit, L3_pysr_sensitivity_and_lean4_formalization]
+    evidence: proposals/P289-baryon-isospin-ordering/attempts/0001/results.json
+question: Does the sign of the neutron-proton splitting survive changes of ordering, covariance prescription and couplings?
 claims_proposed: []
-invariants:
-  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1); deterministic BVP, Yabu-Ando SU(3) quadrature, and PySR discovery.
-  - Exact ground-truth finite-difference verification of L_2^(Z) + L_4 (I2_bare = 2*pi/f_pi to 8.3e-13; full 7x7 I_ab(X_A) to 6.9e-18; exact chiral-limit R = 1.4232490000).
-  - Exact Derrick virial identity E4 + K_w + 3 M_w == E2_Z + 3 E_V (< 1e-7), two-box convergence (R_max = 7 vs 9 f_pi^-1 < 1e-8 MeV), and Yabu-Ando truncation convergence (L=3, Nt=14 vs L=5, Nt=22 < 3e-6 MeV).
-  - Exposing controls: L5=L8=0 (negative ordering), delta=0 (strong == 0), L8=0 (kaon/quark-mass mismatch), and buggy I2_pi control reproducing Marvin entry_1585 bit-for-bit.
 allowed_imports:
-  - Tree-level Gasser-Leutwyler L5 + L8 chiral Lagrangian meson matching, Yabu-Ando SU(3) collective quantization, Adkins-Nappi-Witten / P283 minimally gauged soliton currents, static QED / Cottingham electric+magnetic self-energy.
+  - Meson matching, radial solvers and collective coordinates of attempt 0001.
 candidates:
-  - id: A_exact_I2_2pi_rerelaxed_L5L8_full_EM
-    description: >-
-      Exact I2 = 2*pi/f_pi strange inertia on re-relaxed extended L5 + L8 P282 soliton with
-      consistent SU(3) electric + magnetic EM self-energy: proves core+/shell- neutron charge
-      profile and zero-fit SU(3) mu_p/mu_n = -1.481 (1.44% vs PDG), refutes electric-only
-      m_n > m_p (-0.205 Haar / -0.124 LB MeV), and places full electric + operator-magnetic
-      EM at the razor-edge borderline (-0.016 Haar / +0.064 LB MeV at 6144.6 MeV^2; -0.091 /
-      -0.019 MeV at LO Dashen 5160.9 MeV^2).
-  - id: B_buggy_I2_pi_and_truncation_controls
-    description: >-
-      Exposing controls: Marvin entry_1575/1585 buggy I2_pi = pi/f_pi (violates chiral-limit
-      R-scaling by factor of 2, producing spurious electric-only +0.314 / +0.645 MeV),
-      L5=L8=0 bare action (-0.237 MeV), delta=0 isospin limit (strong = 0), and L8=0 mismatch.
-uniqueness_evidence: null
-selection_criteria:
-  - Direct finite-difference of L_2^(Z) + L_4 proves I2_bare = (2*pi/f_pi) int r^2(1-cos F)(1 + k4/4 G) to < 1e-11 and full 7x7 I_ab(X_A) to < 1e-12, exposing the exact factor-of-2 bug in pi/f_pi (chiral-limit R = 1.423249 vs buggy 2R - 1 = 1.846498).
-  - Re-relaxed extended L5 + L8 radial BVP satisfies Derrick virial identity to < 1e-6 on both R_max = 7 and 9 f_pi^-1 with box difference < 1e-4 MeV and Yabu-Ando truncation difference (L=3,Nt=14 vs L=5,Nt=22) < 1e-5 MeV.
-  - Consistent Z(U) electric charge density satisfies Q_p = 1.000000, Q_n = 0.000000 (< 1e-4), positive-core / negative-shell neutron profile (<r_n^2> < 0), and consistent spatial dipole current yields zero-fit SU(3) mu_p/mu_n within 2% of PDG (-1.4599).
-  - Complete side-by-side table reports exact I2_2pi electric-only, electric + magnetic mean-field (<J>^2), and electric + magnetic operator (<J^2>) alongside all exposing controls, plus PySR 2.7.3 analytic sensitivity law.
-  - Machine-checked Lean 4.37.1 theorems in formal/Emergence/BaryonIsospinOrdering.lean with zero sorry and standard axioms only.
+  - id: mean
+    description: Squared mean electric and magnetic currents.
+  - id: mixed
+    description: Mean electric charge with a magnetic operator correlator.
+  - id: projected
+    description: Retain excited states in the projected electric covariance.
 candidate_universe:
-  scope: >-
-    Row-14 baryon isospin mass ordering audit & consistent SU(3) EM closure on P282/P283:
-    transparently corrects the entry_1575/1585 I2_bare factor-of-2 error before main integration,
-    establishes the robust positive-core / negative-shell neutron profile and SU(3) mu_p/mu_n,
-    and quantifies the exact remaining strong/EM deficit to PDG m_n - m_p = +1.293 MeV.
+  scope: P282 and P298 coupling sensitivity in the original minimally gauged rotor.
   frozen_from:
     - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
-    - proposals/P283-flavor-alignment-and-gauged-currents/proposal.yaml
-  route_families:
-    - A_exact_I2_2pi_rerelaxed_L5L8_full_EM
-    - B_buggy_I2_pi_and_truncation_controls
-  append_only_expansions: []
+    - proposals/P298-meson-spectrum-ksrf/proposal.yaml
+  route_families: [mean, mixed, projected]
+  append_only_expansions: ['0002']
 license_registry:
   - id: L1_i2_factor2_audit_and_rerelaxed_bvp
-    proposition: >-
-      Direct finite-difference of L_2^(Z) + L_4, chiral-limit R = (f_K/f_pi)^2 scaling, and Lean 4
-      uniqueness prove I2_bare = (2*pi/f_pi) int r^2(1-cos F)(1 + k4/4 G), exposing an exact
-      factor-of-2 undercount in Marvin entries 1575/1585 (pi/f_pi); re-relaxing the extended
-      L5 + L8 hedgehog BVP satisfies the Derrick virial identity to 8.0e-8 across R_max = 7, 9.
+    proposition: The bare strange inertia integral has prefactor 2 pi / f_pi in the tested truncation.
     status: earned
     evidence: proposals/P289-baryon-isospin-ordering/attempts/0001/results.json
     earned_by: proposals/P289-baryon-isospin-ordering/attempts/0001/derivation.md
-  - id: L2_consistent_su3_em_and_honest_ordering_audit
+  - id: L4_projected_covariance
     proposition: >-
-      The consistent Z(U) + E4 + omega + WZW SU(3) Noether EM currents satisfy exact Q_p = 1,
-      Q_n = 0, positive-core / negative-shell neutron profile (Q_core = +0.0527, flip 0.456 fm,
-      <r_n^2> = -0.0722 fm^2), and zero-fit SU(3) mu_p/mu_n = -1.4809 (1.44% vs PDG); with exact
-      I2_2pi, electric-only m_n - m_p is negative (-0.205 Haar / -0.124 LB MeV), while adding
-      static QED magnetic self-energy (Delta H_mag = -(1/2) int B^2 < 0) places full EM at the
-      razor-edge borderline (-0.016 Haar / +0.064 LB MeV at 6144.6 MeV^2; -0.091 / -0.019 MeV at
-      LO Dashen 5160.9 MeV^2).
+      In the tested rotor, LB and Haar give different P282 signs even after the projected
+      electric correction. Propagating P298 couplings alone is a sensitivity calculation.
     status: earned
-    evidence: proposals/P289-baryon-isospin-ordering/attempts/0001/results.json
-    earned_by: proposals/P289-baryon-isospin-ordering/attempts/0001/derivation.md
-  - id: L3_pysr_sensitivity_and_lean4_formalization
-    proposition: >-
-      PySR 2.7.3 + SymPy extract the closed-form sensitivity law (m_n - m_p)(delta, L5, L8, alpha)
-      over a 30-point (r, dK^2) grid, and Lean 4.37.1 (formal/Emergence/BaryonIsospinOrdering.lean)
-      formally verifies meson matching, exact I2_bare chiral-limit R-scaling uniqueness, SU(3)
-      Dirichlet(1,1,1) 2/15 octet expectation, Yabu-Ando suppression lemmas, EM charge sum rules,
-      QED Legendre magnetic self-energy sign, and mass-ordering positivity threshold with zero sorry.
-    status: earned
-    evidence: proposals/P289-baryon-isospin-ordering/attempts/0001/p289_pysr_results.json
-    earned_by: formal/Emergence/BaryonIsospinOrdering.lean
+    evidence: proposals/P289-baryon-isospin-ordering/attempts/0002/results.json
+    earned_by: proposals/P289-baryon-isospin-ordering/attempts/0002/derivation.md
 obligation_graph:
   nodes:
-    - id: i2-factor2-audit-and-bvp
-      positive_intent: Prove exact I2 = 2*pi/f_pi normalization via FD + chiral R-scaling and verify re-relaxed L5+L8 BVP + Derrick virial.
-      requires: []
-      pass_licenses: [L1_i2_factor2_audit_and_rerelaxed_bvp]
-      status: established
-    - id: consistent-su3-em-and-ordering
-      positive_intent: Derive consistent SU(3) electric + magnetic currents and honestly evaluate m_n - m_p and neutron charge profile.
+    - id: row-14-prescription-sensitivity
+      positive_intent: Separate the computed rotor diagnostics from physical isospin ordering.
       requires: [L1_i2_factor2_audit_and_rerelaxed_bvp]
-      pass_licenses: [L2_consistent_su3_em_and_honest_ordering_audit]
-      status: established
-    - id: symbolic-law-and-lean4
-      positive_intent: Extract PySR sensitivity law and machine-check all algebraic theorems in Lean 4.37.1.
-      requires: [L2_consistent_su3_em_and_honest_ordering_audit]
-      pass_licenses: [L3_pysr_sensitivity_and_lean4_formalization]
+      pass_licenses: [L4_projected_covariance]
       status: established
 route_frontier:
   active_obligation: row-14-baryons-mass-ordering
-  considered: [A_exact_I2_2pi_rerelaxed_L5L8_full_EM, B_buggy_I2_pi_and_truncation_controls]
-  tried: [meson-fixed-L5-L8-matching, i2-2pi-fd-and-R-scaling-audit, rerelaxed-bvp-derrick-virial, consistent-su3-electric-magnetic-em, pysr-sensitivity-law, lean4-p289]
-  failure_generated: [marvin-entry1575-1585-i2-factor2-bug, electric-only-wrong-sign-under-exact-i2, L8-zero-kaon-quark-mismatch]
-  remaining: [one-loop-1-over-Nc-magnetic-moment-and-chiral-loop-renormalization, full-cottingham-dispersion-em-and-subleading-strong-isospin-operators]
+  considered: [mean, mixed, projected]
+  tried: [inertia-normalization, two-box-rotor, projected-transition-sum]
+  failure_generated: [magnetic-prescription-sign-change, ordering-dependence]
+  remaining: [complete-intermediate-states, matched-shifted-source-currents, physical-ordering]
 execution_state: complete
-objective_state: complete
+objective_state: open

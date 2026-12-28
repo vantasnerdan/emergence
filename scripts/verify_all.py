@@ -11,6 +11,9 @@ Checks:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import math
 import os
 import shutil
 import subprocess
@@ -22,6 +25,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+REVIEWED = {f"P{n}" for n in range(284, 303)}
 
 REQUIRED_PROPOSAL_KEYS = {
     "id",
@@ -43,17 +47,41 @@ REQUIRED_PROPOSAL_KEYS = {
 REQUIRED_MEMORY_KEYS = {"description", "author", "created", "updated", "category", "confidence", "status"}
 
 
-def check_proposals() -> int:
+def check_proposals() -> dict[str, str]:
     proposals = sorted(ROOT.glob("proposals/*/proposal.yaml"))
     assert proposals, "No proposals found"
+    selections = {}
     for p in proposals:
         data = yaml.safe_load(p.read_text(encoding="utf-8"))
         assert isinstance(data, dict), f"{p}: YAML root must be mapping"
         missing = REQUIRED_PROPOSAL_KEYS - set(data.keys())
         assert not missing, f"{p}: missing keys {sorted(missing)}"
         assert data.get("claims_proposed") == [], f"{p}: clean-slate emergence expects claims_proposed: []"
+        pid = p.parent.name.split("-")[0]
+        if pid in REVIEWED:
+            assert data["id"] == pid and pid not in selections, f"Invalid proposal ID in {p}"
+            selected = data.get("selected_attempt")
+            assert isinstance(selected, str) and selected.isdigit() and int(selected) >= 2, p
+            selections[pid] = selected
+            attempt = p.parent / "attempts" / selected
+            assert (attempt / "derivation.md").is_file() and any(attempt.glob("verify_*.py")), attempt
+            assert (attempt / "results.json").is_file(), attempt
+            for source in data["candidate_universe"]["frozen_from"]:
+                assert (ROOT / source).is_file(), (p, source)
+            licenses = set()
+            for item in data["license_registry"]:
+                assert item["id"] not in licenses, (p, item["id"])
+                licenses.add(item["id"])
+                for field in ("evidence", "earned_by"):
+                    assert (ROOT / item[field]).is_file(), (p, item[field])
+            for node in data["obligation_graph"]["nodes"]:
+                assert set(node["requires"] + node["pass_licenses"]) <= licenses, (p, node)
+            for old in data["superseded_attempts"]:
+                assert old["attempt"] != selected and (ROOT / old["evidence"]).is_file(), (p, old)
+                assert licenses.isdisjoint(old["withdrawn_licenses"]), (p, old)
+    assert selections.keys() == REVIEWED, f"Missing reviewed proposals: {REVIEWED - selections.keys()}"
     print(f"[PASS] Proposal manifests valid: {len(proposals)} proposals")
-    return len(proposals)
+    return selections
 
 
 def check_memory_docs() -> int:
@@ -72,7 +100,47 @@ def check_memory_docs() -> int:
     return len(docs)
 
 
-def replay_oracles() -> int:
+def check_evidence(root: Path) -> None:
+    """Bind historical inputs to the release, independently of optional script fallbacks."""
+    manifest = ROOT / "scripts/v030_evidence.sha256"
+    expected = {}
+    for line in manifest.read_text().splitlines():
+        digest, name = line.split(maxsplit=1)
+        expected[Path(name)] = digest
+    found = {p.relative_to(root) for p in root.glob("proposals/*/attempts/0001/*.json")
+             if p.parents[2].name.split("-")[0] in REVIEWED}
+    if found != expected.keys():
+        raise ValueError(f"Release evidence inventory mismatch: {found ^ expected.keys()}")
+    for path, digest in expected.items():
+        if hashlib.sha256((root / path).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Release evidence changed: {path}")
+    print(f"[PASS] {len(found)} archived JSON files match v0.3.0 (GPU and discovery not regenerated)")
+
+
+def compare_receipt(saved, replay, path: str) -> None:
+    """Catch stale tables, including branch inputs. Physics gates live in the verifiers."""
+    if type(saved) is not type(replay):
+        raise ValueError(f"Receipt type mismatch at {path}")
+    if isinstance(saved, dict):
+        if saved.keys() != replay.keys():
+            raise ValueError(f"Receipt fields differ at {path}")
+        for key in saved:
+            compare_receipt(saved[key], replay[key], f"{path}.{key}")
+    elif isinstance(saved, list):
+        for i, (a, b) in enumerate(zip(saved, replay, strict=True)):
+            compare_receipt(a, b, f"{path}[{i}]")
+    elif isinstance(saved, float):
+        # A round-off floor for near-zero residuals would swallow entire
+        # capture rates of order 1e-12 / s. Compare those in relative units.
+        floor = 0.0 if path.endswith("_s_inv") else 1e-10
+        if math.isfinite(saved) and math.isclose(saved, replay, rel_tol=1e-5, abs_tol=floor):
+            return
+        raise ValueError(f"Receipt mismatch at {path}: {saved} vs {replay}")
+    elif saved != replay:
+        raise ValueError(f"Receipt mismatch at {path}: {saved} vs {replay}")
+
+
+def replay_oracles(selections: dict[str, str]) -> int:
     # Limit BLAS before importing any numerical packages, even on threaded hosts.
     os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     from verify_marvin_sympy import CHECKS, main as replay_symbolic
@@ -88,18 +156,29 @@ def replay_oracles() -> int:
     for script in scripts:
         t0 = time.perf_counter()
         rel = script.relative_to(ROOT)
-        # Each historical standalone script writes results.json beside __file__.
-        # Run a private copy so replay cannot overwrite the published evidence.
+        # Preserve companion data and cross-proposal paths. Every process gets
+        # pristine inputs, even if an earlier verifier wrote its own results.
         with tempfile.TemporaryDirectory() as tmp:
-            path = shutil.copyfile(script, Path(tmp) / script.name)
+            shutil.copytree(ROOT / "proposals", Path(tmp) / "proposals",
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            path = Path(tmp) / rel
+            selected = selections.get(script.parents[2].name.split("-")[0])
+            compare = script.parent.name == selected
+            receipt = path.with_name("results.json")
+            if compare:
+                receipt.unlink()
             proc = subprocess.run([sys.executable, str(path)], cwd=tmp, capture_output=True, text=True)
+            if compare and proc.returncode == 0:
+                compare_receipt(json.loads(script.with_name("results.json").read_text()),
+                                json.loads(receipt.read_text()), str(rel))
         dt = time.perf_counter() - t0
         if proc.returncode != 0:
             print(f"[FAIL] {rel} (exit {proc.returncode}, {dt:.2f}s)")
             print(proc.stdout[-1200:])
             print(proc.stderr[-1200:])
             raise SystemExit(proc.returncode)
-        print(f"[PASS] {rel} ({dt:.2f}s)")
+        historical = selected is not None and not compare
+        print(f"[{'HISTORICAL' if historical else 'PASS'}] {rel} ({dt:.2f}s)")
     print(f"[PASS] Python oracles covered {len(covered)}/{len(expected)} proposals")
     return len(scripts) + len(CHECKS)
 
@@ -115,14 +194,15 @@ def build_proofs() -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Verify emergence manifests, docs, Python oracles and Lean proofs.")
-    parser.add_argument("--quick", action="store_true", help="Check manifests and frontmatter only.")
+    parser.add_argument("--quick", action="store_true", help="Check manifests, frontmatter and archived evidence.")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Python optimization disables verification assertions; run without -O or PYTHONOPTIMIZE.")
-    check_proposals()
+    selections = check_proposals()
     check_memory_docs()
+    check_evidence(ROOT)
     if not args.quick:
-        replay_oracles()
+        replay_oracles(selections)
         build_proofs()
 
 

@@ -14,8 +14,10 @@ tags:
 - lean4
 category: proposals
 confidence: high
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P288-emergent-maxwell/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P288 (Genuinely Emergent Maxwell & Two Transverse $c$-Waves from a Pure Scalar-Only Measure)
 

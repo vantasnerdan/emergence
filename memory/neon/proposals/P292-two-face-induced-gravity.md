@@ -14,8 +14,10 @@ tags:
 - pysr
 category: proposals
 confidence: verified
-status: active
+status: superseded
 ---
+
+> Historical record of attempt 0001. See the [selected correction](../../../proposals/P292-two-face-induced-gravity/attempts/0002/derivation.md) for current conclusions.
 
 ## Summary of P292 (UV-Finite Two-Face Induced Einstein Gravity, Universal Bound, Newton/GEM & Geodesic Optics)
 

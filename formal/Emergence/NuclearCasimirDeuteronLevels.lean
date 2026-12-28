@@ -12,14 +12,17 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 
 /-!
-# P300 (Wave 5A): 1-Loop Pion Casimir Nucleon Mass, Quantum Deuteron, & Nuclear Levels
+# P300. Conditional Casimir identities, calibrated deuteron and nuclear thresholds
+
+Attempt 0002 finds a negative mode in the truncated pion operator. The identities
+below do not establish a real one-loop mass or a physical zero mode.
 
 Machine-checked algebraic, variational, spectral, and symmetry theorems for `P300`:
 1. **Row 15 (1-Loop Pion Casimir)**:
    - Exact left-invariant chiral covariant fluctuation identity `1/2 |dx - l x x|^2 - 1/2 |l x x|^2`.
    - Strict downward mass shift `M_N^{1-loop} < M_N^{tree}` whenever `Delta E_Cas < 0`.
    - Exact vacuum vanishing (`a_1 = a_2 = n_b = E_int = 0 => Delta E_Cas(mu) = 0` for all `mu > 0`).
-   - Exact Levinson zero-mode bound-state shift negativity (`-1/2 * n_b * m_pi < 0`).
+   - Negativity of the discrete shift if all counted modes have zero frequency.
    - Exact MSbar renormalization-scale monotonicity (`a_2 > a_1 m_pi^2 => E_ct(mu_2) < E_ct(mu_1)`).
 2. **Row 16 (Quantum `^3S_1 - ^3D_1` Deuteron)**:
    - Coupled-channel probability normalization `P_S + P_D = 1 => 0 <= P_D <= 1`.
@@ -33,12 +36,12 @@ Machine-checked algebraic, variational, spectral, and symmetry theorems for `P30
      with exact equality iff `J_i = B` on every positive-weight node.
    - Exact pointwise and integrated Faddeev-Bogomol'nyi topological energy lower bounds
      `E_2 + E_4 >= 2 pi^2 sqrt(kappa_4) (2 B + sqrt(I_B)) >= 6 pi^2 sqrt(kappa_4) B`.
-   - Strict axial symmetry-breaking energy penalty when `I_B^{axial} > I_B^{platonic}`.
+   - Ordering of energy lower bounds when `I_B^{axial} > I_B^{platonic}`.
    - Exact `O_h` cubic harmonic exclusion of `L = 1, 2, 3, 5` for `^4He` (`0^+, 4^+, 6^+` allowed).
    - Exact `D_{3h}` `3 alpha` rotational selection rules for `^{12}C`, rigid-rotor `E(4^+)/E(2^+) = 10/3`,
      and oblate symmetric-top bounds `5/4 <= E(3^-)/E(2^+) <= 2`.
    - Nuclear radius saturation scaling `R(B) = r_0 B^{1/3} => R(B)^3 = r_0^3 B /\ R(8B) = 2 R(B)`.
-   - Unbound `B=5` magic-shell criterion against `^4He + n` breakup.
+   - Distinction between a rise in energy per particle and breakup into B=4 and B=1.
 -/
 
 namespace Emergence.NuclearCasimirDeuteronLevels
@@ -83,7 +86,7 @@ theorem casimir_vacuum_vanishing (m_pi mu pi_val : ℝ) :
   dsimp only
   ring
 
-/-- Exact Levinson zero-mode bound-state shift is strictly negative for `n_b > 0` and `m_pi > 0`. -/
+/-- The all-zero-frequency specialization. A mode count alone cannot justify this formula. -/
 theorem casimir_levinson_bound_state_shift_negative
     {n_b m_pi : ℝ} (hnb : 0 < n_b) (hmpi : 0 < m_pi) :
     -(1 / 2 : ℝ) * n_b * m_pi < 0 := by
@@ -402,11 +405,52 @@ theorem nuclear_radius_saturation_scaling {r0 B : ℝ} (hB : 0 < B) :
   · rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 8) (le_of_lt hB), h8]
     ring
 
-/-- Magic `^4He` shell stability criterion against `B = 5` (`^5He / ^5Li` unbound):
-whenever `E_5 / 5 > E_4 / 4`, the single-nucleon separation energy `E_4 + E_1 - E_5` is
-strictly smaller than the average binding per nucleon `E_1 - E_4 / 4` of `^4He`. -/
+/-- A rise in energy per particle bounds the separation energy from above.
+The bound can itself be positive. -/
 theorem nuclear_binding_magic_shell_criterion {E1 E4 E5 : ℝ} (hgt : E4 / 4 < E5 / 5) :
     4 * E5 > 5 * E4 ∧ (E4 + E1 - E5) < (E1 - E4 / 4) := by
   constructor <;> linarith
+
+/-- The opening of the 4+1 channel requires a larger increase than a mere rise
+in energy per particle if the B=4 state is bound. Equality is threshold. -/
+theorem breakup_4_plus_1_iff (E1 E4 E5 : ℝ) :
+    E4 + E1 - E5 < 0 ↔ (E1 - E4 / 4) / 5 < E5 / 5 - E4 / 4 := by
+  constructor <;> intro h <;> linarith
+
+/-- Robust counterexample over intervals enclosing the P298 numerical energies in MeV.
+The intervals are computational inputs to this implication. -/
+theorem p298_separation_counterexample {E1 E4 E5 : ℝ}
+    (h1 : 1497 < E1) (h4 : 5407 < E4) (h4' : E4 < 5408)
+    (h5 : 6762 < E5) (h5' : E5 < 6763) :
+    E4 / 4 < E5 / 5 ∧ 141 < E4 + E1 - E5 := by
+  constructor <;> linarith
+
+/-- A negative eigenvalue cannot be represented by any real frequency, including zero. -/
+theorem negative_eigenvalue_excludes_real_frequency {ev : ℝ} (h : ev < 0) :
+    ¬ ∃ w : ℝ, w ^ 2 = ev := by
+  rintro ⟨w, hw⟩
+  exact (not_lt_of_ge (sq_nonneg w)) (hw.symm ▸ h)
+
+/-- Finite Hilbert–Schmidt test used for the alpha + N cell envelopes.
+For a nonzero vector no matrix with sum of squared entries below one
+can preserve or increase its norm. The continuum kernel comparison and
+tail estimate are independent analytic steps in attempt 0002. -/
+theorem cell_kernel_contracts {ι : Type*} (s : Finset ι) (K : ι → ι → ℝ)
+    (x : ι → ℝ) (hx : 0 < ∑ j ∈ s, (x j)^2)
+    (hK : (∑ i ∈ s, ∑ j ∈ s, (K i j)^2) < 1) :
+    (∑ i ∈ s, (∑ j ∈ s, K i j * x j)^2) < ∑ j ∈ s, (x j)^2 := by
+  calc
+    _ ≤ ∑ i ∈ s, (∑ j ∈ s, (K i j)^2) * (∑ j ∈ s, (x j)^2) :=
+      Finset.sum_le_sum fun i _ => Finset.sum_mul_sq_le_sq_mul_sq s (K i) x
+    _ < _ := by
+      rw [← Finset.sum_mul]
+      exact mul_lt_of_lt_one_left hx hK
+
+/-- A uniform form bound below one excludes binding even after adding
+any nonnegative Coulomb term. The kinetic form is positive off zero. -/
+theorem alpha_n_positive_energy {T attraction coulomb q : ℝ}
+    (hT : 0 < T) (hA : attraction ≤ q*T) (hq : q < 1) (hc : 0 ≤ coulomb) :
+    0 < T - attraction + coulomb := by
+  linarith [mul_lt_of_lt_one_left hT hq]
 
 end Emergence.NuclearCasimirDeuteronLevels
