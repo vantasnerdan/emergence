@@ -110,4 +110,4 @@ The prescribed uncertainty scenario takes the larger of two top-mass treatments 
 - Test 4: the weak strip in muon decay, beta decay and the CKM matrix together.
 - Test 5: the light endpoint scalars.
 
-**Missing inside the tests above.** Next-to-leading corrections to the scalar boxes. The two-loop $R_b$ term. One-loop corrections to P305's Yukawa tensors. Heavy fermions. Heavy partners of the weak bosons and the photon on the torus. Lepton-flavor violation. QCD factors for $\epsilon_K$ and the leading-log dipole numbers were entered from memory.
+**Missing inside the tests above.** Next-to-leading corrections to the scalar boxes. The two-loop $R_b$ term. One-loop corrections to P305's Yukawa tensors. Heavy fermions. Heavy partners of the weak bosons and the photon on the torus. Loops with the vector partners of the doublets, which P305/0003 estimates at up to 0.81 of the $D$-mixing CP limit without flavor suppression and 0.41 with the quark profiles. Lepton-flavor violation. QCD factors for $\epsilon_K$ and the leading-log dipole numbers were entered from memory.

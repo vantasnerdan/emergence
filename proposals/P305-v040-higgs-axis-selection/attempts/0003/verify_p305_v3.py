@@ -13,6 +13,7 @@ import loops as t2
 import tree as t1
 import gluon as gl
 import running as rg
+import vector as ve
 v2, a = t2.v2, t2.a
 V, FX, MH = a.V_EW, a.MR, 125.25
 SQRTB = 17e6                     # GeV. P310's rule for the torus gluon levels, recomputed in task_scale. 0002 had 6e6
@@ -43,14 +44,16 @@ def links(weights=EQUAL, form="points"):
 
 
 BASE = v2.Coupled
-def solve(c, weights=EQUAL, form="points", lt=0., sign=1., project=True, rootB=SQRTB, **kw):
+def solve(c, weights=EQUAL, form="points", lt=0., sign=1., project=True, rootB=SQRTB, spin2=1., **kw):
     a.B = (rootB/V)**2                                      # P305's one flux scale: clocks, hop, doublet and gluon levels
     L = links(weights, form)
     class Linked(BASE):
         def quadratic(self, z, couplings, portal=None):
             A = super().quadratic(z, couplings, 0.); g = ground(z) if project else 1.
             for s, w in L:
-                b = np.zeros(len(self.I)); b[:21] = w*g; b = self.rot.T@b; A = A-sign*c*s*np.outer(b, b)
+                b = np.zeros(len(self.I)); b[:21] = w*g; h = np.zeros(len(b), bool); h[7:12] = h[18:21] = True
+                parts = [(1., b)] if spin2 == 1 else [((1+spin2)/2, b), ((1-spin2)/2, np.where(h, -b, b))]        # pairs joining {e, d} to {u, nu} carry internal spin 2 (vector.py) and get the factor spin2
+                for k, q in parts: q = self.rot.T@q; A = A-sign*c*s*k*np.outer(q, q)
             return A
         def quartic(self, x):
             M, L_ = super().quartic(x)
@@ -355,17 +358,32 @@ def task_main():
 def task_after(c, lt, part, st): f = solve(c, lt=lt); return robustness(f, lt) if part == "robustness" else second_method(f, st)
 
 
+def task_vector(r):
+    p = {k: x[r] for k, x in at_points().items()}; out = ve.spectrum(a.SECTORS[r], a.T, p); c = ve.controls(a.SECTORS[r], a.T); n = out["multiplicity"]["aligned"][0]; assert n == len(a.modes(r, 0)) == c["massless_modes"]
+    assert out["error_over_b"] < .01 and out["density_error"] < .01 and min(out["kinetic_min"]) > 0 and min(out["next_scalar_over_b"]) > 4.5 and c["kinetic_min_for_negative_mass_squared"] < 0 and abs(c["moment_1_second_level_over_b"]-2) > .3 and c["moment_1_lowest_over_b"] > .9, (out, c)
+    return out | dict(controls=c, vector_mass_GeV=float(np.sqrt(out["field_b"])*SQRTB), lightest_new_component_GeV=float(np.sqrt(2*out["field_b"])*SQRTB))
+
+
+def task_low_energy(c, lt, y):
+    f = solve(c, lt=lt); q = origin(f)["doublet_flux_charge_at_equal_hypercharge"]; L = sector_links(f)/c; h = np.array([1, -1, 1, -1]); top = lambda s: np.linalg.eigh(np.where(np.outer(h, h) > 0, 1., s)*L)[1][:, -1]
+    out = dict(coupling=ve.coupling(), bundles=ve.bundles(a.SECTORS), loops=ve.loops(f, y, SQRTB*np.sqrt(2*11/12)), proton=ve.proton(q, float(np.linalg.eigvalsh(c*L)[-1]/B), SQRTB, V), light_doublet_without_spin_2_pairs=abs(top(0.)).tolist())
+    assert max(out["loops"]["ratio_to_limit"].values()) < 1 and out["proton"]["shortest"]["lifetime_years"] > out["proton"]["limit_years"] and min(out["light_doublet_without_spin_2_pairs"]) < 1e-9, out; return out
+
+
 def call(t): return globals()[t[0]](*t[1:])
 
 
 POINT_GUESS = {.5: 3., 2.: 6.}
 VARIANTS = {"two points, (0,0) and (0,1/2)": (dict(weights=TWO), 2.1), "one common link": (dict(form="one"), 43.), "equal points, no projection": (dict(project=False), 3.6)}
 VARIANTS |= {f"weight {k:g} at {p}": (dict(weights=tuple(k if q == p else 1. for q in POINTS)), POINT_GUESS[k]) for p in POINTS if p != "(0,1/2)" for k in (.5, 2.)}
+VARIANTS |= {f"spin-2 pairs times {k:g}": (dict(spin2=k), 3.6*max(1/k, 1)) for k in (.25, .5, 2.)}
 def evaluate(cores=8):
     with Pool(cores) as pool:
-        go = lambda *t: pool.apply_async(call, (t,)); main, eq, dec, sca = go("task_main"), go("task_equations"), go("task_declared"), go("task_scale"); pts = {k: go("task_point", *v) for k, v in VARIANTS.items()}
+        go = lambda *t: pool.apply_async(call, (t,)); main, eq, dec, sca = go("task_main"), go("task_equations"), go("task_declared"), go("task_scale"); pts = {k: go("task_point", *v) for k, v in VARIANTS.items()}; vec = {k: go("task_vector", r) for r, k in enumerate(("e", "u", "d", "nu"))}
         out = main.get(); m = out["main"]; st = {k: m["stability"][k] for k in ("one_loop", "two_loop", "lambda_t", "run_one_loop", "run_two_loop")}; more = {k: go("task_after", m["c"], st["lambda_t"], k, st) for k in ("robustness", "second_method")}
         wrong, weak = go("task_wrong_sign", m["c"]), go("task_weaker", .95*m["c_a_and_c_b"][0]); out["self_checks"] = eq.get()|dec.get()|dict(wrong_sign_link=wrong.get(), five_percent_below_c_a=weak.get()); out |= {k: x.get() for k, x in more.items()}; out["variants"] = {k: x.get() for k, x in pts.items()}
+        low = go("task_low_energy", m["c"], st["lambda_t"], max(st[k]["y_top_max_to_sqrtB"] for k in ("run_one_loop", "run_two_loop"))); out["vector_doublets"] = low.get()|dict(spectrum={k: x.get() for k, x in vec.items()})
+    assert min(x["lightest_new_component_GeV"] for x in out["vector_doublets"]["spectrum"].values()) > m["charged_GeV"][2]
     s, t = out["second_method"], out["self_checks"]; assert t["wrong_sign_link"]["largest_ratio"] > 1 and t["wrong_sign_link"]["other_states_below_1_TeV"] and t["five_percent_below_c_a"]["largest_ratio"] > 1, t
     assert s["one_loop"] == s["two_loop"] == [False, True, True, False] and max(s["one_loop_end_point_error"], s["two_loop_end_point_error"]) < 1e-7, s
     out["scale"] = sca.get(); out["pass"] = dict(sorted(m["pass"].items())); return out
@@ -374,6 +392,6 @@ def evaluate(cores=8):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--out", type=Path, default=HERE/"results.json"); ap.add_argument("--cores", type=int, default=min(8, os.cpu_count() or 1)); args = ap.parse_args(); t0 = time.time()
     r = evaluate(args.cores); args.out.write_text(json.dumps(r, indent=1, allow_nan=False, default=float)+"\n"); show = lambda x: json.dumps(x, default=float)
-    for k in ("scale", "self_checks", "structure", "tuning", "origin", "robustness", "second_method", "against_0002", "main"): print(k, show(r[k]))
+    for k in ("scale", "self_checks", "structure", "tuning", "origin", "robustness", "second_method", "against_0002", "vector_doublets", "main"): print(k, show(r[k]))
     for k, x in r["variants"].items(): print(k, show(x))
     print("pass", show(r["pass"])); print(f"{time.time()-t0:.0f} s"); bad = [k for k, x in r["pass"].items() if not x]; print("[RESULT] P305 with one link at four fixed points:", "all pass conditions met" if not bad else f"failed: {bad}"); sys.exit(bool(bad))

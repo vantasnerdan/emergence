@@ -1,6 +1,6 @@
 # P305 · One link at four fixed points, one light Higgs
 
-[Verifier](verify_p305_v3.py) · [Running](running.py) · [Results](results.json) · [Preceding attempt](../0002/derivation.md) · [Limits](../../../P310-low-energy-limits/attempts/0001/derivation.md)
+[Verifier](verify_p305_v3.py) · [Running](running.py) · [Vector doublets](vector.py) · [Results](results.json) · [Preceding attempt](../0002/derivation.md) · [Limits](../../../P310-low-energy-limits/attempts/0001/derivation.md)
 
 **What was wrong.** Attempt 0002 has three extra Higgs doublets near 200 GeV. Experiment excludes them: $B$ mixing is 29 to 36 times over its allowed shift, and $\epsilon_K$, $R_b$ and $B\to X_s\gamma$ fail too. Its flux scale, $\sqrt B=6$ PeV, also puts the first heavy gluon at 3.8 PeV. That adds three times the measured kaon mass difference and puts $D$ mixing at 1.1 times its limit.
 
@@ -9,13 +9,53 @@
 - A higher flux scale, $\sqrt B=17$ PeV.
 - One quartic coupling for the top doublet, $\lambda_t=0.593$, which keeps the potential stable. This value holds for matching at the lightest heavy doublet (section 4).
 
+- Higgs doublets that are components of charged six-dimensional vectors. The scalar doublets of every earlier attempt could not have the Yukawa couplings they were given. The next section explains this.
+
 Every limit in P310 then holds. The light Higgs couples as in the Standard Model within 0.7 percent. Masses and mixings are those of 0002.
 
-**Inputs compared with 0002: one more continuous number**, $\lambda_t$. The link strength replaces the 1/8 of 0002, and $\sqrt B$ was already chosen by hand. Both now follow from a margin rule. Two assumptions are new: the four points carry equal weight, and the link acts on the clock ground states only.
+**Inputs compared with 0002: one more continuous number**, $\lambda_t$. The link strength replaces the 1/8 of 0002, and $\sqrt B$ was already chosen by hand. Both now follow from a margin rule. Two assumptions about the link are new: the four points carry equal weight, and it acts on the clock ground states only. The vector doublets add assumptions but no continuous number.
 
-**Costs.** The link has no origin in the model (section 2). The light Higgs mass is tuned to 1 part in 730 at tree level (section 6). The stability window is 15 percent wide.
+**Costs.** The link has no origin in the model (section 2). Neither do the charged vectors, and with them the model holds only below a cutoff. The light Higgs mass is tuned to 1 part in 730 at tree level (section 6). The stability window is 15 percent wide.
 
 The rules and pass conditions were fixed before the deciding runs. Results for this link at 6 PeV and a first estimate of the gluon effect had been seen by then. A first version used the wrong overlap for the right-handed quarks and gave 23 PeV. The corrected overlap gives 17 PeV with the same rule, and everything below was recomputed.
+
+## The doublets are vector components
+
+**The defect.** P283, P297, P305/0001 and P305/0002 use the bulk coupling $\int\psi_Q\psi_{u^c}\psi_H^*$ with a six-dimensional scalar $H$. $Q,u^c,d^c,L,e^c$ have left-handed zero modes at positive flux only if all share one six-dimensional chirality. Two spinors of equal chirality have no Lorentz-invariant scalar bilinear. So that coupling is forbidden.
+
+**The repair.** Each doublet is an internal component of a charged vector $W_M$ with the same flux. The coupling
+$$\psi_Q^TC\,\Gamma^M\psi_{u^c}W_M^*$$
+is invariant. Between two left-handed zero modes it keeps one component only, the one whose internal spin is aligned with the flux. The overlap integral is the old one, so every Yukawa tensor stays.
+
+| Coupling of two zero modes | Allowed by 6D Lorentz symmetry | Size |
+|---|---|---:|
+| scalar $H$ (failing control) | no | 0 |
+| aligned component | yes | 1 |
+| anti-aligned component | yes | 0 |
+| four-vector components $W_\mu$ | yes | 0 |
+
+**Spectrum.** Take a bulk mass $m_W$ and magnetic moment 2, with $b=BM/12$ for flux $M$. For constant flux the field equation gives $m_W^2\,D^MW_M=0$. The levels are
+
+| Component | $m^2$ | Lowest, with $m_W^2=b$ |
+|---|---|---:|
+| aligned | $m_W^2+(2n-1)b$ | 0, the light doublets |
+| four-vector | $m_W^2+(2n+1)b$ | $2b$: 17.0, 23.0 and 24.0 PeV for flux 6, 11 and 12 |
+| anti-aligned | $m_W^2+(2n+3)b$ | $4b$ |
+
+These are P305's old levels and gaps, plus heavy partners. A lattice version of the raw action, with $W_0$ eliminated numerically and no use of the constraint, gives the same levels within $10^{-4}b$ for all four doublets. Every kinetic eigenvalue is positive, so there is no ghost, and no level is tachyonic. The partners lie far above the heavy doublets of this attempt.
+
+**Orbifold parity.** Under the half turn an internal component changes sign relative to $W_\mu$. The fermion bundles fix which one has P305's parity: it is the internal one. $W_\mu$ has the opposite parity. The lattice gives 7, 5, 6 and 3 light modes for $e,u,d,\nu$, and the same densities at the four fixed points as before to $3\times10^{-7}$. The other choice of sign gives 5, 6, 6 and 3. The clocks and hops are built from magnetic translations, which commute with $D_M$, so they keep $D^MW_M=0$.
+
+**The sterile field.** $N$ has flux 0, the same chirality as $L$ and even parity. It keeps one flat left-handed mode per copy, and $LN$ couples to $W_\nu$ in the same way. Its Majorana mass is again a bilinear of equal chirality, so it cannot be a bulk term. It must sit at fixed points, where only four-dimensional Lorentz symmetry is left. The mode is flat, so the fitted matrix does not change.
+
+**Low energy.**
+- At tree level the partners do nothing between zero modes: the table above gives 0. They do not mix with the $W$ and $Z$ either, because the light level satisfies $D^MW_M=0$ and the gauge bosons are flat.
+- One zero mode couples to $W_\mu$ together with an excited fermion, so loops exist. An estimate $y^4/(16\pi^2m^2)$ with the largest top coupling, 1.72, and no flavor suppression gives at most 0.81 of a P310 limit (CP violation in $D$ mixing) with P310's uncertainties, and 0.16 for $\epsilon_K$. With the overlap of the four quark profiles these become 0.41 and 0.07. This is an estimate of size. The full loop sum depends on the cutoff.
+
+**What is assumed.**
+- Four massive charged vectors, in place of four scalars. Such a theory is valid only up to a cutoff, which must lie above the levels used here. We have not computed it.
+- Magnetic moment 2. With moment 1 a light doublet needs $m_W=0$, and at $m_W^2=b$ the level gaps come out wrong. A gauge theory would give moment 2 and the masses together. Its origin is open. An attempt with one $U(8)$ gauge field missed the fermion masses.
+- The mass condition $m_W^2=b$ for each doublet. It replaces the condition $m^2=-b$ of the scalars, so the number of inputs is the same, and so is the tuning.
 
 ## 1. Structure
 
@@ -73,7 +113,13 @@ How much this matters, with $c$ and $\lambda_t$ from the same rules:
 | $(\tfrac12,\tfrac12)$ doubled | 9.1% | window below 10% |
 | $(0,0)$ doubled | none | no stable window |
 
-All seven meet the flavor limits at their own strength.
+| pairs joining $e,d$ to $u,\nu$: a quarter | 15.1% | direct search limit exceeded, 1.04 |
+| the same: halved | 14.7% | passes |
+| the same: doubled | 15.7% | passes |
+
+All ten meet the flavor limits at their own strength.
+
+**Two kinds of pairs.** $H_u$ and $H_\nu$ enter as conjugates, so their internal spin is opposite to that of $H_e$ and $H_d$. The products $H_e^\dagger H_u$, $H_e^\dagger H_\nu$, $H_d^\dagger H_u$ and $H_d^\dagger H_\nu$ carry internal spin 2. No such mass term is allowed in the bulk. At a fixed point only the half turn is left, and it allows them. So a link that joins all four doublets has to sit at the fixed points, as assumed here. Its strength for these four pairs need not equal that of $e$–$d$ and $u$–$\nu$. Equal strength is a further assumption, tested in the last rows of the table. Without these four pairs the light doublet has no $e$ or $d$ part, and the charged leptons and down quarks stay massless.
 
 **The projection.** A strictly local term would act on all modes. It bends the selected axes by $2.2\times10^{-6}$, above the target of $3\times10^{-7}$, and moves the muon ratio to $-1.46\times10^{-3}$ against $1.4\times10^{-3}$. The link used here acts on the ground states of each sector's clock.
 
@@ -87,6 +133,19 @@ The link needs $\sqrt c\,v=526$ GeV. The sterile scale squared would give $c=358
 | Flux charge | 0 | 5 | 18 | 23 |
 
 Five of the six pairs need a charged field to be allowed. A Green–Schwarz axion could supply the phase. That is not worked out. The pair $e$–$d$ is allowed by flux but still forbidden by the phase symmetries above.
+
+**What keeps $H_e^\dagger H_d$ small is an assumption.** This product is neutral under every gauge symmetry and has internal spin 0. In the bulk it is excluded, because the two bundles differ by a sign around the $y$ cycle. At the points $(0,\tfrac12)$ and $(\tfrac12,\tfrac12)$ it is allowed, with a natural size of order $B$. Only the approximate phase symmetries keep it at the size of the link. We assume them. Nothing in the model derives them.
+
+**Proton decay.** The couplings and the link conserve baryon number. New physics at $\sqrt B$ need not. The exact flux symmetry forbids all 38 operators of dimension 6 and 7 with three quarks and one lepton, $N$ included. The link breaks that symmetry in steps of 5, 18 and 23.
+
+| Operators | Flux charge | Link insertions needed |
+|---|---|---:|
+| $QQ(u^ce^c)^\dagger$, $QL(u^cd^c)^\dagger$ | 2 | 5 |
+| $QQQL$, $u^cu^cd^ce^c$ | 21, 25 | 5 |
+| dimension 6 with $N$ | 3, 20 | 4 |
+| dimension 7 | | 3 to 5 |
+
+Each insertion costs at most $20.7\,c\,v^2/B=2\times10^{-8}$. With order-one coefficients at $\sqrt B$ the shortest lifetime is about $10^{53}$ years, against a [limit](https://arxiv.org/abs/2010.16098) of $2.4\times10^{34}$ for $p\to e^+\pi^0$. This holds if the link is the only source of flux breaking and is linear in fields of charge 5, 18 and 23. A field of charge 1 or 2 with a VEV near $\sqrt B$ would spoil it, and so could an axion coupling. The bound is therefore open until the link has an origin.
 
 **Flux charges need extra heavy fields.** This attempt keeps the quark fluxes of P283: $Q$ (5), $u^c$ (6), $d^c$ (7). As they stand they are anomalous in six dimensions.
 - The cubic color anomaly times flux is $2\cdot5-6-7=-3$, and times hypercharge it is $2/3$. A two-form field cannot cancel either one.
@@ -184,4 +243,4 @@ The opposite sign of the four-point link also leaves one light doublet, but at t
 
 Quark masses agree with 0002 to $10^{-12}$, the CKM moduli to $7\times10^{-7}$, the lepton masses to $2\times10^{-6}$ and the neutrino masses to $9\times10^{-9}$. The lepton ratios are off the pole values by $-1.39\times10^{-3}$ and $+0.94\times10^{-3}$, as in 0002.
 
-**Not covered.** Two-loop quartic terms with electroweak, bottom or tau couplings. Threshold corrections at the heavy masses. Common-scale running of the quark masses, inherited from 0002. Kinetic terms for the gluon at the fixed points. Heavy partners of the weak bosons and photon on the torus. Limits absent from P310. Lean covers none of this attempt.
+**Not covered.** The cutoff of the charged vectors and their loops beyond the estimate above. Two-loop quartic terms with electroweak, bottom or tau couplings. Threshold corrections at the heavy masses. Common-scale running of the quark masses, inherited from 0002. Kinetic terms for the gluon at the fixed points. Heavy partners of the weak bosons and photon on the torus. Limits absent from P310. Lean covers none of this attempt.
