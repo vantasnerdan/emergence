@@ -1,0 +1,140 @@
+{
+  "proposal": "P295",
+  "pysr_version": "2.7.3",
+  "runtime_seconds": 31.771748184924945,
+  "experiment_a_finite_width_magnetic_moment": {
+    "description": "Blind PySR discovery on thin-shell 4-spinor sweep (x = E/m in [1.01, 4.0], y = mu_z/(q/2m)); exact law (2 + 1/x)/(3 x)",
+    "n_train": 35,
+    "n_test": 5,
+    "pysr_best_equation": "((x + 0.49999976) / (x * x)) * 0.66666675",
+    "pysr_best_complexity": 9,
+    "pysr_best_loss": 7.3591927e-16,
+    "train_r2": 0.9999999999999954,
+    "heldout_test_r2": 0.999999999999996,
+    "heldout_test_max_abs_err": 3.0641057469082966e-08,
+    "pred_at_x_2": 0.416666678749995,
+    "exact_at_x_2": 0.4166666666666667,
+    "pareto_front": [
+      {
+        "complexity": 1,
+        "loss": 0.043308586,
+        "score": 0.0,
+        "equation": "0.39529744"
+      },
+      {
+        "complexity": 3,
+        "loss": 0.0014569544,
+        "score": 1.6960013384035766,
+        "equation": "0.88013726 / x"
+      },
+      {
+        "complexity": 5,
+        "loss": 8.209411e-06,
+        "score": 2.5894111647034928,
+        "equation": "0.7055735 / (x + -0.30075163)"
+      },
+      {
+        "complexity": 7,
+        "loss": 9.235152e-14,
+        "score": 9.15147242521308,
+        "equation": "((0.33333525 / x) + 0.666665) / x"
+      },
+      {
+        "complexity": 9,
+        "loss": 7.3591927e-16,
+        "score": 2.416118509701038,
+        "equation": "((x + 0.49999976) / (x * x)) * 0.66666675"
+      },
+      {
+        "complexity": 11,
+        "loss": 6.407573e-16,
+        "score": 0.06923483356726699,
+        "equation": "x / (x * (x / ((0.3333332 / x) + 0.66666675)))"
+      }
+    ]
+  },
+  "experiment_b_face_asymmetry_quadratic_law": {
+    "description": "Blind PySR discovery on FEM W-weighted eigenproblem sweep (eta in [-1, 1], y = 10^4 * (C_ep(eta) - C_ep(0))) with 8 held-out test eta values",
+    "n_train": 21,
+    "n_test": 8,
+    "target_scale_factor": 10000.0,
+    "exact_K_MeV_inv2": 0.00011511065981515224,
+    "pysr_best_equation": "((eta * -1.1054093) * eta) * -1.0411822",
+    "pysr_best_complexity": 7,
+    "pysr_best_loss": 1.6917684e-16,
+    "train_r2": 0.9999999999999927,
+    "heldout_test_r2": 0.9999999999999918,
+    "pysr_discovered_K_MeV_inv2": 0.00011509324868744599,
+    "rel_err_K_vs_exact": 0.00015125556342221382,
+    "pareto_front": [
+      {
+        "complexity": 1,
+        "loss": 0.14150155,
+        "score": 0.0,
+        "equation": "0.42200825"
+      },
+      {
+        "complexity": 3,
+        "loss": 0.0054961997,
+        "score": 1.6241268906551163,
+        "equation": "eta * eta"
+      },
+      {
+        "complexity": 5,
+        "loss": 5.286776e-16,
+        "score": 14.986227245208067,
+        "equation": "(eta * 1.1509324) * eta"
+      },
+      {
+        "complexity": 7,
+        "loss": 1.6917684e-16,
+        "score": 0.5697171179502836,
+        "equation": "((eta * -1.1054093) * eta) * -1.0411822"
+      }
+    ]
+  },
+  "experiment_c_hydrogen_nS_contact_shift_scaling": {
+    "description": "Blind PySR discovery on Chebyshev spectral radial Hydrogen nS shifts (n=1..6, y = Delta E_{nS} in ueV at matched m_e=0.5110 MeV), with unseen extrapolation to n=7,8",
+    "n_train": 6,
+    "exact_c_1S_ueV": 1.8967596574917198,
+    "pysr_best_equation": "(((-1.896883 / n) - -5.0944305e-5) / n) / n",
+    "pysr_best_complexity": 9,
+    "pysr_best_loss": 1.2141875e-12,
+    "train_r2": 0.9999999999973934,
+    "pysr_discovered_c_1S_ueV": 1.896832055695,
+    "rel_err_c_vs_exact": 3.816941329084314e-05,
+    "unseen_n7_n8_max_rel_err": 0.0001498407721806582,
+    "pareto_front": [
+      {
+        "complexity": 1,
+        "loss": 0.46845317,
+        "score": 0.0,
+        "equation": "-0.37629312"
+      },
+      {
+        "complexity": 3,
+        "loss": 0.14008784,
+        "score": 0.6035832424710629,
+        "equation": "-1.3749602 / n"
+      },
+      {
+        "complexity": 5,
+        "loss": 0.0011598123,
+        "score": 2.3970057363744903,
+        "equation": "-0.21362017 / (n - 0.8875923)"
+      },
+      {
+        "complexity": 7,
+        "loss": 1.1707325e-11,
+        "score": 9.205654652173209,
+        "equation": "(-1.896831 / (n * n)) / n"
+      },
+      {
+        "complexity": 9,
+        "loss": 1.2141875e-12,
+        "score": 1.1330697927319353,
+        "equation": "(((-1.896883 / n) - -5.0944305e-5) / n) / n"
+      }
+    ]
+  }
+}

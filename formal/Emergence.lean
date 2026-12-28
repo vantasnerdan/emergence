@@ -18,6 +18,7 @@ public import Emergence.SingleMetricStereoma
 public import Emergence.ZeroFitPredictions
 public import Emergence.NECCleanStereoma
 public import Emergence.FlavorAlignmentAndCurrents
+public import Emergence.ElectronSpinMomentOrbitals
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -39,6 +40,7 @@ import all Emergence.SingleMetricStereoma
 import all Emergence.ZeroFitPredictions
 import all Emergence.NECCleanStereoma
 import all Emergence.FlavorAlignmentAndCurrents
+import all Emergence.ElectronSpinMomentOrbitals
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -93,3 +95,8 @@ run_cmd do
 #print axioms Emergence.NECCleanStereoma.uv_cap_extrinsic_anisotropy_pos
 #print axioms Emergence.FlavorAlignmentAndCurrents.minimally_gauged_muV_exceeds_rotor
 #print axioms Emergence.FlavorAlignmentAndCurrents.jarlskog_diagonal_phase_cancellation
+#print axioms Emergence.ElectronSpinMomentOrbitals.belinfante_total_Jz_half
+#print axioms Emergence.ElectronSpinMomentOrbitals.finite_width_mu_ratio_bounds_and_rest
+#print axioms Emergence.ElectronSpinMomentOrbitals.contact_shift_quadratic_and_second_diff
+#print axioms Emergence.ElectronSpinMomentOrbitals.poincare_kk_gap_lower_bound
+#print axioms Emergence.ElectronSpinMomentOrbitals.hydrogen_s_wave_contact_shift_scaling
