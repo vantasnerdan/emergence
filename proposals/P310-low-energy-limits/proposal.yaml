@@ -12,7 +12,7 @@ claims_proposed: []
 allowed_imports: [P297, P299, P305]
 candidates:
   - id: repaired
-    description: P305/0003, three extra doublets at 1.5 to 2.3 TeV and a flux scale of 23 PeV. The tested subject.
+    description: P305/0003, three extra doublets at 1.5 to 2.3 TeV and a flux scale of 17 PeV. The tested subject.
   - id: declared
     description: P305/0002, three extra doublets near 200 GeV and a flux scale of 6 PeV. The failing control.
 candidate_universe:
@@ -30,17 +30,17 @@ license_registry:
     evidence: proposals/P310-low-energy-limits/attempts/0001/results.json
     earned_by: proposals/P310-low-energy-limits/attempts/0001/derivation.md
   - id: L2_gluon_levels
-    proposition: With color on P305's torus and no kinetic term at the fixed points, gluon levels break epsilon_K at a flux scale of 6 PeV. The worst case requires at least 18.3 PeV, and 23 PeV passes with the measured sign of quark CP violation.
+    proposition: With color on P305's torus and no kinetic term at the fixed points, gluon levels at a flux scale of 6 PeV exceed the kaon mass difference three times and the D mixing limit slightly. With the prescribed uncertainties the scale must be at least 13.2 PeV, and 17 PeV passes.
     status: earned
     evidence: proposals/P310-low-energy-limits/attempts/0001/results.json
     earned_by: proposals/P310-low-energy-limits/attempts/0001/derivation.md
   - id: L3_charged_scalars
-    proposition: The charged scalars of P305/0002 break B to X_s gamma, B_d and B_s mixing, epsilon_K and R_b. Those of P305/0003 stay inside all of them with theory errors at the worst case.
+    proposition: The charged scalars of P305/0002 break B to X_s gamma, B_d and B_s mixing, epsilon_K and R_b. Those of P305/0003 stay inside all of them in the prescribed uncertainty scenarios.
     status: earned
     evidence: proposals/P310-low-energy-limits/attempts/0001/results.json
     earned_by: proposals/P310-low-energy-limits/attempts/0001/derivation.md
   - id: L4_sum_rule
-    proposition: The products of up and down couplings of the charged scalars sum to minus one for any vacuum values, so no choice of vacuum makes doublets near 200 GeV acceptable.
+    proposition: The products of up and down couplings of the charged scalars sum to minus one for any vacuum values. For three states degenerate at 218 GeV this alone breaks the B to X_s gamma limit. For split masses the sum gives no bound, and only the vacuum of P305/0002 is tested.
     status: earned
     evidence: proposals/P310-low-energy-limits/attempts/0001/results.json
     earned_by: proposals/P310-low-energy-limits/attempts/0001/derivation.md

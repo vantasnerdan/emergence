@@ -17,8 +17,8 @@ def bsg_full(M, zeta_u, zeta_d, mtop=None):
     out = {}
     for i, name in enumerate(("linear", "square")):
         B = (lin, sq)[i]; th = .05*B+.5*abs(B-lo[i])+max(abs(v[i]-B) for v in var); tot = np.hypot(.19, th)
-        lim = 3.49+1.645*tot
-        out[name] = dict(BR=B, LO_matching=lo[i], theory=th, limit=lim, sigma=(B-3.49)/tot, ratio=(B-3.40)/(lim-3.40))
+        lim = 3.49+1.645*tot                                    # the theory error widens the allowed range
+        out[name] = dict(BR=B, LO_matching=lo[i], theory=th, limit=lim, sigma=(B-3.49)/tot, ratio=(B-3.40)/(lim-3.40), ratio_without_theory_error=(B-3.40)/(3.49+1.645*.19-3.40))
     return out
 def observables2(M, zu, zd, zl, f, mtop=None):
     """zu, zd, zl: arrays (state, flavour)."""
@@ -119,8 +119,9 @@ def evaluate():
     res["bsgamma_LO_ratio"] = {str(mu): bsg_lo_ratio(M, t*t, t*b, mu)[0] for mu in (2.5, 4.8, 5.)}
     res["bsgamma_C7_SM_and_H_LO"] = [float(x) for x in bsg_lo_ratio(M, t*t, t*b, 4.8)[1:]]
     res["direct"] = direct_search(c); res["controls"] = controls2(*L, f, main); res["validation"] = validation()
+    curve = [bsg_full(M[2:], np.array([z]), np.array([-1/z]))["linear"]["BR"] for z in (1e-3, .3, 1., 2.)]; raises = bool(np.all(np.diff(curve) > 0)); assert raises       # so the sum rule alone is the smallest shift for degenerate states
     res["variants"] = {"top mass 173 at every scale": ratios(observables2(*L, f, mtop=173.)), "first state only": ratios(observables2(*[x[:1] for x in L], f)),
-        "any VEVs: zeta_u^2 dropped, zeta_u zeta_d = -1 kept, one state at 218.4 GeV": dict(BR_linear=bsg_full(M[2:], np.array([1e-3]), np.array([-1e3]))["linear"])}
+        "degenerate states at 218.4 GeV, any VEVs: only sum zeta_u zeta_d = -1": dict(BR_linear=bsg_full(M[2:], np.array([1e-3]), np.array([-1e3]))["linear"], adding_zeta_u_squared_raises_BR=raises)}
     eff = float(np.sqrt(np.sum(t**2*f1((mt(91.19)/M)**2))/f1((mt(91.19)/M[0])**2)))
     res["Rb_published_bounds"] = dict(zeta_eff=eff, at_198_1006_0470=float(.0024*M[0]+.72), at_198_1002_1071=float(.78+(1.35-.78)*(M[0]-100)/300))
     need = {}
@@ -130,7 +131,7 @@ def evaluate():
         need[k]["lightest_GeV"] = float(M[0]*need[k]["factor"])
     res["needed_scale"] = need
     best = lambda m: bsg_full(np.array([m]), np.array([1e-3]), np.array([-1e3]))["linear"]["ratio"]-1
-    res["any_VEVs_lightest_mass_GeV"] = float(brentq(best, 200., 3000.))
+    res["degenerate_states_any_VEVs_smallest_mass_GeV"] = float(brentq(best, 200., 3000.))
     res["B_mixing_m_t_at_M_H"] = bmix(M, t, b, mt(M[0]))["Bs"]["C"]
     loose = lambda s: observables2(s*M, zu, zd, zl, f)["Bs"]["C"]-1.25
     res["B_mixing_at_25_percent"] = float(M[0]*brentq(loose, 1., 60.))

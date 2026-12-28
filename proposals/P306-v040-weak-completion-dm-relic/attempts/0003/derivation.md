@@ -42,7 +42,7 @@ All pairs of heavy states together give $2.7\times10^{-7}$ of the abundance.
 
 **Thermal model.** Halving or doubling the thermal response gives $\Omega h^2/c^2$ of 35.85 or 33.63. In 0002 this range was 36.05 to 33.66.
 
-P305/0003 also raises the flux scale to 23 PeV. This calculation does not use that scale.
+P305/0003 also raises the flux scale to 17 PeV. This calculation does not use that scale.
 
 ## Not covered
 

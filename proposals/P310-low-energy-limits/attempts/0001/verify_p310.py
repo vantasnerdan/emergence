@@ -24,9 +24,9 @@ def subject(rootB=new.SQRTB, **kw): return new.solve(MAIN["c"], lt=MAIN["stabili
 def repaired():
     f = subject(); c, L = lp.light(f); M, zu, zd, zl = L; mass = float(np.max(abs(c["M"][:4]/np.array(MAIN["charged_GeV"])-1))); assert mass < 1e-7
     out = dict(masses_against_P305=mass, charged_GeV=M.tolist(), zeta_u=zu[:, 2].tolist(), zeta_d=zd[:, 2].tolist(), zeta_l=zl[:, 2].tolist(), charged_current_error=c["charged_current_error"], light_offdiag=[float(c["off_"+k][:3].max()) for k in "ud"], sum_uu=float(zu[:, 2]@zu[:, 2]), sum_ud=float(zu[:, 2]@zd[:, 2]))
-    out["tree"] = dict(gluons_and_scalars=gl.short(gl.test(f, new.SQRTB)), gluons=gl.short(gl.test(f, new.SQRTB, False)), scalars=tr.short(tr.observables(f)), controls=tr.controls(f))
+    out["tree"] = dict(gluons_and_scalars=gl.short(gl.test(f, new.SQRTB)), gluons=gl.short(gl.test(f, new.SQRTB, False)), gluon_epsK_shift=float(gl.test(f, new.SQRTB, False)["epsK"]["value"]), scalars=tr.short(tr.observables(f)), controls=tr.controls(f))
     main = lp.observables2(*L, f); out["loops"] = dict(values=main, ratios=lp.ratios(main), top_mass_173=lp.ratios(lp.observables2(*L, f, mtop=173.)), controls=lp.controls2(*L, f, main))
-    w = new.worst(f); out["worst_case"] = w; out["largest_worst_case"] = [max(w, key=w.get), max(w.values())]
+    w = new.scenario(f); out["with_uncertainties"] = w; out["largest_with_uncertainties"] = [max(w, key=w.get), max(w.values())]
     from scipy.optimize import brentq
     out["masses_may_fall_to"] = {k: float(brentq(lambda s: lp.ratios(lp.observables2(s*M, zu, zd, zl, f))[k]-1, .1, 1., xtol=1e-6)) for k in ("bsgamma", "Bd", "Bs", "epsK", "Rb")}
     return out
@@ -41,15 +41,15 @@ def choices():
 
 
 def low_scale():
-    """The repaired link with the old flux scale: only the gluon levels fail."""
-    f = subject(rootB=OLD_B); r = gl.short(gl.test(f, OLD_B)); l = lp.ratios(lp.observables2(*lp.light(f)[1], f)); assert r["epsK"] > 1 and max(l.values()) < 1; return dict(tree=r, loops=l)
+    """The repaired link with the old flux scale: the charged scalars pass and the gluon levels fail."""
+    f = subject(rootB=OLD_B); r = gl.short(gl.test(f, OLD_B)); l = lp.ratios(lp.observables2(*lp.light(f)[1], f)); assert r["dmK"] > 1 and max(l.values()) < 1; return dict(tree=r, loops=l)
 
 
 def old(part, *args):
     a.B = (OLD_B/V)**2
     if part == "tree": return tr.evaluate()
     if part == "loops": return lp.evaluate()
-    if part == "gluons": f, _ = tr.declared(); return dict(gluons_and_scalars=gl.short(gl.test(f, OLD_B)), checks=gl.checks(f), smallest_sqrtB_GeV=dict(nominal=gl.smallest(f, 1.), worst_case=gl.smallest(f)))
+    if part == "gluons": f, _ = tr.declared(); return dict(gluons_and_scalars=gl.short(gl.test(f, OLD_B)), checks=gl.checks(f), smallest_sqrtB_GeV=dict(nominal=gl.smallest(f, 1.), with_uncertainties=gl.smallest(f)))
     return getattr(lp, part)(*args)
 
 
@@ -61,8 +61,8 @@ def evaluate(cores):
         go = lambda *t: pool.apply_async(call, (t,)); slow = {k: go("old", "soft_needed", k) for k in SOFT_KEYS}; parts = {k: go("old", k) for k in ("loops", "tree", "gluons")}
         top = {k: go(k) for k in ("repaired", "choices", "low_scale")}; scan = {str(p): go("old", "soft_scan", p) for p in SOFT}
         out = {k: x.get() for k, x in top.items()}; o = {k: x.get() for k, x in parts.items()}; o["soft_mixing_scan"] = {k: x.get() for k, x in scan.items()}; o["soft_mixing_needed"] = {k: x.get() for k, x in slow.items()}
-    out["P305_0002"] = o; w = out["repaired"]["worst_case"]; fails = [k for k in lp.KEYS if o["loops"]["ratios"][k] > 1]+["tree epsK" for _ in [0] if o["gluons"]["gluons_and_scalars"]["epsK"] > 1]
-    assert set(SOFT_KEYS)|{"tree epsK"} == set(fails), fails                             # the control must fail, for these reasons
+    out["P305_0002"] = o; w = out["repaired"]["with_uncertainties"]; fails = [k for k in lp.KEYS if o["loops"]["ratios"][k] > 1]+["tree "+k for k, x in o["gluons"]["gluons_and_scalars"].items() if x > 1]
+    assert set(SOFT_KEYS)|{"tree dmK", "tree D_size"} == set(fails), fails                             # the control must fail, for these reasons
     out["verdict"] = dict(P305_0003_within_limits=max(w.values()) < 1, P305_0002_breaks=fails); assert out["verdict"]["P305_0003_within_limits"], w
     return out
 

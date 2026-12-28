@@ -15,7 +15,7 @@ import gluon as gl
 import running as rg
 v2, a = t2.v2, t2.a
 V, FX, MH = a.V_EW, a.MR, 125.25
-SQRTB = 23e6                     # GeV. P310's rule for the torus gluon levels, recomputed in task_scale. 0002 had 6e6
+SQRTB = 17e6                     # GeV. P310's rule for the torus gluon levels, recomputed in task_scale. 0002 had 6e6
 B = (SQRTB/V)**2
 NU = np.ones(3)/np.sqrt(3)
 POINTS = {"(0,0)": (0, 0), "(1/2,0)": (1, 0), "(0,1/2)": (0, 1), "(1/2,1/2)": (1, 1)}
@@ -73,16 +73,17 @@ def sector_links(f): return f.c*sum(k*np.outer(b, b) for k, b in sector_rows(f))
 def light(f, n=3): c = f.ch; return c["M"][:n], c["u"][:n], c["d"][:n], c["l"][:n]
 
 
-def worst(f):
-    """Build H rule (a): every P310 ratio at its worst case."""
+def scenario(f):
+    """Build H rule (a): every P310 ratio in one prescribed uncertainty scenario. The larger of two top-mass treatments and 10 percent for the loops, 1.13 x 1.42 for tree exchange.
+    For b to s gamma the theory error is part of the allowed range, so it widens acceptance there."""
     r = [t2.ratios(t2.observables2(*light(f), f, mtop=m)) for m in (None, 173.)]
     out = {k: max(x[k] for x in r)*(1. if k.startswith("bsgamma") else 1.10) for k in r[0]}
-    tree = gl.test(f, float(np.sqrt(a.B)*V)); return {k: float(x) for k, x in (out | {"tree_"+k: tree[k]["ratio"]*1.13*1.42 for k in t1.KEYS[:6]}).items()}
+    tree = gl.short(gl.test(f, float(np.sqrt(a.B)*V))); return {k: float(x) for k, x in (out | {"tree_"+k: x*gl.MARGIN for k, x in tree.items()}).items()}
 
 
 def strength(guess=3.6, **link):
     """(c_a, c_b) and c. c_a by a secant search on logarithms. c_b is None when the window is already open at c_a. Then the 1.25 margin, rounded up to two digits."""
-    f = lambda y: np.log(max(worst(solve(np.exp(y), **link)).values()))
+    f = lambda y: np.log(max(scenario(solve(np.exp(y), **link)).values()))
     y = [np.log(guess)]; g = [f(y[0])]; y.append(y[0]+g[0]); g.append(f(y[1]))
     while abs(g[-1]) > 1e-6:
         assert len(y) < 14; y.append(y[-1]-g[-1]*(y[-1]-y[-2])/(g[-1]-g[-2])); g.append(f(y[-1]))
@@ -221,13 +222,13 @@ def light_states(f):
 
 
 def assess(f, ca=None):
-    w, k, dl, sh, st, di, ch = worst(f), kappas(f), leptons(f), v2.shape(f.model, f.n), stability(f), direct(f), f.ch; r = [x for row in di for x in row["ratio"].values() if x is not None]
+    w, k, dl, sh, st, di, ch = scenario(f), kappas(f), leptons(f), v2.shape(f.model, f.n), stability(f), direct(f), f.ch; r = [x for row in di for x in row["ratio"].values() if x is not None]
     runs = [st[x] for x in ("run_one_loop", "run_two_loop")] if st["open"] else []; yt = [x["y_top_max_to_sqrtB"] for x in runs]; new = light_states(f)
-    p = {"1 P310 limits, worst case": max(w.values()) < 1, "2 light Higgs mass and couplings": abs(ch["Me"][0]-MH) < 1e-6 and k["inside_95"], "3 lepton ratios and shape": max(abs(dl)) < 1.4e-3 and max(sh) < 3e-7, "5 no new light state": not new,
+    p = {"1 P310 limits, with uncertainties": max(w.values()) < 1, "2 light Higgs mass and couplings": abs(ch["Me"][0]-MH) < 1e-6 and k["inside_95"], "3 lepton ratios and shape": max(abs(dl)) < 1.4e-3 and max(sh) < 3e-7, "5 no new light state": not new,
          "6 stability windows": st["open"] and st["inside_both"] and min(st["width"]) >= .1 and st["overlap"][1] > st["overlap"][0] and all(x["stability_min"] > 0 and x["reached"] and x["largest_quartic"] < 4*np.pi for x in runs),
          "7 top coupling to sqrt B": bool(yt) and max(yt) < 4*np.pi/3 and all(x["couplings_bounded_to_sqrtB"] for x in runs), "8 direct searches": max(r, default=0.) < 1}
     return dict(c_a_and_c_b=ca, c=f.c, weights=f.weights, form=f.form, charged_GeV=ch["M"][:4].tolist(), even_GeV=ch["Me"][:5].tolist(), vevs_GeV=f.vr.tolist(), zeta={x: ch[x][:3, 2].tolist() for x in "udl"}, sums=dict(uu=float(np.sum(ch["u"][:3, 2]**2)), ud=float(ch["u"][:3, 2]@ch["d"][:3, 2])),
-        worst=w, light=k, lepton_ratio_error=dl.tolist(), shape=sh, stability=st, direct=di, y_top_squared_below_4pi_3=bool(yt) and max(yt)**2 < 4*np.pi/3, **{"pass": {x: bool(y) for x, y in p.items()}})
+        with_uncertainties=w, light=k, lepton_ratio_error=dl.tolist(), shape=sh, stability=st, direct=di, y_top_squared_below_4pi_3=bool(yt) and max(yt)**2 < 4*np.pi/3, **{"pass": {x: bool(y) for x, y in p.items()}})
 
 
 def structure(f):
@@ -257,6 +258,8 @@ def origin(f):
     null = np.linalg.svd(rows)[2][np.linalg.matrix_rank(rows):]; diff = np.array([q["He"]-q["Hnu"], q["Hu"]-q["Hnu"], q["Hd"]-q["Hnu"]])
     out["symmetries"] = dict(total=len(null), acting_on_relative_doublet_phases=int(np.linalg.matrix_rank(null@diff.T, tol=1e-10)))
     allowed = {f"{x}-{y}": bool(np.max(abs(null@(q["H"+x]-q["H"+y]))) < 1e-10) for x, y in combinations(("e", "u", "d", "nu"), 2)}; out["link_allowed_by_declared_terms"] = allowed
+    X = np.linalg.solve(np.array([[1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 0, 0, 0, 0], *rows[:4]]), np.r_[5, -6, -7, 6, -6, 0, 0, 0, 0, 0])
+    assert np.allclose(abs(X[6:]), [M for M, *_ in a.SECTORS[:1]+a.SECTORS[1:]]); out["doublet_flux_charge_at_equal_hypercharge"] = dict(zip(("e", "u", "d", "nu"), X[6:].tolist())); out["link_flux_charge"] = {f"{x}-{y}": float(abs(X@(q["H"+x]-q["H"+y]))) for x, y in combinations(("e", "u", "d", "nu"), 2)}
     m = f.model; A = BASE.quadratic(m, 1, f.g, 0.); lab = np.concatenate([np.full(len(ix), b % 4) for b, ix in enumerate(m.idx)]); out["cross_sector_mass_without_link"] = float(np.max(abs(A[lab[:, None] != lab[None]])))
     rng = np.random.default_rng(5); x = rng.normal(size=len(lab)); V4 = lambda y: y@BASE.quartic(m, y)[0]@y; out["quartic_change_under_sector_signs"] = max(float(abs(V4(np.array(s)[lab]*x)/V4(x)-1)) for s in ((-1, 1, 1, 1), (1, -1, 1, 1), (1, 1, -1, 1)))
     on, rule = {}, True
@@ -324,19 +327,19 @@ def task_scale():
             try: v2.charged_threshold(g.model, g.g)
             except AssertionError: assert q == SQRTB and max(seen[-2:]) < 3e-7   # its control asks the detuned case to miss 3e-7, which no longer happens at the higher scale
     finally: v2.shape = shape
-    out["threshold_distortion_matched_detuned"] = {"6 PeV": seen[:2], "23 PeV": seen[2:]}; return out
+    out["threshold_distortion_matched_detuned"] = {"6 PeV": seen[:2], f"{SQRTB/1e6:g} PeV": seen[2:]}; return out
 
 
 def task_wrong_sign(c):
-    g = solve(c, sign=-1.); w = worst(g); k = kappas(g); return dict(charged_GeV=g.ch["M"][:3].tolist(), even_GeV=g.ch["Me"][:4].tolist(), vevs_GeV=g.vr.tolist(), kappa=k["kappa"], inside_95=k["inside_95"], other_states_below_1_TeV=light_states(g), worst=max(w.values()), stability=window(g, False))
+    g = solve(c, sign=-1.); w = scenario(g); k = kappas(g); return dict(charged_GeV=g.ch["M"][:3].tolist(), even_GeV=g.ch["Me"][:4].tolist(), vevs_GeV=g.vr.tolist(), kappa=k["kappa"], inside_95=k["inside_95"], other_states_below_1_TeV=light_states(g), largest_ratio=max(w.values()), stability=window(g, False))
 
 
-def task_weaker(c): w = worst(solve(c)); return dict(c=c, worst=max(w.values()), limit=max(w, key=w.get))
+def task_weaker(c): w = scenario(solve(c)); return dict(c=c, largest_ratio=max(w.values()), limit=max(w, key=w.get))
 
 
 def task_point(link, guess):
     ca, c = strength(guess, **link); x = assess(solve(c, **link), ca); st = x["stability"]; d = [v for z in x["direct"] for v in z["ratio"].values() if v is not None]
-    return {k: x[k] for k in ("c_a_and_c_b", "c", "charged_GeV", "vevs_GeV", "lepton_ratio_error")}|dict(shape=max(x["shape"]), worst=max(x["worst"].values()), windows=[st["one_loop"], st["two_loop"]], width=st["width"], lambda_t=st.get("lambda_t"), y_top_max=[st[k]["y_top_max_to_sqrtB"] for k in ("run_one_loop", "run_two_loop")] if st["open"] else None,
+    return {k: x[k] for k in ("c_a_and_c_b", "c", "charged_GeV", "vevs_GeV", "lepton_ratio_error")}|dict(shape=max(x["shape"]), largest_ratio=max(x["with_uncertainties"].values()), windows=[st["one_loop"], st["two_loop"]], width=st["width"], lambda_t=st.get("lambda_t"), y_top_max=[st[k]["y_top_max_to_sqrtB"] for k in ("run_one_loop", "run_two_loop")] if st["open"] else None,
         direct=max(d) if d else None, failed=[k for k, y in x["pass"].items() if not y])
 
 
@@ -344,7 +347,7 @@ def task_main():
     ca, c = strength(); f = solve(c); st = stability(f); assert st["open"]
     while f.lam_t != st["middle"]: f = solve(c, lt=st["middle"]); st = stability(f)          # lambda_t moves the vacuum slightly, so the middle is found self-consistently
     r = assess(f, ca)
-    w = r["worst"]; r["epsK_shares"] = dict(tree_gluons_and_neutral_scalars=w["tree_epsK"], charged_scalar_loops=w["epsK"], sum=w["tree_epsK"]+w["epsK"])
+    w = r["with_uncertainties"]; r["epsK_shares"] = dict(tree_gluons_and_neutral_scalars=w["tree_epsK"], charged_scalar_loops=w["epsK"], sum=w["tree_epsK"]+w["epsK"])
     rec = receipt(f); g = rec["against_0002"]; r["pass"]["3 lepton ratios and shape"] &= g["quark_masses"] < 1e-8 and g["ckm_abs"] < 1e-5; r["pass"]["4 global minimum, positive Hessian"] = f.lam > 0 and rec["scalar"]["phases_energy_over_v4"][0] < rec["scalar"]["phases_energy_over_v4"][1]
     return dict(main=r, structure=structure(f), tuning=tuning(f, f.lam_t), origin=origin(f), **rec)
 
@@ -363,7 +366,7 @@ def evaluate(cores=8):
         go = lambda *t: pool.apply_async(call, (t,)); main, eq, dec, sca = go("task_main"), go("task_equations"), go("task_declared"), go("task_scale"); pts = {k: go("task_point", *v) for k, v in VARIANTS.items()}
         out = main.get(); m = out["main"]; st = {k: m["stability"][k] for k in ("one_loop", "two_loop", "lambda_t", "run_one_loop", "run_two_loop")}; more = {k: go("task_after", m["c"], st["lambda_t"], k, st) for k in ("robustness", "second_method")}
         wrong, weak = go("task_wrong_sign", m["c"]), go("task_weaker", .95*m["c_a_and_c_b"][0]); out["self_checks"] = eq.get()|dec.get()|dict(wrong_sign_link=wrong.get(), five_percent_below_c_a=weak.get()); out |= {k: x.get() for k, x in more.items()}; out["variants"] = {k: x.get() for k, x in pts.items()}
-    s, t = out["second_method"], out["self_checks"]; assert t["wrong_sign_link"]["worst"] > 1 and t["wrong_sign_link"]["other_states_below_1_TeV"] and t["five_percent_below_c_a"]["worst"] > 1, t
+    s, t = out["second_method"], out["self_checks"]; assert t["wrong_sign_link"]["largest_ratio"] > 1 and t["wrong_sign_link"]["other_states_below_1_TeV"] and t["five_percent_below_c_a"]["largest_ratio"] > 1, t
     assert s["one_loop"] == s["two_loop"] == [False, True, True, False] and max(s["one_loop_end_point_error"], s["two_loop_end_point_error"]) < 1e-7, s
     out["scale"] = sca.get(); out["pass"] = dict(sorted(m["pass"].items())); return out
 

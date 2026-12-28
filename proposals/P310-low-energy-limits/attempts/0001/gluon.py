@@ -2,8 +2,8 @@
 from mixing import *             # first: pins BLAS to one thread before numpy loads
 
 T = a.T
-SPECIES = {"Q": (5, 0, 0, 1), "u": (6, 0, .5, -1), "d": (7, 0, .5, -1)}          # flux, two Wilson lines, parity: P305's quark modes
-WORST = 1.13*1.42                # two-sigma hadronic error and next-to-leading running, as for the neutral scalars
+SPECIES = {"Q": (5, 0, 0, 1), "u": (6, 0, .5, -1), "d": (7, 0, .5, -1)}          # flux, two Wilson lines, parity: P305's profiles of the left-handed fields Q, u^c, d^c
+MARGIN = 1.13*1.42               # prescribed uncertainty scenario: two-sigma hadronic error and next-to-leading running, as for the neutral scalars
 
 # ------------------------------------------------ overlaps
 def overlap(name, k, l):
@@ -41,9 +41,18 @@ Q1 = {"K": 2/3*(.497611*FK)**2*bag_kaon(), "Bd": 2.15*(.1900*5.27972)**2/4, "Bs"
 
 def evolve_vll(hi, lo): return float(np.prod([eta**(4/(2*beta(nf)[0])) for eta, nf in segments(hi, lo)]))
 
+def right(over_c):
+    """The Yukawa integral psi_Q psi_uc psi_H^* multiplies Q u^c H^*, so psi_uc belongs to the left-handed u^c. u_R is its conjugate field, with flux -6 and profile psi_uc^*. Same for d."""
+    return over_c.conj()
+
+
+def bilinears(L, R, i, j, over_q, over_r):
+    """Couplings of the mass eigenstates i, j to each level, left and right."""
+    return tuple(np.einsum("a,nab,b->n", W[:, i].conj(), O, W[:, j]) for W, O in ((L, over_q), (R, over_r)))
+
+
 def couplings_lr(f, s):
-    r, i, j = SYS[s]; R = OVER["u" if r == 1 else "d"]; L = f.L[r]
-    return np.einsum("a,nab,b->n", L[:, i].conj(), OVER["Q"], L[:, j]), np.einsum("a,nab,b->n", f.Rr[r][:, i].conj(), R, f.Rr[r][:, j])
+    r, i, j = SYS[s]; return bilinears(f.L[r], f.Rr[r], i, j, OVER["Q"], right(OVER["u" if r == 1 else "d"]))
 
 def coefficients(f, s, rootB):
     """(C1, C1', C4, C5) of every level at its own mass."""
@@ -69,8 +78,8 @@ def test(f, rootB, scalars=True):
     return observables(f, amp=lambda s: gluon_m12(f, s, rootB)+(m12(f, s, st=st)[0] if scalars else 0.))
 short = lambda o: {k: float(o[k]["ratio"]) for k in ("dmK", "epsK", "Bd", "Bs", "D_size")}|{"D_CP": float(o["D_CP"]["invariant_ratio"])}
 
-def smallest(f, factor=WORST):
-    """Smallest sqrt B (GeV) at which every worst-case ratio is below 1, gluon levels alone."""
+def smallest(f, factor=MARGIN):
+    """Smallest sqrt B (GeV) at which every ratio, with the prescribed uncertainty factor, is below 1, gluon levels alone."""
     from scipy.optimize import brentq
     return {k: float(np.exp(brentq(lambda x: np.log(short(test(f, np.exp(x), False))[k]*factor), np.log(1e4), np.log(1e9), xtol=1e-7))) for k in ("dmK", "epsK", "Bd", "Bs", "D_size", "D_CP")}
 
@@ -90,8 +99,37 @@ def rearrangement():
     vll = np.max(abs(swap(vv(PL, PL))-vv(PL, PL))); vlr = np.max(abs(swap(vv(PL, PR))+2*np.einsum("ab,cd->abcd", PR, PL)))
     out = dict(color=float(color), dirac_VLL=float(vll), dirac_VLR=float(vlr)); assert max(out.values()) < 1e-14, out; return out
 
+def heavy_exchange(Y, v, over_q, over_c, weight, rule):
+    """Left-right exchange amplitude |sum_n x_n y_-n / m_n^2| and masses, from the integrals Y[k, i, j] of psi_Q,i psi_c,j psi_H,k^* and a vacuum v. The mass term is qbar_L (v.Y^*) q_R."""
+    u, s, wh = np.linalg.svd(np.einsum("k,kij->ij", v, Y.conj())); x, y = bilinears(u, wh.conj().T, -1, -2, over_q, rule(over_c)); return float(abs(np.sum(x*y*weight))), s
+
+
+def conjugation():
+    """Which overlap belongs to the right-handed quarks? Two exact symmetries decide. The rule used before this correction, the unconjugated overlap, is the failing control.
+    translation: a common magnetic translation of Q, u^c and H. It needs fluxes with a common divisor, so fluxes 3, 3, 6 on the torus without the orbifold. Only the vacuum vector has to move.
+    basis: the choice of orthonormal modes for P305's own Q and u^c bundles. The integrals are recomputed on the grid for each choice."""
+    rng = np.random.default_rng(11); cplx = lambda *n: rng.normal(size=n)+1j*rng.normal(size=n); haar = lambda n: np.linalg.qr(cplx(n, n))[0]; n = 48
+    x, y = (z.ravel() for z in np.meshgrid(np.arange(n)/n, np.arange(n)/n)); old = lambda o: o
+    def modes(m, dx=0., dy=0.):
+        return np.array([(2*m*T)**.25*sum(np.exp(-np.pi*m*T*(s+j/m+y+dy)**2+1j*np.pi*m*(x+dx)*(2*(s+j/m)+y+dy)) for s in range(-7, 8)) for j in range(m)])
+    kl = [(k, l) for k in range(-6, 7) for l in range(-6, 7) if (k, l) != (0, 0)]; wave = [np.exp(2j*np.pi*(k*x+l*y)) for k, l in kl]; w = np.array([1/(T*k*k+l*l/T) for k, l in kl]); back = [kl.index((-k, -l)) for k, l in kl]
+    q, h = modes(3), modes(6); O = np.array([(q.conj()*e)@q.T/x.size for e in wave]); Y = np.einsum("in,jn,kn->kij", q, q, h.conj())/x.size; v = cplx(6); out = {}
+    for name, rule in (("used", right), ("unconjugated", old)):
+        over = O if rule is right else O[back]             # the right-handed current carries the opposite momentum. Conjugating the overlap flips it already
+        ex = lambda z: heavy_exchange(Y, z, O, over, w, rule); ref, m0 = ex(v); move = mass = 0.
+        for dx, dy in ((1/3, 0), (0, 1/3), (1/3, 2/3)):
+            g = [np.exp(6j*np.pi*(dy*x-dx*y))*z for z in modes(6, dx, dy)]; U = h.conj()@np.array(g).T/x.size; assert abs(U.conj().T@U-np.eye(6)).max() < 1e-12       # the translated vacuum stays in the same six modes
+            a_, m = ex(U@v); move, mass = max(move, abs(a_/ref-1)), max(mass, np.max(abs(m/m0-1)))
+        out["translation_"+name] = float(move); assert mass < 1e-10
+    X, Z, Q = grid_modes("Q"); C = grid_modes("u")[2]; H = a.sections(1, 0, 72).T; cosine = np.array([np.sqrt(2)*np.cos(2*np.pi*(k*X+l*Z)) for k, l in MODES[:40]]); v = cplx(len(H))
+    def amp(q, c, rule):
+        o = [np.einsum("in,mn,jn->mij", z.conj(), cosine, z, optimize=True)/X.size for z in (q, c)]; return heavy_exchange(np.einsum("in,jn,kn->kij", q, c, H.conj(), optimize=True)/X.size, v, *o, 1/SHAPE[:40], rule)[0]
+    for name, rule in (("used", right), ("unconjugated", old)): out["basis_"+name] = abs(amp(haar(3)@Q, haar(3)@C, rule)/amp(Q, C, rule)-1)
+    assert max(out["translation_used"], out["basis_used"]) < 1e-9 and min(out["translation_unconjugated"], out["basis_unconjugated"]) > 1e-2, out; return out
+
+
 def checks(f, rootB=6e6):
-    out = rearrangement(); C, R, O, _ = a.sterile(); Y = a.yukawas(C, O)[0]; err = orth = ratio = 0.
+    out = rearrangement()|conjugation(); C, R, O, _ = a.sterile(); Y = a.yukawas(C, O)[0]; err = orth = ratio = 0.
     x, y, q = grid_modes("Q"); ex = [(1, 0), (0, 1), (1, -1), (2, 1), (0, 3)]
     for n in SPECIES:
         w = grid_modes(n)[2]; orth = max(orth, abs(w.conj()@w.T/x.size-np.eye(3)).max())

@@ -30,7 +30,7 @@ candidates:
   - id: gram_completion
     description: A one-loop test of complementary charged Yukawa tensors with three heavy thresholds.
   - id: fixed_point_link
-    description: One assumed link between the four doublets at all four fixed points, a quartic for the top doublet and a flux scale of 23 PeV.
+    description: One assumed link between the four doublets at all four fixed points, a quartic for the top doublet and a flux scale of 17 PeV.
 candidate_universe:
   scope: Fixed torus and explicit four-dimensional effective potential through two excited Landau levels, tested through level four.
   frozen_from:
@@ -80,12 +80,12 @@ license_registry:
     evidence: proposals/P305-v040-higgs-axis-selection/attempts/0003/results.json
     earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0003/derivation.md
   - id: L7_stability_window
-    proposition: One added quartic for the top doublet keeps the running potential stable up to the first excited doublet at 2.15 PeV at one and two loops, within a window 13 percent wide at one loop when the heavy doublets are matched at the lightest of their masses.
+    proposition: One added quartic for the top doublet keeps the running potential stable up to the first excited doublet at 1.59 PeV at one and two loops, within a window 15 percent wide at one loop when the heavy doublets are matched at the lightest of their masses.
     status: earned
     evidence: proposals/P305-v040-higgs-axis-selection/attempts/0003/results.json
     earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0003/derivation.md
   - id: L8_link_forbidden
-    proposition: The declared Yukawa, Majorana, clock and quartic terms keep three relative doublet phases, so they generate no link at any order of perturbation theory. Equal weights at the four points follow from no symmetry of the model.
+    proposition: The declared Yukawa, Majorana, clock and quartic terms keep three relative doublet phases, so they generate no link at any order of perturbation theory. Equal weights at the four points follow from no symmetry of the model. Five of the six pairs also carry flux charge and need a charged field.
     status: earned
     evidence: proposals/P305-v040-higgs-axis-selection/attempts/0003/results.json
     earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0003/derivation.md

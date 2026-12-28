@@ -1,6 +1,6 @@
 """Running of n Higgs doublets, each with its own Yukawa coupling, and of the Standard Model below them.
 V4 = sum_r a_r/2 rho_r^2 + sum_{r<s} [c_rs rho_r rho_s + d_rs |H_r^+ H_s|^2], rho_r = H_r^+ H_r. Sectors e, u, d, nu.
-One loop: all gauge, Yukawa and quartic terms. Two loops: all quartic^3, quartic^2 y_t^2, quartic y_t^4, y_t^6 and strong-coupling terms, the complete top-Yukawa equation, g3.
+The one-loop set has one-loop gauge, Yukawa and quartic terms and nothing else. The two-loop set adds: all quartic^3, quartic^2 y_t^2, quartic y_t^4, y_t^6 and strong-coupling terms, the complete top-Yukawa equation, g3.
 The quartic^3 terms come from the general formula beta = -1/2 V_ij V_ikl V_jkl + gamma_ij phi_i V_j, projected once on the sector form. Everything is written for a batch of starting values."""
 import numpy as np
 from itertools import combinations, combinations_with_replacement, permutations
