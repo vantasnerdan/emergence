@@ -5,6 +5,10 @@ from itertools import combinations, combinations_with_replacement, product
 import numpy as np
 from scipy.linalg import eigh, expm
 
+# One convention for spinors, coupling and lattice: positive flux means [D_x, D_y] = -i b. Then -(Gamma.D)^2 = -D^2 - b spin with spin = -i Gamma^x Gamma^y,
+# so fermion zero modes have spin +1, and moment 2 lowers the vector component with W_y = +i W_x. Everything below tests this choice; nothing selects it.
+ALIGNED = np.array([1, 1j])/np.sqrt(2)
+
 # ================================================ spinors: which couplings does 6D Lorentz symmetry allow?
 def algebra():
     s0, s1, s2, s3 = np.eye(2), np.array([[0, 1], [1, 0]], complex), np.array([[0, -1j], [1j, 0]]), np.diag([1., -1]); k = lambda *z: reduce(np.kron, z)
@@ -21,8 +25,9 @@ def coupling():
     """V1. The coupling psi^T C Gamma^M psi' W_M^* against the old one, the same number times a scalar."""
     G, eta, S, G7, G5, spin, forms = algebra(); same, opposite = forms(1), forms(-1); u, w, vh = np.linalg.svd(np.vstack([np.kron(s.T, np.eye(8))+np.kron(np.eye(8), s.T) for s in S.values()])); C = next(v.conj().reshape(8, 8) for v in vh[w < 1e-10])
     Pp = (np.eye(8)+G7)/2; L = next(P for P in ((np.eye(8)-G5)/2, (np.eye(8)+G5)/2) if np.trace(P@Pp@spin).real > 0); left, right = Pp@L, Pp@(np.eye(8)-L)   # chirality +: left-handed has internal spin +, right-handed -
-    z = {"aligned": (G[4]-1j*G[5])/2, "anti-aligned": (G[4]+1j*G[5])/2}; size = lambda M, A=left, B=left: float(np.abs(A.T@M@B).max())
-    if size(C@z["aligned"]) < size(C@z["anti-aligned"]): z = {"aligned": z["anti-aligned"], "anti-aligned": z["aligned"]}
+    z = {k: (w.conj()[0]*G[4]+w.conj()[1]*G[5])/np.sqrt(2) for k, w in (("aligned", ALIGNED), ("anti-aligned", ALIGNED.conj()))}; size = lambda M, A=left, B=left: float(np.abs(A.T@M@B).max())
+    th = .3; R = expm(th*S[4, 5]); turn = np.array([[np.trace(np.linalg.inv(R)@G[m]@R@G[n]).real/8 for n in (4, 5)] for m in (4, 5)]); pair = np.trace(left@R)/np.trace(left)          # phases of a zero mode and of W under one small internal rotation
+    assert np.allclose(turn@ALIGNED, pair**2*ALIGNED) and np.allclose(turn@ALIGNED.conj(), pair**-2*ALIGNED.conj()) and abs(pair**4-1) > .1          # W carries the spin of two zero modes
     unit = size(C@z["aligned"]); zero = {"scalar": size(C)/unit, "aligned": 1., "anti-aligned": size(C@z["anti-aligned"])/unit, "four-vector": max(size(C@G[m]) for m in range(4))/unit}
     one = {"aligned": size(C@z["aligned"], left, right), "anti-aligned": size(C@z["anti-aligned"], left, right), "four-vector": max(size(C@G[m], left, right) for m in range(4))}; one = {k: x/unit for k, x in one.items()}          # one zero mode with a right-handed excited state
     rng = np.random.default_rng(4); cov, old = 0., 0.; A0 = C@z["aligned"]
@@ -131,6 +136,7 @@ class Lattice:
                 for st in (0, -1): q, p = self.at(i+st*(d == 0), j+st*(d == 1), .5*(d == 0), .5*(d == 1)); t = t+p*self.move(i, j, d, st+.5)*low[d*N+q]/2
                 val.append(t)
             dens[name] = [float(N*np.sum(abs(val[0]+s*1j*val[1])**2)/2) for s in (1, -1)]
+        self.side = [float(sum(v[i] for v in dens.values())) for i in (0, 1)]                  # |W_x + i W_y|^2 and |W_x - i W_y|^2 of the massless level
         return w, vec, kmin, dens, float(np.max(np.linalg.norm(G.conj().T@low, axis=0)/np.sqrt(b))) if low.size else None
 
 
@@ -147,7 +153,7 @@ def spectrum(bundle, T, points, sizes=(4, 6, 8)):
     gap = [r[0][k]/b for r in runs]; vec, kv = [], 0
     for n, g in enumerate((N(-eta), N(eta))): y = np.array([[r[1][kv:kv+g].min(), r[1][kv:kv+g].max()] for r in runs]); vec.append([fit(y[:, 0]), fit(y[:, 1])]); kv += g
     err = max(abs(e-w)/b for es, w in zip(got, want) for e in es); verr = max(abs(e-(2*n+2)*b)/b for n, es in enumerate(vec) for e in es); d = {}
-    for p in points: y = np.array([r[3][p] for r in runs]); side = int(np.argmax(sum(sum(np.array(list(r[3].values()))) for r in runs))); d[p] = fit(y[:, side])
+    for p in points: y = np.array([r[3][p] for r in runs]); d[p] = fit(y[:, 1])              # W_y = +i W_x shows up in |W_x - i W_y|^2
     ref = {p: float(np.sum(np.asarray(v)**2)) for p, v in points.items()}; derr = max(abs(d[p]-ref[p]) for p in points)/max(ref.values())
     return dict(field_b=b, multiplicity=dict(aligned=aligned, anti_aligned_lowest=anti, four_vector=[N(-eta), N(eta)]), scalars_over_b=[[e/b for e in es] for es in got], next_scalar_over_b=gap, vectors_over_b=[[e/b for e in es] for es in vec], error_over_b=float(max(err, verr)), kinetic_min=[r[2] for r in runs], divergence_of_massless_level=[r[4] for r in runs], density_at_points=d, density_P305=ref, density_error=float(derr))
 
@@ -155,4 +161,6 @@ def spectrum(bundle, T, points, sizes=(4, 6, 8)):
 def controls(bundle, T, n=4):
     """Wrong orbifold sign, moment 1, and P305's negative bulk mass squared put on a vector."""
     L = Lattice(bundle, n, T); b = L.b; right, wrong, one = L.solve(b), L.solve(b, sign=-1), L.solve(b, moment=0.); bad = L.solve(-b)
-    low = lambda r: int(np.sum(r[0] < .5*b)); k = low(right); return dict(massless_modes=k, massless_modes_wrong_sign=low(wrong), moment_1_lowest_over_b=float(one[0][0]/b), moment_1_second_level_over_b=float((one[0][k]-one[0][0])/b), moment_2_second_level_over_b=float((right[0][k]-right[0][0])/b), kinetic_min_for_negative_mass_squared=bad[2])
+    L.solve(b); keep = L.side; rev = L.solve(b, moment=-1.); flip = L.side; phase = L.move(.5, 0, 1, 1)/L.move(-.5, 0, 1, 1)*L.move(0, -.5, 0, 1)/L.move(0, .5, 0, 1); assert np.angle(phase) < 0 and np.isclose(np.angle(phase), -L.b*L.a[0]*L.a[1])          # [D_x, D_y] = -i b
+    share = {"moment_2": keep[1]/sum(keep), "moment_2_reversed_sign": flip[1]/sum(flip)}; assert share["moment_2"] > .99 and share["moment_2_reversed_sign"] < .2 and rev[0][0] > .5*b, share          # reversed sign: the other component, no massless level. D.W = 0 fails there, so about 8% of the first component mixes in at every spacing
+    low = lambda r: int(np.sum(r[0] < .5*b)); k = low(right); return dict(aligned_share_of_lowest_level=share, reversed_sign_lowest_over_b=float(rev[0][0]/b), massless_modes=k, massless_modes_wrong_sign=low(wrong), moment_1_lowest_over_b=float(one[0][0]/b), moment_1_second_level_over_b=float((one[0][k]-one[0][0])/b), moment_2_second_level_over_b=float((right[0][k]-right[0][0])/b), kinetic_min_for_negative_mass_squared=bad[2])

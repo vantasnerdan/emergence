@@ -42,11 +42,11 @@ is invariant. Between two left-handed zero modes it keeps one component only, th
 | four-vector | $m_W^2+(2n+1)b$ | $2b$: 17.0, 23.0 and 24.0 PeV for flux 6, 11 and 12 |
 | anti-aligned | $m_W^2+(2n+3)b$ | $4b$ |
 
-These are P305's old levels and gaps, plus heavy partners. A lattice version of the raw action, with $W_0$ eliminated numerically and no use of the constraint, gives the same levels within $10^{-4}b$ for all four doublets. Every kinetic eigenvalue is positive, so there is no ghost, and no level is tachyonic. The partners lie far above the heavy doublets of this attempt.
+These are P305's old levels and gaps, plus heavy partners. A lattice version of the raw action, with $W_0$ eliminated numerically and no use of the constraint, gives the same levels within $10^{-4}b$ for all four doublets. Every kinetic eigenvalue is positive, so there is no ghost, and no level is tachyonic. One sign convention, fixed by the field, serves both the coupling and the lattice: on the coarsest lattice the light level is at least 99.95 percent the component that couples, and the share grows as the spacing shrinks. With the sign of the moment reversed the other component is lowest and no level is massless. The partners lie far above the heavy doublets of this attempt.
 
 **Orbifold parity.** Under the half turn an internal component changes sign relative to $W_\mu$. The fermion bundles fix which one has P305's parity: it is the internal one. $W_\mu$ has the opposite parity. The lattice gives 7, 5, 6 and 3 light modes for $e,u,d,\nu$, and the same densities at the four fixed points as before to $3\times10^{-7}$. The other choice of sign gives 5, 6, 6 and 3. The clocks and hops are built from magnetic translations, which commute with $D_M$, so they keep $D^MW_M=0$.
 
-**The sterile field.** $N$ has flux 0, the same chirality as $L$ and even parity. It keeps one flat left-handed mode per copy, and $LN$ couples to $W_\nu$ in the same way. Its Majorana mass is again a bilinear of equal chirality, so it cannot be a bulk term. It must sit at fixed points, where only four-dimensional Lorentz symmetry is left. The mode is flat, so the fitted matrix does not change.
+**The sterile field.** $N$ has flux 0, the same chirality as $L$ and even parity. It keeps one flat left-handed mode per copy, and $LN$ couples to $W_\nu$ in the same way. Its Majorana mass is again a bilinear of equal chirality, so it cannot be a bulk term. It must sit at fixed points. There it carries internal spin 1, so it needs the same breaking of internal rotations as the spin-2 links in section 2. The mode is flat, so the fitted matrix does not change.
 
 **Low energy.**
 - At tree level the partners do nothing between zero modes: the table above gives 0. They do not mix with the $W$ and $Z$ either, because the light level satisfies $D^MW_M=0$ and the gauge bosons are flat.
@@ -54,6 +54,7 @@ These are P305's old levels and gaps, plus heavy partners. A lattice version of 
 
 **What is assumed.**
 - Four massive charged vectors, in place of four scalars. Such a theory is valid only up to a cutoff, which must lie above the levels used here. We have not computed it.
+- Fixed points that break internal rotations, for the spin-2 links and the Majorana mass.
 - Magnetic moment 2. With moment 1 a light doublet needs $m_W=0$, and at $m_W^2=b$ the level gaps come out wrong. A gauge theory would give moment 2 and the masses together. Its origin is open. An attempt with one $U(8)$ gauge field missed the fermion masses.
 - The mass condition $m_W^2=b$ for each doublet. It replaces the condition $m^2=-b$ of the scalars, so the number of inputs is the same, and so is the tuning.
 
@@ -119,7 +120,7 @@ How much this matters, with $c$ and $\lambda_t$ from the same rules:
 
 All ten meet the flavor limits at their own strength.
 
-**Two kinds of pairs.** $H_u$ and $H_\nu$ enter as conjugates, so their internal spin is opposite to that of $H_e$ and $H_d$. The products $H_e^\dagger H_u$, $H_e^\dagger H_\nu$, $H_d^\dagger H_u$ and $H_d^\dagger H_\nu$ carry internal spin 2. No such mass term is allowed in the bulk. At a fixed point only the half turn is left, and it allows them. So a link that joins all four doublets has to sit at the fixed points, as assumed here. Its strength for these four pairs need not equal that of $e$–$d$ and $u$–$\nu$. Equal strength is a further assumption, tested in the last rows of the table. Without these four pairs the light doublet has no $e$ or $d$ part, and the charged leptons and down quarks stay massless.
+**Two kinds of pairs.** $H_u$ and $H_\nu$ enter as conjugates, so their internal spin is opposite to that of $H_e$ and $H_d$. The products $H_e^\dagger H_u$, $H_e^\dagger H_\nu$, $H_d^\dagger H_u$ and $H_d^\dagger H_\nu$ carry internal spin 2. No such mass term is allowed in the bulk. At a fixed point the half turn allows them, because a rotation by $\pi$ acts trivially on spin 2. But continuous rotations of the tangent plane still commute with the half turn and [forbid them on a rotationally symmetric fixed point](https://arxiv.org/abs/hep-ph/0407348). So the fixed points must also break this rotation symmetry, for example through a tensor that picks a direction. That is an additional assumption, with no origin in the model. A link that joins all four doublets then has to sit at the fixed points, as assumed here. Its strength for these four pairs need not equal that of $e$–$d$ and $u$–$\nu$. Equal strength is a further assumption, tested in the last rows of the table. Without these four pairs the light doublet has no $e$ or $d$ part, and the charged leptons and down quarks stay massless.
 
 **The projection.** A strictly local term would act on all modes. It bends the selected axes by $2.2\times10^{-6}$, above the target of $3\times10^{-7}$, and moves the muon ratio to $-1.46\times10^{-3}$ against $1.4\times10^{-3}$. The link used here acts on the ground states of each sector's clock.
 
@@ -145,7 +146,7 @@ Five of the six pairs need a charged field to be allowed. A Green–Schwarz axio
 | dimension 6 with $N$ | 3, 20 | 4 |
 | dimension 7 | | 3 to 5 |
 
-Each insertion costs at most $20.7\,c\,v^2/B=2\times10^{-8}$. With order-one coefficients at $\sqrt B$ the shortest lifetime is about $10^{53}$ years, against a [limit](https://arxiv.org/abs/2010.16098) of $2.4\times10^{34}$ for $p\to e^+\pi^0$. This holds if the link is the only source of flux breaking and is linear in fields of charge 5, 18 and 23. A field of charge 1 or 2 with a VEV near $\sqrt B$ would spoil it, and so could an axion coupling. The bound is therefore open until the link has an origin.
+Each insertion costs at most $20.7\,c\,v^2/B=2\times10^{-8}$. With order-one coefficients at $\sqrt B$ the shortest lifetime is about $10^{53}$ years, against a [limit](https://arxiv.org/abs/2010.16098) of $2.4\times10^{34}$ for $p\to e^+\pi^0$. This is conditional on three assumptions. The link is the only source of flux breaking. It is linear in fields of charge 5, 18 and 23. And each baryon-violating coefficient carries the same small factor per insertion as the link itself. The last one does not follow from the size of the link: a small coupling could hide a much larger VEV, and the lifetime would then be shorter. A field of charge 1 or 2 with a VEV near $\sqrt B$ would spoil it, and so could an axion coupling. The bound is therefore open until the link has an origin.
 
 **Flux charges need extra heavy fields.** This attempt keeps the quark fluxes of P283: $Q$ (5), $u^c$ (6), $d^c$ (7). As they stand they are anomalous in six dimensions.
 - The cubic color anomaly times flux is $2\cdot5-6-7=-3$, and times hypercharge it is $2/3$. A two-form field cannot cancel either one.

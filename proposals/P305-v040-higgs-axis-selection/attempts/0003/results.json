@@ -5773,15 +5773,15 @@
    "scalar_forms_equal_chirality": 0,
    "scalar_forms_opposite_chirality": 1,
    "zero_mode_coupling": {
-    "scalar": 1.2713652526280725e-16,
+    "scalar": 1.2713652526280728e-16,
     "aligned": 1.0,
     "anti-aligned": 0.0,
-    "four-vector": 1.0488388531405805e-23
+    "four-vector": 1.0488388531405808e-23
    },
    "one_zero_mode_coupling": {
     "aligned": 0.0,
     "anti-aligned": 1.0488388531405805e-23,
-    "four-vector": 1.0
+    "four-vector": 1.0000000000000002
    },
    "vector_covariance_error": 1.0566361362458065e-15,
    "scalar_control_error": 2.2649636126698285,
@@ -5952,6 +5952,11 @@
     },
     "density_error": 2.729600673640643e-07,
     "controls": {
+     "aligned_share_of_lowest_level": {
+      "moment_2": 0.9995426553798,
+      "moment_2_reversed_sign": 0.07210721458540788
+     },
+     "reversed_sign_lowest_over_b": 0.8976567407258864,
      "massless_modes": 7,
      "massless_modes_wrong_sign": 5,
      "moment_1_lowest_over_b": 0.9999999999999767,
@@ -6030,6 +6035,11 @@
     },
     "density_error": 2.2232227807665616e-07,
     "controls": {
+     "aligned_share_of_lowest_level": {
+      "moment_2": 0.9996182856608222,
+      "moment_2_reversed_sign": 0.07314894323015388
+     },
+     "reversed_sign_lowest_over_b": 0.8959953581167152,
      "massless_modes": 5,
      "massless_modes_wrong_sign": 6,
      "moment_1_lowest_over_b": 0.9999999999999786,
@@ -6108,6 +6118,11 @@
     },
     "density_error": 2.725411924778342e-07,
     "controls": {
+     "aligned_share_of_lowest_level": {
+      "moment_2": 0.9995426569094741,
+      "moment_2_reversed_sign": 0.07210700696430052
+     },
+     "reversed_sign_lowest_over_b": 0.8976567407258857,
      "massless_modes": 6,
      "massless_modes_wrong_sign": 6,
      "moment_1_lowest_over_b": 0.9999999999999871,
@@ -6186,6 +6201,11 @@
     },
     "density_error": 1.1571766797613302e-07,
     "controls": {
+     "aligned_share_of_lowest_level": {
+      "moment_2": 0.9999009682067207,
+      "moment_2_reversed_sign": 0.07138428089120682
+     },
+     "reversed_sign_lowest_over_b": 0.8874999881234644,
      "massless_modes": 3,
      "massless_modes_wrong_sign": 3,
      "moment_1_lowest_over_b": 0.9999999999999973,
