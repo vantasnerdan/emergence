@@ -1,0 +1,114 @@
+id: P286
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@5f40992'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (advancing Fleet node row-22-strong-confinement directly on P282's
+  UV-capped vacuum 6D Einstein AdS_6 soliton cigar via both the Nambu-Goto holographic
+  Wilson loop and the dual-superconductor ANO Bogomol'nyi flux tube, plus deterministic
+  post-numeric symbolic law extraction).
+question: >-
+  On P282's NEC-exact UV-capped vacuum 6D Einstein AdS_6 soliton cigar (r_UV/r_0 = 10,
+  a(s) = cosh^{2/5}(5s/2)), do (1) the Nambu-Goto hanging-string Wilson loop and
+  (2) the dual-superconductor Abrikosov-Nielsen-Olesen (ANO) Bogomol'nyi flux tube
+  jointly derive linear Cornell confinement (sigma ~ 0.95 GeV/fm) strictly forced by the
+  smooth IR cigar cap a(0) = 1 > 0, and what exact symbolic law is recovered post-numerically?
+positive_objective: >-
+  Derive and verify: (a) the exact Beltrami first integral H = a^3/sqrt(a^2+s'^2) = a(s_0)^2,
+  IR area-law limit lim_{L->oo} V_reg(L)/L = T_s a(0)^2 = T_s, exact IR intercept C_IR = -0.738013,
+  and glueball mass-gap exponent kappa_IR = sqrt(5) across 30 separations on P282's AdS_6 cigar
+  vs. exposing pure-AdS (deconfined, a_min=0) and flat-slab (zero UV Coulomb) controls;
+  (b) the singularity-free log-radius ANO flux tube BVP at the BPS point lambda_tilde = 1/2
+  (T_1/(pi v^2) = 1 to 6.14e-11, quantized flux Phi g_m/(2pi) = 1 to 2.50e-11, T_2 - 2T_1 = 3.07e-10)
+  plus Type-I (lambda_tilde = 0.25, attractive) and Type-II (lambda_tilde = 1.0, repulsive) controls,
+  anchored at P282 m_V = m_rho = 775.26 MeV -> sigma = 0.9451 GeV/fm and charmonium 2S-1S = 619.4 MeV
+  (vs. 82.2 MeV unconfined sigma = 0 mutation); (c) deterministic post-numeric symbolic law extraction
+  (SymPy nsimplify -> (sigma_IR=1, kappa_IR^2=5); sparse BIC uniquely selecting glueball-screened
+  holographic Cornell at 4.81e-4 rel RMS and exact 3-term Cornell at 2.20e-16 rel RMS); and
+  (d) zero-sorry Lean 4.37.1 proofs in formal/Emergence/AdS6Confinement.lean.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1); deterministic SymPy + DOP853 + Gauss-Legendre + log-radius solve_bvp; strict RFC-8259 JSON output; runtime < 15 s.
+  - Beltrami first-integral conservation max |dH/H| < 1e-13 across 8 turning points and ODE-vs-quadrature agreement < 1e-11.
+  - Exposing controls: pure-AdS deconfined control (a_min = 0 -> V*L = -c_AdS, F_IR << 1), unwarped flat control (a(s)=1 -> V=L, alpha_UV=0), Type-I/II ANO controls (lambda_tilde = 0.25, 1.0), and unconfined charmonium (sigma = 0) mutation.
+allowed_imports:
+  - P282 UV-capped vacuum 6D Einstein AdS_6 soliton cigar, Nambu-Goto worldsheet action, Abrikosov-Nielsen-Olesen dual-Abelian Higgs Bogomol'nyi vortex equations.
+candidates:
+  - id: A_ads6_cigar_wilson_and_ano_bps_confinement
+    description: >-
+      Unified holographic + dual-superconductor confinement on P282's 6D AdS_6 soliton cigar:
+      smooth IR cap a(0) = 1 > 0 forces linear area-law confinement F_IR -> T_s with glueball
+      mass gap kappa_IR = sqrt(5) and UV Coulombic -c_AdS/L crossover; matched to the ANO BPS
+      flux tube (lambda_tilde = 1/2, T_n = pi |n| v^2) at P282 scale m_V = 775.26 MeV -> sigma = 0.9451 GeV/fm.
+  - id: B_deconfined_pure_ads_and_flat_nonbps_controls
+    description: >-
+      Exposing controls: uncapped pure-AdS (a_min = 0, deconfined V = -c_AdS/L), unwarped flat
+      slab (a(s) = 1, pure linear with zero UV Coulomb), non-BPS Type-I/II flux tubes
+      (lambda_tilde = 0.25 attractive, lambda_tilde = 1.0 repulsive), and unconfined sigma = 0 charmonium.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact SymPy verification of Beltrami first integral dH/dx = 0, both-sign ANO Bogomol'nyi completion of squares, and Cornell convexity/concavity derivatives.
+  - Direct DOP853 Beltrami conservation < 1e-13 across 8 turning points; 30-point Q24->Q48 AdS_6 Wilson sweep convergence < 1e-10; IR slope -> 1, IR intercept -> -0.738013, mass-gap exponent -> sqrt(5).
+  - Log-radius ANO BVP Bogomol'nyi saturation < 1e-6 (achieved 6.14e-11), quantized flux Phi = 2pi/g_m to < 1e-6 (achieved 2.50e-11), Type-I/II vortex binding signs verified, and P282 physical sigma = 0.9451 GeV/fm.
+  - Post-numeric sparse BIC symbolic law extraction recovers glueball-screened holographic Cornell (< 1e-3 rel RMS, achieved 4.81e-4) and exact 3-term Cornell (< 1e-13, achieved 2.20e-16), plus exact SymPy nsimplify (sigma_IR=1, kappa_IR^2=5).
+  - Machine-checked Lean 4.37.1 theorems in formal/Emergence/AdS6Confinement.lean with zero sorry and standard axioms only.
+candidate_universe:
+  scope: >-
+    Row 22 strong confinement closure on P282's NEC-exact 6D AdS_6 soliton cigar:
+    upgrades P279's dual-superconductor-only Cornell check by uniting the exact 6D AdS_6
+    holographic Wilson loop (Beltrami + IR area law + glueball screening) with a
+    singularity-free log-radius BPS/Type-I/Type-II ANO flux tube solver, deterministic
+    post-numeric symbolic law extraction, and machine-checked Lean 4 proofs.
+  frozen_from:
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+    - proposals/P279-strong-weak-nuclei/proposal.yaml
+  route_families:
+    - A_ads6_cigar_wilson_and_ano_bps_confinement
+    - B_deconfined_pure_ads_and_flat_nonbps_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_ads6_holographic_wilson_area_law
+    proposition: >-
+      On P282's UV-capped 6D AdS_6 soliton cigar (r_UV/r_0 = 10, a(s) = cosh^{2/5}(5s/2)),
+      the hanging Nambu-Goto string conserves the Beltrami first integral H = a^3/sqrt(a^2+s'^2)
+      to 5.37e-14, interpolates smoothly from UV Coulombic (-c_AdS/L) to IR linear confinement
+      (F_IR -> 1 = a(0)^2, C_IR = -0.738013, mass-gap exponent kappa_IR = sqrt(5)), and cleanly
+      separates from pure-AdS (deconfined, V*L = -c_AdS) and flat-slab (alpha_UV = 0) controls.
+    status: earned
+    evidence: proposals/P286-ads6-confinement/attempts/0001/results.json
+    earned_by: proposals/P286-ads6-confinement/attempts/0001/derivation.md
+  - id: L2_ano_bps_flux_tube_and_symbolic_laws
+    proposition: >-
+      The log-radius ANO dual-superconductor BVP saturates the Bogomol'nyi bound T_n = pi |n| v^2
+      to 6.14e-11 (n=1) and 1.25e-11 (n=2) with exact quantized flux (2.50e-11) and zero inter-vortex
+      force (3.07e-10), anchored on P282 m_V = 775.26 MeV to sigma = 0.9451 GeV/fm (charmonium 2S-1S
+      = 619.4 MeV vs. 82.2 MeV at sigma = 0), while deterministic sparse BIC symbolic extraction
+      recovers the glueball-screened holographic Cornell law (4.81e-4 rel RMS) and exact 3-term Cornell
+      (2.20e-16 rel RMS), backed by zero-sorry Lean 4.37.1 proofs in Emergence.AdS6Confinement.
+    status: earned
+    evidence: proposals/P286-ads6-confinement/attempts/0001/results.json
+    earned_by: proposals/P286-ads6-confinement/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: ads6-wilson-beltrami-area-law
+      positive_intent: Derive and verify 6D AdS_6 Beltrami Wilson loop, IR area law, glueball mass gap, and pure-AdS/flat controls.
+      requires: []
+      pass_licenses: [L1_ads6_holographic_wilson_area_law]
+      status: established
+    - id: ano-bps-flux-tube-and-symbolic-extraction
+      positive_intent: Verify log-radius ANO BPS/Type-I/II flux tube, P282 sigma = 0.9451 GeV/fm, symbolic law discovery, and Lean 4 proofs.
+      requires: [L1_ads6_holographic_wilson_area_law]
+      pass_licenses: [L2_ano_bps_flux_tube_and_symbolic_laws]
+      status: established
+route_frontier:
+  active_obligation: row-22-strong-confinement
+  considered: [A_ads6_cigar_wilson_and_ano_bps_confinement, B_deconfined_pure_ads_and_flat_nonbps_controls]
+  tried: [sympy-beltrami-bogomolnyi-cornell, dop853-s-gauge-beltrami, gl48-30pt-wilson-sweep, log-radius-ano-bvp-bps-type1-type2, sparse-bic-symbolic-law-extraction, lean4-ads6-confinement]
+  failure_generated: [pure-ads-deconfined-control, flat-slab-no-coulomb-control, unconfined-charmonium-sigma0-mutation]
+  remaining: [dynamical-string-breaking-with-light-quarks, luscher-1-loop-worldsheet-fluctuations]
+execution_state: complete
+objective_state: complete
