@@ -53,7 +53,7 @@ import zlib
 
 import numpy as np
 
-SCHEMA_VERSION = "m13_10_v2"
+SCHEMA_VERSION = "m13_10_v3"
 VERDICT_P1 = "INCONCLUSIVE — NUMERICS"
 VERDICT_P2 = "AUDIT CONFLICT — UNRESOLVED"
 VERDICT_P3 = "PASSES ON V0.2.1 BENCHMARK (COMPATIBILITY SCOPE LABELED)"
@@ -68,11 +68,22 @@ ALPHA_WALL_INV = 137.0350228963814
 ALPHA_WALL = 1.0 / ALPHA_WALL_INV
 A_E_PDG = 0.00115965218
 RY_EV = 0.5 * (M_E_MEV * 1.0e6) * (ALPHA_WALL ** 2)
+HBAR_C_MEV_FM = 197.3269804
+A0_FM = HBAR_C_MEV_FM / (M_E_MEV * ALPHA_WALL)
 RHO_PDG = 775.26
 OMEGA_PDG = 782.66
-P272_MV_REF = 8.41 * 92.4
-P272_INV_D_REF = (P272_MV_REF / 1.7813802426835852) / 5.020945798348426
+F_PI_MEV = 92.4
+D_OVER_W_P272 = 5.020945798348426
+MV_OVER_FPI_P272 = 8.41
+# Exact P272 Attempt 0002 Dirichlet anchor (verify_p272_v2.py:365-371 & results.json)
+M1_D_P272 = 1.7479103105827778
+P272_MV_REF = MV_OVER_FPI_P272 * F_PI_MEV
+P272_INV_D_REF = (P272_MV_REF / M1_D_P272) / D_OVER_W_P272
 P282_MV_REF = 775.26
+P282_S_REF = 0.4 * math.asinh(math.sqrt(10.0 ** 5 - 1.0))
+P282_LAM1_BAND = (3.45, 3.60)
+INV_E4_SQ_TARGET = 137.035999 / (4.0 * math.pi)
+W_259_FM_REF = HBAR_C_MEV_FM / (P272_MV_REF / M1_D_P272)
 Q_5WEYL = [1, 5, -7, -8, 9]
 EXPECTED_SIGMAS = ["sigma_1.0", "sigma_2.0", "sigma_4.0"]
 EXPECTED_H_STATES = [("1s", 1), ("2s", 2), ("3s", 3), ("2p", 2), ("3p", 3), ("3d", 3)]
@@ -159,6 +170,10 @@ _ACTIVE_SPEC: dict[str, Any] = {
     "p282_mV": P282_MV_REF,
     "larmor_n_r1": LARMOR_N_R1,
     "larmor_n_r2": LARMOR_N_R2,
+    "min_kk_modes_p282": 15,
+    "min_kk_modes_p259": 10,
+    "p282_n_modes_computed": 60,
+    "p259_n_modes_computed": 80,
 }
 
 
@@ -167,11 +182,15 @@ def _fixture_toy_spec_ctx(
     *,
     larmor_n_r1: int = 61,
     larmor_n_r2: int = 101,
+    min_kk_modes_p282: int = 5,
+    min_kk_modes_p259: int = 7,
 ) -> Iterator[None]:
     """Confine toy fixture parameters strictly to run_fixtures(); NEVER active in production."""
     saved = copy.deepcopy(_ACTIVE_SPEC)
     _ACTIVE_SPEC["larmor_n_r1"] = larmor_n_r1
     _ACTIVE_SPEC["larmor_n_r2"] = larmor_n_r2
+    _ACTIVE_SPEC["min_kk_modes_p282"] = min_kk_modes_p282
+    _ACTIVE_SPEC["min_kk_modes_p259"] = min_kk_modes_p259
     try:
         yield
     finally:
@@ -405,10 +424,17 @@ def validate_doc_provenance(
             shared_errs.append(f"{expected_role}_invalid_finish_utc")
         elif t_launch is not None and t_launch > t_finish:
             shared_errs.append(f"{expected_role}_launch_after_finish")
-    elif meta_complete is False and meta_finish_raw is None and has_incomplete_or_missing_row:
-        # Valid pre-armed partial interruption: incomplete/missing rows already carry per-row errors;
-        # completed sibling rows remain independently scored!
-        pass
+        elif has_incomplete_or_missing_row:
+            shared_errs.append(f"{expected_role}_metadata_claims_complete_with_incomplete_rows")
+    elif meta_complete is False and has_incomplete_or_missing_row:
+        # Both mid-run crash (finish_utc is None) AND terminal partial finalization
+        # (valid finish_utc >= launch_utc): scope partial failure locally to the affected row ONLY!
+        if meta_finish_raw is not None:
+            t_finish = parse_utc_iso8601(meta_finish_raw)
+            if t_finish is None:
+                shared_errs.append(f"{expected_role}_invalid_finish_utc")
+            elif t_launch is not None and t_launch > t_finish:
+                shared_errs.append(f"{expected_role}_launch_after_finish")
     else:
         shared_errs.append(f"{expected_role}_metadata_incomplete_or_inconsistent")
 
@@ -422,6 +448,8 @@ def validate_doc_provenance(
                 if not isinstance(entries, list):
                     target_list.append(f"{expected_role}_aborted_not_list:{label}")
                     continue
+                scored_dt = scored_dts.get(label)
+                prev_abort_dt: datetime | None = None
                 for idx, ent in enumerate(entries):
                     if not isinstance(ent, dict):
                         target_list.append(f"{expected_role}_aborted_entry_not_dict:{label}[{idx}]")
@@ -429,14 +457,29 @@ def validate_doc_provenance(
                     extra = set(ent.keys()) - ABORTED_ALLOWED_KEYS
                     if extra:
                         target_list.append(f"{expected_role}_aborted_disallowed_keys:{label}[{idx}]({sorted(extra)})")
-                    if ent.get("hardware_interruption_recovery") is not True or ent.get("complete") is not False:
+                    if ent.get("hardware_interruption_recovery") is not True or ent.get("complete") is not False or ent.get("incomplete") is not True:
                         target_list.append(f"{expected_role}_aborted_not_hw_recovery:{label}[{idx}]")
+                    reason = ent.get("recovery_reason")
+                    if not isinstance(reason, str) or len(reason.strip()) < 4:
+                        target_list.append(f"{expected_role}_aborted_missing_recovery_reason:{label}[{idx}]")
                     if not is_valid_uuid(ent.get("attempt_id")):
                         target_list.append(f"{expected_role}_aborted_invalid_uuid:{label}[{idx}]")
-                    if parse_utc_iso8601(ent.get("launch_utc")) is None:
+                    a_launch = parse_utc_iso8601(ent.get("launch_utc"))
+                    a_abort = parse_utc_iso8601(ent.get("aborted_utc"))
+                    if a_launch is None:
                         target_list.append(f"{expected_role}_aborted_invalid_launch_utc:{label}[{idx}]")
-                    if "aborted_utc" in ent and parse_utc_iso8601(ent.get("aborted_utc")) is None:
-                        target_list.append(f"{expected_role}_aborted_invalid_aborted_utc:{label}[{idx}]")
+                    if a_abort is None:
+                        target_list.append(f"{expected_role}_aborted_missing_or_invalid_aborted_utc:{label}[{idx}]")
+                    if a_launch is not None and a_abort is not None:
+                        if a_launch > a_abort:
+                            target_list.append(f"{expected_role}_aborted_launch_after_aborted_utc:{label}[{idx}]")
+                        if t_merge is not None and a_launch < t_merge:
+                            target_list.append(f"{expected_role}_aborted_before_prereg_merge:{label}[{idx}]")
+                        if prev_abort_dt is not None and a_launch < prev_abort_dt:
+                            target_list.append(f"{expected_role}_aborted_nonchronological:{label}[{idx}]")
+                        if scored_dt is not None and a_abort > scored_dt:
+                            target_list.append(f"{expected_role}_aborted_after_scored_launch:{label}[{idx}]")
+                        prev_abort_dt = a_abort
 
     repeats = doc.get("supplemental_repeats")
     if repeats is not None:
@@ -714,7 +757,7 @@ def _check_kaplan_root(
     if z_over_Md is None or m_e_calc is None or Me_over_mV is None:
         return False, {}, "kaplan_ratio_fail"
     bc_res = abs(math.tanh(zf) - z_over_Md)
-    return True, {"z_e": zf, "M_e_MeV": Mf, "m_e_MeV": m_e_calc, "bc_res": bc_res, "Me_over_mV": Me_over_mV, "inv_d_MeV": inv_df}, "ok"
+    return True, {"z_e": zf, "M_e_MeV": Mf, "m_e_MeV": m_e_calc, "bc_res": bc_res, "Me_over_mV": Me_over_mV, "inv_d_MeV": inv_df, "m_V_MeV": mVf}, "ok"
 
 
 def _evaluate_row2(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], mode: str) -> dict[str, Any]:
@@ -729,9 +772,23 @@ def _evaluate_row2(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
     rungs = _ACTIVE_SPEC["mode_rungs"][mode]
     aud_cfg = _ACTIVE_SPEC["mode_audit_config"][mode]
     xt1, xt2 = float(rungs["kaplan_xtol"][0]), float(rungs["kaplan_xtol"][1])
+
+    # Bind P282 slab proper depth (inv_d_MeV) to P282 S and Dirichlet eigenvalue lam1!
+    p282_S = safe_float(sec.get("p282_S"))
+    p282_lam1 = safe_float(sec.get("p282_lam1"))
+    exp_p282_inv_d: float | None = None
+    if p282_S is None or p282_lam1 is None:
+        p1.append("missing_p282_slab_scale")
+    elif abs(p282_S - P282_S_REF) > 1e-10 * P282_S_REF or not (P282_LAM1_BAND[0] <= p282_lam1 <= P282_LAM1_BAND[1]):
+        p1.append(f"p282_slab_scale_out_of_bounds(S={p282_S},lam1={p282_lam1})")
+    else:
+        exp_p282_inv_d = (P282_MV_REF / math.sqrt(p282_lam1)) / (2.0 * p282_S)
+        scalars["p282_lam1"] = p282_lam1
+        scalars["p282_inv_d_MeV"] = exp_p282_inv_d
+
     slab_specs = {
         "p272": (float(_ACTIVE_SPEC["p272_mV"]), float(_ACTIVE_SPEC["p272_inv_d"])),
-        "p282": (float(_ACTIVE_SPEC["p282_mV"]), None),
+        "p282": (float(_ACTIVE_SPEC["p282_mV"]), exp_p282_inv_d),
     }
 
     roots: dict[str, dict[str, float]] = {}
@@ -776,6 +833,9 @@ def _evaluate_row2(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
     else:
         scalars["p282_m_a1_over_m_rho"] = ma1_ratio
         scalars["p272_mV_pred_MeV"] = p272_mV
+        # Bind p272_mV_pred_MeV strictly to p272's own supplied m_V anchor (NOT independent!)
+        if "p272" in roots and abs(p272_mV - roots["p272"]["m_V_MeV"]) > 1e-11 * roots["p272"]["m_V_MeV"]:
+            p1.append("p272_mV_pred_unbound_to_mV_anchor")
 
     def phys_preds(r_map: dict[str, dict[str, float]], a1_r: float, mV_p: float) -> dict[str, bool]:
         out: dict[str, bool] = {}
@@ -796,8 +856,27 @@ def _evaluate_row2(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
     if not isinstance(aud, dict):
         p2.append("missing_row2_g_audit")
     else:
+        a_S = safe_float(aud.get("p282_S"))
+        a_lam1 = safe_float(aud.get("p282_lam1"))
+        a_ma1 = safe_float(aud.get("p282_m_a1_over_m_rho"))
+        a_p272_mV = safe_float(aud.get("p272_mV_pred_MeV"))
+        a_exp_p282_inv_d: float | None = None
+        if a_S is None or a_lam1 is None or a_ma1 is None or a_p272_mV is None:
+            p2.append("row2_audit_missing_independent_scale_or_axial_ratio")
+        elif abs(a_S - P282_S_REF) > 1e-10 * P282_S_REF or not (P282_LAM1_BAND[0] <= a_lam1 <= P282_LAM1_BAND[1]):
+            p2.append("row2_audit_p282_slab_scale_out_of_bounds")
+        else:
+            a_exp_p282_inv_d = (P282_MV_REF / math.sqrt(a_lam1)) / (2.0 * a_S)
+            scalars["audit_p282_m_a1_over_m_rho"] = a_ma1
+            if ma1_ratio is not None and abs(a_ma1 - ma1_ratio) > 1e-4:
+                p2.append(f"row2_audit_ma1_ratio_disagree({abs(a_ma1 - ma1_ratio):.3e})")
+
+        aud_slab_specs = {
+            "p272": (float(_ACTIVE_SPEC["p272_mV"]), float(_ACTIVE_SPEC["p272_inv_d"])),
+            "p282": (float(_ACTIVE_SPEC["p282_mV"]), a_exp_p282_inv_d),
+        }
         a_roots: dict[str, dict[str, float]] = {}
-        for slab, (exp_mV, exp_inv_d) in slab_specs.items():
+        for slab, (exp_mV, exp_inv_d) in aud_slab_specs.items():
             oka, da, ma = _check_kaplan_root(
                 aud.get(slab),
                 expected_method="log_newton",
@@ -815,8 +894,10 @@ def _evaluate_row2(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
                         p2.append(f"row2_audit_{slab}_inv_d_disagree")
                     if abs(da["z_e"] - roots[slab]["z_e"]) > 1e-9:
                         p2.append(f"row2_audit_{slab}_disagree")
-        if len(a_roots) == 2 and p_preds is not None and ma1_ratio is not None and p272_mV is not None:
-            a_preds = phys_preds(a_roots, ma1_ratio, p272_mV)
+        if "p272" in a_roots and a_p272_mV is not None and abs(a_p272_mV - a_roots["p272"]["m_V_MeV"]) > 1e-11 * a_roots["p272"]["m_V_MeV"]:
+            p2.append("row2_audit_p272_mV_pred_mismatch")
+        if len(a_roots) == 2 and p_preds is not None and a_ma1 is not None and a_p272_mV is not None:
+            a_preds = phys_preds(a_roots, a_ma1, a_p272_mV)
             for pk in p_preds:
                 if a_preds[pk] != p_preds[pk]:
                     p2.append(f"row2_audit_opposite_side:{pk}")
@@ -952,8 +1033,8 @@ def _evaluate_row5(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
             if abs(divB) > 1e-11:
                 p1.append(f"dipole_divB_fail({abs(divB):.2e})")
 
-    # Require positive g = +1.0 on mutation_g1 (rejects g = -1.0 or g = 2!)
-    okm, wm, _, mm = _fit_larmor(
+    # Require positive g = +1.0 AND preserved spinor norm (|S| = 0.5) on mutation_g1!
+    okm, wm, dm, mm = _fit_larmor(
         sec.get("mutation_g1"),
         expected_len=int(_ACTIVE_SPEC["larmor_n_r1"]),
         expected_method="DOP853",
@@ -962,11 +1043,14 @@ def _evaluate_row5(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
     )
     if not okm:
         p1.append(f"mutation_g1:{mm}")
-    elif g_1loop is not None:
-        scalars["mutation_g1_omega"] = wm
-        rel_mut = safe_div(abs(wm - g_1loop), g_1loop)
-        if not (wm > 0.0 and abs(wm - 1.0) <= 1e-4) or rel_mut is None or rel_mut < 0.49:
-            p1.append(f"g1_mutation_failed_to_expose({wm:.4f})")
+    else:
+        if dm > 1e-11:
+            p1.append(f"g1_mutation_norm_drift_fail({dm:.3e})")
+        if g_1loop is not None:
+            scalars["mutation_g1_omega"] = wm
+            rel_mut = safe_div(abs(wm - g_1loop), g_1loop)
+            if not (wm > 0.0 and abs(wm - 1.0) <= 1e-4) or rel_mut is None or rel_mut < 0.49:
+                p1.append(f"g1_mutation_failed_to_expose({wm:.4f})")
 
     def phys_preds(w_v: float, slope_v: float | None) -> dict[str, bool]:
         return {
@@ -1039,6 +1123,11 @@ def _evaluate_row6(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
     if not (isinstance(r1, dict) and isinstance(r2, dict)):
         p1.append("missing_Jz_rungs")
     else:
+        # Bind each rung payload to its own grid N (catching whole Jz_R2 -> Jz_R1 copies!)
+        if to_exact_int(r1.get("N")) != n1_exp:
+            p1.append(f"Jz_R1_N_mismatch(expected={n1_exp})")
+        if to_exact_int(r2.get("N")) != n2_exp:
+            p1.append(f"Jz_R2_N_mismatch(expected={n2_exp})")
         for k in EXPECTED_SIGMAS:
             v1, v2 = safe_float(r1.get(k)), safe_float(r2.get(k))
             if v1 is None or v2 is None:
@@ -1089,6 +1178,20 @@ def _evaluate_row6(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], m
     return _route_verdict(6, p1, p2, p4, scalars)
 
 
+def _kk_spectra_match(a: Any, b: Any, tol: float = 1e-13) -> bool:
+    if not (isinstance(a, dict) and isinstance(b, dict)):
+        return False
+    ma = as_finite_array(a.get("kk_masses"), min_len=1)
+    mb = as_finite_array(b.get("kk_masses"), min_len=1)
+    wa = as_finite_array(a.get("kk_weights"), min_len=1)
+    wb = as_finite_array(b.get("kk_weights"), min_len=1)
+    if ma is None or mb is None or wa is None or wb is None:
+        return False
+    if ma.shape != mb.shape or wa.shape != wb.shape:
+        return False
+    return bool(np.max(np.abs(ma - mb)) <= tol and np.max(np.abs(wa - wb)) <= tol)
+
+
 def _coulomb_and_alpha_from_kk(
     spec: Any,
     r_far: list[float] | None = None,
@@ -1096,6 +1199,10 @@ def _coulomb_and_alpha_from_kk(
     expected_N: int | None = None,
     expected_cheb_M: int | None = None,
     expected_method: str | None = None,
+    min_modes: int = 3,
+    expected_n_modes_computed: int | None = None,
+    require_nonzero_weights: bool = True,
+    model_kind: str | None = None,
 ) -> tuple[bool, dict[str, float], str]:
     if not isinstance(spec, dict):
         return False, {}, "missing_kk_spectrum"
@@ -1105,13 +1212,35 @@ def _coulomb_and_alpha_from_kk(
         return False, {}, f"kk_N_mismatch(expected={expected_N})"
     if expected_cheb_M is not None and to_exact_int(spec.get("cheb_M")) != expected_cheb_M:
         return False, {}, f"kk_cheb_M_mismatch(expected={expected_cheb_M})"
+    if expected_n_modes_computed is not None:
+        nmc = to_exact_int(spec.get("n_modes_computed"))
+        if nmc is None or nmc < expected_n_modes_computed:
+            return False, {}, f"kk_n_modes_computed_fail(expected>={expected_n_modes_computed},got={nmc})"
+    if model_kind == "p259":
+        u0_sq = safe_float(spec.get("u0_sq_0"))
+        if u0_sq is None or abs(u0_sq - 0.75) > 5e-3:
+            return False, {}, f"p259_u0_sq_0_mismatch({u0_sq})"
+        m1_ev = safe_float(spec.get("m1_odd_eval"))
+        u1_sq = safe_float(spec.get("m1_odd_u1_sq_0"))
+        if m1_ev is None or abs(m1_ev - 3.0) > 5e-2:
+            return False, {}, f"p259_m1_odd_eval_mismatch({m1_ev})"
+        if u1_sq is None or u1_sq < 0.0 or u1_sq > 1e-10:
+            return False, {}, f"p259_m1_odd_u1_sq_0_fail({u1_sq})"
+    elif model_kind == "p282":
+        p0_s2 = safe_float(spec.get("psi0_S2"))
+        if p0_s2 is None or p0_s2 <= 0.0:
+            return False, {}, f"p282_psi0_S2_invalid({p0_s2})"
 
-    masses = as_finite_array(spec.get("kk_masses"), min_len=3)
-    weights = as_finite_array(spec.get("kk_weights"), min_len=3)
+    masses = as_finite_array(spec.get("kk_masses"), min_len=min_modes)
+    weights = as_finite_array(spec.get("kk_weights"), min_len=min_modes)
     if masses is None or weights is None or len(masses) != len(weights):
-        return False, {}, "bad_kk_arrays"
+        return False, {}, f"bad_kk_arrays(min_modes={min_modes})"
     if not (bool(np.all(masses > 0.0)) and bool(np.all(weights >= 0.0))):
         return False, {}, "nonpositive_kk_entries"
+    if not bool(np.all(np.diff(masses) >= -1e-12)):
+        return False, {}, "nonmonotonic_kk_masses"
+    if require_nonzero_weights and float(np.sum(weights)) <= 1e-6:
+        return False, {}, "kk_all_zero_weights"
     r_grid = np.asarray(r_far if r_far is not None else [5.0, 10.0, 20.0, 50.0], dtype=np.float64)
     v_list: list[float] = []
     for rv in r_grid:
@@ -1163,6 +1292,8 @@ def _evaluate_row20(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
             p1.append("p282_face_frac_fail")
         else:
             scalars["p282_face_fraction"] = face_frac
+            if abs(tot_e - INV_E4_SQ_TARGET) > 1e-4:
+                p1.append(f"p282_face_total_normalization_mismatch({tot_e:.6f}!={INV_E4_SQ_TARGET:.6f})")
             if (tot_e - bulk_e) / tot_e <= 0.98:
                 p1.append("p282_zero_face_mutation_fail")
 
@@ -1171,15 +1302,33 @@ def _evaluate_row20(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
     if z1_l1 is None or z1_l2 is None or z1_l1 <= 0.0 or z1_l2 <= 1.8 * z1_l1:
         p1.append("flat_bulk_Z1_delocalization_mut_fail")
 
+    m1_ev_top = safe_float(sec.get("p259_m1_odd_eval"))
     u1_sq = safe_float(sec.get("p259_m1_odd_u1_sq_0"))
-    if u1_sq is None or u1_sq < 0.0 or u1_sq > 1e-10:
+    if m1_ev_top is None or abs(m1_ev_top - 3.0) > 5e-2 or u1_sq is None or u1_sq < 0.0 or u1_sq > 1e-10:
         p1.append("p259_odd_mode_decoupling_fail")
 
     slopes_r2: dict[str, float] = {}
-    for model, n_key, meth in (("p282", "p282_N", "tridiag_fd2"), ("p259", "p259_N", "pentadiag_fd4")):
+    for model, n_key, meth, min_k, n_comp_k in (
+        ("p282", "p282_N", "tridiag_fd2", "min_kk_modes_p282", "p282_n_modes_computed"),
+        ("p259", "p259_N", "pentadiag_fd4", "min_kk_modes_p259", "p259_n_modes_computed"),
+    ):
         n1_e, n2_e = int(rungs[n_key][0]), int(rungs[n_key][1])
-        ok1, d1, m1 = _coulomb_and_alpha_from_kk(sec.get(f"{model}_R1"), expected_N=n1_e, expected_method=meth)
-        ok2, d2, m2 = _coulomb_and_alpha_from_kk(sec.get(f"{model}_R2"), expected_N=n2_e, expected_method=meth)
+        ok1, d1, m1 = _coulomb_and_alpha_from_kk(
+            sec.get(f"{model}_R1"),
+            expected_N=n1_e,
+            expected_method=meth,
+            min_modes=int(_ACTIVE_SPEC[min_k]),
+            expected_n_modes_computed=int(_ACTIVE_SPEC[n_comp_k]),
+            model_kind=model,
+        )
+        ok2, d2, m2 = _coulomb_and_alpha_from_kk(
+            sec.get(f"{model}_R2"),
+            expected_N=n2_e,
+            expected_method=meth,
+            min_modes=int(_ACTIVE_SPEC[min_k]),
+            expected_n_modes_computed=int(_ACTIVE_SPEC[n_comp_k]),
+            model_kind=model,
+        )
         if not ok1:
             p1.append(f"{model}_R1:{m1}")
         if not ok2:
@@ -1213,19 +1362,28 @@ def _evaluate_row20(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
         if a_bulk is None or a_face is None or a_bulk <= 0.0 or a_face <= 0.0:
             p2.append("row20_audit_missing_face_split")
         else:
-            a_face_frac = safe_div(a_face, a_bulk + a_face)
+            a_tot = a_bulk + a_face
+            a_face_frac = safe_div(a_face, a_tot)
             if a_face_frac is None:
                 p2.append("row20_audit_face_frac_overflow")
             else:
                 scalars["audit_p282_face_fraction"] = a_face_frac
+                if abs(a_tot - INV_E4_SQ_TARGET) > 1e-4:
+                    p2.append("row20_audit_face_total_normalization_mismatch")
                 if face_frac is not None and abs(a_face_frac - face_frac) > 1e-4:
                     p2.append("row20_audit_face_fraction_disagree")
         a_sl: dict[str, float] = {}
-        for model, c_key in (("p282", "cheb_p282"), ("p259", "cheb_p259")):
+        for model, c_key, min_k, n_comp_k in (
+            ("p282", "cheb_p282", "min_kk_modes_p282", "p282_n_modes_computed"),
+            ("p259", "cheb_p259", "min_kk_modes_p259", "p259_n_modes_computed"),
+        ):
             oka, da, ma = _coulomb_and_alpha_from_kk(
                 aud.get(model),
                 expected_cheb_M=int(aud_cfg[c_key]),
                 expected_method="chebyshev_lobatto_galerkin",
+                min_modes=int(_ACTIVE_SPEC[min_k]),
+                expected_n_modes_computed=int(_ACTIVE_SPEC[n_comp_k]),
+                model_kind=model,
             )
             if not oka:
                 p2.append(f"row20_audit_{model}_invalid:{ma}")
@@ -1243,7 +1401,16 @@ def _evaluate_row20(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
     return _route_verdict(20, p1, p2, p4, scalars)
 
 
-def _evaluate_row23(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], mode: str) -> dict[str, Any]:
+def _evaluate_row23(
+    sec: Any,
+    aud: Any,
+    p1_init: list[str],
+    p2_init: list[str],
+    mode: str,
+    *,
+    p_row20: Any = None,
+    a_row20: Any = None,
+) -> dict[str, Any]:
     p1, p2, p4 = list(p1_init), list(p2_init), []
     scalars: dict[str, Any] = {}
     if not isinstance(sec, dict):
@@ -1262,17 +1429,35 @@ def _evaluate_row23(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
     alpha_mZ = ALPHA_WALL_INV - (2.0 / (3.0 * math.pi)) * math.log(91187.6 / M_E_MEV)
     scalars["qed_alpha_inv_mZ"] = alpha_mZ
 
-    okm, dm, mm = _coulomb_and_alpha_from_kk(sec.get("mutation_zero_kk"))
+    okm, dm, mm = _coulomb_and_alpha_from_kk(sec.get("mutation_zero_kk"), require_nonzero_weights=False)
     if not okm:
         p1.append(f"mutation_zero_kk:{mm}")
     elif abs(dm["alpha_r0p5"] - 1.0) > 1e-12:
         p1.append(f"zero_kk_mutation_failed_to_flatten({dm['alpha_r0p5']:.6f})")
 
+    ALL_RADII_TOLS = (("alpha_r0p5", 1e-3), ("alpha_r2", 1e-3), ("alpha_r10", 5e-4), ("alpha_r20", 5e-4))
     r2_data: dict[str, dict[str, float]] = {}
-    for model, n_key, meth in (("p282", "p282_N", "tridiag_fd2"), ("p259", "p259_N", "pentadiag_fd4")):
+    for model, n_key, meth, min_k, n_comp_k in (
+        ("p282", "p282_N", "tridiag_fd2", "min_kk_modes_p282", "p282_n_modes_computed"),
+        ("p259", "p259_N", "pentadiag_fd4", "min_kk_modes_p259", "p259_n_modes_computed"),
+    ):
         n1_e, n2_e = int(rungs[n_key][0]), int(rungs[n_key][1])
-        ok1, d1, m1 = _coulomb_and_alpha_from_kk(sec.get(f"{model}_R1"), expected_N=n1_e, expected_method=meth)
-        ok2, d2, m2 = _coulomb_and_alpha_from_kk(sec.get(f"{model}_R2"), expected_N=n2_e, expected_method=meth)
+        ok1, d1, m1 = _coulomb_and_alpha_from_kk(
+            sec.get(f"{model}_R1"),
+            expected_N=n1_e,
+            expected_method=meth,
+            min_modes=int(_ACTIVE_SPEC[min_k]),
+            expected_n_modes_computed=int(_ACTIVE_SPEC[n_comp_k]),
+            model_kind=model,
+        )
+        ok2, d2, m2 = _coulomb_and_alpha_from_kk(
+            sec.get(f"{model}_R2"),
+            expected_N=n2_e,
+            expected_method=meth,
+            min_modes=int(_ACTIVE_SPEC[min_k]),
+            expected_n_modes_computed=int(_ACTIVE_SPEC[n_comp_k]),
+            model_kind=model,
+        )
         if not ok1:
             p1.append(f"{model}_R1:{m1}")
         if not ok2:
@@ -1283,8 +1468,15 @@ def _evaluate_row23(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
             scalars[f"{model}_alpha_r2"] = d2["alpha_r2"]
             scalars[f"{model}_alpha_r10"] = d2["alpha_r10"]
             scalars[f"{model}_alpha_r20"] = d2["alpha_r20"]
-            if abs(d2["alpha_r0p5"] - d1["alpha_r0p5"]) > 1e-3:
-                p1.append(f"{model}_alpha_refinement_fail")
+            # Check R1 vs R2 across ALL declared radii (not just r = 0.5!)
+            for rk_rad, tol_r in ALL_RADII_TOLS:
+                if abs(d2[rk_rad] - d1[rk_rad]) > tol_r:
+                    p1.append(f"{model}_alpha_refinement_fail_{rk_rad}")
+        # Shared-spectrum consistency with Row 20 when Row 20 is present & complete
+        if isinstance(p_row20, dict) and p_row20.get("complete") is True:
+            for rung_tag in ("R1", "R2"):
+                if not _kk_spectra_match(sec.get(f"{model}_{rung_tag}"), p_row20.get(f"{model}_{rung_tag}")):
+                    p1.append(f"row23_row20_shared_spectrum_mismatch_{model}_{rung_tag}")
 
     def phys_preds(dm_map: dict[str, dict[str, float]]) -> dict[str, bool]:
         out: dict[str, bool] = {}
@@ -1309,19 +1501,32 @@ def _evaluate_row23(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
         p2.append("missing_row23_g_audit")
     else:
         a_map: dict[str, dict[str, float]] = {}
-        for model, c_key in (("p282", "cheb_p282"), ("p259", "cheb_p259")):
+        for model, c_key, min_k, n_comp_k in (
+            ("p282", "cheb_p282", "min_kk_modes_p282", "p282_n_modes_computed"),
+            ("p259", "cheb_p259", "min_kk_modes_p259", "p259_n_modes_computed"),
+        ):
             oka, da, ma = _coulomb_and_alpha_from_kk(
                 aud.get(model),
                 expected_cheb_M=int(aud_cfg[c_key]),
                 expected_method="chebyshev_lobatto_galerkin",
+                min_modes=int(_ACTIVE_SPEC[min_k]),
+                expected_n_modes_computed=int(_ACTIVE_SPEC[n_comp_k]),
+                model_kind=model,
             )
             if not oka:
                 p2.append(f"row23_audit_{model}_invalid:{ma}")
             else:
                 a_map[model] = da
                 scalars[f"audit_{model}_alpha_r0p5"] = da["alpha_r0p5"]
-                if model in r2_data and abs(da["alpha_r0p5"] - r2_data[model]["alpha_r0p5"]) > 1e-3:
-                    p2.append(f"row23_audit_{model}_disagree")
+                scalars[f"audit_{model}_alpha_r2"] = da["alpha_r2"]
+                # Compare primary R2 vs audit across ALL declared radii!
+                if model in r2_data:
+                    for rk_rad, tol_r in ALL_RADII_TOLS:
+                        if abs(da[rk_rad] - r2_data[model][rk_rad]) > tol_r:
+                            p2.append(f"row23_audit_{model}_disagree_{rk_rad}")
+            if isinstance(a_row20, dict) and a_row20.get("complete") is True:
+                if not _kk_spectra_match(aud.get(model), a_row20.get(model)):
+                    p2.append(f"row23_row20_audit_shared_spectrum_mismatch_{model}")
         if len(a_map) == 2 and p_preds is not None:
             a_preds = phys_preds(a_map)
             for pk in p_preds:
@@ -1331,9 +1536,30 @@ def _evaluate_row23(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
     return _route_verdict(23, p1, p2, p4, scalars)
 
 
-def _eval_hydrogen_levels(rec: Any) -> tuple[bool, dict[str, float], str]:
+def _recompute_wall_shift(kk_spec: Any, w_fm: float) -> float | None:
+    if not isinstance(kk_spec, dict) or not (math.isfinite(w_fm) and w_fm > 0.0):
+        return None
+    masses = as_finite_array(kk_spec.get("kk_masses"), min_len=1)
+    weights = as_finite_array(kk_spec.get("kk_weights"), min_len=1)
+    if masses is None or weights is None or len(masses) != len(weights):
+        return None
+    if not (bool(np.all(masses > 0.0)) and bool(np.all(weights >= 0.0))):
+        return None
+    w_over_a0 = w_fm / A0_FM
+    if not (math.isfinite(w_over_a0) and w_over_a0 > 0.0):
+        return None
+    denom = (2.0 + masses / w_over_a0) ** 2
+    if not (bool(np.all(np.isfinite(denom))) and bool(np.all(denom > 0.0))):
+        return None
+    val = float(np.sum(-8.0 * RY_EV * weights / denom))
+    return val if math.isfinite(val) else None
+
+
+def _eval_hydrogen_levels(rec: Any, *, expected_N: int | None = None) -> tuple[bool, dict[str, float], str]:
     if not isinstance(rec, dict):
         return False, {}, "missing_hydrogen_rec"
+    if expected_N is not None and to_exact_int(rec.get("N")) != expected_N:
+        return False, {}, f"hydrogen_rec_N_mismatch(expected={expected_N})"
     out: dict[str, float] = {}
     for label, n in EXPECTED_H_STATES:
         ev = safe_float(rec.get(label))
@@ -1347,7 +1573,18 @@ def _eval_hydrogen_levels(rec: Any) -> tuple[bool, dict[str, float], str]:
     return True, out, "ok"
 
 
-def _evaluate_row31(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], mode: str) -> dict[str, Any]:
+def _evaluate_row31(
+    sec: Any,
+    aud: Any,
+    p1_init: list[str],
+    p2_init: list[str],
+    mode: str,
+    *,
+    p_kk_src: Any = None,
+    a_kk_src: Any = None,
+    p_row2: Any = None,
+    a_row2: Any = None,
+) -> dict[str, Any]:
     p1, p2, p4 = list(p1_init), list(p2_init), []
     scalars: dict[str, Any] = {}
     if not isinstance(sec, dict):
@@ -1366,8 +1603,8 @@ def _evaluate_row31(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
 
     r1_raw = sec.get("levels_R1")
     r2_raw = sec.get("levels_R2")
-    ok1, e1, m1 = _eval_hydrogen_levels(r1_raw)
-    ok2, e2, m2 = _eval_hydrogen_levels(r2_raw)
+    ok1, e1, m1 = _eval_hydrogen_levels(r1_raw, expected_N=nh1_e)
+    ok2, e2, m2 = _eval_hydrogen_levels(r2_raw, expected_N=nh2_e)
     if not ok1:
         p1.append(f"levels_R1:{m1}")
     if not ok2:
@@ -1391,29 +1628,65 @@ def _evaluate_row31(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
     scalars["balmer_alpha_eV"] = ba_a
     scalars["fine_structure_2p_eV"] = fs_2p
 
-    w_shift_259 = safe_float(sec.get("finite_wall_1s_shift_p259_eV"))
-    w_shift_282 = safe_float(sec.get("finite_wall_1s_shift_p282_eV"))
-    if w_shift_259 is None or w_shift_282 is None:
-        p1.append("missing_wall_shifts")
-    elif w_shift_259 >= 0.0 or w_shift_282 >= 0.0:
-        p1.append("wall_shifts_must_be_attractive_negative")
-    else:
-        scalars["wall_shift_p259_eV"] = w_shift_259
-        scalars["wall_shift_p282_eV"] = w_shift_282
+    # Recompute BOTH negative wall shifts directly from primary's KK arrays and slab widths (NEVER unbound scalars!)
+    w_259_fm = safe_float(sec.get("w_259_fm"))
+    w_282_fm = safe_float(sec.get("w_282_fm"))
+    mu_282 = safe_float(sec.get("p282_mu_MeV"))
+    w_shift_259_arch = safe_float(sec.get("finite_wall_1s_shift_p259_eV"))
+    w_shift_282_arch = safe_float(sec.get("finite_wall_1s_shift_p282_eV"))
+    w_shift_259: float | None = None
+    w_shift_282: float | None = None
 
-    mut_ratio = safe_float(sec.get("mutation_non_coulomb_2s_over_1s"))
-    if mut_ratio is None or abs(mut_ratio - 0.25) <= 0.10:
-        p1.append("non_coulomb_mutation_failed_to_expose")
+    if w_259_fm is None or w_282_fm is None or mu_282 is None or w_shift_259_arch is None or w_shift_282_arch is None:
+        p1.append("missing_wall_shift_inputs_or_scalars")
     else:
-        scalars["mutation_non_coulomb_ratio"] = mut_ratio
+        if abs(w_259_fm - W_259_FM_REF) > 1e-9 * W_259_FM_REF:
+            p1.append("w_259_fm_anchor_mismatch")
+        if mu_282 <= 0.0 or abs(w_282_fm - HBAR_C_MEV_FM / mu_282) > 1e-9 * w_282_fm:
+            p1.append("w_282_fm_mu_mismatch")
+        if isinstance(p_row2, dict) and p_row2.get("complete") is True:
+            l1_p = safe_float(p_row2.get("p282_lam1"))
+            if l1_p is not None and l1_p > 0.0 and abs(mu_282 - P282_MV_REF / math.sqrt(l1_p)) > 1e-9 * mu_282:
+                p1.append("p282_mu_MeV_row2_mismatch")
+        kk_259 = p_kk_src.get("p259_R2") if isinstance(p_kk_src, dict) else None
+        kk_282 = p_kk_src.get("p282_R2") if isinstance(p_kk_src, dict) else None
+        rc_259 = _recompute_wall_shift(kk_259, w_259_fm)
+        rc_282 = _recompute_wall_shift(kk_282, w_282_fm)
+        if rc_259 is None or rc_282 is None:
+            p1.append("missing_primary_kk_arrays_for_wall_shifts")
+        elif rc_259 >= 0.0 or rc_282 >= 0.0:
+            p1.append("wall_shifts_must_be_attractive_negative")
+        else:
+            if abs(w_shift_259_arch - rc_259) > 1e-9 * abs(rc_259) or abs(w_shift_282_arch - rc_282) > 1e-9 * abs(rc_282):
+                p1.append("wall_shift_archived_vs_kk_recompute_mismatch")
+            else:
+                w_shift_259 = rc_259
+                w_shift_282 = rc_282
+                scalars["wall_shift_p259_eV"] = w_shift_259
+                scalars["wall_shift_p282_eV"] = w_shift_282
 
-    def phys_preds(errs: dict[str, float]) -> dict[str, bool]:
+    # Bind non-Coulomb mutation strictly to actual ordered negative eigenvalues E1 < E2 < 0 and real reduction!
+    e1_mut = safe_float(sec.get("mutation_non_coulomb_E1_Ha"))
+    e2_mut = safe_float(sec.get("mutation_non_coulomb_E2_Ha"))
+    mut_ratio_arch = safe_float(sec.get("mutation_non_coulomb_2s_over_1s"))
+    if e1_mut is None or e2_mut is None or mut_ratio_arch is None:
+        p1.append("missing_non_coulomb_mutation_eigenvalues")
+    elif not (e1_mut < e2_mut < 0.0):
+        p1.append(f"non_coulomb_eigenvalues_not_ordered_bound({e1_mut},{e2_mut})")
+    else:
+        mut_ratio = safe_div(e2_mut, e1_mut)
+        if mut_ratio is None or abs(mut_ratio - mut_ratio_arch) > 1e-10 or not (0.0 < mut_ratio < 0.15):
+            p1.append(f"non_coulomb_mutation_failed_to_expose({mut_ratio})")
+        else:
+            scalars["mutation_non_coulomb_ratio"] = mut_ratio
+
+    def phys_preds(errs: dict[str, float], ws259: float | None, ws282: float | None) -> dict[str, bool]:
         ws_ok = (
-            w_shift_259 is not None
-            and w_shift_282 is not None
-            and w_shift_259 < 0.0
-            and w_shift_282 < 0.0
-            and max(abs(w_shift_259), abs(w_shift_282)) <= 1e-8
+            ws259 is not None
+            and ws282 is not None
+            and ws259 < 0.0
+            and ws282 < 0.0
+            and max(abs(ws259), abs(ws282)) <= 1e-8
         )
         return {
             "hydrogen_fd_levels": max(errs.values()) <= 2e-3,
@@ -1424,7 +1697,7 @@ def _evaluate_row31(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
 
     p_preds: dict[str, bool] | None = None
     if ok2:
-        p_preds = phys_preds(e2)
+        p_preds = phys_preds(e2, w_shift_259, w_shift_282)
         for pk, pv in p_preds.items():
             if not pv:
                 p4.append(f"{pk}_miss")
@@ -1438,9 +1711,45 @@ def _evaluate_row31(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
         if nh_v is None or abs(nh_v - float(aud_cfg["numerov_h_eff"])) > 1e-12 * float(aud_cfg["numerov_h_eff"]):
             p2.append("row31_audit_numerov_h_eff_mismatch")
         oka, ea, ma = _eval_hydrogen_levels(aud)
+
+        # Recompute G_audit wall shifts strictly from G_audit's OWN Chebyshev KK arrays (NEVER borrow primary!)
+        a_w259 = safe_float(aud.get("w_259_fm"))
+        a_w282 = safe_float(aud.get("w_282_fm"))
+        a_mu282 = safe_float(aud.get("p282_mu_MeV"))
+        a_ws259_arch = safe_float(aud.get("finite_wall_1s_shift_p259_eV"))
+        a_ws282_arch = safe_float(aud.get("finite_wall_1s_shift_p282_eV"))
+        a_ws259: float | None = None
+        a_ws282: float | None = None
+        if a_w259 is None or a_w282 is None or a_mu282 is None or a_ws259_arch is None or a_ws282_arch is None:
+            p2.append("row31_audit_missing_wall_shift_fields")
+        else:
+            if abs(a_w259 - W_259_FM_REF) > 1e-9 * W_259_FM_REF or a_mu282 <= 0.0 or abs(a_w282 - HBAR_C_MEV_FM / a_mu282) > 1e-9 * a_w282:
+                p2.append("row31_audit_wall_width_mismatch")
+            if isinstance(a_row2, dict) and a_row2.get("complete") is True:
+                l1_a = safe_float(a_row2.get("p282_lam1"))
+                if l1_a is not None and l1_a > 0.0 and abs(a_mu282 - P282_MV_REF / math.sqrt(l1_a)) > 1e-9 * a_mu282:
+                    p2.append("row31_audit_p282_mu_row2_mismatch")
+            a_kk259 = a_kk_src.get("p259") if isinstance(a_kk_src, dict) else None
+            a_kk282 = a_kk_src.get("p282") if isinstance(a_kk_src, dict) else None
+            arc_259 = _recompute_wall_shift(a_kk259, a_w259)
+            arc_282 = _recompute_wall_shift(a_kk282, a_w282)
+            if arc_259 is None or arc_282 is None or arc_259 >= 0.0 or arc_282 >= 0.0:
+                p2.append("row31_audit_kk_wall_shift_invalid")
+            elif abs(a_ws259_arch - arc_259) > 1e-9 * abs(arc_259) or abs(a_ws282_arch - arc_282) > 1e-9 * abs(arc_282):
+                p2.append("row31_audit_wall_shift_vs_kk_recompute_mismatch")
+            else:
+                a_ws259 = arc_259
+                a_ws282 = arc_282
+                scalars["audit_wall_shift_p259_eV"] = a_ws259
+                scalars["audit_wall_shift_p282_eV"] = a_ws282
+                if w_shift_259 is not None and abs(a_ws259 - w_shift_259) > 5e-3 * abs(w_shift_259):
+                    p2.append("row31_audit_wall_shift_p259_disagree")
+                if w_shift_282 is not None and abs(a_ws282 - w_shift_282) > 5e-3 * abs(w_shift_282):
+                    p2.append("row31_audit_wall_shift_p282_disagree")
+
         if not oka:
             p2.append(f"row31_audit_invalid:{ma}")
-        elif ok2 and p_preds is not None and isinstance(r2_raw, dict):
+        elif ok2 and p_preds is not None and isinstance(r2_raw, dict) and a_ws259 is not None and a_ws282 is not None:
             scalars["audit_max_rel_err"] = max(ea.values())
             for label, _ in EXPECTED_H_STATES:
                 a_v = safe_float(aud.get(label))
@@ -1448,7 +1757,7 @@ def _evaluate_row31(sec: Any, aud: Any, p1_init: list[str], p2_init: list[str], 
                 rel_d = safe_div(abs(a_v - r_v), abs(r_v)) if (a_v is not None and r_v is not None) else None
                 if rel_d is None or rel_d > 1e-3:
                     p2.append(f"row31_audit_disagree_{label}({rel_d})")
-            a_preds = phys_preds(ea)
+            a_preds = phys_preds(ea, a_ws259, a_ws282)
             for pk in p_preds:
                 if a_preds[pk] != p_preds[pk]:
                     p2.append(f"row31_audit_opposite_side:{pk}")
@@ -1492,13 +1801,21 @@ def evaluate_m13_10(
     p_runs = primary.get("runs") if isinstance(primary, dict) and isinstance(primary.get("runs"), dict) else {}
     a_runs = audit.get("runs") if isinstance(audit, dict) and isinstance(audit.get("runs"), dict) else {}
 
+    p_kk_src = p_runs.get("row20") if isinstance(p_runs.get("row20"), dict) and "p259_R2" in p_runs["row20"] else p_runs.get("row23")
+    a_kk_src = a_runs.get("row20") if isinstance(a_runs.get("row20"), dict) and "p259" in a_runs["row20"] else a_runs.get("row23")
     rows = {
         "row2": _evaluate_row2(p_runs.get("row2"), a_runs.get("row2"), p1_shared + p1_per_row["row2"], p2_global + p2_aud_per_row["row2"], mode),
         "row5": _evaluate_row5(p_runs.get("row5"), a_runs.get("row5"), p1_shared + p1_per_row["row5"], p2_global + p2_aud_per_row["row5"], mode),
         "row6": _evaluate_row6(p_runs.get("row6"), a_runs.get("row6"), p1_shared + p1_per_row["row6"], p2_global + p2_aud_per_row["row6"], mode),
         "row20": _evaluate_row20(p_runs.get("row20"), a_runs.get("row20"), p1_shared + p1_per_row["row20"], p2_global + p2_aud_per_row["row20"], mode),
-        "row23": _evaluate_row23(p_runs.get("row23"), a_runs.get("row23"), p1_shared + p1_per_row["row23"], p2_global + p2_aud_per_row["row23"], mode),
-        "row31": _evaluate_row31(p_runs.get("row31"), a_runs.get("row31"), p1_shared + p1_per_row["row31"], p2_global + p2_aud_per_row["row31"], mode),
+        "row23": _evaluate_row23(
+            p_runs.get("row23"), a_runs.get("row23"), p1_shared + p1_per_row["row23"], p2_global + p2_aud_per_row["row23"], mode,
+            p_row20=p_runs.get("row20"), a_row20=a_runs.get("row20"),
+        ),
+        "row31": _evaluate_row31(
+            p_runs.get("row31"), a_runs.get("row31"), p1_shared + p1_per_row["row31"], p2_global + p2_aud_per_row["row31"], mode,
+            p_kk_src=p_kk_src, a_kk_src=a_kk_src, p_row2=p_runs.get("row2"), a_row2=a_runs.get("row2"),
+        ),
     }
 
     binding = archive_binding if archive_binding is not None else {
@@ -1653,32 +1970,47 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
     p259_w = [0.06, 0.08, 0.10, 0.12, 0.12, 0.10, 0.08]
     p282_m = [0.6, 1.9, 3.2, 4.4, 5.6]
     p282_w = [0.004, 0.0018, 0.0008, 0.0004, 0.0002]
-    h_r1 = {lbl: (-RY_EV / (n * n)) * (1.0 - 4e-4 / n) for lbl, n in EXPECTED_H_STATES}
-    h_r2 = {lbl: (-RY_EV / (n * n)) * (1.0 - 1e-4 / n) for lbl, n in EXPECTED_H_STATES}
-    h_aud: dict[str, Any] = {
-        "solver_method": "numerov_shooting",
-        "numerov_N": int(aud_cfg["numerov_N"]),
-        "numerov_h_eff": float(aud_cfg["numerov_h_eff"]),
-        **{lbl: (-RY_EV / (n * n)) * (1.0 - 5e-5 / n) for lbl, n in EXPECTED_H_STATES},
-    }
+    p282_lam1_toy = 3.51947
+    p282_mu_toy = P282_MV_REF / math.sqrt(p282_lam1_toy)
+    p282_inv_d_toy = p282_mu_toy / (2.0 * P282_S_REF)
+    w_282_fm_toy = HBAR_C_MEV_FM / p282_mu_toy
+
+    nh1, nh2 = int(rungs["hyd_N"][0]), int(rungs["hyd_N"][1])
+    h_r1: dict[str, Any] = {"N": nh1, **{lbl: (-RY_EV / (n * n)) * (1.0 - 4e-4 / n) for lbl, n in EXPECTED_H_STATES}}
+    h_r2: dict[str, Any] = {"N": nh2, **{lbl: (-RY_EV / (n * n)) * (1.0 - 1e-4 / n) for lbl, n in EXPECTED_H_STATES}}
     xt1, xt2 = float(rungs["kaplan_xtol"][0]), float(rungs["kaplan_xtol"][1])
     rt1, rt2 = float(rungs["ode_rtol"][0]), float(rungs["ode_rtol"][1])
     at1, at2 = float(rungs["ode_atol"][0]), float(rungs["ode_atol"][1])
     k272_r1 = _make_kaplan_closed_form(7.90, P272_MV_REF, inv_d_override=P272_INV_D_REF, xtol=xt1)
     k272_r2 = _make_kaplan_closed_form(7.90, P272_MV_REF, inv_d_override=P272_INV_D_REF, xtol=xt2)
     k272_aud = _make_kaplan_closed_form(7.90, P272_MV_REF, inv_d_override=P272_INV_D_REF, solver_method="log_newton")
-    k282_r1 = _make_kaplan_closed_form(7.80, P282_MV_REF, xtol=xt1)
-    k282_r2 = _make_kaplan_closed_form(7.80, P282_MV_REF, xtol=xt2)
-    k282_aud = _make_kaplan_closed_form(7.80, P282_MV_REF, solver_method="log_newton", cheb_p282=int(aud_cfg["cheb_p282"]))
+    k282_r1 = _make_kaplan_closed_form(7.80, P282_MV_REF, inv_d_override=p282_inv_d_toy, xtol=xt1)
+    k282_r2 = _make_kaplan_closed_form(7.80, P282_MV_REF, inv_d_override=p282_inv_d_toy, xtol=xt2)
+    k282_aud = _make_kaplan_closed_form(7.80, P282_MV_REF, inv_d_override=p282_inv_d_toy, solver_method="log_newton", cheb_p282=int(aud_cfg["cheb_p282"]))
 
     n282_1, n282_2 = int(rungs["p282_N"][0]), int(rungs["p282_N"][1])
     n259_1, n259_2 = int(rungs["p259_N"][0]), int(rungs["p259_N"][1])
-    p282_kk_r1 = {"solver_method": "tridiag_fd2", "N": n282_1, "kk_masses": p282_m, "kk_weights": p282_w}
-    p282_kk_r2 = {"solver_method": "tridiag_fd2", "N": n282_2, "kk_masses": p282_m, "kk_weights": p282_w}
-    p259_kk_r1 = {"solver_method": "pentadiag_fd4", "N": n259_1, "kk_masses": p259_m, "kk_weights": p259_w}
-    p259_kk_r2 = {"solver_method": "pentadiag_fd4", "N": n259_2, "kk_masses": p259_m, "kk_weights": p259_w}
-    p282_kk_aud = {"solver_method": "chebyshev_lobatto_galerkin", "cheb_M": int(aud_cfg["cheb_p282"]), "kk_masses": p282_m, "kk_weights": p282_w}
-    p259_kk_aud = {"solver_method": "chebyshev_lobatto_galerkin", "cheb_M": int(aud_cfg["cheb_p259"]), "kk_masses": p259_m, "kk_weights": p259_w}
+    p282_kk_r1 = {"solver_method": "tridiag_fd2", "N": n282_1, "n_modes_computed": 60, "psi0_S2": 0.0917, "kk_masses": p282_m, "kk_weights": p282_w}
+    p282_kk_r2 = {"solver_method": "tridiag_fd2", "N": n282_2, "n_modes_computed": 60, "psi0_S2": 0.0917, "kk_masses": p282_m, "kk_weights": p282_w}
+    p259_kk_r1 = {"solver_method": "pentadiag_fd4", "N": n259_1, "n_modes_computed": 80, "u0_sq_0": 0.75, "m1_odd_eval": 3.0, "m1_odd_u1_sq_0": 1e-26, "kk_masses": p259_m, "kk_weights": p259_w}
+    p259_kk_r2 = {"solver_method": "pentadiag_fd4", "N": n259_2, "n_modes_computed": 80, "u0_sq_0": 0.75, "m1_odd_eval": 3.0, "m1_odd_u1_sq_0": 1e-26, "kk_masses": p259_m, "kk_weights": p259_w}
+    p282_kk_aud = {"solver_method": "chebyshev_lobatto_galerkin", "cheb_M": int(aud_cfg["cheb_p282"]), "n_modes_computed": 60, "psi0_S2": 0.0917, "kk_masses": p282_m, "kk_weights": p282_w}
+    p259_kk_aud = {"solver_method": "chebyshev_lobatto_galerkin", "cheb_M": int(aud_cfg["cheb_p259"]), "n_modes_computed": 80, "u0_sq_0": 0.75, "m1_odd_eval": 3.0, "m1_odd_u1_sq_0": 1e-26, "kk_masses": p259_m, "kk_weights": p259_w}
+
+    ws_259_toy = _recompute_wall_shift(p259_kk_r2, W_259_FM_REF)
+    ws_282_toy = _recompute_wall_shift(p282_kk_r2, w_282_fm_toy)
+    assert ws_259_toy is not None and ws_282_toy is not None
+    h_aud: dict[str, Any] = {
+        "solver_method": "numerov_shooting",
+        "numerov_N": int(aud_cfg["numerov_N"]),
+        "numerov_h_eff": float(aud_cfg["numerov_h_eff"]),
+        "w_259_fm": W_259_FM_REF,
+        "w_282_fm": w_282_fm_toy,
+        "p282_mu_MeV": p282_mu_toy,
+        "finite_wall_1s_shift_p259_eV": ws_259_toy,
+        "finite_wall_1s_shift_p282_eV": ws_282_toy,
+        **{lbl: (-RY_EV / (n * n)) * (1.0 - 5e-5 / n) for lbl, n in EXPECTED_H_STATES},
+    }
 
     primary: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
@@ -1706,11 +2038,13 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
         "supplemental_repeats": {},
         "runs": {
             "row2": _wrap_run({
-                "disclosures": {"electron_mass_calibrated": True},
+                "disclosures": {"electron_mass_calibrated": True, "p272_mV_supplied_anchor": True},
                 "p272_R1": k272_r1,
                 "p272_R2": k272_r2,
                 "p282_R1": k282_r1,
                 "p282_R2": k282_r2,
+                "p282_S": P282_S_REF,
+                "p282_lam1": p282_lam1_toy,
                 "p282_m_a1_over_m_rho": 1.68,
                 "p272_mV_pred_MeV": P272_MV_REF,
                 "mutation_super_ceiling_root_exists": False,
@@ -1731,16 +2065,17 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
                 "solver_method": "fd4_cartesian_3d",
                 "grid_R1_N": int(rungs["spin_N"][0]),
                 "grid_R2_N": int(rungs["spin_N"][1]),
-                "Jz_R1": {"sigma_1.0": 0.5000001, "sigma_2.0": 0.5000001, "sigma_4.0": 0.5000001},
-                "Jz_R2": {"sigma_1.0": 0.50000001, "sigma_2.0": 0.50000001, "sigma_4.0": 0.50000001},
+                "Jz_R1": {"N": int(rungs["spin_N"][0]), "sigma_1.0": 0.5000001, "sigma_2.0": 0.5000001, "sigma_4.0": 0.5000001},
+                "Jz_R2": {"N": int(rungs["spin_N"][1]), "sigma_1.0": 0.50000001, "sigma_2.0": 0.50000001, "sigma_4.0": 0.50000001},
                 "mutation_scalar_Jz": 0.0,
             }, 12),
             "row20": _wrap_run({
                 "disclosures": {"maxwell_declared_and_face_99pct_disclosed": True},
                 "p282_bulk_inv_e2": 0.09426,
-                "p282_face_delta_inv_e2": 10.81072,
+                "p282_face_delta_inv_e2": INV_E4_SQ_TARGET - 0.09426,
                 "mutation_Z1_inv_e2_L10": 20.0,
                 "mutation_Z1_inv_e2_L20": 40.0,
+                "p259_m1_odd_eval": 3.0,
                 "p259_m1_odd_u1_sq_0": 1e-26,
                 "p282_R1": copy.deepcopy(p282_kk_r1),
                 "p282_R2": copy.deepcopy(p282_kk_r2),
@@ -1759,13 +2094,18 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
             "row31": _wrap_run({
                 "disclosures": {"linear_4d_schrodinger_dirac_compat_disclosed": True},
                 "solver_method": "tridiag_fd2",
-                "N_H_R1": int(rungs["hyd_N"][0]),
-                "N_H_R2": int(rungs["hyd_N"][1]),
+                "N_H_R1": nh1,
+                "N_H_R2": nh2,
                 "levels_R1": h_r1,
                 "levels_R2": h_r2,
-                "finite_wall_1s_shift_p259_eV": -7.0e-10,
-                "finite_wall_1s_shift_p282_eV": -1.5e-10,
-                "mutation_non_coulomb_2s_over_1s": 0.01,
+                "w_259_fm": W_259_FM_REF,
+                "w_282_fm": w_282_fm_toy,
+                "p282_mu_MeV": p282_mu_toy,
+                "finite_wall_1s_shift_p259_eV": ws_259_toy,
+                "finite_wall_1s_shift_p282_eV": ws_282_toy,
+                "mutation_non_coulomb_E1_Ha": -2.0,
+                "mutation_non_coulomb_E2_Ha": -0.09,
+                "mutation_non_coulomb_2s_over_1s": 0.045,
             }, 15),
         },
     }
@@ -1785,7 +2125,14 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
         "aborted_attempts": {},
         "supplemental_repeats": {},
         "runs": {
-            "row2": _wrap_run({"p272": k272_aud, "p282": k282_aud}, 20),
+            "row2": _wrap_run({
+                "p272": k272_aud,
+                "p282": k282_aud,
+                "p282_S": P282_S_REF,
+                "p282_lam1": p282_lam1_toy,
+                "p282_m_a1_over_m_rho": 1.68,
+                "p272_mV_pred_MeV": P272_MV_REF,
+            }, 20),
             "row5": _wrap_run({
                 "larmor_trace": _make_larmor_trace(
                     g_1loop, n=81, solver_method="RK4", rk4_n_steps=int(aud_cfg["rk4_n_steps"]), rk4_dt_eff=float(aud_cfg["rk4_dt_eff"])
@@ -1796,7 +2143,7 @@ def _make_clean_pair(mode: str = "calibration") -> tuple[dict[str, Any], dict[st
             "row6": _wrap_run({"solver_method": "gauss_laguerre", "lag_n": int(aud_cfg["lag_n"]), "sigma_1.0": 0.5, "sigma_2.0": 0.5, "sigma_4.0": 0.5}, 22),
             "row20": _wrap_run({
                 "p282_bulk_inv_e2": 0.09426,
-                "p282_face_delta_inv_e2": 10.81072,
+                "p282_face_delta_inv_e2": INV_E4_SQ_TARGET - 0.09426,
                 "p282": copy.deepcopy(p282_kk_aud),
                 "p259": copy.deepcopy(p259_kk_aud),
             }, 23),
@@ -1977,6 +2324,7 @@ def run_fixtures() -> int:
         # 18. Six-row independent verdict isolation
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
         p["runs"]["row2"]["p282_R2"]["z_e"] = float("nan")
+        a["metadata"]["complete"] = False
         a["runs"].pop("row5")
         for k in EXPECTED_SIGMAS:
             p["runs"]["row6"]["Jz_R1"][k] = 0.45
@@ -1989,11 +2337,12 @@ def run_fixtures() -> int:
             and all(r["rows"][k]["priority"] == 3 for k in ("row20", "row23", "row31")),
         )
 
-        # 19. Missing primary row sets affected row gates False
+        # 19. Missing primary row sets affected row gates False (and Row 31 stays P3 via Row 23 KK fallback!)
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["metadata"]["complete"] = False
         p["runs"].pop("row20")
         r = evaluate_m13_10(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-        check("19_missing_primary_sets_gates_false", r["rows"]["row20"]["priority"] == 1 and r["rows"]["row20"]["gates"]["primary"] is False and r["rows"]["row20"]["gates"]["physical"] is False and r["rows"]["row2"]["priority"] == 3)
+        check("19_missing_primary_sets_gates_false", r["rows"]["row20"]["priority"] == 1 and r["rows"]["row20"]["gates"]["primary"] is False and r["rows"]["row20"]["gates"]["physical"] is False and r["rows"]["row2"]["priority"] == 3 and r["rows"]["row31"]["priority"] == 3)
 
         # 20. Valid pre-armed partial interruption keeps completed sibling rows P3!
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
@@ -2128,35 +2477,172 @@ def run_fixtures() -> int:
         r_mm = evaluate_m13_10(copy.deepcopy(p0), copy.deepcopy(a0), mode="registered", expected_pin=SYNTH_PIN)
         check("33_mode_and_rung_mismatch_rejected", all(r_mm["rows"][k]["priority"] == 1 for k in ALL_ROWS))
 
-        # 34. Incomplete first attempt -> P1 isolated
+        # 34. Incomplete first attempt -> P1 isolated (both finish_utc=None AND terminal non-null finish_utc!)
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["metadata"]["complete"] = False
         p["runs"]["row23"]["complete"] = False
         p["runs"]["row23"]["incomplete"] = True
         r = evaluate_m13_10(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-        check("34_incomplete_first_attempt_p1", r["rows"]["row23"]["priority"] == 1 and r["rows"]["row20"]["priority"] == 3)
+        p_bogus = copy.deepcopy(p)
+        p_bogus["metadata"]["complete"] = True
+        r_bog = evaluate_m13_10(p_bogus, a, mode="calibration", expected_pin=SYNTH_PIN)
+        check("34_incomplete_first_attempt_p1", r["rows"]["row23"]["priority"] == 1 and r["rows"]["row20"]["priority"] == 3 and r_bog["rows"]["row20"]["priority"] == 1)
 
-        # 35-38. Clean P4 negatives across Row 2, Row 20, Row 23, Row 31 (with fixed spec inputs!)
+        # 35-38. Clean P4 negatives across Row 2, Row 20, Row 23, Row 31 (with fixed spec inputs & aligned audit!)
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
         p["runs"]["row2"]["p282_m_a1_over_m_rho"] = 1.95
+        a["runs"]["row2"]["p282_m_a1_over_m_rho"] = 1.95
         check("35_row2_clean_ma1_miss_p4", evaluate_m13_10(p, a, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row2"]["priority"] == 4)
 
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
+        p["runs"]["row20"]["p282_bulk_inv_e2"] = INV_E4_SQ_TARGET - 2.0
         p["runs"]["row20"]["p282_face_delta_inv_e2"] = 2.0
+        a["runs"]["row20"]["p282_bulk_inv_e2"] = INV_E4_SQ_TARGET - 2.0
         a["runs"]["row20"]["p282_face_delta_inv_e2"] = 2.0
         r_20 = evaluate_m13_10(p, a, mode="calibration", expected_pin=SYNTH_PIN)
         check("36_row20_zero_face_under_98pct_p1", r_20["rows"]["row20"]["priority"] == 1)
 
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-        p["runs"]["row23"]["p259_R1"]["kk_weights"] = [w * 0.05 for w in p["runs"]["row23"]["p259_R1"]["kk_weights"]]
-        p["runs"]["row23"]["p259_R2"]["kk_weights"] = [w * 0.05 for w in p["runs"]["row23"]["p259_R2"]["kk_weights"]]
-        a["runs"]["row23"]["p259"]["kk_weights"] = [w * 0.05 for w in a["runs"]["row23"]["p259"]["kk_weights"]]
+        for rk_s in ("row20", "row23"):
+            p["runs"][rk_s]["p259_R1"]["kk_weights"] = [w * 0.05 for w in p["runs"][rk_s]["p259_R1"]["kk_weights"]]
+            p["runs"][rk_s]["p259_R2"]["kk_weights"] = [w * 0.05 for w in p["runs"][rk_s]["p259_R2"]["kk_weights"]]
+            a["runs"][rk_s]["p259"]["kk_weights"] = [w * 0.05 for w in a["runs"][rk_s]["p259"]["kk_weights"]]
         r_23 = evaluate_m13_10(p, a, mode="calibration", expected_pin=SYNTH_PIN)
         check("37_row23_clean_short_dist_miss_p4", r_23["rows"]["row23"]["priority"] == 4 and "p259_short_dist_rise_miss" in r_23["rows"]["row23"]["p4_reasons"])
 
         p, a = copy.deepcopy(p0), copy.deepcopy(a0)
-        p["runs"]["row31"]["finite_wall_1s_shift_p259_eV"] = -5.0e-7
+        p["runs"]["row31"]["levels_R1"]["1s"] = (-RY_EV) * (1.0 - 4.0e-3)
+        p["runs"]["row31"]["levels_R2"]["1s"] = (-RY_EV) * (1.0 - 3.0e-3)
+        a["runs"]["row31"]["1s"] = (-RY_EV) * (1.0 - 3.0e-3)
         r_31 = evaluate_m13_10(p, a, mode="calibration", expected_pin=SYNTH_PIN)
-        check("38_row31_clean_wall_shift_miss_p4", r_31["rows"]["row31"]["priority"] == 4 and "wall_shift_bound_miss" in r_31["rows"]["row31"]["p4_reasons"])
+        check("38_row31_clean_hydrogen_level_miss_p4", r_31["rows"]["row31"]["priority"] == 4 and "hydrogen_fd_levels_miss" in r_31["rows"]["row31"]["p4_reasons"])
+
+        # 49-56. Targeted Marvin D17 entries 1455, 1456, 1457 exposing fixtures!
+        # 49. entry_1455(2): terminal partial finish (complete=False with non-null finish_utc) scoped locally on BOTH primary AND audit!
+        p_tp, a_tp = copy.deepcopy(p0), copy.deepcopy(a0)
+        p_tp["metadata"]["complete"] = False
+        p_tp["metadata"]["finish_utc"] = "2026-12-28T00:05:25.000000Z"
+        p_tp["runs"]["row5"] = {"attempt_id": _synth_uuid(71), "launch_utc": "2026-12-28T00:05:02.000000Z", "finish_utc": None, "complete": False, "incomplete": True}
+        r_tp_p = evaluate_m13_10(p_tp, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)
+        a_tp["metadata"]["complete"] = False
+        a_tp["metadata"]["finish_utc"] = "2026-12-28T00:05:26.000000Z"
+        a_tp["runs"]["row6"] = {"attempt_id": _synth_uuid(72), "launch_utc": "2026-12-28T00:05:03.000000Z", "finish_utc": None, "complete": False, "incomplete": True}
+        r_tp_a = evaluate_m13_10(copy.deepcopy(p0), a_tp, mode="calibration", expected_pin=SYNTH_PIN)
+        check(
+            "49_entry1455_terminal_partial_finish_scoped_locally",
+            r_tp_p["rows"]["row5"]["priority"] == 1 and all(r_tp_p["rows"][k]["priority"] == 3 for k in ("row2", "row6", "row20", "row23", "row31"))
+            and r_tp_a["rows"]["row6"]["priority"] == 2 and all(r_tp_a["rows"][k]["priority"] == 3 for k in ("row2", "row5", "row20", "row23", "row31")),
+        )
+
+        # 50. entry_1455(3): bare abort missing aborted_utc / incomplete / recovery_reason, or bad chronology rejected!
+        p_bare = copy.deepcopy(p0)
+        p_bare["aborted_attempts"]["row6"] = [{"attempt_id": _synth_uuid(73), "launch_utc": "2026-12-28T00:04:00.000000Z", "complete": False, "hardware_interruption_recovery": True}]
+        p_chron = copy.deepcopy(p0)
+        p_chron["aborted_attempts"]["row6"] = [{
+            "attempt_id": _synth_uuid(74), "launch_utc": "2026-12-28T00:04:00.000000Z", "aborted_utc": "2026-12-28T00:09:00.000000Z",
+            "complete": False, "incomplete": True, "hardware_interruption_recovery": True, "recovery_reason": "oom_kill",
+        }]
+        check(
+            "50_entry1455_bare_abort_and_bad_chronology_rejected",
+            evaluate_m13_10(p_bare, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row6"]["priority"] == 1
+            and evaluate_m13_10(p_chron, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row6"]["priority"] == 1,
+        )
+
+        # 51. entry_1456: P282 fake 95.20414 MeV at z=8, unbound p272_mV_pred, & audit axial ratio mismatch caught!
+        p_fake282, a_fake282 = copy.deepcopy(p0), copy.deepcopy(a0)
+        fake_k1 = _make_kaplan_closed_form(8.0, P282_MV_REF, inv_d_override=95.20414, xtol=float(rungs_c["kaplan_xtol"][0]))
+        fake_k2 = _make_kaplan_closed_form(8.0, P282_MV_REF, inv_d_override=95.20414, xtol=float(rungs_c["kaplan_xtol"][1]))
+        fake_ka = _make_kaplan_closed_form(8.0, P282_MV_REF, inv_d_override=95.20414, solver_method="log_newton", cheb_p282=int(aud_c["cheb_p282"]))
+        p_fake282["runs"]["row2"]["p282_R1"] = fake_k1
+        p_fake282["runs"]["row2"]["p282_R2"] = fake_k2
+        a_fake282["runs"]["row2"]["p282"] = fake_ka
+        p_ub = copy.deepcopy(p0)
+        p_ub["runs"]["row2"]["p272_mV_pred_MeV"] = 780.0
+        a_ax = copy.deepcopy(a0)
+        a_ax["runs"]["row2"]["p282_m_a1_over_m_rho"] = 1.69
+        check(
+            "51_entry1456_p282_fake_depth_unbound_mV_and_audit_axial_caught",
+            evaluate_m13_10(p_fake282, a_fake282, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row2"]["priority"] == 1
+            and evaluate_m13_10(p_ub, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row2"]["priority"] == 1
+            and evaluate_m13_10(copy.deepcopy(p0), a_ax, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row2"]["priority"] == 2,
+        )
+
+        # 52. entry_1456: Row 31 unbound -1e-99 wall shift (P1) & audit wall shift tamper (P2) caught!
+        p_99 = copy.deepcopy(p0)
+        p_99["runs"]["row31"]["finite_wall_1s_shift_p259_eV"] = -1.0e-99
+        a_99 = copy.deepcopy(a0)
+        a_99["runs"]["row31"]["finite_wall_1s_shift_p259_eV"] = -1.0e-99
+        check(
+            "52_entry1456_row31_unbound_wall_shift_caught_p1_and_p2",
+            evaluate_m13_10(p_99, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row31"]["priority"] == 1
+            and evaluate_m13_10(copy.deepcopy(p0), a_99, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row31"]["priority"] == 2,
+        )
+
+        # 53. entry_1457: G20 3-entry truncation, all-zero P259 R2 weights, 100x face+bulk scale, & Row 20/23 spectrum mismatch caught!
+        p_tr, a_tr = copy.deepcopy(p0), copy.deepcopy(a0)
+        for k in ("kk_masses", "kk_weights"):
+            p_tr["runs"]["row20"]["p259_R1"][k] = p_tr["runs"]["row20"]["p259_R1"][k][:3]
+            p_tr["runs"]["row20"]["p259_R2"][k] = p_tr["runs"]["row20"]["p259_R2"][k][:3]
+            a_tr["runs"]["row20"]["p259"][k] = a_tr["runs"]["row20"]["p259"][k][:3]
+        p_zw = copy.deepcopy(p0)
+        p_zw["runs"]["row20"]["p259_R2"]["kk_weights"] = [0.0] * len(p_zw["runs"]["row20"]["p259_R2"]["kk_weights"])
+        p_100 = copy.deepcopy(p0)
+        p_100["runs"]["row20"]["p282_bulk_inv_e2"] *= 100.0
+        p_100["runs"]["row20"]["p282_face_delta_inv_e2"] *= 100.0
+        p_mis = copy.deepcopy(p0)
+        p_mis["runs"]["row23"]["p259_R2"]["kk_weights"][0] *= 1.01
+        check(
+            "53_entry1457_g20_trunc_allzero_100x_and_shared_mismatch_caught",
+            evaluate_m13_10(p_tr, a_tr, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row20"]["priority"] == 1
+            and evaluate_m13_10(p_zw, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row20"]["priority"] == 1
+            and evaluate_m13_10(p_100, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row20"]["priority"] == 1
+            and evaluate_m13_10(p_mis, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row23"]["priority"] == 1,
+        )
+
+        # 54. entry_1457: G23 all-radii attack (matching alpha(0.5) while shifting alpha(2) by 0.01966) caught on BOTH primary R1 & audit!
+        m_atk = [2.0 + 0.01 * i for i in range(7)]
+        orig_m = p0["runs"]["row23"]["p259_R2"]["kk_masses"]
+        orig_w = p0["runs"]["row23"]["p259_R2"]["kk_weights"]
+        a_old_05 = 1.0 + sum(w * (1.0 + 0.5 * m) * math.exp(-0.5 * m) for m, w in zip(orig_m, orig_w))
+        denom_atk = sum((1.0 + 0.5 * m) * math.exp(-0.5 * m) for m in m_atk)
+        w_atk = [(a_old_05 - 1.0) / denom_atk] * 7
+        p_r2atk = copy.deepcopy(p0)
+        p_r2atk["runs"]["row23"]["p259_R1"]["kk_masses"] = m_atk
+        p_r2atk["runs"]["row23"]["p259_R1"]["kk_weights"] = w_atk
+        p_r2atk["runs"]["row20"]["p259_R1"]["kk_masses"] = m_atk
+        p_r2atk["runs"]["row20"]["p259_R1"]["kk_weights"] = w_atk
+        a_r2atk = copy.deepcopy(a0)
+        a_r2atk["runs"]["row23"]["p259"]["kk_masses"] = m_atk
+        a_r2atk["runs"]["row23"]["p259"]["kk_weights"] = w_atk
+        a_r2atk["runs"]["row20"]["p259"]["kk_masses"] = m_atk
+        a_r2atk["runs"]["row20"]["p259"]["kk_weights"] = w_atk
+        check(
+            "54_entry1457_g23_all_radii_alpha_r2_attack_caught",
+            evaluate_m13_10(p_r2atk, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row23"]["priority"] == 1
+            and evaluate_m13_10(copy.deepcopy(p0), a_r2atk, mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row23"]["priority"] == 2,
+        )
+
+        # 55. entry_1457: G5 mutation Sx, Sy * 5 (broken spinor norm) caught -> P1!
+        p_5x = copy.deepcopy(p0)
+        p_5x["runs"]["row5"]["mutation_g1"]["Sx"] = [5.0 * v for v in p_5x["runs"]["row5"]["mutation_g1"]["Sx"]]
+        p_5x["runs"]["row5"]["mutation_g1"]["Sy"] = [5.0 * v for v in p_5x["runs"]["row5"]["mutation_g1"]["Sy"]]
+        check("55_entry1457_g5_mutation_norm_5x_caught_p1", evaluate_m13_10(p_5x, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row5"]["priority"] == 1)
+
+        # 56. entry_1457: G6 Jz_R2->R1 copy, G31 levels_R2->R1 copy, and G31 ratio -7 all caught -> P1!
+        p_c6 = copy.deepcopy(p0)
+        p_c6["runs"]["row6"]["Jz_R1"] = copy.deepcopy(p_c6["runs"]["row6"]["Jz_R2"])
+        p_c31 = copy.deepcopy(p0)
+        p_c31["runs"]["row31"]["levels_R1"] = copy.deepcopy(p_c31["runs"]["row31"]["levels_R2"])
+        p_n7 = copy.deepcopy(p0)
+        p_n7["runs"]["row31"]["mutation_non_coulomb_E1_Ha"] = -1.0
+        p_n7["runs"]["row31"]["mutation_non_coulomb_E2_Ha"] = 7.0
+        p_n7["runs"]["row31"]["mutation_non_coulomb_2s_over_1s"] = -7.0
+        check(
+            "56_entry1457_g6_g31_r2_copy_and_neg7_ratio_caught_p1",
+            evaluate_m13_10(p_c6, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row6"]["priority"] == 1
+            and evaluate_m13_10(p_c31, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row31"]["priority"] == 1
+            and evaluate_m13_10(p_n7, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row31"]["priority"] == 1,
+        )
 
         # 39-48. End-to-end CLI tests (gz receipt, literal null summary, P1-first over malformed audit/receipt, substitution bypass, archive_binding tamper, corrupt gz)
         with tempfile.TemporaryDirectory() as td:
@@ -2202,6 +2688,7 @@ def run_fixtures() -> int:
 
             # 41. P1-first over malformed g_audit & malformed receipt (missing row20 MUST stay P1!)
             p_miss = copy.deepcopy(p0)
+            p_miss["metadata"]["complete"] = False
             p_miss["runs"].pop("row20")
             p_miss_path = tdp / "p_miss.json"
             p_miss_path.write_text(strict_json_dumps(p_miss), encoding="utf-8")
@@ -2277,6 +2764,7 @@ def run_fixtures() -> int:
 
             # 48. Malformed summary JSON preserves P1-first routing (missing row5 stays P1, others P2!)
             p_m5 = copy.deepcopy(p0)
+            p_m5["metadata"]["complete"] = False
             p_m5["runs"].pop("row5")
             p_m5_path = tdp / "p_m5.json"
             p_m5_path.write_text(strict_json_dumps(p_m5), encoding="utf-8")
@@ -2301,7 +2789,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--g-audit-json", "--audit-json", dest="g_audit_json", type=Path, help="Independent G_audit raw JSON(.gz) bound directly to receipt slot")
     ap.add_argument("--receipt-json", type=Path, help="Required SHA-256 receipt JSON verifying decompressed bytes, archive_commit & solver_pin")
     ap.add_argument("--summary-json", type=Path, help="Required summary JSON to cross-check (required unless --write-summary is given)")
-    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-10-pin-v2")
+    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-10-pin-v3")
     ap.add_argument("--mode", choices=("registered", "calibration"), default="registered", help="Verification rung mode")
     ap.add_argument("--prereg-merge-utc", type=str, default=None, help="Optional ISO-8601 UTC pre-registration merge floor")
     ap.add_argument("--write-summary", type=Path, default=None, help="Write recomputed summary JSON")

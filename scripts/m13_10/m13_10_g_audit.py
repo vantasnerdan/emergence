@@ -48,20 +48,29 @@ from scipy.linalg import eigh
 from scipy.optimize import brentq
 from scipy.special import roots_genlaguerre
 
-SCHEMA_VERSION = "m13_10_v2"
+SCHEMA_VERSION = "m13_10_v3"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 M_E_MEV = 0.51099895
 ALPHA_WALL_INV = 137.0350228963814
 ALPHA_WALL = 1.0 / ALPHA_WALL_INV
 RY_EV = 0.5 * (M_E_MEV * 1.0e6) * (ALPHA_WALL ** 2)
+HBAR_C_MEV_FM = 197.3269804
+A0_FM = HBAR_C_MEV_FM / (M_E_MEV * ALPHA_WALL)
+F_PI_MEV = 92.4
+D_OVER_W_P272 = 5.020945798348426
+MV_OVER_FPI_P272 = 8.41
+M1_D_P272 = 1.7479103105827778
+INV_D_P272_MEV = ((MV_OVER_FPI_P272 * F_PI_MEV) / M1_D_P272) / D_OVER_W_P272
 LARMOR_T = 10.0
 HYD_R_MAX = 45.0
+ALL_ROWS = ("row2", "row5", "row6", "row20", "row23", "row31")
 
 AUDIT_CONFIG: dict[str, dict[str, Any]] = {
     "calibration": {"rk4_dt": 1.25e-3, "lag_n": 32, "cheb_p282": 100, "cheb_p259": 240, "numerov_h": 0.025},
     "registered": {"rk4_dt": 0.5e-3, "lag_n": 48, "cheb_p282": 130, "cheb_p259": 300, "numerov_h": 0.015},
 }
 PLACEHOLDER_ALLOWED_KEYS = {"attempt_id", "launch_utc", "finish_utc", "complete", "incomplete"}
+_FRESH_SESSION_PREARMS: dict[str, dict[str, str]] = {}
 
 
 def _utc_now() -> str:
@@ -199,6 +208,8 @@ def _p282_spectral_meta(M: int) -> dict[str, float]:
     H = (inv_sw[:, None] * Ki) * inv_sw[None, :]
     ev = eigh(H, eigvals_only=True, subset_by_index=[0, 2])
     lam1 = float(ev[0])
+    lam2 = float(ev[1])
+    m_a1_over_m_rho = math.sqrt(lam2 / lam1)
     v_tot = 0.5 * float(np.dot(w_s, 1.0 / a2))
     m_rho_fpi = 775.26 / 92.4
     g5 = m_rho_fpi / math.sqrt(0.5 * lam1 * v_tot)
@@ -209,8 +220,11 @@ def _p282_spectral_meta(M: int) -> dict[str, float]:
     return {
         "S": S,
         "lam1": lam1,
+        "lam2": lam2,
+        "m_a1_over_m_rho": m_a1_over_m_rho,
         "bulk_inv_e2": bulk_inv_e2,
         "face_delta_inv_e2": face_delta,
+        "mu_MeV": mu_MeV,
         "inv_d_MeV": mu_MeV / (2.0 * S),
     }
 
@@ -228,12 +242,17 @@ def _audit_row2(p282_meta: dict[str, float], cheb_p282: int) -> dict[str, Any]:
                 break
         return {"solver_method": "log_newton", "inv_d_MeV": inv_d, "z_e": z, "M_e_MeV": (z / math.tanh(z)) * inv_d, "m_V_MeV": m_V}
 
-    inv_d_272 = ((8.41 * 92.4) / 1.7813802426835852) / 5.020945798348426
+    inv_d_272 = INV_D_P272_MEV
+    mV_272 = MV_OVER_FPI_P272 * F_PI_MEV
     p282_rec = solve_nr(p282_meta["inv_d_MeV"], 775.26)
     p282_rec["cheb_p282"] = int(cheb_p282)
     return {
-        "p272": solve_nr(inv_d_272, 8.41 * 92.4),
+        "p272": solve_nr(inv_d_272, mV_272),
         "p282": p282_rec,
+        "p282_S": p282_meta["S"],
+        "p282_lam1": p282_meta["lam1"],
+        "p282_m_a1_over_m_rho": p282_meta["m_a1_over_m_rho"],
+        "p272_mV_pred_MeV": mV_272,
     }
 
 
@@ -318,7 +337,14 @@ def _audit_p282_chebyshev(M: int, p282_meta: dict[str, float], n_modes: int = 60
         if ck > 1e-14:
             masses.append(math.sqrt(float(ev[k])))
             weights.append(ck)
-    return {"solver_method": "chebyshev_lobatto_galerkin", "cheb_M": int(M), "kk_masses": masses, "kk_weights": weights}
+    return {
+        "solver_method": "chebyshev_lobatto_galerkin",
+        "cheb_M": int(M),
+        "n_modes_computed": int(len(ev)),
+        "psi0_S2": psi0_S2,
+        "kk_masses": masses,
+        "kk_weights": weights,
+    }
 
 
 def _audit_p259_chebyshev(M: int, n_modes: int = 80) -> dict[str, Any]:
@@ -339,6 +365,8 @@ def _audit_p259_chebyshev(M: int, n_modes: int = 80) -> dict[str, Any]:
     u = inv_sw[:, None] * vec
     c_idx = M // 2 - 1
     u0_sq_0 = float(u[c_idx, 0] ** 2)
+    u1_sq_0 = float(u[c_idx, 1] ** 2)
+    m1_odd_sq = float(ev[1])
     masses, weights = [], []
     for k in range(1, len(ev)):
         if ev[k] <= 0.0:
@@ -347,10 +375,19 @@ def _audit_p259_chebyshev(M: int, n_modes: int = 80) -> dict[str, Any]:
         if ck > 1e-12:
             masses.append(math.sqrt(float(ev[k])))
             weights.append(ck)
-    return {"solver_method": "chebyshev_lobatto_galerkin", "cheb_M": int(M), "kk_masses": masses, "kk_weights": weights}
+    return {
+        "solver_method": "chebyshev_lobatto_galerkin",
+        "cheb_M": int(M),
+        "n_modes_computed": int(len(ev)),
+        "u0_sq_0": u0_sq_0,
+        "m1_odd_eval": m1_odd_sq,
+        "m1_odd_u1_sq_0": u1_sq_0,
+        "kk_masses": masses,
+        "kk_weights": weights,
+    }
 
 
-def _audit_row31_numerov(cfg: dict[str, Any]) -> dict[str, Any]:
+def _audit_row31_numerov(cfg: dict[str, Any], p259_kk: dict[str, Any], p282_kk: dict[str, Any], p282_meta: dict[str, float]) -> dict[str, Any]:
     N = int(cfg["numerov_N"])
     h = float(cfg["numerov_h_eff"])
     r = np.arange(0, N + 1, dtype=np.float64) * h
@@ -399,7 +436,33 @@ def _audit_row31_numerov(cfg: dict[str, Any]) -> dict[str, Any]:
             m_idx = max(10, min(N - 10, int(round(r_match / h))))
             E_root = float(brentq(lambda E: mismatch(E, l_ang, m_idx), E_ex * 1.04, E_ex * 0.96, xtol=1e-14, rtol=1e-13))
             levels[f"{n_p}{lbl}"] = E_root * 2.0 * RY_EV
+    # Compute independent finite-wall 1s shifts from G_audit's OWN Chebyshev KK arrays and lengths!
+    w_259_fm = HBAR_C_MEV_FM / ((MV_OVER_FPI_P272 * F_PI_MEV) / M1_D_P272)
+    w_259_over_a0 = w_259_fm / A0_FM
+    shift_259 = sum(-8.0 * RY_EV * ck / ((2.0 + mk / w_259_over_a0) ** 2) for mk, ck in zip(p259_kk["kk_masses"], p259_kk["kk_weights"]))
+    w_282_fm = HBAR_C_MEV_FM / p282_meta["mu_MeV"]
+    w_282_over_a0 = w_282_fm / A0_FM
+    shift_282 = sum(-8.0 * RY_EV * ck / ((2.0 + mk / w_282_over_a0) ** 2) for mk, ck in zip(p282_kk["kk_masses"], p282_kk["kk_weights"]))
+    levels["w_259_fm"] = w_259_fm
+    levels["w_282_fm"] = w_282_fm
+    levels["p282_mu_MeV"] = p282_meta["mu_MeV"]
+    levels["finite_wall_1s_shift_p259_eV"] = shift_259
+    levels["finite_wall_1s_shift_p282_eV"] = shift_282
     return levels
+
+
+def _prearm_all_rows(doc: dict[str, Any], out_path: Path) -> None:
+    """Pre-arm ALL planned target rows atomically BEFORE any shared computation starts."""
+    meta_aid = str(doc["metadata"]["attempt_id"])
+    t_launch = str(doc["metadata"]["launch_utc"])
+    prearms: dict[str, str] = {}
+    for rk in ALL_ROWS:
+        att_id = str(uuid.uuid4())
+        doc["runs"][rk] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": None, "complete": False, "incomplete": True}
+        prearms[rk] = att_id
+    doc["metadata"]["prearmed_rows"] = list(ALL_ROWS)
+    _FRESH_SESSION_PREARMS[meta_aid] = prearms
+    _atomic_write_json(out_path, doc)
 
 
 def _execute_row_with_checkpoint(
@@ -410,9 +473,25 @@ def _execute_row_with_checkpoint(
     *,
     recover_hw: bool,
     recovery_reason: str,
+    is_resume: bool | None = None,
 ) -> None:
-    runs = doc["runs"]
+    runs = doc.setdefault("runs", {})
+    doc.setdefault("aborted_attempts", {})
+    doc.setdefault("supplemental_repeats", {})
+    meta = doc.get("metadata", {})
+    meta_aid = str(meta.get("attempt_id", ""))
+    fresh_map = _FRESH_SESSION_PREARMS.get(meta_aid, {})
+    valid_reason = isinstance(recovery_reason, str) and len(recovery_reason.strip()) >= 4
+
     existing = runs.get(row_key)
+    if isinstance(existing, dict) and existing.get("complete") is False and fresh_map.get(row_key) == existing.get("attempt_id"):
+        att_id = str(existing["attempt_id"])
+        t_launch = str(existing["launch_utc"])
+        payload = compute_fn()
+        runs[row_key] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": _utc_now(), "complete": True, "incomplete": False, **payload}
+        _atomic_write_json(out_path, doc)
+        return
+
     if isinstance(existing, dict):
         if existing.get("complete") is True:
             t0 = _utc_now()
@@ -423,16 +502,17 @@ def _execute_row_with_checkpoint(
             _atomic_write_json(out_path, doc)
             return
         is_pure_placeholder = existing.get("complete") is False and set(existing.keys()).issubset(PLACEHOLDER_ALLOWED_KEYS)
-        if recover_hw and is_pure_placeholder:
+        if recover_hw and valid_reason and is_pure_placeholder:
+            t_abort = _utc_now()
             doc["aborted_attempts"].setdefault(row_key, []).append(
                 {
                     "attempt_id": existing.get("attempt_id"),
                     "launch_utc": existing.get("launch_utc"),
-                    "aborted_utc": _utc_now(),
+                    "aborted_utc": t_abort,
                     "complete": False,
                     "incomplete": True,
                     "hardware_interruption_recovery": True,
-                    "recovery_reason": recovery_reason,
+                    "recovery_reason": recovery_reason.strip(),
                 }
             )
             runs.pop(row_key, None)
@@ -445,6 +525,45 @@ def _execute_row_with_checkpoint(
             )
             _atomic_write_json(out_path, doc)
             return
+    else:
+        resumed = (
+            is_resume is True
+            or (is_resume is None and (
+                meta.get("resumed_from_existing") is True
+                or (meta_aid not in _FRESH_SESSION_PREARMS and out_path.is_file())
+            ))
+        )
+        if resumed:
+            prior_launch = str(meta.get("launch_utc") or _utc_now())
+            if recover_hw and valid_reason:
+                t_abort = _utc_now()
+                doc["aborted_attempts"].setdefault(row_key, []).append(
+                    {
+                        "attempt_id": str(uuid.uuid4()),
+                        "launch_utc": prior_launch,
+                        "aborted_utc": t_abort,
+                        "complete": False,
+                        "incomplete": True,
+                        "hardware_interruption_recovery": True,
+                        "recovery_reason": recovery_reason.strip(),
+                    }
+                )
+                _atomic_write_json(out_path, doc)
+            else:
+                runs[row_key] = {
+                    "attempt_id": str(uuid.uuid4()),
+                    "launch_utc": prior_launch,
+                    "finish_utc": None,
+                    "complete": False,
+                    "incomplete": True,
+                }
+                t0 = _utc_now()
+                payload = compute_fn()
+                doc["supplemental_repeats"].setdefault(row_key, []).append(
+                    {"attempt_id": str(uuid.uuid4()), "launch_utc": t0, "finish_utc": _utc_now(), "complete": True, "incomplete": False, **payload}
+                )
+                _atomic_write_json(out_path, doc)
+                return
 
     att_id = str(uuid.uuid4())
     t_launch = _utc_now()
@@ -484,7 +603,12 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = resolve_and_enforce_interlock(args.mode, args.allow_registered_runs, cfg)
 
-    if args.out.is_file():
+    if args.recover_hardware_interruption and len(args.recovery_reason.strip()) < 4:
+        sys.stderr.write("[CONFIG ERROR — EXIT 2] --recovery-reason must be a non-empty explanation (>= 4 chars).\n")
+        return 2
+
+    is_resume = args.out.is_file()
+    if is_resume:
         doc = json.loads(args.out.read_text(encoding="utf-8"))
         em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
         mismatch = (
@@ -502,6 +626,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"(role={em.get('role')!r}, mode={em.get('mode')!r}, pin={em.get('commit_pin')!r}).\n"
             )
             return 2
+        doc["metadata"]["resumed_from_existing"] = True
         doc.setdefault("aborted_attempts", {})
         doc.setdefault("supplemental_repeats", {})
         doc.setdefault("runs", {})
@@ -523,21 +648,29 @@ def main(argv: list[str] | None = None) -> int:
             "supplemental_repeats": {},
             "runs": {},
         }
-        _atomic_write_json(args.out, doc)
+        # Pre-arm ALL target rows atomically BEFORE any shared Chebyshev computation starts!
+        _prearm_all_rows(doc, args.out)
 
-    p282_meta = _p282_spectral_meta(int(cfg["cheb_p282"]))
+    p282_meta_box: dict[str, dict[str, float]] = {}
+
+    def _get_p282_meta() -> dict[str, float]:
+        if "m" not in p282_meta_box:
+            p282_meta_box["m"] = _p282_spectral_meta(int(cfg["cheb_p282"]))
+        return p282_meta_box["m"]
+
     kk_pair: dict[str, Any] = {}
 
     def _ensure_kk() -> None:
         if not kk_pair:
-            kk_pair["p282"] = _audit_p282_chebyshev(int(cfg["cheb_p282"]), p282_meta)
+            kk_pair["p282"] = _audit_p282_chebyshev(int(cfg["cheb_p282"]), _get_p282_meta())
             kk_pair["p259"] = _audit_p259_chebyshev(int(cfg["cheb_p259"]))
 
     def _get_r20() -> dict[str, Any]:
         _ensure_kk()
+        pm = _get_p282_meta()
         return {
-            "p282_bulk_inv_e2": p282_meta["bulk_inv_e2"],
-            "p282_face_delta_inv_e2": p282_meta["face_delta_inv_e2"],
+            "p282_bulk_inv_e2": pm["bulk_inv_e2"],
+            "p282_face_delta_inv_e2": pm["face_delta_inv_e2"],
             "p282": kk_pair["p282"],
             "p259": kk_pair["p259"],
         }
@@ -546,13 +679,17 @@ def main(argv: list[str] | None = None) -> int:
         _ensure_kk()
         return {"p282": kk_pair["p282"], "p259": kk_pair["p259"]}
 
+    def _get_r31() -> dict[str, Any]:
+        _ensure_kk()
+        return _audit_row31_numerov(cfg, kk_pair["p259"], kk_pair["p282"], _get_p282_meta())
+
     for rk, fn in (
-        ("row2", lambda: _audit_row2(p282_meta, int(cfg["cheb_p282"]))),
+        ("row2", lambda: _audit_row2(_get_p282_meta(), int(cfg["cheb_p282"]))),
         ("row5", lambda: _audit_row5(cfg)),
         ("row6", lambda: _audit_row6(cfg)),
         ("row20", _get_r20),
         ("row23", _get_r23),
-        ("row31", lambda: _audit_row31_numerov(cfg)),
+        ("row31", _get_r31),
     ):
         _execute_row_with_checkpoint(
             doc,
@@ -561,12 +698,13 @@ def main(argv: list[str] | None = None) -> int:
             fn,
             recover_hw=args.recover_hardware_interruption,
             recovery_reason=args.recovery_reason,
+            is_resume=is_resume,
         )
 
     doc["metadata"]["finish_utc"] = _utc_now()
     doc["metadata"]["complete"] = all(
         isinstance(doc["runs"].get(rk), dict) and doc["runs"][rk].get("complete") is True
-        for rk in ("row2", "row5", "row6", "row20", "row23", "row31")
+        for rk in ALL_ROWS
     )
     _atomic_write_json(args.out, doc)
     print(f"[M13.10 g_audit/{args.mode}] Wrote {args.out}")

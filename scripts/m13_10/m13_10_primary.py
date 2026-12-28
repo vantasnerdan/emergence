@@ -53,7 +53,7 @@ from scipy.integrate import solve_ivp, trapezoid
 from scipy.linalg import eig_banded, eigh_tridiagonal
 from scipy.optimize import brentq
 
-SCHEMA_VERSION = "m13_10_v2"
+SCHEMA_VERSION = "m13_10_v3"
 COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
 M_E_MEV = 0.51099895
 ALPHA_WALL_INV = 137.0350228963814
@@ -62,15 +62,25 @@ RY_EV = 0.5 * (M_E_MEV * 1.0e6) * (ALPHA_WALL ** 2)
 HBAR_C_MEV_FM = 197.3269804
 A0_FM = HBAR_C_MEV_FM / (M_E_MEV * ALPHA_WALL)
 Q_5WEYL = [1, 5, -7, -8, 9]
+F_PI_MEV = 92.4
+D_OVER_W_P272 = 5.020945798348426
+MV_OVER_FPI_P272 = 8.41
+# Exact P272 Attempt 0002 Dirichlet anchor (proposals/P272-wall-soliton-unification/attempts/0002/verify_p272_v2.py:365-371)
+M1_D_P272 = 1.7479103105827778
+INV_D_P272_MEV = ((MV_OVER_FPI_P272 * F_PI_MEV) / M1_D_P272) / D_OVER_W_P272
 
+ALL_ROWS = ("row2", "row5", "row6", "row20", "row23", "row31")
 HELD_OUT_SPIN_N = {48, 64}
-HELD_OUT_P282_N = {400, 800}
+HELD_OUT_P282_MIXED_N = {400, 800}
+HELD_OUT_P282_DIRICHLET_N = {800, 1600}
 HELD_OUT_P259_N = {601, 1201}
 HELD_OUT_HYD_N = {900, 1800}
 HELD_OUT_KAPLAN_XTOL = (1e-10, 1e-14)
 HELD_OUT_ODE_RTOL = (1e-10, 1e-13)
 KAPLAN_XTOL_FLOOR = 1e-14
 ODE_RTOL_FLOOR = 1e-13
+
+_FRESH_SESSION_PREARMS: dict[str, dict[str, str]] = {}
 
 RUNG_CONFIG: dict[str, dict[str, Any]] = {
     "calibration": {
@@ -145,23 +155,29 @@ def resolve_primary_config(cfg: dict[str, Any]) -> dict[str, Any]:
     res: dict[str, Any] = {k: list(v) for k, v in cfg.items()}
     for k in ("spin_N", "p282_N", "p259_N", "hyd_N"):
         vals = [int(x) for x in res[k]]
-        if len(vals) != 2 or any(v < 4 for v in vals):
-            sys.stderr.write(f"[CONFIG ERROR — EXIT 2] {k} must be 2 integers >= 4 (got {vals}).\n")
+        if len(vals) != 2 or any(v < 4 for v in vals) or vals[0] >= vals[1]:
+            sys.stderr.write(f"[CONFIG ERROR — EXIT 2] {k} must be 2 strictly increasing ints >= 4 (got {vals}).\n")
             sys.exit(2)
         res[k] = vals
     # _solve_p259_sech4_kk forces odd N (N + 1 if even) for exact y=0 center node! Resolve BEFORE guard!
     res["p259_N"] = [v + (1 if v % 2 == 0 else 0) for v in res["p259_N"]]
+    if res["p259_N"][0] >= res["p259_N"][1]:
+        sys.stderr.write(f"[CONFIG ERROR — EXIT 2] resolved p259_N must strictly increase (got {res['p259_N']}).\n")
+        sys.exit(2)
     for k in ("kaplan_xtol", "ode_rtol", "ode_atol"):
         vals_f = [float(x) for x in res[k]]
         if len(vals_f) != 2 or any((not math.isfinite(v)) or v <= 0.0 for v in vals_f):
             sys.stderr.write(f"[CONFIG ERROR — EXIT 2] {k} must be 2 finite positive floats (got {vals_f}).\n")
+            sys.exit(2)
+        if k in ("kaplan_xtol", "ode_rtol") and vals_f[0] <= vals_f[1]:
+            sys.stderr.write(f"[CONFIG ERROR — EXIT 2] {k} must strictly tighten (got {vals_f}).\n")
             sys.exit(2)
         res[k] = vals_f
     return res
 
 
 def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> dict[str, Any]:
-    """Resolve effective grids/tolerances FIRST, then refuse ANY held-out slot or sub-floor value (exit 2)."""
+    """Resolve effective grids/tolerances FIRST, then refuse ANY held-out slot, Richardson alias, or sub-floor value (exit 2)."""
     resolved = resolve_primary_config(cfg)
     violations: list[str] = []
     if mode == "registered":
@@ -170,8 +186,15 @@ def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[st
         if int(v) in HELD_OUT_SPIN_N:
             violations.append(f"spin_N[{idx}]={v} in held-out {sorted(HELD_OUT_SPIN_N)}")
     for idx, v in enumerate(resolved["p282_N"]):
-        if int(v) in HELD_OUT_P282_N:
-            violations.append(f"p282_N[{idx}]={v} in held-out {sorted(HELD_OUT_P282_N)}")
+        iv = int(v)
+        if iv in HELD_OUT_P282_MIXED_N:
+            violations.append(f"p282_N[{idx}]={iv} in held-out mixed-BC {sorted(HELD_OUT_P282_MIXED_N)}")
+        # _solve_p282_dirichlet runs FD Richardson on (N, 2N); protect actual registered Dirichlet grids {800, 1600}!
+        for derived in (iv, 2 * iv):
+            if derived in HELD_OUT_P282_DIRICHLET_N:
+                violations.append(
+                    f"p282_N[{idx}]={iv} derives Dirichlet Richardson grid {derived} in held-out {sorted(HELD_OUT_P282_DIRICHLET_N)}"
+                )
     for idx, v in enumerate(resolved["p259_N"]):
         if int(v) in HELD_OUT_P259_N:
             violations.append(f"resolved p259_N[{idx}]={v} in held-out {sorted(HELD_OUT_P259_N)}")
@@ -314,12 +337,8 @@ def _solve_kaplan_brentq(inv_d_MeV: float, m_V_MeV: float, xtol: float) -> dict[
 
 
 def _compute_row2(cfg: dict[str, Any], p282_meta: dict[str, float]) -> dict[str, Any]:
-    f_pi = 92.4
-    d_over_w = 5.020945798348426
-    mV_over_fpi = 8.41
-    m1_per_w = 1.7813802426835852
-    inv_d_272 = ((mV_over_fpi * f_pi) / m1_per_w) / d_over_w
-    mV_272 = mV_over_fpi * f_pi
+    inv_d_272 = INV_D_P272_MEV
+    mV_272 = MV_OVER_FPI_P272 * F_PI_MEV
 
     xt1, xt2 = cfg["kaplan_xtol"]
     z_chk = np.linspace(1e-6, 40.0, 2000)
@@ -328,11 +347,13 @@ def _compute_row2(cfg: dict[str, Any], p282_meta: dict[str, float]) -> dict[str,
     tau_exists = max_z_over_sinh >= (1776.86 / inv_d_272)
 
     return {
-        "disclosures": {"electron_mass_calibrated": True},
+        "disclosures": {"electron_mass_calibrated": True, "p272_mV_supplied_anchor": True},
         "p272_R1": _solve_kaplan_brentq(inv_d_272, mV_272, xt1),
         "p272_R2": _solve_kaplan_brentq(inv_d_272, mV_272, xt2),
         "p282_R1": _solve_kaplan_brentq(p282_meta["inv_d_MeV"], 775.26, xt1),
         "p282_R2": _solve_kaplan_brentq(p282_meta["inv_d_MeV"], 775.26, xt2),
+        "p282_S": p282_meta["S"],
+        "p282_lam1": p282_meta["lam1"],
         "p282_m_a1_over_m_rho": p282_meta["m_a1_over_m_rho"],
         "p272_mV_pred_MeV": mV_272,
         "mutation_super_ceiling_root_exists": bool(mu_exists or tau_exists),
@@ -409,13 +430,18 @@ def _belinfante_jz_3d(N_g: int, sig: float, spin_factor: float = 0.5) -> float:
 
 def _compute_row6(cfg: dict[str, Any]) -> dict[str, Any]:
     n1, n2 = int(cfg["spin_N"][0]), int(cfg["spin_N"][1])
+    jz_r1: dict[str, Any] = {"N": n1}
+    jz_r2: dict[str, Any] = {"N": n2}
+    for s in (1.0, 2.0, 4.0):
+        jz_r1[f"sigma_{s:.1f}"] = _belinfante_jz_3d(n1, s, 0.5)
+        jz_r2[f"sigma_{s:.1f}"] = _belinfante_jz_3d(n2, s, 0.5)
     return {
         "disclosures": {"dirac_spin_density_inherited": True},
         "solver_method": "fd4_cartesian_3d",
         "grid_R1_N": n1,
         "grid_R2_N": n2,
-        "Jz_R1": {f"sigma_{s:.1f}": _belinfante_jz_3d(n1, s, 0.5) for s in (1.0, 2.0, 4.0)},
-        "Jz_R2": {f"sigma_{s:.1f}": _belinfante_jz_3d(n2, s, 0.5) for s in (1.0, 2.0, 4.0)},
+        "Jz_R1": jz_r1,
+        "Jz_R2": jz_r2,
         "mutation_scalar_Jz": _belinfante_jz_3d(n1, 2.0, 0.0),
     }
 
@@ -450,10 +476,17 @@ def _solve_p282_mixed_bc_kk(N: int, p282_meta: dict[str, float], n_modes: int = 
         if ck > 1e-14:
             masses.append(math.sqrt(float(ev[k])))
             weights.append(ck)
-    return {"solver_method": "tridiag_fd2", "N": int(N), "kk_masses": masses, "kk_weights": weights}
+    return {
+        "solver_method": "tridiag_fd2",
+        "N": int(N),
+        "n_modes_computed": int(len(ev)),
+        "psi0_S2": psi0_S2,
+        "kk_masses": masses,
+        "kk_weights": weights,
+    }
 
 
-def _solve_p259_sech4_kk(N: int, n_modes: int = 80) -> tuple[dict[str, Any], float]:
+def _solve_p259_sech4_kk(N: int, n_modes: int = 80) -> tuple[dict[str, Any], float, float]:
     if N % 2 == 0:
         N += 1
     L_half = 12.0
@@ -472,6 +505,7 @@ def _solve_p259_sech4_kk(N: int, n_modes: int = 80) -> tuple[dict[str, Any], flo
     mid = N // 2
     u0_sq_0 = float((evecs[mid, 0] ** 2) / h)
     u1_sq_0 = float((evecs[mid, 1] ** 2) / h)
+    m1_odd_sq = float(evals[1])
     masses, weights = [], []
     for k in range(1, len(evals)):
         if evals[k] <= 0.0:
@@ -480,7 +514,20 @@ def _solve_p259_sech4_kk(N: int, n_modes: int = 80) -> tuple[dict[str, Any], flo
         if ck > 1e-12:
             masses.append(math.sqrt(float(evals[k])))
             weights.append(ck)
-    return {"solver_method": "pentadiag_fd4", "N": int(N), "kk_masses": masses, "kk_weights": weights}, u1_sq_0
+    return (
+        {
+            "solver_method": "pentadiag_fd4",
+            "N": int(N),
+            "n_modes_computed": int(len(evals)),
+            "u0_sq_0": u0_sq_0,
+            "m1_odd_eval": m1_odd_sq,
+            "m1_odd_u1_sq_0": u1_sq_0,
+            "kk_masses": masses,
+            "kk_weights": weights,
+        },
+        u1_sq_0,
+        m1_odd_sq,
+    )
 
 
 def _compute_rows_20_23(cfg: dict[str, Any], p282_meta: dict[str, float]) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
@@ -488,8 +535,8 @@ def _compute_rows_20_23(cfg: dict[str, Any], p282_meta: dict[str, float]) -> tup
     n259_1, n259_2 = int(cfg["p259_N"][0]), int(cfg["p259_N"][1])
     p282_r1 = _solve_p282_mixed_bc_kk(n282_1, p282_meta)
     p282_r2 = _solve_p282_mixed_bc_kk(n282_2, p282_meta)
-    p259_r1, _ = _solve_p259_sech4_kk(n259_1)
-    p259_r2, u1_sq_0 = _solve_p259_sech4_kk(n259_2)
+    p259_r1, _, _ = _solve_p259_sech4_kk(n259_1)
+    p259_r2, u1_sq_0, m1_odd_sq = _solve_p259_sech4_kk(n259_2)
 
     y10 = np.linspace(-10.0, 10.0, 401)
     y20 = np.linspace(-20.0, 20.0, 801)
@@ -502,6 +549,7 @@ def _compute_rows_20_23(cfg: dict[str, Any], p282_meta: dict[str, float]) -> tup
         "p282_face_delta_inv_e2": p282_meta["face_delta_inv_e2"],
         "mutation_Z1_inv_e2_L10": z1_L10,
         "mutation_Z1_inv_e2_L20": z1_L20,
+        "p259_m1_odd_eval": m1_odd_sq,
         "p259_m1_odd_u1_sq_0": u1_sq_0,
         "p282_R1": p282_r1,
         "p282_R2": p282_r2,
@@ -520,11 +568,11 @@ def _compute_rows_20_23(cfg: dict[str, Any], p282_meta: dict[str, float]) -> tup
     return row20, row23, p259_r2, p282_r2
 
 
-def _solve_hydrogen_fd(N: int, R_max: float = 45.0) -> dict[str, float]:
+def _solve_hydrogen_fd(N: int, R_max: float = 45.0) -> dict[str, Any]:
     h = R_max / (N + 1)
     r = np.arange(1, N + 1, dtype=np.float64) * h
     off = np.full(N - 1, -0.5 / (h * h))
-    levels: dict[str, float] = {}
+    levels: dict[str, Any] = {"N": int(N)}
     for l_ang, lbl in ((0, "s"), (1, "p"), (2, "d")):
         V_eff = -1.0 / r + 0.5 * l_ang * (l_ang + 1) / (r * r)
         n_states = 3 - l_ang
@@ -540,7 +588,8 @@ def _compute_row31(cfg: dict[str, Any], p259_kk: dict[str, Any], p282_kk: dict[s
     lev1 = _solve_hydrogen_fd(nh1)
     lev2 = _solve_hydrogen_fd(nh2)
 
-    w_259_fm = HBAR_C_MEV_FM / ((8.41 * 92.4) / 1.7813802426835852)
+    # Consistent with corrected P272 Attempt 0002 anchor M1_D_P272 (w = d / (d/w) = 0.44385 fm)
+    w_259_fm = HBAR_C_MEV_FM / ((MV_OVER_FPI_P272 * F_PI_MEV) / M1_D_P272)
     w_259_over_a0 = w_259_fm / A0_FM
     shift_259 = sum(-8.0 * RY_EV * ck / ((2.0 + mk / w_259_over_a0) ** 2) for mk, ck in zip(p259_kk["kk_masses"], p259_kk["kk_weights"]))
 
@@ -553,7 +602,8 @@ def _compute_row31(cfg: dict[str, Any], p259_kk: dict[str, Any], p282_kk: dict[s
     r = np.arange(1, nh2 + 1, dtype=np.float64) * h
     off = np.full(nh2 - 1, -0.5 / (h * h))
     ev_mut, _ = eigh_tridiagonal(1.0 / (h * h) - 1.0 / (r * r + 0.1), off, select="i", select_range=(0, 1))
-    mut_ratio = float(ev_mut[1] / ev_mut[0])
+    e1_mut, e2_mut = float(ev_mut[0]), float(ev_mut[1])
+    mut_ratio = float(e2_mut / e1_mut)
 
     return {
         "disclosures": {"linear_4d_schrodinger_dirac_compat_disclosed": True},
@@ -562,10 +612,29 @@ def _compute_row31(cfg: dict[str, Any], p259_kk: dict[str, Any], p282_kk: dict[s
         "N_H_R2": nh2,
         "levels_R1": lev1,
         "levels_R2": lev2,
+        "w_259_fm": w_259_fm,
+        "w_282_fm": w_282_fm,
+        "p282_mu_MeV": p282_meta["mu_MeV"],
         "finite_wall_1s_shift_p259_eV": shift_259,
         "finite_wall_1s_shift_p282_eV": shift_282,
+        "mutation_non_coulomb_E1_Ha": e1_mut,
+        "mutation_non_coulomb_E2_Ha": e2_mut,
         "mutation_non_coulomb_2s_over_1s": mut_ratio,
     }
+
+
+def _prearm_all_rows(doc: dict[str, Any], out_path: Path) -> None:
+    """Pre-arm ALL planned target rows atomically BEFORE any shared computation starts."""
+    meta_aid = str(doc["metadata"]["attempt_id"])
+    t_launch = str(doc["metadata"]["launch_utc"])
+    prearms: dict[str, str] = {}
+    for rk in ALL_ROWS:
+        att_id = str(uuid.uuid4())
+        doc["runs"][rk] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": None, "complete": False, "incomplete": True}
+        prearms[rk] = att_id
+    doc["metadata"]["prearmed_rows"] = list(ALL_ROWS)
+    _FRESH_SESSION_PREARMS[meta_aid] = prearms
+    _atomic_write_json(out_path, doc)
 
 
 def _execute_row_with_checkpoint(
@@ -576,9 +645,27 @@ def _execute_row_with_checkpoint(
     *,
     recover_hw: bool,
     recovery_reason: str,
+    is_resume: bool | None = None,
 ) -> dict[str, Any]:
-    runs = doc["runs"]
+    runs = doc.setdefault("runs", {})
+    doc.setdefault("aborted_attempts", {})
+    doc.setdefault("supplemental_repeats", {})
+    meta = doc.get("metadata", {})
+    meta_aid = str(meta.get("attempt_id", ""))
+    fresh_map = _FRESH_SESSION_PREARMS.get(meta_aid, {})
+    valid_reason = isinstance(recovery_reason, str) and len(recovery_reason.strip()) >= 4
+
     existing = runs.get(row_key)
+    # Case 1: Freshly pre-armed in THIS exact session -> execute and complete in place.
+    if isinstance(existing, dict) and existing.get("complete") is False and fresh_map.get(row_key) == existing.get("attempt_id"):
+        att_id = str(existing["attempt_id"])
+        t_launch = str(existing["launch_utc"])
+        payload = compute_fn()
+        runs[row_key] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": _utc_now(), "complete": True, "incomplete": False, **payload}
+        _atomic_write_json(out_path, doc)
+        return runs[row_key]
+
+    # Case 2: Existing record from a prior run (completed or interrupted placeholder).
     if isinstance(existing, dict):
         if existing.get("complete") is True:
             t0 = _utc_now()
@@ -589,16 +676,17 @@ def _execute_row_with_checkpoint(
             _atomic_write_json(out_path, doc)
             return existing
         is_pure_placeholder = existing.get("complete") is False and set(existing.keys()).issubset(PLACEHOLDER_ALLOWED_KEYS)
-        if recover_hw and is_pure_placeholder:
+        if recover_hw and valid_reason and is_pure_placeholder:
+            t_abort = _utc_now()
             doc["aborted_attempts"].setdefault(row_key, []).append(
                 {
                     "attempt_id": existing.get("attempt_id"),
                     "launch_utc": existing.get("launch_utc"),
-                    "aborted_utc": _utc_now(),
+                    "aborted_utc": t_abort,
                     "complete": False,
                     "incomplete": True,
                     "hardware_interruption_recovery": True,
-                    "recovery_reason": recovery_reason,
+                    "recovery_reason": recovery_reason.strip(),
                 }
             )
             runs.pop(row_key, None)
@@ -611,6 +699,47 @@ def _execute_row_with_checkpoint(
             )
             _atomic_write_json(out_path, doc)
             return payload
+    else:
+        # Case 3: Row is MISSING from runs. Distinguish true fresh launch vs resumed interrupted file!
+        resumed = (
+            is_resume is True
+            or (is_resume is None and (
+                meta.get("resumed_from_existing") is True
+                or (meta_aid not in _FRESH_SESSION_PREARMS and out_path.is_file())
+            ))
+        )
+        if resumed:
+            prior_launch = str(meta.get("launch_utc") or _utc_now())
+            if recover_hw and valid_reason:
+                t_abort = _utc_now()
+                doc["aborted_attempts"].setdefault(row_key, []).append(
+                    {
+                        "attempt_id": str(uuid.uuid4()),
+                        "launch_utc": prior_launch,
+                        "aborted_utc": t_abort,
+                        "complete": False,
+                        "incomplete": True,
+                        "hardware_interruption_recovery": True,
+                        "recovery_reason": recovery_reason.strip(),
+                    }
+                )
+                _atomic_write_json(out_path, doc)
+            else:
+                # Preserve missing/interrupted first-attempt state; NEVER promote ordinary retry to P3!
+                runs[row_key] = {
+                    "attempt_id": str(uuid.uuid4()),
+                    "launch_utc": prior_launch,
+                    "finish_utc": None,
+                    "complete": False,
+                    "incomplete": True,
+                }
+                t0 = _utc_now()
+                payload = compute_fn()
+                doc["supplemental_repeats"].setdefault(row_key, []).append(
+                    {"attempt_id": str(uuid.uuid4()), "launch_utc": t0, "finish_utc": _utc_now(), "complete": True, "incomplete": False, **payload}
+                )
+                _atomic_write_json(out_path, doc)
+                return payload
 
     att_id = str(uuid.uuid4())
     t_launch = _utc_now()
@@ -673,7 +802,12 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = enforce_registered_interlock(args.mode, args.allow_registered_runs, cfg)
 
-    if args.out.is_file():
+    if args.recover_hardware_interruption and len(args.recovery_reason.strip()) < 4:
+        sys.stderr.write("[CONFIG ERROR — EXIT 2] --recovery-reason must be a non-empty explanation (>= 4 chars).\n")
+        return 2
+
+    is_resume = args.out.is_file()
+    if is_resume:
         doc = json.loads(args.out.read_text(encoding="utf-8"))
         em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
         mismatch = (
@@ -691,6 +825,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"(role={em.get('role')!r}, mode={em.get('mode')!r}, pin={em.get('commit_pin')!r}).\n"
             )
             return 2
+        doc["metadata"]["resumed_from_existing"] = True
         doc.setdefault("aborted_attempts", {})
         doc.setdefault("supplemental_repeats", {})
         doc.setdefault("runs", {})
@@ -715,18 +850,25 @@ def main(argv: list[str] | None = None) -> int:
             "supplemental_repeats": {},
             "runs": {},
         }
-        _atomic_write_json(args.out, doc)
+        # Pre-arm ALL target rows atomically BEFORE any shared computation (Dirichlet / KK)!
+        _prearm_all_rows(doc, args.out)
 
-    p282_meta = _solve_p282_dirichlet(int(cfg["p282_N"][1]))
-    _execute_row_with_checkpoint(doc, args.out, "row2", lambda: _compute_row2(cfg, p282_meta), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason)
-    _execute_row_with_checkpoint(doc, args.out, "row5", lambda: _compute_row5(cfg), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason)
-    _execute_row_with_checkpoint(doc, args.out, "row6", lambda: _compute_row6(cfg), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason)
+    p282_meta_box: dict[str, dict[str, float]] = {}
+
+    def _get_p282_meta() -> dict[str, float]:
+        if "m" not in p282_meta_box:
+            p282_meta_box["m"] = _solve_p282_dirichlet(int(cfg["p282_N"][1]))
+        return p282_meta_box["m"]
+
+    _execute_row_with_checkpoint(doc, args.out, "row2", lambda: _compute_row2(cfg, _get_p282_meta()), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
+    _execute_row_with_checkpoint(doc, args.out, "row5", lambda: _compute_row5(cfg), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
+    _execute_row_with_checkpoint(doc, args.out, "row6", lambda: _compute_row6(cfg), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
 
     kk_cache: dict[str, Any] = {}
 
     def _build_20_23() -> None:
         if "row20" not in kk_cache:
-            r20, r23, p259_kk, p282_kk = _compute_rows_20_23(cfg, p282_meta)
+            r20, r23, p259_kk, p282_kk = _compute_rows_20_23(cfg, _get_p282_meta())
             kk_cache["row20"] = r20
             kk_cache["row23"] = r23
             kk_cache["p259_kk"] = p259_kk
@@ -740,17 +882,17 @@ def main(argv: list[str] | None = None) -> int:
         _build_20_23()
         return kk_cache["row23"]
 
-    r20_saved = _execute_row_with_checkpoint(doc, args.out, "row20", _get_r20, recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason)
-    _execute_row_with_checkpoint(doc, args.out, "row23", _get_r23, recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason)
+    r20_saved = _execute_row_with_checkpoint(doc, args.out, "row20", _get_r20, recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
+    _execute_row_with_checkpoint(doc, args.out, "row23", _get_r23, recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
 
     p259_for_31 = kk_cache.get("p259_kk") or r20_saved["p259_R2"]
     p282_for_31 = kk_cache.get("p282_kk") or r20_saved["p282_R2"]
-    _execute_row_with_checkpoint(doc, args.out, "row31", lambda: _compute_row31(cfg, p259_for_31, p282_for_31, p282_meta), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason)
+    _execute_row_with_checkpoint(doc, args.out, "row31", lambda: _compute_row31(cfg, p259_for_31, p282_for_31, _get_p282_meta()), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
 
     doc["metadata"]["finish_utc"] = _utc_now()
     doc["metadata"]["complete"] = all(
         isinstance(doc["runs"].get(rk), dict) and doc["runs"][rk].get("complete") is True
-        for rk in ("row2", "row5", "row6", "row20", "row23", "row31")
+        for rk in ALL_ROWS
     )
     _atomic_write_json(args.out, doc)
     print(f"[M13.10 primary/{args.mode}] Wrote {args.out} (lean_live={doc['lean_receipt']['verified_live']}, zero_custom_axioms={doc['lean_receipt']['zero_custom_axioms']})")
