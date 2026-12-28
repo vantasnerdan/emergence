@@ -1,0 +1,115 @@
+id: P285
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@5f40992'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (advancing Fleet node row-21-lorentz-covariance on pinned v0.2.1 P282
+  parameters: 3D boosted soliton Lorentz contraction, relativistic dispersion E(v) = gamma(v) E_0,
+  magnetic-pinch broadening controls, P273 Attempt 0002 5D N=1 BPS wall UV protection,
+  Lean 4.37.1 formalization, and post-numeric symbolic law extraction).
+question: >-
+  On the bulk-NEC-exact P282 stereoma (zero fitted baryon parameters: kappa4 = 0.018927,
+  g_omega = 8.6884), does a 3D boosted pi + E_4 + omega soliton dynamically obey exact
+  relativistic Lorentz contraction L_parallel/L_perp = sqrt(1 - v^2), dispersion E^2 - P^2 = E_0^2,
+  and magnetic-pinch transverse stability across v in {0.00, 0.25, 0.40, 0.50, 0.65, 0.75},
+  while the P273 Attempt 0002 5D N=1 BPS wall exponentially sequesters UV Lorentz violation
+  on the P282 slab?
+positive_objective: >-
+  Establish full IR+UV Lorentz covariance closure for row-21-lorentz-covariance:
+  (1) derive analytically the boosted P282 soliton contraction L_parallel = L_0 / gamma,
+  transverse invariance L_perp = L_0, dispersion E(v) = gamma E_0, P(v) = gamma v E_0,
+  magnetic-pinch cancellation E_perp^2 - B_perp^2 = E_0^2 (and exact gamma^2 / gamma^2(1+v^2)
+  repulsion amplification under mag_drop / mag_flip controls), and P273 Attempt 0002 BPS wall
+  UV sequestering; (2) execute a 6-speed 3D GPU dynamical boost sweep
+  (v in {0.00, 0.25, 0.40, 0.50, 0.65, 0.75}) + 4 exposing magnetic-pinch controls
+  (mag_drop, mag_flip at v = 0.50, 0.65) on RTX 3070; (3) extract the closed-form Lorentz
+  contraction sqrt(1 - v^2) and relativistic energy dispersion (1 - v^2)^(-1/2) laws directly
+  from the 3D PDE data via post-numeric symbolic regression; (4) verify P273 Attempt 0002 UV
+  sequestering on both P282 and P272 slabs + 3 UV-breaking mutations in a fast standalone CPU
+  oracle; and (5) prove all core algebraic, kinematic, magnetic-pinch, hyperbolicity, and
+  exponential sequestering theorems in Lean 4.37.1 (formal/Emergence/BoostedLorentzWall.lean)
+  with zero sorry.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1); strict RFC-8259 JSON.
+  - Zero-peeking open band 0.55 < |v| < 0.65 untouched; 6-speed sweep uses v in {0.00, 0.25, 0.40, 0.50, 0.65, 0.75}.
+  - Exact 4th-order periodic D4 + RK4 + Woodbury tangent solve + Proca (w0, w, Ew) solver with pre-execution G1 unit tests (dH/dt < 1e-11, Belinfante P_z < 1e-11, eta < v^2).
+  - Exposing controls verified in both IR (mag_drop, mag_flip transverse broadening at v = 0.50 and 0.65) and UV (opposite-chirality 5/8 vs 5/6, thin slab M_mess d = 1, non-BPS soft mass 0.10 Lambda).
+allowed_imports:
+  - Relativistic Skyrme + Proca omega soliton dynamics (P282 zero-fit parameters), P273 Attempt 0002 5D N=1 BPS wall superspace reduction & compensated IBP Collins one-loop speed shift.
+candidates:
+  - id: A_covariant_boosted_p282_soliton_and_bps_wall_uv
+    description: >-
+      Full covariant 3D P282 (pi + E_4 + omega) boosted soliton with spatial magnetic pinch
+      (mag_sign = +1) paired with P273 Attempt 0002 5D N=1 BPS wall UV Lorentz sequestering
+      on the P282 slab (d/w = 2*S = 5.1597, M_mess * d = 14.447).
+  - id: B_ir_magnetic_pinch_and_uv_susy_breaking_controls
+    description: >-
+      Exposing controls: IR magnetic-pinch omission (mag_drop, sigma = 0) and sign reversal
+      (mag_flip, sigma = -1) at v = 0.50 and v = 0.65; UV opposite-chirality 5/8 vs 5/6
+      mismatch, thin unsequestered slab (M_mess * d = 1), and non-BPS soft scalar mass 0.10 Lambda.
+uniqueness_evidence: null
+selection_criteria:
+  - All 6 primary 3D GPU boost speeds (v in {0.00, 0.25, 0.40, 0.50, 0.65, 0.75}) dynamically persist with topological degree [1, 1, 1], strict hyperbolicity eta_max < 1, sub-percent contraction L_parallel/L_perp vs sqrt(1 - v^2), and sub-percent dispersion E(v)/E_0 vs gamma(v) and E^2 - P^2 vs E_0^2.
+  - Exposing IR controls (mag_drop, mag_flip at v = 0.50, 0.65) exhibit strict monotonic transverse broadening r_perp(nom) < r_perp(mag_drop) < r_perp(mag_flip) and degraded core retention.
+  - Post-numeric symbolic law extraction recovers L_parallel/L_perp = sqrt(1 - v^2) and E(v)/E_0 = (1 - v^2)^(-1/2) directly from the 6-speed 3D PDE observables.
+  - P273 Attempt 0002 BPS wall suppresses one-loop Collins speed shift to |Delta c| < 1e-17 on both P282 and P272 slabs for Gaussian and rational cutoffs, while all 3 UV mutations restore |Delta c| > 1e-8.
+  - Machine-checked Lean 4.37.1 proofs in formal/Emergence/BoostedLorentzWall.lean build with zero sorry, zero warnings, and standard axioms only.
+candidate_universe:
+  scope: >-
+    Advances Fleet node row-21-lorentz-covariance by uniting full 3D dynamical relativistic
+    boost covariance of P282 matter solitons (IR sector + exposing magnetic-pinch controls)
+    with P273 Attempt 0002 5D N=1 BPS wall UV Lorentz sequestering (UV sector + 3 exposing
+    mutations), backed by post-numeric symbolic law extraction and Lean 4 formalization.
+  frozen_from:
+    - proposals/P273-wall-uv-lorentz/proposal.yaml
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+  route_families:
+    - A_covariant_boosted_p282_soliton_and_bps_wall_uv
+    - B_ir_magnetic_pinch_and_uv_susy_breaking_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_3d_boosted_p282_lorentz_covariance_and_pinch_controls
+    proposition: >-
+      Unsponged 3D GPU evolution of the P282 (pi + E_4 + omega) soliton across 6 speeds
+      v in {0.00, 0.25, 0.40, 0.50, 0.65, 0.75} dynamically preserves topology deg=[1,1,1],
+      energy-momentum conservation, longitudinal Lorentz contraction L_parallel/L_perp = sqrt(1-v^2),
+      and relativistic dispersion E(v) = gamma(v) E_0, P(v)/E(v) = v, E^2 - P^2 = E_0^2, while
+      mag_drop and mag_flip controls at v = 0.50 and v = 0.65 produce strict transverse broadening.
+    status: earned
+    evidence: proposals/P285-boosted-lorentz-wall/attempts/0001/p285_gpu_results.json
+    earned_by: proposals/P285-boosted-lorentz-wall/attempts/0001/derivation.md
+  - id: L2_symbolic_lorentz_law_and_p273_bps_wall_uv_protection
+    proposition: >-
+      Post-numeric symbolic regression recovers L_parallel/L_perp = sqrt(1 - v^2) and
+      E(v)/E_0 = (1 - v^2)^(-1/2) directly from the 6-speed 3D PDE data; the P273 Attempt 0002
+      5D N=1 BPS wall suppresses |Delta c| < 1e-17 on both P282 (d/w = 5.1597) and P272
+      (d/w = 5.0209) slabs while all 3 UV mutations restore |Delta c| > 1e-8; and Lean 4.37.1
+      formally proves all kinematic, magnetic-pinch, hyperbolicity, and sequestering bounds.
+    status: earned
+    evidence: proposals/P285-boosted-lorentz-wall/attempts/0001/results.json
+    earned_by: proposals/P285-boosted-lorentz-wall/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: boosted-p282-3d-lorentz-sweep
+      positive_intent: Verify 6-speed 3D GPU Lorentz contraction, dispersion, and magnetic-pinch broadening controls on P282.
+      requires: []
+      pass_licenses: [L1_3d_boosted_p282_lorentz_covariance_and_pinch_controls]
+      status: established
+    - id: symbolic-law-bps-uv-and-lean4
+      positive_intent: Verify symbolic law extraction, P273 Attempt 0002 BPS wall UV sequestering + 3 mutations, and Lean 4 proofs.
+      requires: [L1_3d_boosted_p282_lorentz_covariance_and_pinch_controls]
+      pass_licenses: [L2_symbolic_lorentz_law_and_p273_bps_wall_uv_protection]
+      status: established
+route_frontier:
+  active_obligation: row-21-lorentz-covariance-ir-uv-closure
+  considered: [A_covariant_boosted_p282_soliton_and_bps_wall_uv, B_ir_magnetic_pinch_and_uv_susy_breaking_controls]
+  tried: [6-speed-3d-gpu-boost-sweep, mag-drop-flip-pinch-controls, post-numeric-symbolic-law-extraction, p273-bps-wall-p282-slab-uv, lean4-boosted-lorentz-wall]
+  failure_generated: [ir-mag-drop-transverse-broadening, ir-mag-flip-transverse-broadening, uv-opposite-chirality-mismatch, uv-thin-slab-unsequestered, uv-non-bps-soft-mass]
+  remaining: [5d-bulk-continuum-uv-completion-above-alpha-over-w]
+execution_state: complete
+objective_state: complete
