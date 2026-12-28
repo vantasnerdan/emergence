@@ -286,3 +286,8 @@ run_cmd do
 #print axioms Emergence.UnifiedB1BoundState.projected_fh
 #print axioms Emergence.UnifiedB1BoundState.py_stationary
 #print axioms Emergence.UnifiedB1BoundState.feshbach_response
+#print axioms Emergence.UnifiedB1BoundState.o4_divergence
+#print axioms Emergence.UnifiedB1BoundState.breit_residual
+#print axioms Emergence.UnifiedB1BoundState.birman_schwinger_row
+#print axioms Emergence.UnifiedB1BoundState.birman_schwinger_cap
+#print axioms Emergence.UnifiedB1BoundState.projected_ceiling

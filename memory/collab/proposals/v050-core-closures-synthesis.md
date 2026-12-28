@@ -1,5 +1,5 @@
 ---
-description: "P307 momentum projection on 8712e64 and the P308 vacuum and warm-exit calculation on 800ea15."
+description: "P307 coherent chiral test on 7a0f8d6 and the P308 vacuum and warm-exit calculation on 800ea15."
 author: codex
 created: '2026-12-28'
 updated: '2026-12-28'
@@ -15,7 +15,19 @@ tags: [emergence, v0.5.0, P307, P308]
 
 ## P307 · Which state carries the weak current?
 
-### Selected attempt 0002
+### Selected attempt 0003
+
+The [O(4) calculation](../../../proposals/P307-v050-unified-b1-bound-state/attempts/0003/derivation.md) restores the mixed interactions, removes the depth constraint and varies two coherent generators after translation and spin–isospin projection. On the historical profile, pion rescattering lowers the pole from 941.997 to 895.821 MeV. The depth derivative remains −328.93 MeV.
+
+The new tension-scale state has positive reduced curvature. The nucleon and Δ masses are 361.455 and 528.719 MeV, giving a 167.264 MeV gap. A trial mixture bounds the minimized nucleon energy below 362 MeV for all lower-spinor slopes in the specified reduction. This rules out fixing the mass by a finer search over these shapes. It does not exclude other orbital or sea dynamics.
+
+The same state gives an axial charge of 1.951519, a scalar charge of 0.379163, a strong splitting of +0.975206 MeV and a photon correction of −0.712712 MeV. The resulting 0.262494 MeV permits hydrogen capture and closes free neutron decay. Switching to the independent meson centroid gives 657.869 MeV and a 1379.184 s lifetime using the linearized splitting. Neither branch meets all five targets.
+
+The bare explicit moment misses the current by 1.705359. A reduced tree-level axial response cancels that difference to roundoff in the Breit limit. This cancellation follows from the source construction. It leaves the interacting charge-direction residuals unverified.
+
+An independent color-density control assigns half the P286 string tension to each distinct quark pair. The old projected state has mean pair distance 0.9410 fm. Full reoptimization on the continued branch gives 1507.532 MeV and a linearized splitting of −0.727 MeV. This additional interaction overshoots and reverses the weak ordering.
+
+### Historical attempt 0002
 
 The [translated-state calculation](../../../proposals/P307-v050-unified-b1-bound-state/attempts/0002/derivation.md) projects the currents and energy at zero total momentum. At 0.9 fm the MIT scalar impulse rises from 0.481920 to 0.685222 and the axial impulse from 1.091022 to 1.316913. Two lens quadratures agree within 3 × 10⁻¹⁵. The RTX 3070 pair calculation gives C₀ = 1.7434221 and Cσ = −0.1626047. The electromagnetic term is −0.843082 MeV. This leaves an impulse splitting of 0.919308 MeV before the color derivative. The sharp wall alone leaves the off-diagonal energy unspecified.
 

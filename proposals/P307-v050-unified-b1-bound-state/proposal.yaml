@@ -4,12 +4,16 @@ status: active
 campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@800ea15'
-source_baseline: 'emergence@8712e64'
-selected_attempt: '0002'
+source_baseline: 'emergence@7a0f8d6'
+selected_attempt: '0003'
 superseded_attempts:
   - attempt: '0001'
     reason: Replace the collective packet prescription with translated current and energy kernels. Retain both previous state tests as historical controls.
     evidence: proposals/P307-v050-unified-b1-bound-state/attempts/0001/results.json
+    withdrawn_licenses: []
+  - attempt: '0002'
+    reason: Release the scalar depth and include all chiral partners in the projected functional. Retain the one-pion tests as controls.
+    evidence: proposals/P307-v050-unified-b1-bound-state/attempts/0002/results.json
     withdrawn_licenses: []
 question: Does zero-momentum projection of the complete state give the mass and weak observables of one baryon?
 claims_proposed: []
@@ -27,6 +31,8 @@ candidates:
     description: Project the impulse and complex pair currents of translated sharp orbitals.
   - id: translating_wall
     description: Solve a coherent scalar field and coupled one-pion pole at fixed baryon number.
+  - id: chiral_coherent
+    description: Project coupled coherent O(4) generators and test the axial orbit.
 candidate_universe:
   scope: Shared-state energy, scalar and axial responses and electromagnetic ordering under spatial projection.
   frozen_from:
@@ -38,11 +44,15 @@ candidate_universe:
     - proposals/P306-v040-weak-completion-dm-relic/proposal.yaml
     - proposals/P290-warped-dirac-and-charge/proposal.yaml
     - proposals/P307-v050-unified-b1-bound-state/attempts/0001/results.json
-  route_families: [flow, bag, bulk, weak, translated_mit, translating_wall]
+    - proposals/P307-v050-unified-b1-bound-state/attempts/0002/results.json
+  route_families: [flow, bag, bulk, weak, translated_mit, translating_wall, chiral_coherent]
   append_only_expansions:
     - attempt: '0002'
       reason: Translating the quark currents changes scalar and axial insertions, while a smooth field specifies the off-diagonal energy.
       added: [translated_mit, translating_wall]
+    - attempt: '0003'
+      reason: The one-pion block lacks scattering and the clipped scalar profile has nonzero pressure.
+      added: [chiral_coherent]
 license_registry:
   - id: L_flow
     proposition: A signed interior spectrum transfers one unit of charge to the exterior across the mass-shifted crossing.
@@ -74,6 +84,11 @@ license_registry:
     status: earned
     evidence: proposals/P307-v050-unified-b1-bound-state/attempts/0002/results.json
     earned_by: proposals/P307-v050-unified-b1-bound-state/attempts/0002/derivation.md
+  - id: L_chiral_test
+    proposition: The two-generator stationary state overbinds and misses the bare Ward test. A soft tree response satisfies the reduced identity.
+    status: earned
+    evidence: proposals/P307-v050-unified-b1-bound-state/attempts/0003/results.json
+    earned_by: proposals/P307-v050-unified-b1-bound-state/attempts/0003/derivation.md
 obligation_graph:
   nodes:
     - id: flow
@@ -106,11 +121,16 @@ obligation_graph:
       requires: [L_translated, L_weak]
       pass_licenses: [L_projected_test]
       status: established
+    - id: chiral_coherent
+      positive_intent: Test the two projected spin sectors and both sides of the axial relation on the same state.
+      requires: [L_projected_test, L_weak]
+      pass_licenses: [L_chiral_test]
+      status: established
 route_frontier:
   active_obligation: dynamical-axial-identity
-  considered: [flow, bag, bulk, weak, translated_mit, translating_wall]
-  tried: [proper-time, matched-defect, shifted-YM-CS, SU6, coherent-wall, feshbach, vector-exchange]
-  failure_generated: [fixed-occupation, bare-color, wrong-weak-ordering, conjugated-pair, dropped-overlap, axial-source-defect]
+  considered: [flow, bag, bulk, weak, translated_mit, translating_wall, chiral_coherent]
+  tried: [proper-time, matched-defect, shifted-YM-CS, SU6, coherent-wall, feshbach, vector-exchange, coherent-O4, soft-axial-orbit]
+  failure_generated: [fixed-occupation, bare-color, wrong-weak-ordering, conjugated-pair, dropped-overlap, axial-source-defect, overbinding, closed-beta]
   remaining: [dynamical-axial-identity, microscopic-binding, physical-decay]
 execution_state: complete
 objective_state: open
