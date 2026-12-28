@@ -18,6 +18,7 @@ public import Emergence.SingleMetricStereoma
 public import Emergence.ZeroFitPredictions
 public import Emergence.NECCleanStereoma
 public import Emergence.FlavorAlignmentAndCurrents
+public import Emergence.AntimatterAnnihilation
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -39,6 +40,7 @@ import all Emergence.SingleMetricStereoma
 import all Emergence.ZeroFitPredictions
 import all Emergence.NECCleanStereoma
 import all Emergence.FlavorAlignmentAndCurrents
+import all Emergence.AntimatterAnnihilation
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -93,3 +95,8 @@ run_cmd do
 #print axioms Emergence.NECCleanStereoma.uv_cap_extrinsic_anisotropy_pos
 #print axioms Emergence.FlavorAlignmentAndCurrents.minimally_gauged_muV_exceeds_rotor
 #print axioms Emergence.FlavorAlignmentAndCurrents.jarlskog_diagonal_phase_cancellation
+#print axioms Emergence.AntimatterAnnihilation.warped_mass_degeneracy
+#print axioms Emergence.AntimatterAnnihilation.para_positronium_allows_two_gamma_forbids_odd
+#print axioms Emergence.AntimatterAnnihilation.ortho_positronium_allows_three_gamma_forbids_even
+#print axioms Emergence.AntimatterAnnihilation.two_gamma_rest_kinematics
+#print axioms Emergence.AntimatterAnnihilation.p282_kk_correction_uv_finite_bound
