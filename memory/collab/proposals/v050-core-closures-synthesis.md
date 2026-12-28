@@ -1,5 +1,5 @@
 ---
-description: "P307 and P308 on 800ea15. Single-baryon currents, quantum vacuum constraints and warm exit."
+description: "P307 momentum projection on 8712e64 and the P308 vacuum and warm-exit calculation on 800ea15."
 author: codex
 created: '2026-12-28'
 updated: '2026-12-28'
@@ -14,6 +14,26 @@ tags: [emergence, v0.5.0, P307, P308]
 **The warm history works under explicit matching assumptions. The single-baryon target remains open.** Both calculations use the selected v0.4.0 inputs. The U(2) connection and the quantum flux sector are additional physical hypotheses. Neither changes an earlier receipt.
 
 ## P307 · Which state carries the weak current?
+
+### Selected attempt 0002
+
+The [translated-state calculation](../../../proposals/P307-v050-unified-b1-bound-state/attempts/0002/derivation.md) projects the currents and energy at zero total momentum. At 0.9 fm the MIT scalar impulse rises from 0.481920 to 0.685222 and the axial impulse from 1.091022 to 1.316913. Two lens quadratures agree within 3 × 10⁻¹⁵. The RTX 3070 pair calculation gives C₀ = 1.7434221 and Cσ = −0.1626047. The electromagnetic term is −0.843082 MeV. This leaves an impulse splitting of 0.919308 MeV before the color derivative. The sharp wall alone leaves the off-diagonal energy unspecified.
+
+The [smooth scalar wall](../../../proposals/P307-v050-unified-b1-bound-state/attempts/0002/wall.md) carries a canonical coherent overlap. The projected Feshbach pole determines the Nπ and Δπ probabilities. All sectors carry the same three quarks. The comparison uses two independent vacuum gap prescriptions with and without static P298 vector exchange. No nucleon datum determines a coupling.
+
+| Stationary state | Mass (MeV) | Axial | Scalar | n−p (MeV) | Static lifetime |
+|---|---:|---:|---:|---:|---:|
+| Meson centroid | 790.958 | 1.5197 | .55501 | .78046 | 38,017 s |
+| String scale | 687.605 | 1.2865 | .30604 | −.57404 | Closed |
+| Centroid plus vector | 845.023 | 1.6441 | .71290 | 1.34196 | 457 s |
+| String scale plus vector | 941.997 | 1.5866 | .61214 | .65784 | 317,684 s |
+| String scale plus vector, signed scalar | 641.253 | 1.4755 | .31193 | .03986 | Closed |
+
+The near-942 MeV solution is stationary in both radii and the lower spinor component. It lies on the nonnegative scalar constraint. Allowing a sign change produces a much lighter solution. The near-mass branch has a 132.223 MeV spin gap compared with the independent equal-spectator hyperon estimate of 307.662 MeV.
+
+On that branch [reoptimizing with the mass source](../../../proposals/P307-v050-unified-b1-bound-state/attempts/0002/sources.md) gives 0.612143066, within 3.1 × 10⁻⁹ of the projected derivative. The splitting exceeds the W3 electron mass and falls below the P290 control. The integrated axial current agrees with its independent divergence moment. The [explicit symmetry-breaking moment](../../../proposals/P307-v050-unified-b1-bound-state/attempts/0002/ward.md) is only 0.172428, leaving a 1.414195 discrepancy. The dynamical axial identity and joint weak prediction remain open.
+
+### Historical attempt 0001
 
 The [finite wall](../../../proposals/P307-v050-unified-b1-bound-state/attempts/0001/derivation.md) replaces the soliton interior. The signed quark level crosses at 1.577719 radians for 0.6 fm with the transferred current masses. Its occupation changes by one as the regulated sea gains that charge. The crossing cancels a cusp in the energy. It supplies no free binding term. The angular stationary point lies on a radius constraint with a positive one-sided derivative. On the connected-line scan, changing the radius from 0.4 to 0.8 fm changes the mass by 552 MeV.
 
@@ -34,6 +54,6 @@ The [relative disk mode](../../../proposals/P308-v050-dynamical-vacuum-protectio
 
 The scale and four mean constraints remove affine matter and endpoint terms. They admit local reheating while fixing the settled mean. Injecting the P306 Higgs band and a 10⁻³² GeV⁴ endpoint loop together preserves the matched expansion rate 1.191812 × 10⁻⁴² GeV. The largest fractional squared-mass shift under the separate curvature test is 1.24 × 10⁻⁴⁴. Putting that endpoint loop in the reference instead overwhelms the swap by a factor of 3.96 × 10¹⁴.
 
-The [warm solution](../../../proposals/P308-v050-dynamical-vacuum-protection/attempts/0001/warm.md) peaks at **133.756112 GeV** and gives C₁ = **34.752083**. The four cold-start modes contribute Ωosc h² ≈ **1.55223 × 10⁻³⁷** through 1 MeV. The matched coefficient is **0.05876249**. This uses a smooth modeled QCD crossover and initially resting endpoints. Refining the equation of state changes the absolute final phase while preserving the oscillation energy. The [blind search](../../../discovery/v050/README.md) improves on the log-linear baseline for temperature and C₁. Its worst oscillator error is a factor of 37.
+The [warm solution](../../../proposals/P308-v050-dynamical-vacuum-protection/attempts/0001/warm.md) peaks at **133.756112 GeV** and gives C₁ = **34.752083**. For the fixed smooth interpolant and cold-rest initial data, the free action of the four modes gives an estimate of Ωosc h² ≈ **1.55223 × 10⁻³⁷** through 1 MeV. The matched coefficient is **0.05876249**. The estimate depends on the initial state and modeled QCD crossover. It supplies neither an exact final phase nor a bound on model error. Refinement changes the absolute phase while preserving the oscillation energy. The [blind search](../../../discovery/v050/README.md) improves on the log-linear baseline for temperature and C₁. Its worst oscillator error is a factor of 37.
 
 The flux ensemble, mean, regulator, warm plateau and thermalization are inputs. Graviton loops are outside this calculation. No new microscopic prediction of the vacuum scale, portal strength or baryon spectrum is licensed.

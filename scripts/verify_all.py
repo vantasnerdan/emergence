@@ -63,7 +63,7 @@ def check_proposals() -> dict[str, str]:
         if pid in REVIEWED | FRONTIERS | CLOSURES:
             assert data["id"] == pid and pid not in selections, f"Invalid proposal ID in {p}"
             selected = data.get("selected_attempt")
-            first = pid in CLOSURES and selected == "0001"
+            first = pid == "P308" and selected == "0001"
             assert first or (isinstance(selected, str) and selected.isdigit() and int(selected) >= 2), p
             selections[pid] = selected
             attempt = p.parent / "attempts" / selected
@@ -127,7 +127,8 @@ def compare_receipt(saved, replay, path: str) -> None:
     if type(saved) is not type(replay):
         raise ValueError(f"Receipt type mismatch at {path}")
     if (("P304-" in path and path.endswith((".gpu.device", ".gpu.cuda", ".gpu.cupy"))) or
-            ("P307-" in path and path.endswith((".bulk.device", ".bulk.cupy")))):
+            ("P307-" in path and path.endswith((".bulk.device", ".bulk.cupy",
+                                                ".pair.device", ".pair.cupy", ".cross.GPU")))):
         # The receipt identifies the reference host. A replay on another GPU
         # must run the same CuPy calculation and match its numerical results.
         if not replay:

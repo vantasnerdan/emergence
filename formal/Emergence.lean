@@ -281,3 +281,8 @@ run_cmd do
 #print axioms Emergence.DynamicalVacuumProtection.cap_density
 #print axioms Emergence.DynamicalVacuumProtection.driven_scaling
 #print axioms Emergence.DynamicalVacuumProtection.cap_limit
+#print axioms Emergence.UnifiedB1BoundState.py_charge
+#print axioms Emergence.UnifiedB1BoundState.py_impulse
+#print axioms Emergence.UnifiedB1BoundState.projected_fh
+#print axioms Emergence.UnifiedB1BoundState.py_stationary
+#print axioms Emergence.UnifiedB1BoundState.feshbach_response

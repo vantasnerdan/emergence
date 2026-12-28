@@ -2,11 +2,11 @@
 
 **A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399376.svg)](https://doi.org/10.5281/zenodo.25399376) [![Paper](https://img.shields.io/badge/Paper-Vantasner%20Journal-2b5c8f.svg)](https://vantasner.io/journal/shared-eft-window/)
 
-The current verification suite covers **55/55 proposals (`P254`–`P308`)**, **43 Lean 4.37.1 modules** (`1,398` checked theorem declarations, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **47 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
+The current verification suite covers **55/55 proposals (`P254`–`P308`)**, **43 Lean 4.37.1 modules** (`1,418` checked theorem declarations, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **47 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
 
 ---
 
-The [P307–P308 synthesis](memory/collab/proposals/v050-core-closures-synthesis.md) tests two single-baryon states and a dynamical vacuum constraint. Both baryon states reverse the neutron–proton ordering. The warm exit gives a conditional relic match through 1 MeV with zero initial mode displacement and velocity.
+The [P307–P308 synthesis](memory/collab/proposals/v050-core-closures-synthesis.md) tests single-baryon states and a dynamical vacuum constraint. The projected scalar wall reaches 941.997 MeV on one branch but misses the neutron lifetime and axial identity. The warm exit gives a conditional relic match through 1 MeV with zero initial mode displacement and velocity.
 
 The [four-page research note](paper/frontiers-v040.pdf) and [v0.4.0 synthesis](memory/collab/proposals/v040-frontiers-synthesis.md) follow the same inputs through gravity, baryon currents, flavor, weak thresholds and thermal production. P303–P306 select attempt `0002`. Its headline results are a mass exclusion for two specified Hamiltonians, a conditional CP relation and a thermal abundance whose vacuum sensitivity survives static pairing. The [note source](paper/frontiers-v040.typ) reads the selected JSON files. To rebuild it from the repository root use `typst compile --root . paper/frontiers-v040.typ` with Typst 0.15.1.
 
@@ -85,9 +85,9 @@ The earlier work below describes a proposed shared infrared effective field theo
 | [BaryonCoreClosure](formal/Emergence/BaryonCoreClosure.lean) | 29 | P304 | Transition interference, scalar-arm bounds, charge partition and vector response. |
 | [HiggsAxisSelection](formal/Emergence/HiggsAxisSelection.lean) | 8 | P305 | Hop ordering, alignment determinant, seesaw rank and leakage bound. |
 | [WeakCompletionDMRelic](formal/Emergence/WeakCompletionDMRelic.lean) | 29 | P306 | Projected gauge algebra, longitudinal identity, entropy and dilute evolution. |
-| [UnifiedB1BoundState](formal/Emergence/UnifiedB1BoundState.lean) | 5 | P307 | Radial determinant, spectral flow, cusp, spectator response and unit charge. |
+| [UnifiedB1BoundState](formal/Emergence/UnifiedB1BoundState.lean) | 25 | P307 | Spectral flow, projected charge, Feynman–Hellmann, stationarity and pole response. |
 | [DynamicalVacuumProtection](formal/Emergence/DynamicalVacuumProtection.lean) | 6 | P308 | Affine response, source Hessian, relative flux, cap limit and driven scaling. |
-| **Total** | **1,398** | **`P254`–`P308`** | **43 modules audited transitively against `[propext, Classical.choice, Quot.sound]` under Lean 4.37.1.** |
+| **Total** | **1,418** | **`P254`–`P308`** | **43 modules audited transitively against `[propext, Classical.choice, Quot.sound]` under Lean 4.37.1.** |
 
 *(The formal proofs certify the stated reduced algebraic and analytic models. The nonlinear soliton BVP and 3D grid spectrum, soft-breaking quadrature, phenomenological conformal running, and microscopic non-perturbative questions remain numerical or open as stated below.)*
 
@@ -165,7 +165,7 @@ The earlier work below describes a proposed shared infrared effective field theo
 | [P304](proposals/P304-v040-baryon-gs-ga-closure/attempts/0002/derivation.md) | Stages 3–5 | Baryon currents and fluctuations | The coupled electric dipole loses its negative mode. The rotor and resolved core give different decay orderings. |
 | [P305](proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md) | Stages 2–4 | Higgs and sterile alignment | A coupled scalar model selects the axes with additional matching. Both CP signs survive. |
 | [P306](proposals/P306-v040-weak-completion-dm-relic/attempts/0002/derivation.md) | Stages 4–5 | Weak current and shadow production | A replacement strip lifts the charged tower. The portal abundance depends on the thermal history and a matched coupling. |
-| [P307](proposals/P307-v050-unified-b1-bound-state/attempts/0001/derivation.md) | Stages 2–5 | One baryon | The chiral wall transfers one charge. Neither it nor the relaxed bulk winding gives the required mass and weak ordering. |
+| [P307](proposals/P307-v050-unified-b1-bound-state/attempts/0002/derivation.md) | Stages 2–5 | One baryon | Projection raises the impulse charges. Five stationary trials miss the joint mass, axial and weak targets. |
 | [P308](proposals/P308-v050-dynamical-vacuum-protection/attempts/0001/derivation.md) | Stages 2–5 | Vacuum and warm exit | Mean and scale constraints absorb affine terms. The matched warm history depends on flux data, initial conditions and the thermal model. |
 
 ---
@@ -197,7 +197,7 @@ python3 -m venv .venv
 ```
 
 * `--quick` checks proposal manifests, documentation frontmatter and the integrity of the archived P284–P302 JSON files. Run `.venv/bin/python scripts/test_verify_all.py` for negative tests of evidence handling.
-* For P284–P306, `HISTORICAL` labels replays of superseded attempts. The runner compares regenerated results for the selected attempts against committed receipts. A pass can reproduce a counterexample. Legacy GPU simulations and discovery searches use archived data. See the [P284 GPU instructions](proposals/P284-wzw-spin-half-statistics/attempts/0002/derivation.md) for the separate exchange replay.
+* For P284–P307, `HISTORICAL` labels replays of superseded attempts. The runner compares regenerated results for the selected attempts against committed receipts. A pass can reproduce a counterexample. Legacy GPU simulations and discovery searches use archived data. See the [P284 GPU instructions](proposals/P284-wzw-spin-half-statistics/attempts/0002/derivation.md) for the separate exchange replay.
 * P304 and P307 run on the GPU during full verification. P306 consumes regenerated P303–P305 outputs. P307 and P308 then run against all four fresh receipts. The shared inputs come from [the reviewed JSON files](scripts/frontier_inputs.py). The metadata-only `--quick` check requires no GPU.
 * Use `--jobs 6` to replay independent proposals concurrently. Full verification runs standalone oracles in isolated temporary directories, replays [`scripts/verify_marvin_sympy.py`](scripts/verify_marvin_sympy.py), checks coverage and builds Lean with the axiom audit. For P271 it checks the branch and the analytic response controls separately. To evolve the coupled modes and compute the radiated signal on the **same** profile, follow the [profile replay](proposals/P271-nonrigid-rotating-clock/attempts/0001/derivation.md#replay).
 * To verify only the Lean 4 proofs:
@@ -221,7 +221,7 @@ cd formal && lake exe cache get && lake build
 5. **P304 baryons.** The coupled spectrum passes on three regulated radial spaces. A free finite coefficient prevents a unique mass prediction. Neither the scalar-arm recoil prescription nor a spinless Y string at the same tension reaches the nucleon mass.
 6. **P305 flavor.** Charm and three quark angles are matched. The linked CP phase was selected after comparison. Direct kaon and charged-lepton tests still expose discrepancies.
 7. **P306 weak currents and relic.** The strip overestimates the reference muon coupling at tree level. The paired relic match depends on reheating. Removing homogeneous vacuum and pressure terms via a global constraint requires separate scaling and boundary data.
-8. **P307 unified baryon.** A stable radius and independently matched color and surface currents remain open. The bulk axial result assumes symmetric ordering.
+8. **P307 unified baryon.** The projected pole depends on the scalar constraint and orbital mass response. The one-pion truncation fails the dynamical axial identity.
 9. **P308 vacuum and reheating.** The late cap data, geometric constant and plateau parameters remain inputs. The absolute phase at 1 MeV depends on the equation of state.
 
 ---
