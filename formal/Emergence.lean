@@ -18,6 +18,7 @@ public import Emergence.SingleMetricStereoma
 public import Emergence.ZeroFitPredictions
 public import Emergence.NECCleanStereoma
 public import Emergence.FlavorAlignmentAndCurrents
+public import Emergence.TwoFaceInducedGravity
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -39,6 +40,7 @@ import all Emergence.SingleMetricStereoma
 import all Emergence.ZeroFitPredictions
 import all Emergence.NECCleanStereoma
 import all Emergence.FlavorAlignmentAndCurrents
+import all Emergence.TwoFaceInducedGravity
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -93,3 +95,12 @@ run_cmd do
 #print axioms Emergence.NECCleanStereoma.uv_cap_extrinsic_anisotropy_pos
 #print axioms Emergence.FlavorAlignmentAndCurrents.minimally_gauged_muV_exceeds_rotor
 #print axioms Emergence.FlavorAlignmentAndCurrents.jarlskog_diagonal_phase_cancellation
+#print axioms Emergence.TwoFaceInducedGravity.spin_package_a0_cancellation
+#print axioms Emergence.TwoFaceInducedGravity.spin_package_cR_cancellation
+#print axioms Emergence.TwoFaceInducedGravity.transfer_log_det_pos
+#print axioms Emergence.TwoFaceInducedGravity.odd_flip_cauchy_bound
+#print axioms Emergence.TwoFaceInducedGravity.integrand_universal_upper_bound
+#print axioms Emergence.TwoFaceInducedGravity.induced_gravity_pos_and_ceiling
+#print axioms Emergence.TwoFaceInducedGravity.sign_flip_antigravity
+#print axioms Emergence.TwoFaceInducedGravity.de_donder_equal_potentials_gamma_one
+#print axioms Emergence.TwoFaceInducedGravity.einstein_light_bending_factor_two_vs_scalar_zero
