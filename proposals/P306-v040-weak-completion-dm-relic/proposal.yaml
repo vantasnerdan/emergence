@@ -5,11 +5,15 @@ campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@a737c4e'
 source_baseline: 'emergence@a737c4e'
-selected_attempt: '0002'
+selected_attempt: '0003'
 superseded_attempts:
   - attempt: '0001'
     reason: A common thermal free energy, the determinant partners and the new quark and finite-current inputs change the rates.
     evidence: proposals/P306-v040-weak-completion-dm-relic/attempts/0001/results.json
+    withdrawn_licenses: []
+  - attempt: '0002'
+    reason: The tree normalization is compared again with one-loop standard model matching and two custodial sums. The currents, widths at Born level, relic and global response of 0002 remain in force and still feed P307 and P308.
+    evidence: proposals/P306-v040-weak-completion-dm-relic/attempts/0002/results.json
     withdrawn_licenses: []
 question: Can the normalized weak current and all of the stable portal partners meet their normalization and abundance targets on the same background?
 claims_proposed: []
@@ -27,6 +31,8 @@ candidates:
     description: Two scalar triplets and a Majorana triplet with the same field-dependent squared mass.
   - id: global
     description: Global volume and pressure constraints for affine matter shifts.
+  - id: loop_comparator
+    description: Standard model one-loop matching multiplying the W3 tree amplitude, with custodial sums for the P305 scalars and the lepton towers.
 candidate_universe:
   scope: Tree currents and dilute scalar decays and pair reactions on the matched P303 branch, with a separate test of global vacuum matching.
   frozen_from:
@@ -38,11 +44,14 @@ candidate_universe:
     - proposals/P303-v040-planck-scale-separation/proposal.yaml
     - proposals/P304-v040-baryon-gs-ga-closure/proposal.yaml
     - proposals/P305-v040-higgs-axis-selection/proposal.yaml
-  route_families: [boundary, freeze_in, partners, global]
+  route_families: [boundary, freeze_in, partners, global, loop_comparator]
   append_only_expansions:
     - attempt: '0002'
       reason: The partner cancellation changes the populated species and leaves a dynamical pressure.
       added: [partners, global]
+    - attempt: '0003'
+      reason: The 0.70 percent tree offset has the size of the omitted electroweak loops.
+      added: [loop_comparator]
 license_registry:
   - id: L1_projected_current
     proposition: Isometries close the gauge algebra. The assumed strip passes the tree threshold and leakage tests. The hadronic tower fails the inclusive Z test.
@@ -74,6 +83,21 @@ license_registry:
     status: earned
     evidence: proposals/P306-v040-weak-completion-dm-relic/attempts/0002/results.json
     earned_by: proposals/P306-v040-weak-completion-dm-relic/attempts/0002/global_response.md
+  - id: L7_loop_comparator
+    proposition: Strict one-loop standard model matching moves the W3 muon coupling from 0.703 percent above to 0.149 percent below the reference. This is a comparator without strip levels in the loops, and its weak angle input is itself derived from the standard model.
+    status: earned
+    evidence: proposals/P306-v040-weak-completion-dm-relic/attempts/0003/results.json
+    earned_by: proposals/P306-v040-weak-completion-dm-relic/attempts/0003/derivation.md
+  - id: L8_custodial_sums
+    proposition: Equal charged and odd Hessians cancel all pairs of the 62 doublets, and identical heavy lepton measures cancel before the level sum. The remainders are -3.01e-7 and -1.19e-11.
+    status: earned
+    evidence: proposals/P306-v040-weak-completion-dm-relic/attempts/0003/results.json
+    earned_by: proposals/P306-v040-weak-completion-dm-relic/attempts/0003/derivation.md
+  - id: L9_shared_vertex
+    proposition: At fixed measured muon coupling the leakage raises the W mass by 0.62 MeV and the inferred quark row sum to 1.00003576. Both direct quark residuals worsen.
+    status: earned
+    evidence: proposals/P306-v040-weak-completion-dm-relic/attempts/0003/results.json
+    earned_by: proposals/P306-v040-weak-completion-dm-relic/attempts/0003/derivation.md
 obligation_graph:
   nodes:
     - id: currents-and-thresholds
@@ -101,11 +125,16 @@ obligation_graph:
       requires: [L3_vacuum_sensitivity, L5_paired_relic]
       pass_licenses: [L6_affine_response]
       status: established
+    - id: loop-comparator
+      positive_intent: Test whether the tree offset has the sign and size of standard model loops and bound the custodial breaking of the added fields.
+      requires: [L4_current_test]
+      pass_licenses: [L7_loop_comparator, L8_custodial_sums, L9_shared_vertex]
+      status: established
 route_frontier:
   active_obligation: shared-microscopic-completion
-  considered: [boundary, freeze_in, partners, global]
-  tried: [resolvent, common-strip, radial-portal, thermal-history, vacuum-feedback, paired-cut, global-constraint]
-  failure_generated: [raw-current, charged-singlet-width, local-KK, residual-population, vacuum-pressure, static-pole-resonance, transverse-force]
-  remaining: [weak-scale-origin, loop-matching, thermal-mixing-and-spectral-functions, reheating, global-boundary-data]
+  considered: [boundary, freeze_in, partners, global, loop_comparator]
+  tried: [resolvent, common-strip, radial-portal, thermal-history, vacuum-feedback, paired-cut, global-constraint, one-loop-comparator, custodial-sums]
+  failure_generated: [raw-current, charged-singlet-width, local-KK, residual-population, vacuum-pressure, static-pole-resonance, transverse-force, worsened-ckm-row]
+  remaining: [weak-scale-origin, strip-loop-matching, thermal-mixing-and-spectral-functions, reheating, global-boundary-data]
 execution_state: complete
 objective_state: open

@@ -260,6 +260,11 @@ run_cmd do
 #print axioms Emergence.WeakCompletionDMRelic.entropy_jacobian
 #print axioms Emergence.WeakCompletionDMRelic.affine_vacuum_shift
 #print axioms Emergence.WeakCompletionDMRelic.pressure_contrast
+#print axioms Emergence.WeakCompletionDMRelic.scalar_pairs_cancel
+#print axioms Emergence.WeakCompletionDMRelic.heavy_measure_cancels
+#print axioms Emergence.WeakCompletionDMRelic.flavored_towers
+#print axioms Emergence.WeakCompletionDMRelic.inferred_row
+#print axioms Emergence.WeakCompletionDMRelic.leakage_raises_mw
 #print axioms Emergence.PlanckScaleSeparation.shell_floor
 #print axioms Emergence.PlanckScaleSeparation.derivative_gap
 #print axioms Emergence.BaryonCoreClosure.pair_obstruction

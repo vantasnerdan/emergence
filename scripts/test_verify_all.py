@@ -28,6 +28,29 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Omega_osc"):
             compare_receipt(1.55e-37, 0., "P308-test.warm.Omega_osc")
 
+    def test_weak_leakage_direction_and_handoff(self):
+        """A smaller muon amplitude raises M_W at fixed measured Gmu."""
+        attempt, = ROOT.glob("proposals/P306-*/attempts/0003")
+        sys.path.insert(0, str(attempt))
+        try:
+            import custodial
+            import loops
+        finally:
+            sys.path.pop(0)
+        small, large = [loops.leakage(p, .23122, 80.4, .501605)["measured_Gmu_M_W_shift_GeV"]
+                        for p in (.9999, .999)]
+        self.assertLess(0, small)
+        self.assertLess(small, large)
+        with self.assertRaises(AssertionError):
+            loops.leakage(1.001, .23122, 80.4, .501605)
+        custodial.split_check()
+        # The comparator reads the consumed currents without changing them.
+        new, old = [json.loads((attempt.parent / n / "results.json").read_text())
+                    for n in ("0003", "0002")]
+        self.assertEqual(new["inputs"]["G_max_GeV_m2"], old["W3"]["G_max_GeV_m2"])
+        self.assertAlmostEqual(new["loops"]["tree_G_mu_over_ref_minus_1"] + 1,
+                               old["current_closure"]["tree_Gmu_over_Gref"], places=9)
+
     def test_gravity_and_flavor_change_relic_inputs(self):
         """Exercise the actual P306 sources on changed P303 and P305 branches."""
         attempt, = ROOT.glob("proposals/P306-*/attempts/0002")

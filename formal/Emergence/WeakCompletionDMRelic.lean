@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -194,5 +195,99 @@ theorem pressure_contrast (u p q a b P : ℝ) (ha : 0 < a) (hb : 0 < b)
     P + u*p = u*b*(p-q)/(a+b) ∧ P + u*q = u*a*(q-p)/(a+b) := by
   have hn : a+b ≠ 0 := (add_pos ha hb).ne'
   constructor <;> rw [eq_div_iff hn] <;> linarith
+
+end Emergence.WeakCompletionDMRelic
+
+/-! Attempt 0003. Finite custodial sums and the shared W3 normalization. -/
+
+namespace Emergence.WeakCompletionDMRelic
+
+open Finset
+
+section Custodial
+
+variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
+
+/-- Equal charged and odd eigenvectors and squared masses cancel every
+scalar pair for an arbitrary splitting function that vanishes on the
+diagonal. `c` holds squared charged-even overlaps. The charged-odd overlap
+is the identity. No relation between the even masses is needed. -/
+theorem scalar_pairs_cancel (F : ℝ → ℝ → ℝ) (diag : ∀ x, F x x = 0)
+    (c : ι → κ → ℝ) (charged odd : ι → ℝ) (even : κ → ℝ) (h : charged = odd) :
+    (∑ a, ∑ b, c a b * F (charged a) (even b)) +
+      (∑ a, ∑ a', (if a = a' then 1 else 0) * F (charged a) (odd a')) -
+      ∑ a, ∑ b, c a b * F (odd a) (even b) = 0 := by
+  subst h
+  simp [diag]
+
+/-- With shifted charged masses the same identity leaves the direct
+charged-odd splitting and the change of each charged-even pair. -/
+theorem scalar_pairs_detuned (F : ℝ → ℝ → ℝ)
+    (c : ι → κ → ℝ) (charged odd : ι → ℝ) (even : κ → ℝ) :
+    (∑ a, ∑ b, c a b * F (charged a) (even b)) +
+      (∑ a, ∑ a', (if a = a' then 1 else 0) * F (charged a) (odd a')) -
+      ∑ a, ∑ b, c a b * F (odd a) (even b) =
+    (∑ a, F (charged a) (odd a)) +
+      ∑ a, ∑ b, c a b * (F (charged a) (even b) - F (odd a) (even b)) := by
+  simp only [ite_mul, one_mul, zero_mul, sum_ite_eq, mem_univ, ite_true, mul_sub,
+    sum_sub_distrib]
+  ring
+
+/-- Bilinear splitting of two towers. Each has a light level of weight p
+at its own squared mass and the same heavy weights and squared masses. -/
+def towerPair (θ : ℝ → ℝ → ℝ) (p : ℝ) (H M : κ → ℝ) (x y : ℝ) : ℝ :=
+  p * p * θ x y + p * ∑ n, H n * θ x (M n) + p * ∑ n, H n * θ (M n) y +
+    ∑ n, ∑ k, H n * H k * θ (M n) (M k)
+
+/-- The common heavy measure cancels at every finite cut, before any
+limit of the level sum. Neither positivity nor convergence is used. -/
+theorem heavy_measure_cancels (θ : ℝ → ℝ → ℝ) (sym : ∀ x y, θ x y = θ y x)
+    (diag : ∀ x, θ x x = 0) (p : ℝ) (H M : κ → ℝ) (x y : ℝ) :
+    towerPair θ p H M x y - towerPair θ p H M x x / 2 - towerPair θ p H M y y / 2 =
+      p ^ 2 * θ x y := by
+  have s (z : ℝ) : ∑ n, H n * θ (M n) z = ∑ n, H n * θ z (M n) :=
+    sum_congr rfl fun n _ => by rw [sym]
+  simp only [towerPair, s, diag]
+  ring
+
+omit [DecidableEq ι] in
+/-- Unit row and column sums distribute the neutral terms over flavors. -/
+theorem flavored_towers (P : ι → ι → ℝ) (row : ∀ a, ∑ b, P a b = 1)
+    (col : ∀ b, ∑ a, P a b = 1) (cc light : ι → ι → ℝ) (ee nn : ι → ℝ)
+    (h : ∀ a b, cc a b - ee a / 2 - nn b / 2 = light a b) :
+    (∑ a, ∑ b, P a b * cc a b) - (∑ a, ee a) / 2 - (∑ b, nn b) / 2 =
+      ∑ a, ∑ b, P a b * light a b := by
+  have e : ∑ a, ∑ b, P a b * ee a = ∑ a, ee a := by
+    simp only [← sum_mul, row, one_mul]
+  have n : ∑ a, ∑ b, P a b * nn b = ∑ b, nn b := by
+    rw [sum_comm]
+    simp only [← sum_mul, col, one_mul]
+  simp only [← h, mul_sub, sum_sub_distrib, mul_div_assoc', ← sum_div, e, n]
+
+end Custodial
+
+/-- One semileptonic lepton vertex divided by two muon vertices rescales a
+unitary quark row to 1/p². -/
+theorem inferred_row {ι : Type*} [Fintype ι] (V : ι → ℝ) (p : ℝ)
+    (unit : ∑ i, V i ^ 2 = 1) :
+    ∑ i, (V i / p) ^ 2 = 1 / p ^ 2 := by
+  simp only [div_pow, ← sum_div, unit]
+
+theorem inferred_row_excess {p : ℝ} (hp : 0 < p) (h : p < 1) : 1 < 1 / p ^ 2 := by
+  rw [lt_div_iff₀ (by positivity)]
+  nlinarith
+
+/-- At fixed α, M_Z and measured G, s²c² is proportional to p². On the
+physical branch s² < 1/2, leakage lowers s² and raises M_W² = c² M_Z². -/
+theorem leakage_raises_mw {s s₀ k p mz : ℝ} (hk : 0 < k) (hp : 0 < p) (hp1 : p < 1)
+    (hmz : 0 < mz) (hs : s < 1/2) (hs₀ : s₀ < 1/2)
+    (full : s₀ * (1 - s₀) = k) (leak : s * (1 - s) = k * p ^ 2) :
+    s < s₀ ∧ (1 - s₀) * mz ^ 2 < (1 - s) * mz ^ 2 := by
+  have q : p ^ 2 < 1 := by nlinarith
+  have d : (s₀ - s) * (1 - s - s₀) > 0 := by nlinarith [mul_lt_mul_of_pos_left q hk]
+  have lt : s < s₀ := by
+    by_contra c
+    nlinarith [mul_nonneg (sub_nonneg.mpr (not_lt.mp c)) (by linarith : 0 ≤ 1 - s - s₀)]
+  exact ⟨lt, mul_lt_mul_of_pos_right (by linarith) (by positivity)⟩
 
 end Emergence.WeakCompletionDMRelic

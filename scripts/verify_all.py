@@ -28,6 +28,8 @@ ROOT = Path(__file__).resolve().parent.parent
 REVIEWED = {f"P{n}" for n in range(284, 303)}
 FRONTIERS = {f"P{n}" for n in range(303, 307)}
 CLOSURES = {"P307", "P308"}
+# P307, P308 and the follow-up tests read this P306 attempt after a later selection.
+CONSUMED = {"P306": "0002"}
 
 REQUIRED_PROPOSAL_KEYS = {
     "id",
@@ -184,14 +186,14 @@ def replay_oracles(selections: dict[str, str], jobs: int = 1) -> int:
             selected = selections.get(pid)
             if pid in FRONTIERS | CLOSURES:
                 (Path(tmp) / "scripts").mkdir()
-                shutil.copyfile(ROOT / "scripts/frontier_inputs.py", Path(tmp) / "scripts/frontier_inputs.py")
+                for name in ("frontier_inputs.py", "frontier_limits.py"):
+                    shutil.copyfile(ROOT / "scripts" / name, Path(tmp) / "scripts" / name)
             if inputs is not None:
                 # Run downstream physics against the newly computed inputs.
                 # Each upstream replay has already passed its own comparison.
-                for upstream in sorted(FRONTIERS - {pid}):
-                    name, contents = inputs[upstream]
+                for name, contents in inputs.items():
                     (Path(tmp) / name).write_text(contents)
-            compare = script.parent.name == selected
+            compare = script.parent.name in (selected, CONSUMED.get(pid))
             receipt = path.with_name("results.json")
             if compare:
                 receipt.unlink()
@@ -210,23 +212,26 @@ def replay_oracles(selections: dict[str, str], jobs: int = 1) -> int:
         historical = selected is not None and not compare
         print(f"[{'HISTORICAL' if historical else 'PASS'}] {rel} ({dt:.2f}s)")
         if compare and pid in FRONTIERS:
-            return pid, output
+            return output
 
     # Parallelize independent subprocesses. Serialize GPU attempts by proposal
-    # and feed only freshly checked upstream outputs into the selected P306.
-    downstream, = [s for s in scripts if s.parents[2].name.startswith("P306-")
-                   and s.parent.name == selections["P306"]]
+    # and feed only freshly checked upstream outputs into P306. Its consumed
+    # attempt precedes the selected one, which reads those currents.
+    downstream = [s for s in scripts if s.parents[2].name.startswith("P306-")
+                  and s.parent.name in (CONSUMED["P306"], selections["P306"])]
+    assert {s.parent.name for s in downstream} == {CONSUMED["P306"], selections["P306"]}
     groups, closures = {}, {}
     for script in scripts:
         if script.parents[2].name.split("-")[0] in CLOSURES:
             closures.setdefault(script.parents[2], []).append(script)
-        elif script != downstream:
+        elif script not in downstream:
             groups.setdefault(script.parents[2], []).append(script)
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         runs = pool.map(lambda group: [replay(s) for s in group], groups.values())
         fresh = dict(item for group in runs for item in group if item is not None)
-    pid, output = replay(downstream, fresh)
-    fresh[pid] = output
+    for script in downstream:
+        name, contents = replay(script, fresh)
+        fresh[name] = contents
     # Both follow-ups consume the same regenerated P303–P306 transfers.
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         list(pool.map(lambda group: [replay(s, fresh) for s in group], closures.values()))
@@ -238,7 +243,7 @@ def replay_oracles(selections: dict[str, str], jobs: int = 1) -> int:
         tree = Path(tmp)
         for folder in ("proposals", "scripts"):
             shutil.copytree(ROOT / folder, tree / folder, ignore=shutil.ignore_patterns("__pycache__"))
-        for path, data in fresh.values():
+        for path, data in fresh.items():
             (tree / path).write_text(data)
         for test, reference in reports.items():
             name = f"frontier_{test}.py"
