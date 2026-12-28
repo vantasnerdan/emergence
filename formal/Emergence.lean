@@ -43,6 +43,7 @@ public import Emergence.HiggsAxisSelection
 public import Emergence.WeakCompletionDMRelic
 public import Emergence.UnifiedB1BoundState
 public import Emergence.DynamicalVacuumProtection
+public import Emergence.DeclaredColorInput
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -89,6 +90,7 @@ import all Emergence.HiggsAxisSelection
 import all Emergence.WeakCompletionDMRelic
 import all Emergence.UnifiedB1BoundState
 import all Emergence.DynamicalVacuumProtection
+import all Emergence.DeclaredColorInput
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -286,3 +288,8 @@ run_cmd do
 #print axioms Emergence.UnifiedB1BoundState.projected_fh
 #print axioms Emergence.UnifiedB1BoundState.py_stationary
 #print axioms Emergence.UnifiedB1BoundState.feshbach_response
+#print axioms Emergence.DeclaredColorInput.anomalies_cancel
+#print axioms Emergence.DeclaredColorInput.charges_unique
+#print axioms Emergence.DeclaredColorInput.singlet_charge_integer
+#print axioms Emergence.DeclaredColorInput.asymptotic_freedom
+#print axioms Emergence.DeclaredColorInput.scale_condition
