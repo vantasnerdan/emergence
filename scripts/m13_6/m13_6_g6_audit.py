@@ -120,6 +120,18 @@ def free_gpu_pool() -> None:
         cp.get_default_pinned_memory_pool().free_all_blocks()
 
 
+def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
+    """Atomically persist strict RFC-8259 JSON via tmp + fsync + os.replace."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp.{os.getpid()}")
+    data = json.dumps(payload, indent=2, allow_nan=False) + "\n"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
 # =============================================================================
 # 1. Independent Chebyshev Spectral 1D Radial Reference & 2D Spectral P282 BVP
 # =============================================================================
@@ -661,6 +673,7 @@ class SpectralAxialP282:
             "hess_J_min": float(vals_J[0]),
             "hess_wrong_schur_min": wrong_min,
             "retained_modes": int(np.sum(keep)),
+            "total_modes": int(self.size),
         }
 
     def export_profile_dict(self, x: np.ndarray, om: float) -> dict[str, Any]:
@@ -1960,14 +1973,23 @@ def run_g6_stage_2d(omega_ratio: float, allow_registered_runs: bool) -> tuple[di
         "E": float(info_t["E"]),
         "J": float(info_t["J"]),
         "Lambda": float(info_t["Lambda"]),
+        "Lambda_pi_e4": float(info_t["Lambda_pi_e4"]),
+        "Lambda_tor": float(info_t["Lambda_tor"]),
+        "E_static": float(info0["V"]),
+        "Lambda_static": float(info0["Lambda"]),
         "R_omega": float(info_t["Routhian"]),
         "R_omega_rigid": float(R_rigid),
         "ang_rms_F_frac": float(dh["ang_rms_F_frac"]),
         "hess_R_min": float(dh["hess_R_min"]),
         "hess_J_min": float(dh["hess_J_min"]),
         "hess_wrong_schur_min": float(dh["hess_wrong_schur_min"]),
+        "retained_modes": int(dh["retained_modes"]),
+        "total_modes": int(dh["total_modes"]),
         "larger_reg_dE_rel": float(dE_rel),
         "larger_reg_dJ_rel": float(dJ_rel),
+        "fine_E": float(info_f["E"]),
+        "fine_J": float(info_f["J"]),
+        "fine_B": float(info_f["B"]),
         "cheb_radial_max_res": float(spec.ref["max_res"]),
         "wall_s": float(time.perf_counter() - t0),
     }
@@ -1978,12 +2000,15 @@ def run_single_g6_arm(
     xp, ev: G6ProfileEvaluator, label: str, N: int, L: float, T: float,
     gamma_max: float, delta_shear: float, tor_sign: float,
     n_iter: int = G6_N_ITER, allow_registered_runs: bool = False,
+    launch_utc: str | None = None, attempt_id: str | None = None,
 ) -> dict[str, Any]:
     omega_ref = ev.Omega
     enforce_heldout_interlock(omega_ref, allow_registered_runs)
     t0 = time.perf_counter()
-    launch_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    attempt_id = str(uuid.uuid4())
+    if launch_utc is None:
+        launch_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if attempt_id is None:
+        attempt_id = str(uuid.uuid4())
 
     grid = make_grid6(xp, N, L)
     h = grid["h"]
@@ -2238,27 +2263,64 @@ def main() -> int:
             "aborted_attempts": {},
         }
 
+    # Persist prechecks atomically BEFORE any arm launch (even if self-audit fails!)
+    _atomic_write_json(args.out, payload)
+    if not e2c["equation_to_code_fidelity"]:
+        raise RuntimeError(f"G6 equation-to-code self-audit failed: {e2c}")
+
     selected = set(args.arms) if args.arms else {row[0] for row in roster}
-    args.out.parent.mkdir(parents=True, exist_ok=True)
     for label, N, L, T, gm, ds, ts in roster:
         if label not in selected:
             continue
+        launch_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        attempt_id = str(uuid.uuid4())
+        existing_rec = payload["runs"].get(label)
+        is_first_registered = is_registered and not isinstance(existing_rec, dict)
+
+        # Crash-safe pre-arm atomic checkpoint for first registered attempt
+        if is_first_registered:
+            payload["runs"][label] = {
+                "summary": {
+                    "complete": False,
+                    "incomplete": True,
+                    "nonfinite_at": None,
+                    "launch_utc": launch_utc,
+                    "attempt_id": attempt_id,
+                    "Omega_ref": float(omega_ratio * M_PI),
+                    "N": int(N),
+                    "L": float(L),
+                    "T": float(T),
+                    "dt": float(DT_G6),
+                    "n_iter": int(args.n_iter),
+                    "gamma_max": float(gm),
+                    "delta_shear": float(ds),
+                    "tor_sign": float(ts),
+                },
+                "step_extrema": {},
+                "series": [],
+            }
+            _atomic_write_json(args.out, payload)
+
         rec = run_single_g6_arm(
             xp, ev, label, N, L, T, gm, ds, ts,
             n_iter=args.n_iter, allow_registered_runs=args.allow_registered_runs,
+            launch_utc=launch_utc, attempt_id=attempt_id,
         )
-        # Unconditional § 2 first-attempt retention: NEVER overwrite or demote ANY first
-        # returned registered record (complete OR incomplete/nonfinite) to aborted_attempts!
-        existing_rec = payload["runs"].get(label)
-        if is_registered and isinstance(existing_rec, dict):
-            payload["supplemental_repeats"].setdefault(label, []).append(rec)
-            print(f"[FIRST-ATTEMPT RETAINED] {label} already recorded in runs; archived repeat in supplemental_repeats.", flush=True)
+        # Unconditional § 2 first-attempt retention: finalize ONLY matching attempt_id;
+        # NEVER overwrite or demote any existing registered record (complete OR incomplete)!
+        cur_slot = payload["runs"].get(label)
+        if is_registered:
+            if is_first_registered and isinstance(cur_slot, dict) and cur_slot.get("summary", {}).get("attempt_id") == attempt_id:
+                payload["runs"][label] = rec
+            else:
+                payload["supplemental_repeats"].setdefault(label, []).append(rec)
+                print(f"[FIRST-ATTEMPT RETAINED] {label} already recorded in runs; archived repeat in supplemental_repeats.", flush=True)
         else:
             payload["runs"][label] = rec
-        args.out.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        _atomic_write_json(args.out, payload)
 
     payload["total_wall_s"] = float(time.perf_counter() - t_start)
-    args.out.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    _atomic_write_json(args.out, payload)
     print(f"[DONE] Wrote M13.6 G6 audit output to {args.out} ({payload['total_wall_s']:.1f}s)", flush=True)
     return 0
 

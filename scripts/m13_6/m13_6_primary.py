@@ -130,6 +130,18 @@ def free_gpu_pool() -> None:
         cp.get_default_pinned_memory_pool().free_all_blocks()
 
 
+def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
+    """Atomically persist strict RFC-8259 JSON via tmp + fsync + os.replace."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp.{os.getpid()}")
+    data = json.dumps(payload, indent=2, allow_nan=False) + "\n"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
 # =============================================================================
 # 1. Stage 2D: P271-on-P282 (pi + E_4 + omega) Axisymmetric Non-Rigid BVP
 # =============================================================================
@@ -2277,6 +2289,8 @@ def run_stage_2d(omega_ratio: float, allow_registered_runs: bool) -> tuple[dict[
         "Lambda": float(info_target["Lambda"]),
         "Lambda_pi_e4": float(info_target["Lambda_pi_e4"]),
         "Lambda_tor": float(info_target["Lambda_tor"]),
+        "E_static": float(info_static["V"]),
+        "Lambda_static": float(info_static["Lambda"]),
         "R_omega": float(info_target["Routhian"]),
         "R_omega_rigid": float(R_omega_rigid),
         "ang_rms_F_frac": float(diag_h["ang_rms_F_frac"]),
@@ -2312,13 +2326,17 @@ def run_single_rot_arm(
     tor_sign: float,
     allow_registered_runs: bool = False,
     t_match_ledger: float = 5.5,
+    launch_utc: str | None = None,
+    attempt_id: str | None = None,
 ) -> dict[str, Any]:
     """Run one 3D rotating P282 arm and return exact m13_6_replay.py record."""
     omega_ref = ev.Omega
     enforce_heldout_interlock(omega_ref, allow_registered_runs)
     t0 = time.perf_counter()
-    launch_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    attempt_id = str(uuid.uuid4())
+    if launch_utc is None:
+        launch_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if attempt_id is None:
+        attempt_id = str(uuid.uuid4())
 
     grid = make_grid(xp, N, L)
     h = grid["h"]
@@ -2624,31 +2642,71 @@ def main() -> int:
             f"wb_err={ut['woodbury_vs_dense_err']:.2e} cu_err={cu_str}",
             flush=True,
         )
+        # Persist precheck record atomically BEFORE raising on any unit-test failure
+        _atomic_write_json(args.out, payload)
         if not ut["passed"]:
             raise RuntimeError(f"G1 unit tests failed: {ut}")
 
     selected = set(args.arms) if args.arms else {row[0] for row in roster}
-    args.out.parent.mkdir(parents=True, exist_ok=True)
+    _atomic_write_json(args.out, payload)
     for label, N, L, T, cfl, gm, ds, ts in roster:
         if label not in selected:
             continue
+        launch_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        attempt_id = str(uuid.uuid4())
+        existing_rec = payload["runs"].get(label)
+        is_first_registered = is_registered and not isinstance(existing_rec, dict)
+
+        # Crash-safe pre-arm atomic checkpoint for first registered attempt:
+        # persist incomplete placeholder BEFORE execution so any crash/interrupt is permanently logged!
+        if is_first_registered:
+            h_arm = float(L) / float(N)
+            n_sub_arm = int(round(DT_REC / (cfl * h_arm)))
+            dt_arm = DT_REC / n_sub_arm
+            payload["runs"][label] = {
+                "summary": {
+                    "complete": False,
+                    "incomplete": True,
+                    "nonfinite_at": None,
+                    "launch_utc": launch_utc,
+                    "attempt_id": attempt_id,
+                    "Omega_ref": float(omega_ratio * M_PI),
+                    "N": int(N),
+                    "L": float(L),
+                    "T": float(T),
+                    "dt": float(dt_arm),
+                    "cfl": float(cfl),
+                    "gamma_max": float(gm),
+                    "delta_shear": float(ds),
+                    "tor_sign": float(ts),
+                },
+                "step_extrema": {},
+                "series": [],
+            }
+            _atomic_write_json(args.out, payload)
+
         rec = run_single_rot_arm(
             xp, ev, label, N, L, T, cfl, gm, ds, ts,
             allow_registered_runs=args.allow_registered_runs,
             t_match_ledger=t_match_ledger,
+            launch_utc=launch_utc,
+            attempt_id=attempt_id,
         )
-        # Unconditional § 2 first-attempt retention: NEVER overwrite or demote ANY first
-        # returned registered record (complete OR incomplete/nonfinite) to aborted_attempts!
-        existing_rec = payload["runs"].get(label)
-        if is_registered and isinstance(existing_rec, dict):
-            payload["supplemental_repeats"].setdefault(label, []).append(rec)
-            print(f"[FIRST-ATTEMPT RETAINED] {label} already recorded in runs; archived repeat in supplemental_repeats.", flush=True)
+        # Unconditional § 2 first-attempt retention: finalize ONLY matching attempt_id;
+        # NEVER overwrite or demote any existing registered record (complete OR incomplete)!
+        cur_slot = payload["runs"].get(label)
+        if is_registered:
+            if is_first_registered and isinstance(cur_slot, dict) and cur_slot.get("summary", {}).get("attempt_id") == attempt_id:
+                payload["runs"][label] = rec
+            else:
+                payload["supplemental_repeats"].setdefault(label, []).append(rec)
+                print(f"[FIRST-ATTEMPT RETAINED] {label} already recorded in runs; archived repeat in supplemental_repeats.", flush=True)
         else:
             payload["runs"][label] = rec
-        args.out.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        _atomic_write_json(args.out, payload)
 
     payload["total_wall_s"] = float(time.perf_counter() - t_start)
-    args.out.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    _atomic_write_json(args.out, payload)
     print(f"[DONE] Wrote M13.6 primary output to {args.out} ({payload['total_wall_s']:.1f}s)", flush=True)
     return 0
 

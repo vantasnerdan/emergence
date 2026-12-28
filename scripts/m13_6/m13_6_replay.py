@@ -21,17 +21,22 @@ Key properties:
     decompressed bytes and those exact parsed bytes are hashed against receipt slots
     (eliminating --primary-json / --g6-json substitution bypass).
   - Externally anchored solver pin: receipt separates archive_commit and solver_pin (both 40-hex);
-    CLI requires --expected-pin <40-hex> anchored to annotated tag openwave-m13-6-pin-v2.
+    CLI requires --expected-pin <40-hex> anchored to annotated tag openwave-m13-6-pin-v3.
   - Scale-aware summary verification (1e-10 relative, <= 1e-30 at zero; no loose absolute floor)
     plus archive_binding tied to verified archive SHA-256 and solver_pin.
   - Strict P1 -> P2 -> P3 -> P4 precedence (P1 always before P2; missing primary sets G2/G3/G4/G5
     False, never True when uncomputed), unconditional § 2 first-attempt retention & chronological
     audit (requiring valid ISO-8601 UTC launch_utc & attempt_id, rejecting numerical demotions in
     aborted_attempts, and rejecting supplemental_repeats with launch_utc <= scored.launch_utc),
-    matched [0, 5.5] R2_dt2 vs R2_per ledger comparison with strict '<' above 1e-6 floor, strict '<'
-    G3 refinement above clean floors, numeric validation of all unit tests & G6 self-audit
-    (rejecting null CUDA fallback), full G6 vs R1 same-side parity across EVERY shared physical
-    limit (2D BVP, per/spg, shear005, tor_rev), and 57 targeted single-fault mutation fixtures
+    raw physical identities (A_0 == C_re(0), C_im(0) == 0, shape_l2(0) == 0, two-sided
+    Cauchy-Schwarz ||C|/A_0 - 1| <= shape_l2/sqrt(A_0), 0 <= m2 <= 1, monotone cumulative E_abs,
+    Q_pi_e4(0) >= Omega_ref*A_0, tor_sign*Q_tor(0) > 0, per/tor_rev exact split identities),
+    independently recomputed Stage 2D identities (Lam_tot, J, R_omega, R_omega_rigid, dE_rel,
+    dJ_rel) + G6 retained_modes/total_modes audit, overflow & zlib decompression guards, matched
+    [0, 5.5] R2_dt2 vs R2_per ledger comparison with strict '<' above 1e-6 floor, strict '<' G3
+    refinement above clean floors, numeric validation of all unit tests & G6 self-audit (rejecting
+    null CUDA fallback), full G6 vs R1 quantitative (including all 4 coherence checks) & same-side
+    parity across EVERY shared physical limit, and 67 targeted single-fault mutation fixtures
     (--run-fixtures).
 """
 from __future__ import annotations
@@ -59,6 +64,7 @@ import math
 import re
 import sys
 import tempfile
+import zlib
 from contextlib import redirect_stdout
 from pathlib import Path
 from typing import Any
@@ -158,7 +164,7 @@ def safe_load_json_with_bytes(path: Path) -> tuple[Any, bytes | None, str | None
             return None, None, f"file_not_found:{path.name}"
         obj = strict_json_loads(raw.decode("utf-8"))
         return obj, raw, None
-    except (OSError, ValueError, EOFError, UnicodeDecodeError, gzip.BadGzipFile) as exc:
+    except (OSError, ValueError, EOFError, UnicodeDecodeError, gzip.BadGzipFile, zlib.error) as exc:
         return None, None, f"json_load_error:{path.name}:{type(exc).__name__}"
 
 
@@ -259,17 +265,28 @@ def audit_attempt_provenance(
 
 
 def is_finite_num(x: Any) -> bool:
-    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(float(x))
-
-
-def is_exact_int(x: Any) -> bool:
     if isinstance(x, bool):
         return False
     if isinstance(x, int):
-        return True
-    if is_finite_num(x):
-        return abs(float(x) - round(float(x))) <= 1e-12
+        return abs(x) <= 10**308
+    if isinstance(x, float):
+        return math.isfinite(x)
     return False
+
+
+def to_exact_int(x: Any) -> int | None:
+    if isinstance(x, bool):
+        return None
+    if isinstance(x, int):
+        return x if abs(x) <= 10**18 else None
+    if isinstance(x, float):
+        if math.isfinite(x) and abs(x) <= 1e18 and abs(x - round(x)) <= 1e-12:
+            return int(round(x))
+    return None
+
+
+def is_exact_int(x: Any) -> bool:
+    return to_exact_int(x) is not None
 
 
 def check_uniform_timestamps(series: Any, T_exp: float, dt_rec: float = DT_REC) -> tuple[bool, str]:
@@ -343,7 +360,7 @@ def verify_receipt(
         else:
             try:
                 raw = _read_raw_or_gz_bytes(data_dir / rel)
-            except (OSError, EOFError, gzip.BadGzipFile) as exc:
+            except (OSError, EOFError, gzip.BadGzipFile, zlib.error) as exc:
                 errs.append(f"receipt_read_error:{rel}:{type(exc).__name__}")
                 continue
             if raw is None:
@@ -352,8 +369,8 @@ def verify_receipt(
         sha_exp = meta.get("sha256")
         if not isinstance(sha_exp, str) or not HEX64_RE.match(sha_exp) or sha_exp != hashlib.sha256(raw).hexdigest():
             errs.append(f"receipt_sha256_mismatch:{rel}")
-        b_exp = meta.get("bytes")
-        if not is_exact_int(b_exp) or int(round(float(b_exp))) != len(raw):
+        b_exp = to_exact_int(meta.get("bytes"))
+        if b_exp is None or b_exp != len(raw):
             errs.append(f"receipt_bytes_mismatch:{rel}")
 
     return len(errs) == 0, errs
@@ -404,9 +421,9 @@ def verify_summary_payload(summary: Any, base_res: dict[str, Any]) -> list[str]:
         errs.append(f"summary_schema_version_mismatch({summary.get('schema_version')})")
     if summary.get("verdict") != base_res["verdict"]:
         errs.append(f"summary_verdict_mismatch({summary.get('verdict')} vs {base_res['verdict']})")
-    pr = summary.get("priority")
-    if isinstance(pr, bool) or not is_exact_int(pr) or int(round(float(pr))) != base_res["priority"]:
-        errs.append(f"summary_priority_mismatch({pr} vs {base_res['priority']})")
+    pr = to_exact_int(summary.get("priority"))
+    if pr is None or pr != base_res["priority"]:
+        errs.append(f"summary_priority_mismatch({summary.get('priority')} vs {base_res['priority']})")
     if summary.get("gates") != base_res["gates"]:
         errs.append("summary_gates_mismatch")
     if summary.get("reasons") != base_res["reasons"]:
@@ -426,16 +443,21 @@ def evaluate_2d_bvp(
     *,
     is_g6: bool = False,
 ) -> tuple[bool, list[str], dict[str, bool], list[str], dict[str, float]]:
-    """Evaluate Stage 2D P282 non-rigid BVP: (integ_ok, integ_fails, phys_flags, phys_fails, metrics)."""
+    """
+    Evaluate Stage 2D P282 non-rigid BVP: (integ_ok, integ_fails, phys_flags, phys_fails, metrics).
+    Independently recomputes Lam_tot, J, R_omega, R_omega_rigid, larger_reg_dE_rel, and larger_reg_dJ_rel
+    from unrounded recorded fields (never trusting cached summaries!).
+    """
     integ_fails: list[str] = []
     phys_fails: list[str] = []
     if not isinstance(bvp, dict):
         return False, ["bvp2d:missing_or_not_dict"], {}, [], {}
 
     req = (
-        "Omega_ref", "B_2d", "grad_norm", "E", "J", "Lambda", "R_omega", "R_omega_rigid",
+        "Omega_ref", "B_2d", "grad_norm", "E", "J", "Lambda", "Lambda_pi_e4", "Lambda_tor",
+        "E_static", "Lambda_static", "R_omega", "R_omega_rigid",
         "ang_rms_F_frac", "hess_R_min", "hess_J_min", "hess_wrong_schur_min",
-        "larger_reg_dE_rel", "larger_reg_dJ_rel",
+        "fine_E", "fine_J", "larger_reg_dE_rel", "larger_reg_dJ_rel",
     )
     for k in req:
         if not is_finite_num(bvp.get(k)):
@@ -444,30 +466,70 @@ def evaluate_2d_bvp(
         cres = bvp.get("cheb_radial_max_res")
         if not (is_finite_num(cres) and 0.0 <= float(cres) < 1e-9):
             integ_fails.append(f"bvp2d:cheb_radial_max_res({cres})")
+        rm = to_exact_int(bvp.get("retained_modes"))
+        tm = to_exact_int(bvp.get("total_modes"))
+        if rm is None or tm is None or rm < 6 or tm < rm:
+            integ_fails.append(f"bvp2d:invalid_retained_or_total_modes(retained={bvp.get('retained_modes')},total={bvp.get('total_modes')})")
 
     if integ_fails:
         return False, integ_fails, {}, [], {}
 
-    if abs(float(bvp["Omega_ref"]) - OMEGA_REF) > 1e-6:
+    om_bvp = float(bvp["Omega_ref"])
+    E_val = float(bvp["E"])
+    J_val = float(bvp["J"])
+    lam_val = float(bvp["Lambda"])
+    lam_pi = float(bvp["Lambda_pi_e4"])
+    lam_tor = float(bvp["Lambda_tor"])
+    E_stat = float(bvp["E_static"])
+    lam_stat = float(bvp["Lambda_static"])
+    R_val = float(bvp["R_omega"])
+    R_rig_val = float(bvp["R_omega_rigid"])
+    fine_E = float(bvp["fine_E"])
+    fine_J = float(bvp["fine_J"])
+    dE_cached = float(bvp["larger_reg_dE_rel"])
+    dJ_cached = float(bvp["larger_reg_dJ_rel"])
+
+    if abs(om_bvp - OMEGA_REF) > 1e-6:
         integ_fails.append("bvp2d:Omega_ref_mismatch")
-    if float(bvp["E"]) <= 0.0 or float(bvp["J"]) <= 0.0 or float(bvp["Lambda"]) <= 0.0:
+    if E_val <= 0.0 or J_val <= 0.0 or lam_val <= 0.0 or lam_pi <= 0.0 or lam_tor <= 0.0 or E_stat <= 0.0 or lam_stat <= 0.0 or fine_E <= 0.0 or fine_J <= 0.0:
         integ_fails.append("bvp2d:nonpositive_E_J_or_Lambda")
     if abs(float(bvp["B_2d"]) - 1.0) >= 1e-8:
         integ_fails.append(f"bvp2d:B_2d({bvp['B_2d']})")
     if float(bvp["grad_norm"]) < 0.0 or float(bvp["grad_norm"]) >= 1e-5:
         integ_fails.append(f"bvp2d:grad_norm({bvp['grad_norm']:.2e})")
-    if abs(float(bvp["larger_reg_dE_rel"])) >= 1e-3 or abs(float(bvp["larger_reg_dJ_rel"])) >= 1e-3:
-        integ_fails.append("bvp2d:larger_regulator_not_converged")
     if float(bvp["ang_rms_F_frac"]) < 0.0:
         integ_fails.append("bvp2d:negative_ang_rms_F_frac")
+
+    # Independent recomputation of Stage 2D thermodynamic & refinement identities
+    lam_calc = lam_pi + lam_tor
+    J_calc = om_bvp * lam_calc
+    R_calc = E_val - om_bvp * J_calc
+    R_rig_calc = E_stat - 0.5 * (om_bvp * om_bvp) * lam_stat
+    dE_calc = abs(fine_E - E_val) / abs(fine_E)
+    dJ_calc = abs(fine_J - J_calc) / abs(fine_J)
+
+    if abs(lam_val - lam_calc) > 1e-10 * max(1.0, abs(lam_calc)):
+        integ_fails.append(f"bvp2d:Lambda_split_mismatch({lam_val:.12g} vs {lam_calc:.12g})")
+    if abs(J_val - J_calc) > 1e-10 * max(1.0, abs(J_calc)):
+        integ_fails.append(f"bvp2d:J_identity_mismatch({J_val:.12g} vs {J_calc:.12g})")
+    if abs(R_val - R_calc) > 1e-10 * max(1.0, abs(E_val)):
+        integ_fails.append(f"bvp2d:R_omega_identity_mismatch({R_val:.12g} vs {R_calc:.12g})")
+    if abs(R_rig_val - R_rig_calc) > 1e-10 * max(1.0, abs(E_stat)):
+        integ_fails.append(f"bvp2d:R_omega_rigid_identity_mismatch({R_rig_val:.12g} vs {R_rig_calc:.12g})")
+    if abs(dE_cached - dE_calc) > 1e-10:
+        integ_fails.append(f"bvp2d:dE_rel_mismatch({dE_cached:.3e} vs {dE_calc:.3e})")
+    if abs(dJ_cached - dJ_calc) > 1e-10:
+        integ_fails.append(f"bvp2d:dJ_rel_mismatch({dJ_cached:.3e} vs {dJ_calc:.3e})")
+    if dE_calc >= 1e-3 or dJ_calc >= 1e-3:
+        integ_fails.append("bvp2d:larger_regulator_not_converged")
 
     if integ_fails:
         return False, integ_fails, {}, [], {}
 
-    # Physical 2D stability & non-rigidity predicates (Priority 4 if violated; per-clause parity with G6)
+    # Physical 2D stability & non-rigidity predicates (evaluated on recomputed R_calc, R_rig_calc)
     phys_flags = {
         "nonrigid_deform": float(bvp["ang_rms_F_frac"]) > 0.005,
-        "routhian_below_rigid": float(bvp["R_omega"]) < float(bvp["R_omega_rigid"]),
+        "routhian_below_rigid": R_calc < R_rig_calc,
         "hess_R_pos": float(bvp["hess_R_min"]) > 0.0,
         "hess_J_pos": float(bvp["hess_J_min"]) > 0.0,
         "wrong_schur_neg": float(bvp["hess_wrong_schur_min"]) < -1.0,
@@ -483,17 +545,20 @@ def evaluate_2d_bvp(
     if not phys_flags["wrong_schur_neg"]:
         phys_fails.append(f"bvp2d:wrong_schur_not_exposed({float(bvp['hess_wrong_schur_min']):.4f})")
 
-    metrics = {
-        "E": float(bvp["E"]),
-        "J": float(bvp["J"]),
-        "Lambda": float(bvp["Lambda"]),
-        "R_omega": float(bvp["R_omega"]),
-        "R_omega_rigid": float(bvp["R_omega_rigid"]),
+    metrics: dict[str, float] = {
+        "E": E_val,
+        "J": J_calc,
+        "Lambda": lam_calc,
+        "R_omega": R_calc,
+        "R_omega_rigid": R_rig_calc,
         "ang_rms_F_frac": float(bvp["ang_rms_F_frac"]),
         "hess_R_min": float(bvp["hess_R_min"]),
         "hess_J_min": float(bvp["hess_J_min"]),
         "hess_wrong_schur_min": float(bvp["hess_wrong_schur_min"]),
     }
+    if is_g6:
+        metrics["retained_modes"] = float(to_exact_int(bvp["retained_modes"]) or 0)
+        metrics["total_modes"] = float(to_exact_int(bvp["total_modes"]) or 0)
     return True, [], phys_flags, phys_fails, metrics
 
 
@@ -541,7 +606,7 @@ def analyze_single_rot_run(
         integ_fails.append(f"{label}:invalid_or_missing_attempt_id")
 
     # Strict parameter match (N, L, T, dt, cfl/n_iter, gamma_max, delta_shear, tor_sign, Omega_ref, A0)
-    if not is_exact_int(s_emb.get("N")) or int(round(float(s_emb["N"]))) != exp_N:
+    if to_exact_int(s_emb.get("N")) != exp_N:
         integ_fails.append(f"{label}:N_mismatch")
     if not is_finite_num(s_emb.get("L")) or abs(float(s_emb["L"]) - exp_L) > 1e-12:
         integ_fails.append(f"{label}:L_mismatch")
@@ -553,7 +618,7 @@ def analyze_single_rot_run(
         if not is_finite_num(s_emb.get("cfl")) or abs(float(s_emb["cfl"]) - exp_cfl) > 1e-9:
             integ_fails.append(f"{label}:cfl_mismatch")
     if exp_niter is not None:
-        if not is_exact_int(s_emb.get("n_iter")) or int(round(float(s_emb["n_iter"]))) != exp_niter:
+        if to_exact_int(s_emb.get("n_iter")) != exp_niter:
             integ_fails.append(f"{label}:n_iter_mismatch")
     if not is_finite_num(s_emb.get("gamma_max")) or abs(float(s_emb["gamma_max"]) - exp_gm) > 1e-12:
         integ_fails.append(f"{label}:gamma_max_mismatch")
@@ -598,8 +663,8 @@ def analyze_single_rot_run(
             for k in req_sample_keys:
                 if not is_finite_num(s.get(k)):
                     integ_fails.append(f"{label}:missing_or_nonfinite_sample:{k}@{idx}")
-            amb = s.get("deg_ambiguous_count")
-            if not is_exact_int(amb) or int(round(float(amb))) < 0:
+            amb_i = to_exact_int(s.get("deg_ambiguous_count"))
+            if amb_i is None or amb_i < 0:
                 integ_fails.append(f"{label}:malformed_amb@{idx}")
             deg = s.get("deg")
             if not isinstance(deg, list) or len(deg) != 3 or not all(isinstance(d, int) and not isinstance(d, bool) for d in deg):
@@ -614,15 +679,44 @@ def analyze_single_rot_run(
             "launch_utc": launch_utc,
         }
 
-    A0 = float(s_emb["A0"])
+    A0_emb = float(s_emb["A0"])
+    cre0 = float(ser[0]["C_re"])
+    cim0 = float(ser[0]["C_im"])
+    sh0 = float(ser[0]["shape_l2"])
     H0 = float(ser[0]["H_tot"])
-    Q0 = float(ser[0]["Q_pi_e4"]) + float(ser[0]["Q_tor"])
+    Q_pi0 = float(ser[0]["Q_pi_e4"])
     Q_tor0 = float(ser[0]["Q_tor"])
+    Q0 = Q_pi0 + Q_tor0
     R0 = H0 - OMEGA_REF * Q0
     B0 = float(ser[0]["B_tot"])
-    if H0 <= 0.0 or B0 <= 0.0 or abs(Q0) <= 1e-12:
-        integ_fails.append(f"{label}:nonpositive_H0_B0_or_Q0")
-        return {"integ_ok": False, "integ_fails": integ_fails, "replay_mismatches": replay_mismatches}
+    if H0 <= 0.0 or B0 <= 0.0 or abs(Q0) <= 1e-12 or cre0 <= 0.0:
+        integ_fails.append(f"{label}:nonpositive_H0_B0_Q0_or_Cre0")
+        return {
+            "integ_ok": False,
+            "integ_fails": integ_fails,
+            "replay_mismatches": replay_mismatches,
+            "launch_dt": launch_dt,
+            "launch_utc": launch_utc,
+        }
+
+    # Bind A_0 strictly to raw t=0 overlap C_re(0), C_im(0) == 0, shape_l2(0) == 0, E_abs(0) == 0
+    if abs(cre0 - A0_emb) > 1e-10 * max(1.0, A0_emb):
+        integ_fails.append(f"{label}:A0_vs_Cre0_mismatch({A0_emb:.10g} vs {cre0:.10g})")
+    if abs(cim0) > 1e-10 * max(1.0, A0_emb):
+        integ_fails.append(f"{label}:Cim0_nonzero({cim0:.3e})")
+    if sh0 > 1e-10:
+        integ_fails.append(f"{label}:shape_l2_0_nonzero({sh0:.3e})")
+    if abs(float(ser[0]["E_abs"])) > 1e-12:
+        integ_fails.append(f"{label}:E_abs_0_nonzero({float(ser[0]['E_abs']):.3e})")
+
+    # Use raw C_re(0) as the denominator scale for all coherence / Cauchy-Schwarz identities
+    A0 = cre0
+
+    # Canonical charge sign/scale identities at t=0: Q_pi_e4(0) >= Omega_ref*A_0 > 0, tor_sign*Q_tor(0) > 0
+    if Q_pi0 <= 0.0 or Q_pi0 < OMEGA_REF * A0 - 1e-6:
+        integ_fails.append(f"{label}:Q_pi_e4_0_below_Omega_A0({Q_pi0:.6f}<{OMEGA_REF * A0:.6f})")
+    if exp_ts * Q_tor0 <= 0.0:
+        integ_fails.append(f"{label}:Q_tor_0_wrong_sign(tor_sign={exp_ts:+.0f},Q_tor0={Q_tor0:.6f})")
 
     ts: list[float] = []
     ph_unw: list[float] = []
@@ -646,6 +740,7 @@ def analyze_single_rot_run(
     max_pt_samp = 0.0
 
     ph_prev = 0.0
+    prev_e_abs = float(ser[0]["E_abs"])
     for idx, s in enumerate(ser):
         t = float(s["t"])
         H = float(s["H_tot"])
@@ -658,9 +753,24 @@ def analyze_single_rot_run(
         pn_s = float(s["pre_norm_max"])
         pt_s = float(s["pre_tang_max"])
 
-        if sh < 0.0 or m2_v < 0.0 or g0_s < 0.0 or hd_s < 0.0 or eta_s < 0.0 or pn_s < 0.0 or pt_s < 0.0 or E_abs < -1e-12:
+        if sh < 0.0 or g0_s < 0.0 or hd_s < 0.0 or eta_s < 0.0 or pn_s < 0.0 or pt_s < 0.0 or E_abs < -1e-12:
             integ_fails.append(f"{label}:out_of_domain_sample_diag@{t:.2f}")
-            return {"integ_ok": False, "integ_fails": integ_fails, "replay_mismatches": replay_mismatches}
+            return {
+                "integ_ok": False,
+                "integ_fails": integ_fails,
+                "replay_mismatches": replay_mismatches,
+                "launch_dt": launch_dt,
+                "launch_utc": launch_utc,
+            }
+        if m2_v < -1e-12 or m2_v > 1.0 + 1e-12:
+            integ_fails.append(f"{label}:m2_out_of_unit_range({m2_v:.6f})@{t:.2f}")
+        if exp_gm == 0.0:
+            if abs(E_abs) > 1e-12 * H0:
+                integ_fails.append(f"{label}:E_abs_nonzero_on_undamped({E_abs:.3e})@{t:.2f}")
+        else:
+            if idx > 0 and E_abs < prev_e_abs - 1e-12 * H0:
+                integ_fails.append(f"{label}:E_abs_nonmonotone({E_abs:.6e}<{prev_e_abs:.6e})@{t:.2f}")
+        prev_e_abs = E_abs
 
         q_rec = float(s["Q_pi_e4"]) + float(s["Q_tor"])
         r_rec = H - OMEGA_REF * q_rec
@@ -672,8 +782,8 @@ def analyze_single_rot_run(
         cre, cim = float(s["C_re"]), float(s["C_im"])
         c_abs = math.hypot(cre, cim)
         coh = c_abs / A0
-        cs_lb = 1.0 - sh / math.sqrt(A0)
-        if coh + 1e-6 < cs_lb:
+        # Exact two-sided Cauchy-Schwarz bound: | |C(t)|/A_0 - 1 | <= shape_l2(t)/sqrt(A_0) + 1e-6
+        if abs(coh - 1.0) > sh / math.sqrt(A0) + 1e-6:
             integ_fails.append(f"{label}:cauchy_schwarz_violation@{t:.2f}")
 
         ph = math.atan2(cim, cre)
@@ -700,7 +810,7 @@ def analyze_single_rot_run(
 
         if s["deg"] != [1, 1, 1]:
             deg_ok = False
-        max_amb = max(max_amb, int(round(float(s["deg_ambiguous_count"]))))
+        max_amb = max(max_amb, to_exact_int(s["deg_ambiguous_count"]) or 0)
         max_b_rel = max(max_b_rel, abs(float(s["B_tot"]) - B0) / B0)
         max_q_rel = max(max_q_rel, abs(q_rec - Q0) / abs(Q0))
         max_shape = max(max_shape, sh)
@@ -797,6 +907,7 @@ def analyze_single_rot_run(
         "replay_mismatches": replay_mismatches,
         "H0": H0,
         "Q0": Q0,
+        "Q_pi0": Q_pi0,
         "Q_tor0": Q_tor0,
         "R0": R0,
         "B0": B0,
@@ -955,6 +1066,10 @@ def _eval_g5_tor_rev(
     init_fails: list[str] = []
     if abs(r_rev["H0"] - r_per["H0"]) / r_per["H0"] >= 1e-10:
         init_fails.append(f"g5_init:{prefix}_H0_not_invariant")
+    if abs(r_rev["Q_pi0"] - r_per["Q_pi0"]) / abs(r_per["Q_pi0"]) >= 1e-10:
+        init_fails.append(f"g5_init:{prefix}_Q_pi_e4_not_invariant")
+    if abs(r_rev["Q_tor0"] + r_per["Q_tor0"]) / abs(r_per["Q_tor0"]) >= 1e-10:
+        init_fails.append(f"g5_init:{prefix}_Q_tor_not_negated")
     if abs((r_rev["Q0"] - r_per["Q0"]) + 2.0 * r_per["Q_tor0"]) / abs(r_per["Q0"]) >= 1e-10:
         init_fails.append(f"g5_init:{prefix}_Q0_shift_not_minus_2Qtor")
     if r_per["Q_tor0"] / r_per["Q0"] < 0.10:
@@ -1212,7 +1327,7 @@ def evaluate_m13_6(
         ):
             reasons["G6"].append("g6:equation_to_code_fidelity_failed")
         else:
-            if not is_exact_int(e2c.get("iim_n_iter")) or int(round(float(e2c["iim_n_iter"]))) != G6_N_ITER_REF:
+            if to_exact_int(e2c.get("iim_n_iter")) != G6_N_ITER_REF:
                 reasons["G6"].append(f"g6:e2c_iim_n_iter({e2c.get('iim_n_iter')})")
             if not is_finite_num(e2c.get("iim_dt")) or abs(float(e2c["iim_dt"]) - DT_G6_REF) > 1e-12:
                 reasons["G6"].append(f"g6:e2c_iim_dt({e2c.get('iim_dt')})")
@@ -1275,6 +1390,9 @@ def evaluate_m13_6(
                         gr = g6_res[f"G6_{short}"]
                         if abs(gr["Omega_fit"] - pr["Omega_fit"]) / OMEGA_REF > 0.02:
                             reasons["G6"].append(f"g6_quant_omega:{short}")
+                    for short in ("R1_per", "R1_spg", "R1_shear005", "R1_tor_rev"):
+                        pr = p_res[short]
+                        gr = g6_res[f"G6_{short}"]
                         if abs(gr["min_coh"] - pr["min_coh"]) > 0.03:
                             reasons["G6"].append(f"g6_quant_coh:{short}")
                     if abs(g6_res["G6_R1_spg"]["abs_frac"] - p_res["R1_spg"]["abs_frac"]) > 0.005:
@@ -1486,22 +1604,39 @@ def _to_g6_run(r_in: dict[str, Any]) -> dict[str, Any]:
 def make_clean_m13_6_fixture() -> tuple[dict[str, Any], dict[str, Any]]:
     dt_r2 = 0.25 / 30.0
     dt_dt2 = 0.25 / 60.0
+    E_2d = 14.882
+    lam_pi_2d = 0.34805
+    lam_tor_2d = 0.07400
+    lam_2d = lam_pi_2d + lam_tor_2d
+    J_2d = OMEGA_REF * lam_2d
+    R_2d = E_2d - OMEGA_REF * J_2d
+    E_stat_2d = 14.559515
+    lam_stat_2d = 0.353297
+    R_rig_2d = E_stat_2d - 0.5 * (OMEGA_REF ** 2) * lam_stat_2d
+    fine_E_2d = E_2d * (1.0 + 2.1e-5)
+    fine_J_2d = J_2d * (1.0 + 3.4e-5)
     bvp_2d = {
         "Omega_ref": OMEGA_REF,
         "Omega_over_mpi": 0.80,
         "B_2d": 1.0 + 2e-11,
         "grad_norm": 4.2e-7,
-        "E": 14.882,
-        "J": 0.510,
-        "Lambda": 0.42205,
-        "R_omega": 14.2657,
-        "R_omega_rigid": 14.3015,
+        "E": E_2d,
+        "J": J_2d,
+        "Lambda": lam_2d,
+        "Lambda_pi_e4": lam_pi_2d,
+        "Lambda_tor": lam_tor_2d,
+        "E_static": E_stat_2d,
+        "Lambda_static": lam_stat_2d,
+        "R_omega": R_2d,
+        "R_omega_rigid": R_rig_2d,
         "ang_rms_F_frac": 0.042,
         "hess_R_min": 0.812,
         "hess_J_min": 0.848,
         "hess_wrong_schur_min": -38.5,
-        "larger_reg_dE_rel": 2.1e-5,
-        "larger_reg_dJ_rel": 3.4e-5,
+        "fine_E": fine_E_2d,
+        "fine_J": fine_J_2d,
+        "larger_reg_dE_rel": abs(fine_E_2d - E_2d) / abs(fine_E_2d),
+        "larger_reg_dJ_rel": abs(fine_J_2d - J_2d) / abs(fine_J_2d),
     }
 
     runs = {
@@ -1546,6 +1681,8 @@ def make_clean_m13_6_fixture() -> tuple[dict[str, Any], dict[str, Any]]:
 
     bvp_g6 = copy.deepcopy(bvp_2d)
     bvp_g6["cheb_radial_max_res"] = 1.01e-11
+    bvp_g6["retained_modes"] = 186
+    bvp_g6["total_modes"] = 204
     g6 = {
         "schema_version": SCHEMA_VERSION,
         "task": "M13.6",
@@ -1606,7 +1743,7 @@ def _make_receipt(
 
 
 def run_fixtures() -> int:
-    """Run 57 targeted single-fault mutation fixtures (targeted isolation, not claiming exhaustive compound coverage)."""
+    """Run 67 targeted single-fault mutation fixtures (targeted isolation, not claiming exhaustive compound coverage)."""
     passed = 0
     total = 0
     dt_r2 = 0.25 / 30.0
@@ -1771,9 +1908,10 @@ def run_fixtures() -> int:
         lambda r: _nonempty_reason_keys(r) == ["G1"] and any("bvp2d:grad_norm" in s for s in r["reasons"]["G1"]),
     )
 
-    # 14. 2D BVP larger-regulator shift >= 1e-3 -> P1 G1 alone
+    # 14. 2D BVP larger-regulator shift >= 1e-3 (recomputed from fine_E!) -> P1 G1 alone
     p, g = make_clean_m13_6_fixture()
-    p["bvp_2d"]["larger_reg_dE_rel"] = 2e-3
+    p["bvp_2d"]["fine_E"] = p["bvp_2d"]["E"] * 1.002
+    p["bvp_2d"]["larger_reg_dE_rel"] = abs(p["bvp_2d"]["fine_E"] - p["bvp_2d"]["E"]) / abs(p["bvp_2d"]["fine_E"])
     _assert_fixture(
         "14_bvp2d_larger_reg_fail_p1", evaluate_m13_6(p, g), 1, VERDICT_P1,
         lambda r: _nonempty_reason_keys(r) == ["G1"] and any("bvp2d:larger_regulator" in s for s in r["reasons"]["G1"]),
@@ -1999,9 +2137,12 @@ def run_fixtures() -> int:
         lambda r: _nonempty_reason_keys(r) == ["G6"] and any("g6_iim_reversibility_err" in s for s in r["reasons"]["G6"]),
     )
 
-    # 35. G6 2D BVP quantitative disagreement (> 0.1%) -> P2 G6 alone
+    # 35. G6 2D BVP quantitative disagreement (> 0.1%, internally consistent!) -> P2 G6 alone
     p, g = make_clean_m13_6_fixture()
     g["bvp_2d_audit"]["E"] *= 1.005
+    g["bvp_2d_audit"]["R_omega"] = g["bvp_2d_audit"]["E"] - OMEGA_REF * g["bvp_2d_audit"]["J"]
+    g["bvp_2d_audit"]["fine_E"] = g["bvp_2d_audit"]["E"] * (1.0 + 2.1e-5)
+    g["bvp_2d_audit"]["larger_reg_dE_rel"] = abs(g["bvp_2d_audit"]["fine_E"] - g["bvp_2d_audit"]["E"]) / abs(g["bvp_2d_audit"]["fine_E"])
     _assert_fixture(
         "35_g6_bvp2d_quant_disagree_p2", evaluate_m13_6(p, g), 2, VERDICT_P2,
         lambda r: _nonempty_reason_keys(r) == ["G6"] and "g6_bvp2d_quant:E" in r["reasons"]["G6"],
@@ -2410,6 +2551,134 @@ def run_fixtures() -> int:
         ),
     )
 
+    # --- MARVIN D17 PRE-AUDIT FIXTURES (58-67: entry_1382-1386) ---
+
+    # 58. entry_1382: A_0 mismatch vs raw C_re(0) -> P1 G1 alone
+    p, g = make_clean_m13_6_fixture()
+    p["runs"]["R2_per"]["summary"]["A0"] *= 0.90
+    _assert_fixture(
+        "58_A0_vs_Cre0_mismatch_p1", evaluate_m13_6(p, g), 1, VERDICT_P1,
+        lambda r: _nonempty_reason_keys(r) == ["G1"] and any("R2_per:A0_vs_Cre0_mismatch" in s for s in r["reasons"]["G1"]),
+    )
+
+    # 59. entry_1382: Normalized m2_quad_norm = 1.5 (> 1.0) rejected -> P1 G1
+    p, g = make_clean_m13_6_fixture()
+    p["runs"]["R2_shear005"]["series"][0]["m2_quad_norm"] = 1.5
+    _assert_fixture(
+        "59_m2_exceeds_unit_bound_1_5_p1", evaluate_m13_6(p, g), 1, VERDICT_P1,
+        lambda r: any("R2_shear005:m2_out_of_unit_range" in s for s in r["reasons"]["G1"]),
+    )
+
+    # 60. entry_1382: Non-monotone E_abs on sponge arm & nonzero E_abs on undamped arm -> P1 G1
+    p, g = make_clean_m13_6_fixture()
+    p["runs"]["R2_spg"]["series"][30]["E_abs"] = 0.0
+    p["runs"]["R2_per"]["series"][10]["E_abs"] = 1e-4
+    _assert_fixture(
+        "60_E_abs_nonmonotone_and_undamped_nonzero_p1", evaluate_m13_6(p, g), 1, VERDICT_P1,
+        lambda r: (
+            any("R2_spg:E_abs_nonmonotone" in s for s in r["reasons"]["G1"])
+            and any("R2_per:E_abs_nonzero_on_undamped" in s for s in r["reasons"]["G1"])
+        ),
+    )
+
+    # 61. entry_1383: Huge integer 10**310 in receipt bytes & summary priority -> clean P2 (NO OverflowError!)
+    p, g = make_clean_m13_6_fixture()
+    pb = strict_json_dumps(p).encode("utf-8")
+    gb = strict_json_dumps(g).encode("utf-8")
+    huge_rcpt = _make_receipt(pb, gb)
+    huge_rcpt["files"]["m13_6_primary.json"]["bytes"] = 10**310
+    with tempfile.TemporaryDirectory() as td:
+        _, r_errs_61 = verify_receipt(
+            Path(td), huge_rcpt,
+            loaded_bytes={"m13_6_primary.json": pb, "m13_6_g6.json": gb},
+            expected_pin=SYNTH_PIN,
+        )
+    huge_sum = copy.deepcopy(evaluate_m13_6(p, g))
+    huge_sum["priority"] = 10**310
+    res_61 = evaluate_m13_6(p, g, summary=huge_sum, receipt_errors=r_errs_61, summary_checked=True)
+    _assert_fixture(
+        "61_overflow_huge_int_10_310_no_crash_p2", res_61, 2, VERDICT_P2,
+        lambda r: (
+            "receipt_bytes_mismatch:m13_6_primary.json" in r["reasons"]["G6"]
+            and any("summary_priority_mismatch" in s for s in r["reasons"]["summary_mismatches"])
+        ),
+    )
+
+    # 62. entry_1383: Damaged DEFLATE stream (zlib.error) handled cleanly without traceback -> P1!
+    p, g = make_clean_m13_6_fixture()
+    with tempfile.TemporaryDirectory() as td:
+        tdp = Path(td)
+        # Valid gzip header followed by corrupted DEFLATE bytes (triggers zlib.error!)
+        gz_good = gzip.compress(b'{"hello": "world", "padding": "' + b"a" * 200 + b'"}')
+        gz_corrupt = gz_good[:12] + bytes([b ^ 0xFF for b in gz_good[12:30]]) + gz_good[30:]
+        (tdp / "m13_6_primary.json.gz").write_bytes(gz_corrupt)
+        (tdp / "m13_6_g6.json").write_text(strict_json_dumps(g), encoding="utf-8")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            main(["--data-dir", str(tdp), "--json"])
+        res_62 = strict_json_loads(buf.getvalue())
+    _assert_fixture(
+        "62_damaged_deflate_zlib_error_no_crash_p1", res_62, 1, VERDICT_P1,
+        lambda r: any("primary:missing_or_not_dict" in s for s in r["reasons"]["G1"]),
+    )
+
+    # 63. entry_1383: G6_R1_tor_rev coherence disagrees by 0.28 (> 0.03) -> P2 G6 alone!
+    p, g = make_clean_m13_6_fixture()
+    g["runs"]["G6_R1_tor_rev"] = _make_synth_rot_run(
+        96, 6.0, 22.0, DT_G6_REF, 0.0, 0.0, -1.0, cfl=None, n_iter=G6_N_ITER_REF,
+        om_eff=OMEGA_REF * 0.62, q_drift_end=0.08, shape_end=0.38, coh_end=0.40,
+        g0_end=0.08, hdef_end=1.8e-3, ledg_step=2.0e-5,
+    )
+    _assert_fixture(
+        "63_g6_tor_rev_coh_disagree_028_p2", evaluate_m13_6(p, g), 2, VERDICT_P2,
+        lambda r: _nonempty_reason_keys(r) == ["G6"] and "g6_quant_coh:R1_tor_rev" in r["reasons"]["G6"],
+    )
+
+    # 64. entry_1384: Negated Q components (Q_pi_e4(0) < Omega_ref*A_0, wrong-sign Q_tor(0)) -> P1 G1
+    p, g = make_clean_m13_6_fixture()
+    p["runs"]["R2_per"]["series"][0]["Q_pi_e4"] = -0.415
+    p["runs"]["R2_per"]["series"][0]["Q_tor"] = -0.095
+    p["runs"]["R2_per"]["series"][0]["Q_tot"] = -0.510
+    p["runs"]["R2_per"]["series"][0]["R_routh"] = p["runs"]["R2_per"]["series"][0]["H_tot"] - OMEGA_REF * (-0.510)
+    p["runs"]["R2_per"]["summary"]["Q0"] = -0.510
+    _assert_fixture(
+        "64_negated_Q_components_p1", evaluate_m13_6(p, g), 1, VERDICT_P1,
+        lambda r: (
+            any("R2_per:Q_pi_e4_0_below_Omega_A0" in s for s in r["reasons"]["G1"])
+            and any("R2_per:Q_tor_0_wrong_sign" in s for s in r["reasons"]["G1"])
+        ),
+    )
+
+    # 65. entry_1384: tor_rev keeps total Q0 = Q0_per - 2*Q_tor_per by shifting into Q_pi_e4 with Q_tor^rev(0) > 0 -> P1!
+    p, g = make_clean_m13_6_fixture()
+    # Keep Q0 = 0.415 - 0.095 = 0.320, but put Q_tor = +0.095 and Q_pi_e4 = 0.225 (wrong split!)
+    p["runs"]["R1_tor_rev"]["series"][0]["Q_pi_e4"] = 0.225
+    p["runs"]["R1_tor_rev"]["series"][0]["Q_tor"] = 0.095
+    _assert_fixture(
+        "65_tor_rev_Q_tor_moved_into_Q_pi_e4_p1", evaluate_m13_6(p, g), 1, VERDICT_P1,
+        lambda r: (
+            any("R1_tor_rev:Q_tor_0_wrong_sign" in s for s in r["reasons"]["G1"])
+            and any("g5_init:R1_Q_pi_e4_not_invariant" in s for s in r["reasons"]["G5_integrity"])
+            and any("g5_init:R1_Q_tor_not_negated" in s for s in r["reasons"]["G5_integrity"])
+        ),
+    )
+
+    # 66. entry_1385: Stage 2D E = 15.1 inconsistent with cached R_omega -> P1 G1 alone!
+    p, g = make_clean_m13_6_fixture()
+    p["bvp_2d"]["E"] = 15.1
+    _assert_fixture(
+        "66_bvp2d_inconsistent_cached_E_R_omega_p1", evaluate_m13_6(p, g), 1, VERDICT_P1,
+        lambda r: _nonempty_reason_keys(r) == ["G1"] and any("bvp2d:R_omega_identity_mismatch" in s for s in r["reasons"]["G1"]),
+    )
+
+    # 67. entry_1386: G6 2D BVP missing retained_modes / total_modes -> P2 G6 alone!
+    p, g = make_clean_m13_6_fixture()
+    g["bvp_2d_audit"].pop("retained_modes")
+    _assert_fixture(
+        "67_g6_bvp2d_missing_retained_modes_p2", evaluate_m13_6(p, g), 2, VERDICT_P2,
+        lambda r: _nonempty_reason_keys(r) == ["G6"] and any("bvp2d:invalid_retained_or_total_modes" in s for s in r["reasons"]["G6"]),
+    )
+
     print(f"\nM13.6 TARGETED FIXTURE SUITE: {passed}/{total} PASS")
     return 0 if passed == total else 1
 
@@ -2426,7 +2695,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--primary-json", type=Path, help="Explicit path to m13_6_primary.json[.gz] (bound directly to receipt slot).")
     ap.add_argument("--g6-json", type=Path, help="Explicit path to m13_6_g6.json[.gz] (bound directly to receipt slot).")
     ap.add_argument("--receipt-json", type=Path, help="Required receipt JSON verifying SHA-256, decompressed bytes, archive_commit & solver_pin.")
-    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-6-pin-v2.")
+    ap.add_argument("--expected-pin", type=str, help="Required 40-hex solver_pin SHA anchored to openwave-m13-6-pin-v3.")
     ap.add_argument("--summary-json", type=Path, help="Summary JSON to cross-check against recomputed verdicts, gates, reasons, binding & scalars.")
     ap.add_argument("--write-summary", type=Path, help="Write recomputed summary JSON to this path.")
     ap.add_argument("--json", action="store_true", help="Print full JSON verdict payload to stdout.")
