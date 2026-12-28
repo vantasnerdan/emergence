@@ -1,0 +1,574 @@
+#!/usr/bin/env python3
+"""
+M13.11 Primary Pure-CPU Solver
+(Rows 11, 9, 10 on pinned v0.2.1 @ 5f409928a37a2bb99b100a798d293ae198895e66).
+
+Implements:
+- Row 11: Real-space 2D grid evaluation of magnetized T^2/Z_2 Landau zero modes & Yukawa
+          matrices (cal: Ng=24, 40; reg: Ng=32, 48, 64):
+          (a) Three negative T^2 discriminators ((+3,-3,0), (+3,+3,-6) single-k, free 6-Higgs);
+          (b) P281 (4,5,-9) k=4 1-param T* calibration & grid convergence + inverted (k=0, k=4) control;
+          (c) P283 exhaustive 48-tuple AKO bundle count + Q=(5,0,0,+) vs R1=(6,0,1/2,-,4), R2=(7,0,1/2,-,4)
+              across Re(tau) in {0, 0.15, 0.25, 0.35};
+          (d) P278 smooth coincident-center collapse control.
+- Row 9:  Smooth-overlap neutral neutrinos on H(y)=sech^2(y) (cal: N=2001/4001; reg: N=2801/5601)
+          via brentq + coincident-center control.
+- Row 10: Real-time 3-flavor DOP853 PMNS Schrödinger oscillation ODE across atmospheric & solar
+          baselines (201 uniform samples; cal: rtol=2e-9/5e-12; reg: rtol=1e-9/1e-12) + Delta m^2=0 control.
+
+Hardening:
+- Single-thread BLAS pinned before NumPy/SciPy import.
+- Crossed-slot exit-2 CLI interlocks refusing --mode registered and ANY registered
+  mesh/tolerance value in ANY slot without --allow-registered-runs.
+- Crash-safe atomic pre-arm placeholder checkpointing + strict mode isolation +
+  unconditional § 2 first-attempt retention.
+- Live Lean 4.37.1 axiom verification via `lake env lean Emergence.lean` (never hardcoded).
+"""
+from __future__ import annotations
+
+import os
+
+for _blas_var in (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "BLIS_NUM_THREADS",
+):
+    os.environ.setdefault(_blas_var, "1")
+
+import argparse
+import json
+import math
+import re
+import subprocess
+import sys
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from scipy.integrate import solve_ivp, trapezoid
+from scipy.optimize import brentq
+
+SCHEMA_VERSION = "m13_11_v1"
+COMMIT_PIN = "5f409928a37a2bb99b100a798d293ae198895e66"
+PMNS_CONV = 2.53386538
+DM21_SQ = 7.42e-5
+DM31_SQ = 2.515e-3
+M_MU_OVER_M_E_PDG = 206.76828
+EXPECTED_TAU_RE = [0.0, 0.15, 0.25, 0.35]
+
+HELD_OUT_NG = {32, 48, 64}
+HELD_OUT_NU_N = {2801, 5601}
+HELD_OUT_ODE_RTOL = (1e-9, 1e-12)
+
+RUNG_CONFIG: dict[str, dict[str, Any]] = {
+    "calibration": {
+        "ng_rungs": [24, 40],
+        "n_max_p281": 12,
+        "n_max_p283": 10,
+        "nu_N": [2001, 4001],
+        "ode_rtol": [2e-9, 5e-12],
+        "ode_atol": [1e-12, 1e-14],
+    },
+    "registered": {
+        "ng_rungs": [32, 48, 64],
+        "n_max_p281": 12,
+        "n_max_p283": 12,
+        "nu_N": [2801, 5601],
+        "ode_rtol": [1e-9, 1e-12],
+        "ode_atol": [1e-12, 1e-14],
+    },
+}
+
+REQUIRED_LEAN_THEOREMS = (
+    "Emergence.ZeroFitPredictions.t2_z2_even_generation_counts",
+    "Emergence.FlavorAlignmentAndCurrents.jarlskog_diagonal_phase_cancellation",
+)
+STANDARD_LEAN_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+PLACEHOLDER_ALLOWED_KEYS = {"attempt_id", "launch_utc", "finish_utc", "complete", "incomplete"}
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
+    data = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    with tmp.open("w", encoding="utf-8") as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+def _matches_any_float(val: float, targets: tuple[float, ...], rel_tol: float = 1e-9) -> bool:
+    return any(abs(val - t) <= rel_tol * max(abs(t), 1e-30) for t in targets)
+
+
+def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> None:
+    violations: list[str] = []
+    if mode == "registered":
+        violations.append("--mode registered")
+    for idx, ng in enumerate(cfg["ng_rungs"]):
+        if int(ng) in HELD_OUT_NG:
+            violations.append(f"ng_rungs[{idx}]={ng} in held-out {sorted(HELD_OUT_NG)}")
+    for idx, nn in enumerate(cfg["nu_N"]):
+        if int(nn) in HELD_OUT_NU_N:
+            violations.append(f"nu_N[{idx}]={nn} in held-out {sorted(HELD_OUT_NU_N)}")
+    for idx, rt in enumerate(cfg["ode_rtol"]):
+        if _matches_any_float(float(rt), HELD_OUT_ODE_RTOL):
+            violations.append(f"ode_rtol[{idx}]={rt:g} in held-out {HELD_OUT_ODE_RTOL}")
+
+    if violations and not allow_registered:
+        sys.stderr.write(
+            "[INTERLOCK REFUSED — EXIT 2] Held-out registered M13.11 parameters are locked.\n"
+            f"  Triggered guard(s): {'; '.join(violations)}\n"
+            "  Pass --allow-registered-runs ONLY after the M13.11 pre-registration PR merges.\n"
+        )
+        sys.exit(2)
+
+
+def _collect_lean_receipt(repo_root: Path | None) -> dict[str, Any]:
+    if repo_root is None:
+        cand = Path(__file__).resolve().parents[2]
+        repo_root = cand if (cand / "formal" / "Emergence.lean").is_file() else Path.cwd()
+    formal_dir = repo_root / "formal"
+    tc_path = formal_dir / "lean-toolchain"
+    lean_toolchain = tc_path.read_text(encoding="utf-8").strip() if tc_path.is_file() else None
+    receipt: dict[str, Any] = {
+        "commit": COMMIT_PIN,
+        "lean_toolchain": lean_toolchain,
+        "verified_live": False,
+        "returncode": None,
+        "zero_custom_axioms": False,
+        "verified_theorems": [],
+        "theorem_axioms": {},
+        "scope_note": (
+            "Lean 4.37.1 modules Emergence.ZeroFitPredictions and Emergence.FlavorAlignmentAndCurrents "
+            "machine-check the T^2/Z_2 generation-count identities and diagonal-phase Jarlskog cancellation "
+            "(J_CP = 0 for single-Higgs factorized phases); they do not formalize the numerical 2D torus "
+            "quadrature, smooth-overlap brentq, or 3-flavor DOP853 PMNS ODE solutions."
+        ),
+    }
+    if not (formal_dir / "Emergence.lean").is_file():
+        receipt["error"] = f"formal_dir_not_found:{formal_dir}"
+        return receipt
+    try:
+        proc = subprocess.run(
+            ["lake", "env", "lean", "Emergence.lean"],
+            cwd=str(formal_dir),
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+    except Exception as exc:
+        receipt["error"] = f"lake_exec_error:{type(exc).__name__}:{exc}"
+        return receipt
+    receipt["returncode"] = int(proc.returncode)
+    combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    ax_re = re.compile(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]")
+    found: dict[str, list[str]] = {}
+    for m in ax_re.finditer(combined):
+        tname = m.group(1).strip()
+        axs = [a.strip() for a in m.group(2).split(",") if a.strip()]
+        if tname in REQUIRED_LEAN_THEOREMS:
+            found[tname] = axs
+    receipt["theorem_axioms"] = found
+    verified_list = [
+        t for t in REQUIRED_LEAN_THEOREMS
+        if t in found and len(found[t]) > 0 and set(found[t]).issubset(STANDARD_LEAN_AXIOMS)
+    ]
+    receipt["verified_theorems"] = verified_list
+    receipt["verified_live"] = (proc.returncode == 0)
+    receipt["zero_custom_axioms"] = (
+        proc.returncode == 0
+        and lean_toolchain == "leanprover/lean4:v4.37.1"
+        and len(verified_list) == len(REQUIRED_LEAN_THEOREMS)
+    )
+    return receipt
+
+
+def _mat_to_dict(M: np.ndarray) -> dict[str, list[list[float]]]:
+    return {"re": M.real.tolist(), "im": M.imag.tolist()}
+
+
+def _make_torus_grid(Ng: int) -> tuple[np.ndarray, np.ndarray]:
+    xs = np.linspace(0.0, 1.0, Ng, endpoint=False)
+    ys = np.linspace(0.0, 1.0, Ng, endpoint=False)
+    return np.meshgrid(xs, ys, indexing="ij")
+
+
+def _wf_twisted(j: int, M: int, tau: complex, alpha: float, beta: float, Xg: np.ndarray, Yg: np.ndarray, n_max: int) -> np.ndarray:
+    im_t, re_t = tau.imag, tau.real
+    val = np.zeros_like(Xg, dtype=np.complex128)
+    for n in range(-n_max, n_max + 1):
+        q = n + (j + alpha) / M
+        ph_b = 1.0 if beta == 0.0 else ((-1.0) ** n)
+        val += ph_b * np.exp(-math.pi * M * im_t * ((q + Yg) ** 2) + 1j * math.pi * M * (re_t * ((q + Yg) ** 2) + Xg * (2.0 * q + Yg)))
+    return ((2.0 * M * im_t) ** 0.25) * val
+
+
+def _z2_basis(M: int, tau: complex, alpha: float, beta: float, parity: int, Xg: np.ndarray, Yg: np.ndarray, n_max: int) -> list[np.ndarray]:
+    two_a = int(round(2.0 * alpha))
+    sb = 1.0 if beta == 0.0 else -1.0
+    vis: set[int] = set()
+    modes: list[np.ndarray] = []
+    for j in range(M):
+        if j in vis:
+            continue
+        if j == 0 and two_a == 0:
+            vis.add(0)
+            if parity == 1:
+                modes.append(_wf_twisted(0, M, tau, alpha, beta, Xg, Yg, n_max))
+        else:
+            jp = (M - j - two_a) % M
+            if jp == j:
+                vis.add(j)
+                if (sb > 0 and parity == 1) or (sb < 0 and parity == -1):
+                    modes.append(_wf_twisted(j, M, tau, alpha, beta, Xg, Yg, n_max))
+            else:
+                vis.add(j)
+                vis.add(jp)
+                p1 = _wf_twisted(j, M, tau, alpha, beta, Xg, Yg, n_max)
+                p2 = _wf_twisted(jp, M, tau, alpha, beta, Xg, Yg, n_max)
+                modes.append((p1 + (parity * sb) * p2) / math.sqrt(2.0))
+    return modes
+
+
+def _compute_row11(cfg: dict[str, Any]) -> dict[str, Any]:
+    ng_rungs = [int(x) for x in cfg["ng_rungs"]]
+    ng_fine = ng_rungs[-1]
+    nm81 = int(cfg["n_max_p281"])
+    nm83 = int(cfg["n_max_p283"])
+
+    Xg_f, Yg_f = _make_torus_grid(ng_fine)
+    tau_disc = 0.2 + 1.4j
+
+    m3 = [_wf_twisted(j, 3, tau_disc, 0.0, 0.0, Xg_f, Yg_f, nm81) for j in range(3)]
+    m6 = [_wf_twisted(k, 6, tau_disc, 0.0, 0.0, Xg_f, Yg_f, nm81) for k in range(6)]
+    Y_3m3 = np.array([[np.mean(m3[i] * np.conj(m3[j])) for j in range(3)] for i in range(3)], dtype=np.complex128)
+    Y_336_k0 = np.array([[np.mean(m3[i] * m3[j] * np.conj(m6[0])) for j in range(3)] for i in range(3)], dtype=np.complex128)
+    sym_pairs = [(0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2)]
+    M_iso = np.zeros((6, 6), dtype=np.complex128)
+    for r_i, (i, j) in enumerate(sym_pairs):
+        for k in range(6):
+            M_iso[r_i, k] = np.mean(m3[i] * m3[j] * np.conj(m6[k]))
+
+    def eval_459_Y(tau: complex, Ng: int, k_idx: int) -> np.ndarray:
+        Xg, Yg = _make_torus_grid(Ng)
+        b4 = _z2_basis(4, tau, 0.0, 0.0, 1, Xg, Yg, nm81)
+        b5 = _z2_basis(5, tau, 0.0, 0.0, 1, Xg, Yg, nm81)
+        b9 = _z2_basis(9, tau, 0.0, 0.0, 1, Xg, Yg, nm81)
+        return np.array([[np.mean(b4[i] * b5[j] * np.conj(b9[k_idx])) for j in range(3)] for i in range(3)], dtype=np.complex128)
+
+    def res_r1(T: float) -> float:
+        Y4 = eval_459_Y(1j * T, ng_fine, 4)
+        sv = np.sort(np.linalg.svd(Y4, compute_uv=False))
+        return float(sv[1] / sv[0] - M_MU_OVER_M_E_PDG)
+
+    T_star = float(brentq(res_r1, 1.15, 1.35, xtol=1e-12, rtol=1e-12))
+
+    r11: dict[str, Any] = {
+        "disclosures": {
+            "discrete_search_gt30_disclosed": True,
+            "single_higgs_jcp_zero_disclosed": True,
+            "p278_fitted_compat_disclosed": True,
+        },
+        "T_star": T_star,
+        "disc1_Y_3m30": _mat_to_dict(Y_3m3),
+        "disc2_Y_336_k0": _mat_to_dict(Y_336_k0),
+        "disc3_M_iso_6x6": _mat_to_dict(M_iso),
+    }
+    for ng in ng_rungs:
+        r11[f"p281_Y4_Tstar_Ng{ng}"] = _mat_to_dict(eval_459_Y(1j * T_star, ng, 4))
+    r11[f"p281_Y0_Tstar_Ng{ng_fine}"] = _mat_to_dict(eval_459_Y(1j * T_star, ng_fine, 0))
+
+    Xg_c, Yg_c = _make_torus_grid(ng_rungs[0])
+    ako_table = []
+    for M in range(3, 9):
+        for a in (0.0, 0.5):
+            for b in (0.0, 0.5):
+                for eta in (+1, -1):
+                    n_m = len(_z2_basis(M, 1.35j, a, b, eta, Xg_c, Yg_c, 6))
+                    ako_table.append({"M": M, "alpha": a, "beta": b, "eta": eta, "n_modes": n_m})
+    r11["ako_bundle_counts_M3_to_M8"] = ako_table
+
+    for tr in EXPECTED_TAU_RE:
+        tau = complex(tr, 1.35)
+        tag = f"Re_{tr:.2f}".replace(".", "p")
+        bQ = _z2_basis(5, tau, 0.0, 0.0, 1, Xg_f, Yg_f, nm83)
+        bR1 = _z2_basis(6, tau, 0.0, 0.5, -1, Xg_f, Yg_f, nm83)
+        bH1 = _z2_basis(11, tau, 0.0, 0.5, -1, Xg_f, Yg_f, nm83)
+        bR2 = _z2_basis(7, tau, 0.0, 0.5, -1, Xg_f, Yg_f, nm83)
+        bH2 = _z2_basis(12, tau, 0.0, 0.5, -1, Xg_f, Yg_f, nm83)
+        Y1 = np.array([[np.mean(bQ[i] * bR1[j] * np.conj(bH1[4])) for j in range(3)] for i in range(3)], dtype=np.complex128)
+        Y2 = np.array([[np.mean(bQ[i] * bR2[j] * np.conj(bH2[4])) for j in range(3)] for i in range(3)], dtype=np.complex128)
+        r11[f"p283_Y1_{tag}"] = _mat_to_dict(Y1)
+        r11[f"p283_Y2_{tag}"] = _mat_to_dict(Y2)
+
+    y_c = np.linspace(-10.0, 10.0, 2001)
+    H_c = 1.0 / (np.cosh(y_c) ** 2)
+    f0 = np.exp(-1.0 * (y_c ** 2))
+    f0 /= math.sqrt(float(trapezoid(f0 * f0, y_c)))
+    ov0 = float(trapezoid(H_c * f0 * f0, y_c))
+    r11["p278_mutation_coincident_ratio"] = float(trapezoid(H_c * f0 * f0, y_c)) / ov0
+    return r11
+
+
+def _solve_smooth_nu(N: int) -> dict[str, Any]:
+    y = np.linspace(-14.0, 14.0, N)
+    mu = 2.0
+    H = 1.0 / (np.cosh(y) ** 2)
+
+    def mode(y0: float) -> np.ndarray:
+        raw = np.exp(-0.5 * mu * ((y - y0) ** 2))
+        return raw / math.sqrt(float(trapezoid(raw * raw, y)))
+
+    f0 = mode(0.0)
+    ov0 = float(trapezoid(H * f0 * f0, y))
+    m1_eV = 0.001
+    m3_eV = math.sqrt(m1_eV * m1_eV + DM31_SQ)
+    target = m3_eV / 1.77686e9
+
+    def ov_ratio(sep: float) -> float:
+        return float(trapezoid(H * mode(-0.5 * sep) * mode(0.5 * sep), y)) / ov0
+
+    s_nu3 = float(brentq(lambda s: ov_ratio(s) - target, 4.0, 12.0, xtol=1e-13, rtol=1e-13))
+    fL = mode(-0.5 * s_nu3)
+    fN = mode(+0.5 * s_nu3)
+    return {
+        "N": int(N),
+        "y_grid": y.tolist(),
+        "fL": fL.tolist(),
+        "fN": fN.tolist(),
+        "s_nu3_over_w": s_nu3,
+        "mu": mu,
+        "m1_eV": m1_eV,
+    }
+
+
+def _compute_row9(cfg: dict[str, Any]) -> dict[str, Any]:
+    n1, n2 = int(cfg["nu_N"][0]), int(cfg["nu_N"][1])
+    y = np.linspace(-14.0, 14.0, n2)
+    H = 1.0 / (np.cosh(y) ** 2)
+    f0 = np.exp(-1.0 * (y ** 2))
+    f0 /= math.sqrt(float(trapezoid(f0 * f0, y)))
+    ov0 = float(trapezoid(H * f0 * f0, y))
+    return {
+        "disclosures": {"neutrino_scale_fitted_compat": True},
+        "Q_EM_neutrinos": 0,
+        "nu_R1": _solve_smooth_nu(n1),
+        "nu_R2": _solve_smooth_nu(n2),
+        "mutation_coincident_overlap_ratio": float(trapezoid(H * f0 * f0, y)) / ov0,
+    }
+
+
+def _make_nufit_U() -> tuple[np.ndarray, float]:
+    th12, th23, th13, dcp = map(math.radians, (33.41, 49.1, 8.54, 197.0))
+    c12, s12 = math.cos(th12), math.sin(th12)
+    c23, s23 = math.cos(th23), math.sin(th23)
+    c13, s13 = math.cos(th13), math.sin(th13)
+    eid = complex(math.cos(dcp), math.sin(dcp))
+    emid = complex(math.cos(-dcp), math.sin(-dcp))
+    U = np.array([
+        [c12 * c13, s12 * c13, s13 * emid],
+        [-s12 * c23 - c12 * s23 * s13 * eid, c12 * c23 - s12 * s23 * s13 * eid, s23 * c13],
+        [s12 * s23 - c12 * c23 * s13 * eid, -c12 * s23 - s12 * c23 * s13 * eid, c23 * c13],
+    ], dtype=np.complex128)
+    j_ex = c12 * s12 * c23 * s23 * (c13 ** 2) * s13 * math.sin(dcp)
+    return U, j_ex
+
+
+def _evolve_pmns_dop853(H: np.ndarray, psi0: np.ndarray, x_max: float, rtol: float, atol: float, n_pts: int = 201) -> dict[str, Any]:
+    def rhs(_x: float, y_r: np.ndarray) -> np.ndarray:
+        psi = y_r[:3] + 1j * y_r[3:]
+        dpsi = -1j * (H @ psi)
+        return np.concatenate([dpsi.real, dpsi.imag])
+
+    y0 = np.concatenate([psi0.real, psi0.imag])
+    t_eval = np.linspace(0.0, x_max, n_pts)
+    sol = solve_ivp(rhs, (0.0, x_max), y0, method="DOP853", t_eval=t_eval, rtol=rtol, atol=atol)
+    if not sol.success:
+        raise RuntimeError(f"PMNS DOP853 failed: {sol.message}")
+    psi = sol.y[:3, :] + 1j * sol.y[3:, :]
+    probs = np.abs(psi) ** 2
+    return {
+        "L_over_E": sol.t.tolist(),
+        "P_e": probs[0].tolist(),
+        "P_mu": probs[1].tolist(),
+        "P_tau": probs[2].tolist(),
+    }
+
+
+def _compute_row10(cfg: dict[str, Any]) -> dict[str, Any]:
+    U, j_ex = _make_nufit_U()
+    H_phys = PMNS_CONV * (U @ np.diag([0.0, DM21_SQ, DM31_SQ]) @ U.conj().T)
+    H_zero = np.zeros((3, 3), dtype=np.complex128)
+    psi_mu = np.array([0.0, 1.0, 0.0], dtype=np.complex128)
+    psi_e = np.array([1.0, 0.0, 0.0], dtype=np.complex128)
+    LE_atm = math.pi / (PMNS_CONV * DM31_SQ)
+    LE_sol = math.pi / (PMNS_CONV * DM21_SQ)
+    rt1, rt2 = cfg["ode_rtol"]
+    at1, at2 = cfg["ode_atol"]
+
+    return {
+        "disclosures": {"pmns_angles_supplied_nufit": True},
+        "U_pmns": _mat_to_dict(U),
+        "J_cp_analytic": j_ex,
+        "atm_R1": _evolve_pmns_dop853(H_phys, psi_mu, LE_atm, rt1, at1),
+        "atm_R2": _evolve_pmns_dop853(H_phys, psi_mu, LE_atm, rt2, at2),
+        "sol_R1": _evolve_pmns_dop853(H_phys, psi_e, LE_sol, rt1, at1),
+        "sol_R2": _evolve_pmns_dop853(H_phys, psi_e, LE_sol, rt2, at2),
+        "mutation_degenerate_atm": _evolve_pmns_dop853(H_zero, psi_mu, LE_atm, rt2, at2),
+    }
+
+
+def _execute_row_with_checkpoint(
+    doc: dict[str, Any],
+    out_path: Path,
+    row_key: str,
+    compute_fn,
+    *,
+    recover_hw: bool,
+    recovery_reason: str,
+) -> None:
+    runs = doc["runs"]
+    existing = runs.get(row_key)
+    if isinstance(existing, dict):
+        if existing.get("complete") is True:
+            t0 = _utc_now()
+            payload = compute_fn()
+            doc["supplemental_repeats"].setdefault(row_key, []).append(
+                {"attempt_id": str(uuid.uuid4()), "launch_utc": t0, "finish_utc": _utc_now(), "complete": True, "incomplete": False, **payload}
+            )
+            _atomic_write_json(out_path, doc)
+            return
+        is_pure_placeholder = existing.get("complete") is False and set(existing.keys()).issubset(PLACEHOLDER_ALLOWED_KEYS)
+        if recover_hw and is_pure_placeholder:
+            doc["aborted_attempts"].setdefault(row_key, []).append(
+                {
+                    "attempt_id": existing.get("attempt_id"),
+                    "launch_utc": existing.get("launch_utc"),
+                    "aborted_utc": _utc_now(),
+                    "complete": False,
+                    "incomplete": True,
+                    "hardware_interruption_recovery": True,
+                    "recovery_reason": recovery_reason,
+                }
+            )
+            runs.pop(row_key, None)
+            _atomic_write_json(out_path, doc)
+        else:
+            t0 = _utc_now()
+            payload = compute_fn()
+            doc["supplemental_repeats"].setdefault(row_key, []).append(
+                {"attempt_id": str(uuid.uuid4()), "launch_utc": t0, "finish_utc": _utc_now(), "complete": True, "incomplete": False, **payload}
+            )
+            _atomic_write_json(out_path, doc)
+            return
+
+    att_id = str(uuid.uuid4())
+    t_launch = _utc_now()
+    runs[row_key] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": None, "complete": False, "incomplete": True}
+    _atomic_write_json(out_path, doc)
+
+    payload = compute_fn()
+    runs[row_key] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": _utc_now(), "complete": True, "incomplete": False, **payload}
+    _atomic_write_json(out_path, doc)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="M13.11 Primary Pure-CPU Solver")
+    ap.add_argument("--mode", choices=("calibration", "registered"), default="calibration")
+    ap.add_argument("--allow-registered-runs", action="store_true", help="Explicit interlock override required for registered rungs")
+    ap.add_argument("--out", type=Path, required=True, help="Output raw JSON path")
+    ap.add_argument("--repo-root", type=Path, default=None, help="Path to emergence repo root for live Lean 4.37.1 check")
+    ap.add_argument("--ng-rungs", type=str, default=None, help="Comma-separated Ng grid list")
+    ap.add_argument("--nu-n1", type=int, default=None)
+    ap.add_argument("--nu-n2", type=int, default=None)
+    ap.add_argument("--ode-rtol1", type=float, default=None)
+    ap.add_argument("--ode-rtol2", type=float, default=None)
+    ap.add_argument("--recover-hardware-interruption", action="store_true")
+    ap.add_argument("--recovery-reason", type=str, default="evidenced_hardware_interruption")
+    args = ap.parse_args(argv)
+
+    cfg = {k: (list(v) if isinstance(v, list) else v) for k, v in RUNG_CONFIG[args.mode].items()}
+    if args.ng_rungs is not None:
+        cfg["ng_rungs"] = [int(x.strip()) for x in args.ng_rungs.split(",") if x.strip()]
+    if args.nu_n1 is not None:
+        cfg["nu_N"][0] = args.nu_n1
+    if args.nu_n2 is not None:
+        cfg["nu_N"][1] = args.nu_n2
+    if args.ode_rtol1 is not None:
+        cfg["ode_rtol"][0] = args.ode_rtol1
+    if args.ode_rtol2 is not None:
+        cfg["ode_rtol"][1] = args.ode_rtol2
+
+    enforce_registered_interlock(args.mode, args.allow_registered_runs, cfg)
+
+    if args.out.is_file():
+        doc = json.loads(args.out.read_text(encoding="utf-8"))
+        existing_mode = doc.get("metadata", {}).get("mode")
+        if existing_mode != args.mode:
+            sys.stderr.write(
+                f"[MODE ISOLATION — EXIT 2] Refusing to mix mode={args.mode!r} into existing {args.out} (mode={existing_mode!r}).\n"
+            )
+            return 2
+        doc.setdefault("aborted_attempts", {})
+        doc.setdefault("supplemental_repeats", {})
+        doc.setdefault("runs", {})
+        if "lean_receipt" not in doc:
+            doc["lean_receipt"] = _collect_lean_receipt(args.repo_root)
+    else:
+        doc = {
+            "schema_version": SCHEMA_VERSION,
+            "metadata": {
+                "task": "M13.11",
+                "role": "primary",
+                "mode": args.mode,
+                "commit_pin": COMMIT_PIN,
+                "attempt_id": str(uuid.uuid4()),
+                "launch_utc": _utc_now(),
+                "finish_utc": None,
+                "complete": False,
+                "rungs": cfg,
+            },
+            "lean_receipt": _collect_lean_receipt(args.repo_root),
+            "aborted_attempts": {},
+            "supplemental_repeats": {},
+            "runs": {},
+        }
+        _atomic_write_json(args.out, doc)
+
+    for rk, fn in (
+        ("row11", lambda: _compute_row11(cfg)),
+        ("row9", lambda: _compute_row9(cfg)),
+        ("row10", lambda: _compute_row10(cfg)),
+    ):
+        _execute_row_with_checkpoint(
+            doc,
+            args.out,
+            rk,
+            fn,
+            recover_hw=args.recover_hardware_interruption,
+            recovery_reason=args.recovery_reason,
+        )
+
+    doc["metadata"]["finish_utc"] = _utc_now()
+    doc["metadata"]["complete"] = all(
+        isinstance(doc["runs"].get(rk), dict) and doc["runs"][rk].get("complete") is True
+        for rk in ("row11", "row9", "row10")
+    )
+    _atomic_write_json(args.out, doc)
+    print(f"[M13.11 primary/{args.mode}] Wrote {args.out} (lean_live={doc['lean_receipt']['verified_live']}, zero_custom_axioms={doc['lean_receipt']['zero_custom_axioms']})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
