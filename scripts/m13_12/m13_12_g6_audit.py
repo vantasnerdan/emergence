@@ -42,6 +42,7 @@ for _blas_var in (
 import argparse
 import copy
 from datetime import datetime, timezone
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -86,6 +87,8 @@ def enforce_g6_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any])
         violations.append(f"G6A 7b held-out d={cfg['d_7b']} == 1.60")
     if abs(float(cfg["U_ads"]) - 10.0) < 1e-9:
         violations.append(f"G6B 22a held-out U={cfg['U_ads']} == 10.0")
+    if int(cfg["Q_g6"]) >= 32:
+        violations.append(f"G6A held-out Q_g6={cfg['Q_g6']} >= 32")
     if violations and not allow_registered:
         sys.stderr.write(
             "[G6 INTERLOCK REFUSED — EXIT 2] Registered held-out M13.12 audit is locked.\n"
@@ -93,6 +96,14 @@ def enforce_g6_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any])
             "  Pass --allow-registered-runs ONLY after OpenWave pre-registration PR merges.\n"
         )
         sys.exit(2)
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def _utc_now_iso() -> str:
@@ -708,6 +719,9 @@ def run_g6a_gpu(
             "box_L": L_7a,
             "h": h,
             "spatial_order": 6,
+            "Q_g6": Q_g6,
+            "Q_g6_collar_t": len(t_c),
+            "Q_g6_collar_s": len(s_c),
             "seam_split_ok": True,
             "collar_gamma_abs": collar_abs,
             "panel_integrals_re": panel_re,
@@ -909,6 +923,9 @@ def run_g6a_gpu(
             "d_sep": d_7b,
             "r_eff": r_eff,
             "spatial_order": 6,
+            "Q_g6": Q_g6,
+            "Q_g6_ann2_t": len(tn2),
+            "Q_g6_ann2_s": len(sn2),
             "seam_split_ok": True,
             "annulus2_l1_leakage": ann2_l1,
             "panel_integrals_re": panel_re,
@@ -1165,6 +1182,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--N-R1", type=int, default=None)
     ap.add_argument("--d-7b", type=float, default=None)
     ap.add_argument("--U-ads", type=float, default=None)
+    ap.add_argument("--Q-g6", type=int, default=None)
     ap.add_argument("--dry-interlock-only", action="store_true")
     args = ap.parse_args(argv)
 
@@ -1175,6 +1193,8 @@ def main(argv: list[str] | None = None) -> int:
         cfg["d_7b"] = args.d_7b
     if args.U_ads is not None:
         cfg["U_ads"] = args.U_ads
+    if args.Q_g6 is not None:
+        cfg["Q_g6"] = args.Q_g6
 
     enforce_g6_interlock(args.mode, args.allow_registered_runs, cfg)
     if args.dry_interlock_only:
@@ -1197,6 +1217,17 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
+    if not solitons_path.is_file():
+        sys.stderr.write(f"[G6 BLOCKED — EXIT 2] Missing soliton cache {solitons_path}.\n")
+        return 2
+    solitons_sha = _sha256_file(solitons_path)
+    prim_sha = primary.get("part_a_7a", {}).get("solitons_npz_sha256")
+    if is_registered and (not isinstance(prim_sha, str) or solitons_sha != prim_sha):
+        sys.stderr.write(
+            f"[G6 BLOCKED — EXIT 2] Soliton cache SHA-256 ({solitons_sha}) != primary recorded ({prim_sha}).\n"
+        )
+        return 2
+
     if g6_path.exists():
         g6_out = json.loads(g6_path.read_text(encoding="utf-8"))
         if g6_out.get("mode") != args.mode:
@@ -1209,12 +1240,14 @@ def main(argv: list[str] | None = None) -> int:
         g6_out.setdefault("supplemental_repeats", {})
         g6_out.setdefault("g6a_7a_runs", {})
         g6_out.setdefault("g6a_7b_runs", {})
+        g6_out.setdefault("solitons_npz_sha256", solitons_sha)
     else:
         g6_out = {
             "schema_version": SCHEMA_VERSION,
             "mode": args.mode,
             "config": cfg,
             "method_metadata": _g6_method_metadata(),
+            "solitons_npz_sha256": solitons_sha,
             "aborted_attempts": {},
             "supplemental_repeats": {},
             "timings_s": {},
@@ -1262,7 +1295,14 @@ def main(argv: list[str] | None = None) -> int:
         g6_out["g6b_s_gauge_bvp"] = g6b_res
 
     eq_audit = _run_g6_self_checks(g6b_res)
-    g6_out["equation_to_code_audit"] = eq_audit
+    eq_audit["launch_utc"] = _utc_now_iso()
+    eq_audit["attempt_id"] = str(uuid.uuid4())
+    # Never overwrite equation_to_code_audit on retry in registered mode!
+    if is_registered and isinstance(g6_out.get("equation_to_code_audit"), dict):
+        g6_out["supplemental_repeats"].setdefault("equation_to_code_audit", []).append(eq_audit)
+        eq_audit = g6_out["equation_to_code_audit"]
+    else:
+        g6_out["equation_to_code_audit"] = eq_audit
     g6_out["timings_s"] = {**timings_g6a, "g6b_cpu_s": dt_g6b, "total_wall_s": time.perf_counter() - t_total}
     _atomic_write_json(g6_path, g6_out)
 

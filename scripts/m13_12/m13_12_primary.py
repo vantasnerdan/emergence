@@ -60,9 +60,12 @@ for _blas_var in (
 import argparse
 from datetime import datetime, timezone
 from fractions import Fraction
+import hashlib
 import json
 import math
 from pathlib import Path
+import re
+import subprocess
 import sys
 import time
 from typing import Any
@@ -94,7 +97,14 @@ G_A_PDG = 1.2754
 G_A_P282_CLASSICAL = 0.8209
 
 IR_EPS_GRID = (1e-3, 1e-4, 1e-5)
-COUL_RSTAR_GRID = (2.1, 2.3, 2.5)
+COUL_RSTAR_GRID_CALIBRATION = (2.1, 2.3, 2.5)
+COUL_RSTAR_GRID_REGISTERED = (2.0, 2.2, 2.4)
+
+HELD_OUT_FLUX_M = {1000, 4000, 1500, 3000}
+HELD_OUT_SL_N = {160, 320, 200, 400}
+HELD_OUT_WEAK_Q = {1001, 4001, 1501, 3001}
+HELD_OUT_WILSON_Q = {32, 64}
+HELD_OUT_COUL_RSTAR = {2.0, 2.2, 2.4}
 
 MODE_PRESETS: dict[str, dict[str, Any]] = {
     "calibration": {
@@ -108,6 +118,9 @@ MODE_PRESETS: dict[str, dict[str, Any]] = {
         "Q2": 32,
         "spatial_order": 6,  # coarse h=0.10625 on 64^3 7b requires geodesic D6 (still inside verified p=3 halo!)
         "U_ads": 8.0,
+        "Q1_wilson": 24,
+        "Q2_wilson": 48,
+        "coul_rstar": list(COUL_RSTAR_GRID_CALIBRATION),
         "M1_flux": 500,
         "M2_flux": 2000,
         "N1_sl": 120,
@@ -124,34 +137,41 @@ MODE_PRESETS: dict[str, dict[str, Any]] = {
         "r_eff_7b": 1.30,
         "Q1": 32,
         "Q2": 48,
-        "spatial_order": 4,  # geodesic D4 passes registered 96^3/128^3; can also run 6
+        "spatial_order": 4,  # geodesic D4 passes registered 96^3/128^3
         "U_ads": 10.0,
-        "M1_flux": 1000,
-        "M2_flux": 4000,
-        "N1_sl": 160,
-        "N2_sl": 320,
-        "Q1_weak": 1001,
-        "Q2_weak": 4001,
+        "Q1_wilson": 32,
+        "Q2_wilson": 64,
+        "coul_rstar": list(COUL_RSTAR_GRID_REGISTERED),
+        "M1_flux": 1500,
+        "M2_flux": 3000,
+        "N1_sl": 200,
+        "N2_sl": 400,
+        "Q1_weak": 1501,
+        "Q2_weak": 3001,
     },
 }
 
 
 def enforce_registered_interlock(mode: str, allow_registered: bool, cfg: dict[str, Any]) -> None:
-    """Hard CLI interlock: refuse registered mode or held-out registered parameters (exit 2)."""
+    """Hard crossed-slot CLI interlock: refuse registered mode or held-out values in EITHER slot (exit 2)."""
     violations: list[str] = []
     if mode == "registered":
         violations.append("--mode registered")
-    if cfg["N_R1"] >= 96 or cfg["N_R2"] >= 96:
+    if int(cfg["N_R1"]) >= 96 or int(cfg["N_R2"]) >= 96:
         violations.append(f"Part A grid N>=96 (R1={cfg['N_R1']}, R2={cfg['N_R2']})")
     if abs(float(cfg["d_7b"]) - 1.60) < 1e-9:
         violations.append(f"Part A 7b held-out d={cfg['d_7b']} == 1.60")
     if abs(float(cfg["U_ads"]) - 10.0) < 1e-9:
         violations.append(f"Part B 22a held-out U={cfg['U_ads']} == 10.0")
-    if cfg["M1_flux"] == 1000 or cfg["M2_flux"] == 4000:
+    if int(cfg["Q1_wilson"]) in HELD_OUT_WILSON_Q or int(cfg["Q2_wilson"]) in HELD_OUT_WILSON_Q:
+        violations.append(f"Part B 22a held-out Q_wilson=({cfg['Q1_wilson']},{cfg['Q2_wilson']})")
+    if any(any(abs(float(r) - h) < 1e-9 for h in HELD_OUT_COUL_RSTAR) for r in cfg.get("coul_rstar", [])):
+        violations.append(f"Part B 22a held-out coul_rstar={cfg.get('coul_rstar')}")
+    if int(cfg["M1_flux"]) in HELD_OUT_FLUX_M or int(cfg["M2_flux"]) in HELD_OUT_FLUX_M:
         violations.append(f"Part B 22b held-out M=({cfg['M1_flux']},{cfg['M2_flux']})")
-    if cfg["N1_sl"] == 160 or cfg["N2_sl"] == 320:
+    if int(cfg["N1_sl"]) in HELD_OUT_SL_N or int(cfg["N2_sl"]) in HELD_OUT_SL_N:
         violations.append(f"Part C18 held-out SL N=({cfg['N1_sl']},{cfg['N2_sl']})")
-    if cfg["Q1_weak"] == 1001 or cfg["Q2_weak"] == 4001:
+    if int(cfg["Q1_weak"]) in HELD_OUT_WEAK_Q or int(cfg["Q2_weak"]) in HELD_OUT_WEAK_Q:
         violations.append(f"Part C24/25 held-out Q=({cfg['Q1_weak']},{cfg['Q2_weak']})")
 
     if violations and not allow_registered:
@@ -193,15 +213,91 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     os.replace(tmp, path)
 
 
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+REQUIRED_LEAN_THEOREMS = (
+    "Emergence.Pack2BaryonsSpinMesons.wzw_spin_statistics_signs",
+    "Emergence.Pack2BaryonsSpinMesons.su3_gell_mann_okubo_exact",
+    "Emergence.Pack4StrongWeakFlavor.anomaly_forces_fractional_quark_hypercharges",
+    "Emergence.Pack4StrongWeakFlavor.wu_beta_asymmetry_negative_for_gt_one",
+)
+STANDARD_LEAN_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def _collect_lean_receipt(repo_root: Path | None) -> dict[str, Any]:
+    """Execute live Lean 4 axiom check against formal/Emergence.lean (NEVER hardcoding success!)."""
+    if repo_root is None:
+        cand = Path(__file__).resolve().parents[2]
+        repo_root = cand if (cand / "formal" / "Emergence.lean").is_file() else Path.cwd()
+    formal_dir = repo_root / "formal"
+    tc_path = formal_dir / "lean-toolchain"
+    lean_toolchain = tc_path.read_text(encoding="utf-8").strip() if tc_path.is_file() else None
+    receipt: dict[str, Any] = {
+        "commit": PINNED_COMMIT,
+        "lean_toolchain": lean_toolchain,
+        "verified_live": False,
+        "returncode": None,
+        "zero_custom_axioms": False,
+        "verified_theorems": [],
+        "theorem_axioms": {},
+        "scope_note": (
+            "wzw_spin_statistics_signs proves the integer-power sign table (-1)^(N_c*B) via norm_num "
+            "(not a formal proof of the 5D continuum WZW homotopy reduction, which Part A verifies numerically)."
+        ),
+    }
+    if not (formal_dir / "Emergence.lean").is_file():
+        receipt["error"] = f"formal_dir_not_found:{formal_dir}"
+        return receipt
+    try:
+        proc = subprocess.run(
+            ["lake", "env", "lean", "Emergence.lean"],
+            cwd=str(formal_dir),
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+    except Exception as exc:
+        receipt["error"] = f"lake_exec_error:{type(exc).__name__}:{exc}"
+        return receipt
+    receipt["returncode"] = int(proc.returncode)
+    combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    ax_re = re.compile(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]")
+    found: dict[str, list[str]] = {}
+    for m in ax_re.finditer(combined):
+        tname = m.group(1).strip()
+        axs = [a.strip() for a in m.group(2).split(",") if a.strip()]
+        if tname in REQUIRED_LEAN_THEOREMS:
+            found[tname] = axs
+    receipt["theorem_axioms"] = found
+    verified_list = [
+        t for t in REQUIRED_LEAN_THEOREMS
+        if t in found and len(found[t]) > 0 and set(found[t]).issubset(STANDARD_LEAN_AXIOMS)
+    ]
+    receipt["verified_theorems"] = verified_list
+    receipt["verified_live"] = (proc.returncode == 0)
+    receipt["zero_custom_axioms"] = (
+        proc.returncode == 0
+        and lean_toolchain == "leanprover/lean4:v4.37.1"
+        and len(verified_list) == len(REQUIRED_LEAN_THEOREMS)
+    )
+    return receipt
+
+
 def _method_metadata(cfg: dict[str, Any]) -> dict[str, str]:
     return {
         "relaxation": "Spectral FFT Riemannian L-BFGS (Sobolev H^1 preconditioned) + derivative-free tetrahedral Duffy solid-angle B_tet",
         "wzw_7a": f"Literal 5D SU(3) WZW 5-form with geodesic Lie-algebra Maurer-Cartan L_i (D{cfg['spatial_order']}) + 4x4 seam-split Gauss-Legendre panels",
         "wzw_7b": "Literal 5D SU(4) two-annulus WZW 5-form with 6-point degree-5 Lagrange resampling (lag6) + Spectral FFT spatial currents (Annulus I) and geodesic Maurer-Cartan L_i (Annulus II)",
-        "wilson_22a": "Cancellation-free tip-coordinate x = eps*cosh^2(u) multi-panel Gauss-Legendre (Q1=24->Q2=48) + symmetric central-difference force",
-        "flux_22b": "Singularity-free log-radius 2nd-order dual-Abelian Higgs Nielsen-Olesen solve_bvp (kappa_GL=1) + radial Cornell charmonium eigensolver",
-        "part_c_18": "Native P282 5D Dirichlet Sturm-Liouville eigensolve + exact SU(3) GMO and vector equal-spacing",
-        "part_c_25": "Exact analytic Coulomb endpoint 2*pi*alpha*(x0-1)^2 Fermi-Coulomb phase-space quadrature + honest P282 classical g_A=0.8209 disclosure",
+        "wilson_22a": f"Cancellation-free tip-coordinate x = eps*cosh^2(u) multi-panel Gauss-Legendre (Q1={cfg['Q1_wilson']}->Q2={cfg['Q2_wilson']}, coul_rstar={cfg['coul_rstar']}) + symmetric central-difference force",
+        "flux_22b": f"Singularity-free log-radius 2nd-order dual-Abelian Higgs Nielsen-Olesen solve_bvp (kappa_GL=1, M1={cfg['M1_flux']}->M2={cfg['M2_flux']}) + radial Cornell charmonium eigensolver",
+        "part_c_18": f"Native P282 5D Dirichlet Sturm-Liouville eigensolve (N1={cfg['N1_sl']}->N2={cfg['N2_sl']}) + exact SU(3) GMO and vector equal-spacing",
+        "part_c_25": f"Exact analytic Coulomb endpoint 2*pi*alpha*(x0-1)^2 Fermi-Coulomb phase-space quadrature (Q1={cfg['Q1_weak']}->Q2={cfg['Q2_weak']}) + honest P282 classical g_A=0.8209 disclosure",
     }
 
 
@@ -1461,11 +1557,44 @@ def run_part_a_gpu(
         if (is_registered and payload is not None)
         else {}
     )
-    if (
+    has_any_reg_state = (
         is_registered
-        and soliton_path.exists()
-        and all(k in existing_relax for k in ("R1_B1", "R2_B1", "R1_B2", "R2_B2"))
-    ):
+        and payload is not None
+        and (
+            bool(existing_relax)
+            or bool(payload.get("part_a_7a", {}).get("runs"))
+            or bool(payload.get("part_a_7b", {}).get("runs"))
+        )
+    )
+    expected_npz_sha = (
+        payload.get("part_a_7a", {}).get("solitons_npz_sha256")
+        if (is_registered and payload is not None)
+        else None
+    )
+    if has_any_reg_state:
+        # Fail closed on missing/mismatched soliton cache in registered mode — NEVER silently rerun!
+        if not soliton_path.is_file():
+            sys.stderr.write(
+                f"[BLOCKED — EXIT 2] Registered state exists in {checkpoint_path} but soliton cache "
+                f"{soliton_path} is missing; refusing to silently rerun relaxations.\n"
+            )
+            sys.exit(2)
+        actual_sha = _sha256_file(soliton_path)
+        if not isinstance(expected_npz_sha, str) or actual_sha != expected_npz_sha:
+            sys.stderr.write(
+                f"[BLOCKED — EXIT 2] Soliton cache {soliton_path} SHA-256 ({actual_sha}) does not match "
+                f"recorded first-attempt SHA-256 ({expected_npz_sha}); refusing to continue.\n"
+            )
+            sys.exit(2)
+        if not all(
+            isinstance(existing_relax.get(k), dict) and existing_relax[k].get("complete") is True
+            for k in ("R1_B1", "R2_B1", "R1_B2", "R2_B2")
+        ):
+            sys.stderr.write(
+                "[BLOCKED — EXIT 2] Incomplete first-attempt relaxation record detected; "
+                "refusing to overwrite retained registered relaxations.\n"
+            )
+            sys.exit(2)
         npz = np.load(soliton_path)
         Phi_R1_B1 = cp.asarray(npz["R1_B1"], dtype=cp.float64)
         Phi_R2_B1 = cp.asarray(npz["R2_B1"], dtype=cp.float64)
@@ -1475,12 +1604,51 @@ def run_part_a_gpu(
         rel_R2_B1 = existing_relax["R2_B1"]
         rel_R1_B2 = existing_relax["R1_B2"]
         rel_R2_B2 = existing_relax["R2_B2"]
-        print("  [FIRST-ATTEMPT RETAINED] Reloaded existing registered relaxed solitons from NPZ.", flush=True)
+        solitons_sha = actual_sha
+        print(f"  [FIRST-ATTEMPT RETAINED] Verified & reloaded registered solitons (sha256={solitons_sha[:12]}).", flush=True)
     else:
-        Phi_R1_B1, rel_R1_B1 = relax_p282_spectral_lbfgs(N1, L_7a, 1, "R1_B1")
-        Phi_R2_B1, rel_R2_B1 = relax_p282_spectral_lbfgs(N2, L_7a, 1, "R2_B1")
-        Phi_R1_B2, rel_R1_B2 = relax_p282_spectral_lbfgs(N1, L_7a, 2, "R1_B2")
-        Phi_R2_B2, rel_R2_B2 = relax_p282_spectral_lbfgs(N2, L_7a, 2, "R2_B2")
+        relax_specs = [
+            ("R1_B1", N1, 1),
+            ("R2_B1", N2, 1),
+            ("R1_B2", N1, 2),
+            ("R2_B2", N2, 2),
+        ]
+        relaxed_fields: dict[str, cp.ndarray] = {}
+        relaxed_meta: dict[str, dict[str, Any]] = {}
+        for r_key, r_n, r_b in relax_specs:
+            r_launch = _utc_now_iso()
+            r_aid = str(uuid.uuid4())
+            if is_registered and payload is not None and checkpoint_path is not None:
+                payload["part_a_7a"]["relaxations"][r_key] = {
+                    "complete": False,
+                    "incomplete": True,
+                    "nonfinite_at": None,
+                    "launch_utc": r_launch,
+                    "attempt_id": r_aid,
+                    "B_target": r_b,
+                    "grid_N": r_n,
+                    "box_L": L_7a,
+                    "h": L_7a / r_n,
+                }
+                _atomic_write_json(checkpoint_path, payload)
+            phi_f, r_meta = relax_p282_spectral_lbfgs(r_n, L_7a, r_b, r_key)
+            r_meta["complete"] = True
+            r_meta["incomplete"] = False
+            r_meta["nonfinite_at"] = None
+            r_meta["launch_utc"] = r_launch
+            r_meta["attempt_id"] = r_aid
+            relaxed_fields[r_key] = phi_f
+            relaxed_meta[r_key] = r_meta
+            if payload is not None:
+                payload["part_a_7a"]["relaxations"][r_key] = r_meta
+                if r_key in ("R1_B1", "R2_B1"):
+                    payload["part_a_7b"]["relaxations"][r_key] = r_meta
+                if checkpoint_path is not None:
+                    _atomic_write_json(checkpoint_path, payload)
+        Phi_R1_B1, Phi_R2_B1 = relaxed_fields["R1_B1"], relaxed_fields["R2_B1"]
+        Phi_R1_B2, Phi_R2_B2 = relaxed_fields["R1_B2"], relaxed_fields["R2_B2"]
+        rel_R1_B1, rel_R2_B1 = relaxed_meta["R1_B1"], relaxed_meta["R2_B1"]
+        rel_R1_B2, rel_R2_B2 = relaxed_meta["R1_B2"], relaxed_meta["R2_B2"]
         np.savez(
             soliton_path,
             R1_B1=cp.asnumpy(Phi_R1_B1),
@@ -1491,6 +1659,12 @@ def run_part_a_gpu(
             N_R1=np.array(N1, dtype=np.int64),
             N_R2=np.array(N2, dtype=np.int64),
         )
+        solitons_sha = _sha256_file(soliton_path)
+        if payload is not None:
+            payload["part_a_7a"]["solitons_npz_sha256"] = solitons_sha
+            payload["part_a_7b"]["solitons_npz_sha256"] = solitons_sha
+            if checkpoint_path is not None:
+                _atomic_write_json(checkpoint_path, payload)
 
     relax_all = {"R1_B1": rel_R1_B1, "R2_B1": rel_R2_B1, "R1_B2": rel_R1_B2, "R2_B2": rel_R2_B2}
 
@@ -1935,6 +2109,8 @@ def run_part_a_gpu(
             "spatial_order": spatial_order,
             "Q_tau": Q_tot,
             "Q_sigma": Q_tot,
+            "Q_tau_ann2": n_pan_t * n_gl_ann2_t,
+            "Q_sigma_ann2": 2 * n_gl_ann2_s,
             "seam_split_ok": True,
             "panel_integrals_re": panel_re,
             "panel_integrals_im": panel_im,
@@ -1999,8 +2175,8 @@ def run_part_a_gpu(
             _atomic_write_json(checkpoint_path, payload)
 
     timings["part_a_total_gpu_s"] = time.perf_counter() - t_part_a
-    part_a_7a = {"relaxations": relax_all, "runs": runs_7a}
-    part_a_7b = {"relaxations": {"R1_B1": rel_R1_B1, "R2_B1": rel_R2_B1}, "runs": runs_7b}
+    part_a_7a = {"relaxations": relax_all, "solitons_npz_sha256": solitons_sha, "runs": runs_7a}
+    part_a_7b = {"relaxations": {"R1_B1": rel_R1_B1, "R2_B1": rel_R2_B1}, "solitons_npz_sha256": solitons_sha, "runs": runs_7b}
     return part_a_7a, part_a_7b, timings
 
 
@@ -2087,18 +2263,24 @@ def _solve_pure_ads_rstar(target_R: float, u_uv: float, n_gl: int = 32) -> float
 def run_part_b_22a(cfg: dict[str, Any]) -> tuple[dict[str, Any], float]:
     t0 = time.perf_counter()
     u_uv = float(cfg["U_ads"])
-    ir_q1 = [_wilson_bracket(1.0 + e, u_uv, 24, pure_ads=False, eps_exact=e) for e in IR_EPS_GRID]
-    ir_q2 = [_wilson_bracket(1.0 + e, u_uv, 48, pure_ads=False, eps_exact=e) for e in IR_EPS_GRID]
-    coul_q1 = [_wilson_bracket(rs, u_uv, 24, pure_ads=False) for rs in COUL_RSTAR_GRID]
-    coul_q2 = [_wilson_bracket(rs, u_uv, 48, pure_ads=False) for rs in COUL_RSTAR_GRID]
+    q1_w = int(cfg["Q1_wilson"])
+    q2_w = int(cfg["Q2_wilson"])
+    coul_grid = [float(x) for x in cfg["coul_rstar"]]
+    ir_q1 = [_wilson_bracket(1.0 + e, u_uv, q1_w, pure_ads=False, eps_exact=e) for e in IR_EPS_GRID]
+    ir_q2 = [_wilson_bracket(1.0 + e, u_uv, q2_w, pure_ads=False, eps_exact=e) for e in IR_EPS_GRID]
+    coul_q1 = [_wilson_bracket(rs, u_uv, q1_w, pure_ads=False) for rs in coul_grid]
+    coul_q2 = [_wilson_bracket(rs, u_uv, q2_w, pure_ads=False) for rs in coul_grid]
     pure_ads = []
     for r_tgt in sorted([x["R_hat"] for x in coul_q2] + [x["R_hat"] for x in ir_q2]):
-        rs_ads = _solve_pure_ads_rstar(r_tgt, u_uv, n_gl=32)
-        pure_ads.append(_wilson_bracket(rs_ads, u_uv, 48, pure_ads=True))
+        rs_ads = _solve_pure_ads_rstar(r_tgt, u_uv, n_gl=max(32, q1_w))
+        pure_ads.append(_wilson_bracket(rs_ads, u_uv, q2_w, pure_ads=True))
     dt = time.perf_counter() - t0
-    print(f"  [22a U={u_uv}] IR R_hat={[round(x['R_hat'], 4) for x in ir_q2]} ({dt:.2f}s)", flush=True)
+    print(f"  [22a U={u_uv} Q=({q1_w}->{q2_w}) coul={coul_grid}] IR R_hat={[round(x['R_hat'], 4) for x in ir_q2]} ({dt:.2f}s)", flush=True)
     return {
         "U_uv": u_uv,
+        "Q_gl_Q1": q1_w,
+        "Q_gl_Q2": q2_w,
+        "coulomb_rstar_grid": coul_grid,
         "ir_window_Q1": ir_q1,
         "ir_window_Q2": ir_q2,
         "coulomb_window_Q1": coul_q1,
@@ -2107,11 +2289,11 @@ def run_part_b_22a(cfg: dict[str, Any]) -> tuple[dict[str, Any], float]:
     }, dt
 
 
-def _solve_nielsen_olesen_2nd_order_bvp(M: int) -> dict[str, Any]:
+def _solve_nielsen_olesen_2nd_order_bvp(M: int, *, n_init: int, bvp_tol: float) -> dict[str, Any]:
     from scipy.integrate import solve_bvp
 
     r_min, r_max = 1e-4, 16.0
-    x_init = np.linspace(math.log(r_min), math.log(r_max), 450)
+    x_init = np.linspace(math.log(r_min), math.log(r_max), n_init)
     r_init = np.exp(x_init)
     y0 = np.vstack([
         np.tanh(0.85 * r_init),
@@ -2128,7 +2310,7 @@ def _solve_nielsen_olesen_2nd_order_bvp(M: int) -> dict[str, Any]:
     def bc(ya: np.ndarray, yb: np.ndarray) -> np.ndarray:
         return np.array([ya[1] - ya[0], ya[3] - 2.0 * ya[2], yb[0] - 1.0, yb[2] - 1.0])
 
-    sol = solve_bvp(ode, bc, x_init, y0, tol=1e-11, max_nodes=12000)
+    sol = solve_bvp(ode, bc, x_init, y0, tol=bvp_tol, max_nodes=12000)
     if not sol.success:
         raise RuntimeError(f"22b solve_bvp failed: {sol.message}")
 
@@ -2138,6 +2320,9 @@ def _solve_nielsen_olesen_2nd_order_bvp(M: int) -> dict[str, Any]:
     return {
         "kappa_GL": 1.0,
         "M_points": M,
+        "bvp_init_nodes": int(n_init),
+        "bvp_final_nodes": int(len(sol.x)),
+        "bvp_tol": float(bvp_tol),
         "bvp_rms_residual": float(np.max(sol.rms_residuals)),
         "r": r_mesh.tolist(),
         "f": f.tolist(),
@@ -2150,10 +2335,14 @@ def _solve_nielsen_olesen_2nd_order_bvp(M: int) -> dict[str, Any]:
 def run_part_b_22b(cfg: dict[str, Any]) -> tuple[dict[str, Any], float]:
     t0 = time.perf_counter()
     m1, m2 = int(cfg["M1_flux"]), int(cfg["M2_flux"])
-    prof_m1 = _solve_nielsen_olesen_2nd_order_bvp(m1)
-    prof_m2 = _solve_nielsen_olesen_2nd_order_bvp(m2)
+    prof_m1 = _solve_nielsen_olesen_2nd_order_bvp(m1, n_init=300, bvp_tol=1e-9)
+    prof_m2 = _solve_nielsen_olesen_2nd_order_bvp(m2, n_init=600, bvp_tol=1e-11)
     dt = time.perf_counter() - t0
-    print(f"  [22b M1={m1}->M2={m2}] bvp_rms={prof_m2['bvp_rms_residual']:.2e} ({dt:.2f}s)", flush=True)
+    print(
+        f"  [22b M1={m1}(init=300)->M2={m2}(init=600)] "
+        f"rms=({prof_m1['bvp_rms_residual']:.2e},{prof_m2['bvp_rms_residual']:.2e}) ({dt:.2f}s)",
+        flush=True,
+    )
     return {
         "m_V_anchor_GeV": M_RHO_MEV_ANCHOR / 1000.0,
         "g_dual": 2.25,
@@ -2178,14 +2367,34 @@ def run_part_c(cfg: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], dic
                 if (y_q, yu, yd) not in sols:
                     sols.append((y_q, yu, yd))
     assert set(sols) == {(Fraction(1, 6), Fraction(-2, 3), Fraction(1, 3)), (Fraction(1, 6), Fraction(1, 3), Fraction(-2, 3))}
-    drop_lin_ok = (2 * y_q + Fraction(-1, 3) == 0) and (6 * y_q + 3 * Fraction(-1, 3) + 2 * y_l + y_e == 0)
+    cw_yu, cw_yd = Fraction(0, 1), Fraction(-1, 3)
+    drop_lin_ok = (2 * y_q + cw_yu + cw_yd == 0) and (6 * y_q + 3 * cw_yu + 3 * cw_yd + 2 * y_l + y_e == 0)
+    yl_s = Fraction(-1, 3)
+    yq_s = -yl_s / 3
+    qu_s = Fraction(1, 2) + yq_s
+    qd_s = Fraction(-1, 2) + yq_s
+    qp_s = 2 * qu_s + qd_s
+    qn_s = qu_s + 2 * qd_s
     part_c_12 = {
         "Y_L": str(y_l),
         "Y_e": str(y_e),
         "Y_Q": str(Fraction(1, 6)),
         "Y_u_c": str(Fraction(-2, 3)),
         "Y_d_c": str(Fraction(1, 3)),
-        "exposing_mutations": {"drop_u1_cubed_loses_uniqueness": bool(drop_lin_ok), "shifted_Y_L": "-1/3"},
+        "solved_roots": [[str(a), str(b), str(c)] for (a, b, c) in sorted(sols)],
+        "exposing_mutations": {
+            "drop_u1_cubed_loses_uniqueness": bool(drop_lin_ok),
+            "cubic_drop_witness": {"Y_Q": str(y_q), "Y_u_c": str(cw_yu), "Y_d_c": str(cw_yd)},
+            "shifted_Y_L": str(yl_s),
+            "shifted_Y_L_witness": {
+                "Y_L": str(yl_s),
+                "Y_Q": str(yq_s),
+                "Q_u": str(qu_s),
+                "Q_d": str(qd_s),
+                "Q_p": str(qp_s),
+                "Q_n": str(qn_s),
+            },
+        },
     }
     part_c_18 = {
         "sl_N1": int(cfg["N1_sl"]),
@@ -2248,6 +2457,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--N-R2", type=int, default=None)
     ap.add_argument("--d-7b", type=float, default=None)
     ap.add_argument("--U-ads", type=float, default=None)
+    ap.add_argument("--Q1-wilson", type=int, default=None)
+    ap.add_argument("--Q2-wilson", type=int, default=None)
+    ap.add_argument("--coul-rstar", type=float, nargs=3, default=None)
     ap.add_argument("--M1-flux", type=int, default=None)
     ap.add_argument("--M2-flux", type=int, default=None)
     ap.add_argument("--N1-sl", type=int, default=None)
@@ -2255,6 +2467,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--Q1-weak", type=int, default=None)
     ap.add_argument("--Q2-weak", type=int, default=None)
     ap.add_argument("--spatial-order", type=int, choices=(4, 6), default=None)
+    ap.add_argument("--repo-root", type=Path, default=None)
     ap.add_argument("--dry-interlock-only", action="store_true")
     args = ap.parse_args(argv)
 
@@ -2264,6 +2477,8 @@ def main(argv: list[str] | None = None) -> int:
         ("N_R2", "N_R2"),
         ("d_7b", "d_7b"),
         ("U_ads", "U_ads"),
+        ("Q1_wilson", "Q1_wilson"),
+        ("Q2_wilson", "Q2_wilson"),
         ("M1_flux", "M1_flux"),
         ("M2_flux", "M2_flux"),
         ("N1_sl", "N1_sl"),
@@ -2275,6 +2490,8 @@ def main(argv: list[str] | None = None) -> int:
         val = getattr(args, arg_name)
         if val is not None:
             cfg[cfg_key] = val
+    if args.coul_rstar is not None:
+        cfg["coul_rstar"] = [float(x) for x in args.coul_rstar]
 
     enforce_registered_interlock(args.mode, args.allow_registered_runs, cfg)
     if args.dry_interlock_only:
@@ -2284,18 +2501,6 @@ def main(argv: list[str] | None = None) -> int:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out_path = args.out_dir / "m13_12_primary_raw.json"
     is_registered = args.mode == "registered"
-
-    lean_receipt = {
-        "commit": PINNED_COMMIT,
-        "lean_toolchain": "leanprover/lean4:v4.37.1",
-        "zero_custom_axioms": True,
-        "verified_theorems": [
-            "Emergence.Pack2BaryonsSpinMesons.wzw_spin_statistics_signs",
-            "Emergence.Pack2BaryonsSpinMesons.su3_gell_mann_okubo_exact",
-            "Emergence.Pack4StrongWeakFlavor.anomaly_forces_fractional_quark_hypercharges",
-            "Emergence.Pack4StrongWeakFlavor.wu_beta_asymmetry_negative_for_gt_one",
-        ],
-    }
 
     if out_path.exists():
         primary_out = json.loads(out_path.read_text(encoding="utf-8"))
@@ -2312,7 +2517,10 @@ def main(argv: list[str] | None = None) -> int:
         primary_out.setdefault("part_a_7b", {"relaxations": {}, "runs": {}})
         primary_out["part_a_7a"].setdefault("runs", {})
         primary_out["part_a_7b"].setdefault("runs", {})
+        if "lean_receipt" not in primary_out:
+            primary_out["lean_receipt"] = _collect_lean_receipt(args.repo_root)
     else:
+        lean_receipt = _collect_lean_receipt(args.repo_root)
         primary_out = {
             "schema_version": SCHEMA_VERSION,
             "mode": args.mode,
