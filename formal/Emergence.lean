@@ -18,6 +18,7 @@ public import Emergence.SingleMetricStereoma
 public import Emergence.ZeroFitPredictions
 public import Emergence.NECCleanStereoma
 public import Emergence.FlavorAlignmentAndCurrents
+public import Emergence.UnifiedParticleStability
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -39,6 +40,7 @@ import all Emergence.SingleMetricStereoma
 import all Emergence.ZeroFitPredictions
 import all Emergence.NECCleanStereoma
 import all Emergence.FlavorAlignmentAndCurrents
+import all Emergence.UnifiedParticleStability
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -93,3 +95,11 @@ run_cmd do
 #print axioms Emergence.NECCleanStereoma.uv_cap_extrinsic_anisotropy_pos
 #print axioms Emergence.FlavorAlignmentAndCurrents.minimally_gauged_muV_exceeds_rotor
 #print axioms Emergence.FlavorAlignmentAndCurrents.jarlskog_diagonal_phase_cancellation
+#print axioms Emergence.UnifiedParticleStability.derrick_hasDerivAt
+#print axioms Emergence.UnifiedParticleStability.derrick_strict_local_min
+#print axioms Emergence.UnifiedParticleStability.derrick_unique_global_min
+#print axioms Emergence.UnifiedParticleStability.derrick_collapse_no_go
+#print axioms Emergence.UnifiedParticleStability.derrick_amgm_topological_floor
+#print axioms Emergence.UnifiedParticleStability.electron_charge_conservation_stability
+#print axioms Emergence.UnifiedParticleStability.proton_baryon_conservation_stability
+#print axioms Emergence.UnifiedParticleStability.hydrogen_stability_window_iff
