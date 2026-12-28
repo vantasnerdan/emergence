@@ -26,6 +26,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 REVIEWED = {f"P{n}" for n in range(284, 303)}
+FRONTIERS = {f"P{n}" for n in range(303, 307)}
 
 REQUIRED_PROPOSAL_KEYS = {
     "id",
@@ -58,7 +59,7 @@ def check_proposals() -> dict[str, str]:
         assert not missing, f"{p}: missing keys {sorted(missing)}"
         assert data.get("claims_proposed") == [], f"{p}: clean-slate emergence expects claims_proposed: []"
         pid = p.parent.name.split("-")[0]
-        if pid in REVIEWED:
+        if pid in REVIEWED | FRONTIERS:
             assert data["id"] == pid and pid not in selections, f"Invalid proposal ID in {p}"
             selected = data.get("selected_attempt")
             assert isinstance(selected, str) and selected.isdigit() and int(selected) >= 2, p
@@ -76,10 +77,12 @@ def check_proposals() -> dict[str, str]:
                     assert (ROOT / item[field]).is_file(), (p, item[field])
             for node in data["obligation_graph"]["nodes"]:
                 assert set(node["requires"] + node["pass_licenses"]) <= licenses, (p, node)
-            for old in data["superseded_attempts"]:
+            assert data["superseded_attempts"], p
+            for old in data.get("superseded_attempts", []):
                 assert old["attempt"] != selected and (ROOT / old["evidence"]).is_file(), (p, old)
                 assert licenses.isdisjoint(old["withdrawn_licenses"]), (p, old)
-    assert selections.keys() == REVIEWED, f"Missing reviewed proposals: {REVIEWED - selections.keys()}"
+    missing_proposals = (REVIEWED | FRONTIERS) - selections.keys()
+    assert not missing_proposals, f"Missing selected proposals: {missing_proposals}"
     print(f"[PASS] Proposal manifests valid: {len(proposals)} proposals")
     return selections
 
@@ -121,6 +124,12 @@ def compare_receipt(saved, replay, path: str) -> None:
     """Catch stale tables, including branch inputs. Physics gates live in the verifiers."""
     if type(saved) is not type(replay):
         raise ValueError(f"Receipt type mismatch at {path}")
+    if "P304-" in path and path.endswith((".gpu.device", ".gpu.cuda", ".gpu.cupy")):
+        # The receipt identifies the reference host. A replay on another GPU
+        # must run the same CuPy calculation and match its numerical results.
+        if not replay:
+            raise ValueError(f"Missing GPU provenance at {path}")
+        return
     if isinstance(saved, dict):
         if saved.keys() != replay.keys():
             raise ValueError(f"Receipt fields differ at {path}")
@@ -132,7 +141,10 @@ def compare_receipt(saved, replay, path: str) -> None:
     elif isinstance(saved, float):
         # A round-off floor for near-zero residuals would swallow entire
         # capture rates of order 1e-12 / s. Compare those in relative units.
-        floor = 0.0 if path.endswith("_s_inv") else 1e-10
+        # An absolute tolerance can hide the whole dark-energy density or
+        # portal coupling. Preserve relative precision at these scales.
+        floor = 0.0 if (path.endswith(("_s_inv", "_GeV4", ".ell", ".h_b", ".HLL_norm")) or
+                        ".transfer." in path or "P306-" in path) else 1e-10
         if math.isfinite(saved) and math.isclose(saved, replay, rel_tol=1e-5, abs_tol=floor):
             return
         raise ValueError(f"Receipt mismatch at {path}: {saved} vs {replay}")
@@ -140,7 +152,8 @@ def compare_receipt(saved, replay, path: str) -> None:
         raise ValueError(f"Receipt mismatch at {path}: {saved} vs {replay}")
 
 
-def replay_oracles(selections: dict[str, str]) -> int:
+def replay_oracles(selections: dict[str, str], jobs: int = 1) -> int:
+    from concurrent.futures import ThreadPoolExecutor
     # Limit BLAS before importing any numerical packages, even on threaded hosts.
     os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     from verify_marvin_sympy import CHECKS, main as replay_symbolic
@@ -153,7 +166,8 @@ def replay_oracles(selections: dict[str, str]) -> int:
                          f"unknown {sorted(covered - expected)}")
 
     replay_symbolic()
-    for script in scripts:
+
+    def replay(script, inputs=None):
         t0 = time.perf_counter()
         rel = script.relative_to(ROOT)
         # Preserve companion data and cross-proposal paths. Every process gets
@@ -162,7 +176,17 @@ def replay_oracles(selections: dict[str, str]) -> int:
             shutil.copytree(ROOT / "proposals", Path(tmp) / "proposals",
                             ignore=shutil.ignore_patterns("__pycache__"))
             path = Path(tmp) / rel
-            selected = selections.get(script.parents[2].name.split("-")[0])
+            pid = script.parents[2].name.split("-")[0]
+            selected = selections.get(pid)
+            if pid in FRONTIERS:
+                (Path(tmp) / "scripts").mkdir()
+                shutil.copyfile(ROOT / "scripts/frontier_inputs.py", Path(tmp) / "scripts/frontier_inputs.py")
+            if inputs is not None:
+                # Run downstream physics against the newly computed inputs.
+                # Each upstream replay has already passed its own comparison.
+                for upstream in sorted(FRONTIERS - {pid}):
+                    name, contents = inputs[upstream]
+                    (Path(tmp) / name).write_text(contents)
             compare = script.parent.name == selected
             receipt = path.with_name("results.json")
             if compare:
@@ -171,6 +195,8 @@ def replay_oracles(selections: dict[str, str]) -> int:
             if compare and proc.returncode == 0:
                 compare_receipt(json.loads(script.with_name("results.json").read_text()),
                                 json.loads(receipt.read_text()), str(rel))
+                if pid in FRONTIERS:
+                    output = (rel.with_name("results.json"), receipt.read_text())
         dt = time.perf_counter() - t0
         if proc.returncode != 0:
             print(f"[FAIL] {rel} (exit {proc.returncode}, {dt:.2f}s)")
@@ -179,12 +205,51 @@ def replay_oracles(selections: dict[str, str]) -> int:
             raise SystemExit(proc.returncode)
         historical = selected is not None and not compare
         print(f"[{'HISTORICAL' if historical else 'PASS'}] {rel} ({dt:.2f}s)")
+        if compare and pid in FRONTIERS:
+            return pid, output
+
+    # Parallelize independent subprocesses. Serialize GPU attempts by proposal
+    # and feed only freshly checked upstream outputs into the selected P306.
+    downstream, = [s for s in scripts if s.parents[2].name.startswith("P306-")
+                   and s.parent.name == selections["P306"]]
+    groups = {}
+    for script in scripts:
+        if script != downstream:
+            groups.setdefault(script.parents[2], []).append(script)
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        runs = pool.map(lambda group: [replay(s) for s in group], groups.values())
+        fresh = dict(item for group in runs for item in group if item is not None)
+    pid, output = replay(downstream, fresh)
+    fresh[pid] = output
+    # The four follow-up tests use the new outputs in an isolated tree too.
+    checks = ROOT / "memory/collab/proposals/v040-independent-checks.json"
+    reports = json.loads(checks.read_text())
+    assert set(reports) == {"limits", "chiral", "orientation", "isospectral"}
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp)
+        for folder in ("proposals", "scripts"):
+            shutil.copytree(ROOT / folder, tree / folder, ignore=shutil.ignore_patterns("__pycache__"))
+        for path, data in fresh.values():
+            (tree / path).write_text(data)
+        for test, reference in reports.items():
+            name = f"frontier_{test}.py"
+            result = subprocess.check_output([sys.executable, str(tree / "scripts" / name)],
+                                             cwd=tree, text=True)
+            compare_receipt(reference, json.loads(result), name)
+            print(f"[PASS] {name}")
     print(f"[PASS] Python oracles covered {len(covered)}/{len(expected)} proposals")
-    return len(scripts) + len(CHECKS)
+    return len(scripts) + len(CHECKS) + len(reports)
 
 
 def build_proofs() -> None:
     formal = ROOT / "formal"
+    # Public imports alone leave private declarations out of the audit.
+    lines = (formal / "Emergence.lean").read_text().splitlines()
+    modules = {f"Emergence.{f.stem}" for f in (formal / "Emergence").glob("*.lean")}
+    for prefix in ("public import ", "import all "):
+        listed = {line.removeprefix(prefix) for line in lines if line.startswith(prefix)}
+        if missing := modules - listed:
+            raise SystemExit(f"Modules missing {prefix.strip()}: {sorted(missing)}")
     if not shutil.which("lake"):
         raise SystemExit("Full verification requires Lean's lake on PATH (install elan).")
     if not (formal / ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib").is_dir():
@@ -195,14 +260,17 @@ def build_proofs() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Verify emergence manifests, docs, Python oracles and Lean proofs.")
     parser.add_argument("--quick", action="store_true", help="Check manifests, frontmatter and archived evidence.")
+    parser.add_argument("--jobs", type=int, default=1, help="Independent proposal replays in parallel.")
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
     if not __debug__:
         parser.error("Python optimization disables verification assertions; run without -O or PYTHONOPTIMIZE.")
     selections = check_proposals()
     check_memory_docs()
     check_evidence(ROOT)
     if not args.quick:
-        replay_oracles(selections)
+        replay_oracles(selections, args.jobs)
         build_proofs()
 
 
