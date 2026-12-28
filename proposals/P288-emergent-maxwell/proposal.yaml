@@ -1,0 +1,128 @@
+id: P288
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@5f40992'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (advancing Fleet node row-29-em-waves-maxwell via Marvin's clean-slate
+  entry_1548 and entry_1549 analytic handoff: genuinely emergent Maxwell kinetics and two
+  transverse c-waves from a pure scalar-only wall measure with zero bare gauge field or
+  bare F_{mu nu}^2).
+question: >-
+  Starting from a pure N-component complex scalar-only 4D Euclidean lattice measure with
+  nearest-neighbor Bessel interaction I_0(2 kappa |z_x^dag z_y|) and ZERO bare gauge field
+  or Maxwell F_{mu nu}^2 term, does exact Hubbard-Stratonovich link resolution induce
+  (1) a convergent Maxwell plaquette action S_eff(U) - S_eff(1) = 2 N kappa^4 sum (1 - cos F) + R
+  with exact lattice Ward identity qhat_mu Pi_{mu nu}(q) = 0 and zero photon mass subtraction,
+  (2) exactly two propagating transverse wave polarizations matching 4 sinh^2(E/2) = sum 4 sin^2(k_i/2)
+  with a non-propagating instantaneous longitudinal electric contact mode, (3) predictable
+  anisotropic wave speed c_gamma = kappa_s / kappa_0 under kappa_0 != kappa_s hopping mutation,
+  and (4) exact finite-N scalar-only conditional-mean plaquette observables matching link-disjoint
+  correlators?
+positive_objective: >-
+  (1) Derive and verify the exact HS Bessel resolution, loop expansion 2 N kappa^4 + 120 N kappa^6
+  stiffness and geometric remainder bound |R|/V <= 2 N (8 kappa)^6 / (6 (1 - (8 kappa)^2)), and
+  exact 4D Brillouin-torus vacuum polarization Pi_{mu nu}(q)/N via an 11-FFT real-space bubble
+  identity cross-checked against direct 4D summation on L=10^4 to < 1e-17; (2) verify exact
+  lattice Ward residual < 3e-13 across the full L=32^4 torus vs order-1 (2.000) violation under
+  the deleted-contact mutation; (3) extract both transverse spatial curl-curl Euclidean poles
+  across axial, oblique, and withheld k vectors matching 4 sinh^2(E/2) = c_gamma^2 khat^2 to
+  < 0.04% (kap=0.03) and < 0.009% (kap=0.015), while verifying longitudinal electric contact
+  suppression < 1e-10 and anisotropic speed mutation c_gamma = kappa_s/kappa_0 across 7 ratios;
+  (4) verify the exact E[U|z] conditional-mean identity to < 1e-16, pure-scalar 4-cycle Monte
+  Carlo vs exact HS flux integral, and finite-N (N=64) link-disjoint opposite cube-face plaquette
+  correlation (> 11 sigma); (5) blindly recover beta_eff/N = 2 kappa^4 + 120 kappa^6 and
+  E = c_gamma |k| via PySR 2.7.3; and (6) machine-check 25 Lean 4.37.1 theorems in
+  formal/Emergence/EmergentMaxwell.lean with zero sorry and standard axioms only.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1); deterministic RNG seed 288.
+  - Zero bare gauge field or Maxwell F_{mu nu}^2 action; zero photon mass subtraction in Pi_{mu nu}(q).
+  - Exposing controls: deleted-contact Ward violation mutation (global residual jumps from 2.6e-13 to 2.000), longitudinal electric contact channel (no propagating third polarization, |C_L(6)/C_L(0)| < 1e-10), and anisotropic hopping speed mutation (kappa_0/kappa_s in [0.60, 1.80] shifts c_gamma = kappa_s/kappa_0 predictably).
+  - Honest scope: exact large-N Gaussian pole proof plus exact finite-N conditional-mean identity and small-box finite-N scalar plaquette tests; does NOT claim a full non-perturbative finite-N 4D Coulomb phase theorem.
+allowed_imports:
+  - Exact Hubbard-Stratonovich modified Bessel identity I_0(2 kappa |s|) = int (dtheta/2pi) exp(2 kappa Re(e^{i theta} s)) and lattice scalar 1-loop vacuum polarization on the 4D periodic torus.
+candidates:
+  - id: A_scalar_only_emergent_maxwell
+    description: >-
+      Pure N-component scalar-only wall measure with exact HS auxiliary U(1) resolution yields
+      emergent Maxwell plaquette stiffness beta_eff/N = 2 kappa^4 + 120 kappa^6 + O(kappa^8),
+      exact lattice Ward identity qhat . Pi = 0 (residual 2.6e-13 on 32^4), exactly two
+      propagating transverse c-wave polarizations with anisotropic speed c_gamma = kappa_s/kappa_0,
+      and exact finite-N scalar-only link-disjoint plaquette correlations.
+  - id: B_deleted_contact_and_anisotropic_controls
+    description: >-
+      Exposing mutation controls: deleting the diamagnetic contact term breaks Ward identity at
+      O(1) (residual 2.000) and generates a spurious photon mass; anisotropic hopping kappa_0 != kappa_s
+      preserves exact Ward identity (< 2e-12) while shifting the transverse wave pole speed to
+      c_gamma = (kappa_s/kappa_0) * sqrt(1 + 10(kappa_0^2 - kappa_s^2) + O(kappa^4)).
+uniqueness_evidence: null
+selection_criteria:
+  - L=10^4 11-FFT vs direct 4D Brillouin-zone summation matches to < 1e-13 (observed 6.1e-18 iso, 4.3e-18 aniso).
+  - Exact lattice Ward residual |qhat . Pi| / ||Pi|| < 1e-11 across the full 4D torus (observed 2.60e-13 on 32^4) vs > 1.0 under deleted-contact mutation (observed 2.000).
+  - Effective stiffness beta_eff(kappa)/N converges as O(kappa^2) to 2 kappa^4 with exact subleading coefficient 120 kappa^6 (observed ratio 1.003385 and c6 = 120.37 at kappa = 0.0075).
+  - Both transverse spatial curl-curl Euclidean polarizations match 4 sinh^2(E/2) = sum 4 sin^2(k_i/2) across axial, oblique, and withheld k vectors to < 1e-3, with polarization splitting < 1e-5 and longitudinal electric contact suppression < 1e-7 (observed < 4.4e-11 on 32^4).
+  - Anisotropic hopping mutation (kappa_0/kappa_s = 1.5, 0.75 and full 7-ratio scan) shifts extracted wave speed c_gamma = kappa_s/kappa_0 to < 0.3% vs leading and < 2e-4 vs exact stiffness integral while preserving Ward residual < 2e-12.
+  - Exact conditional-mean identity E[U|z] verified to < 1e-14 (observed 9.6e-17), pure-scalar 4-cycle MC matches exact HS flux integral within 3 sigma (z = +1.78), and finite-N (N=64) link-disjoint cube plaquette correlator Im W_0 Im W_1 is detected at > 5 sigma (11.1 sigma) agreeing with auxiliary gauge correlator (z_diff = +0.84).
+  - PySR 2.7.3 blindly recovers 2 kappa^4 (c=5), 2.0000 + 121.4 kappa^2 (c=6, max rel err 2.55e-5), and E = c_gamma k (c=3).
+  - Machine-checked Lean 4.37.1 proofs in formal/Emergence/EmergentMaxwell.lean (25 explicit theorems, 49 audited theorem declarations, zero sorry, standard axioms only).
+candidate_universe:
+  scope: >-
+    Clean-slate derivation of emergent Abelian Maxwell gauge kinetics and two propagating
+    transverse c-waves from a pure scalar-only lattice measure (zero bare F_{mu nu}^2) at
+    Gaussian large-N order, supplemented by exact finite-N scalar-only conditional-mean
+    plaquette identities and small-box Monte Carlo checks. Full non-perturbative finite-N 4D
+    Coulomb-phase proof and dynamical matter-charge coupling remain open future obligations.
+  frozen_from:
+    - proposals/P276-electron-em-waves-atoms/proposal.yaml
+  route_families:
+    - A_scalar_only_emergent_maxwell
+    - B_deleted_contact_and_anisotropic_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_hs_loop_expansion_and_exact_ward
+    proposition: >-
+      The pure scalar-only measure with Bessel edge weight I_0(2 kappa |z_x^dag z_y|) and zero
+      bare link action resolves exactly to S_eff(U) - S_eff(1) = 2 N kappa^4 sum (1 - cos F) + R
+      with |R|/V <= 2 N (8 kappa)^6 / (6 (1 - (8 kappa)^2)) for 0 < kappa < 1/8, exact stiffness
+      beta_eff(kappa)/N = 2 kappa^4 + 120 kappa^6 + O(kappa^8), and exact 4D lattice Ward identity
+      qhat_mu Pi_{mu nu}(q) = 0 (2.60e-13 on 32^4 vs 2.000 under deleted-contact mutation).
+    status: earned
+    evidence: proposals/P288-emergent-maxwell/attempts/0001/results.json
+    earned_by: proposals/P288-emergent-maxwell/attempts/0001/derivation.md
+  - id: L2_two_transverse_poles_anisotropy_and_scalar_plaquettes
+    proposition: >-
+      Inverting Pi on qhat_perp and contracting with gauge-invariant spatial curls produces
+      exactly two propagating transverse photon polarizations obeying 4 sinh^2(E/2) = c_gamma^2 khat^2
+      across axial, oblique, and withheld k vectors while the longitudinal electric mode is
+      purely instantaneous contact (|C_L(6)/C_L(0)| < 4.4e-11); anisotropic hopping shifts
+      c_gamma = kappa_s/kappa_0 predictably; finite-N scalar-only observables obey the exact
+      conditional-mean E[U|z] identity and exhibit an 11.1-sigma link-disjoint plaquette correlation;
+      PySR 2.7.3 blindly recovers 2 kappa^4 + 120 kappa^6 and E = c_gamma k; and Lean 4.37.1
+      certifies 25 theorems with zero sorry.
+    status: earned
+    evidence: proposals/P288-emergent-maxwell/attempts/0001/results.json
+    earned_by: proposals/P288-emergent-maxwell/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: hs-loop-expansion-ward-identity
+      positive_intent: Establish exact HS resolution, 2 N kappa^4 + 120 N kappa^6 stiffness, remainder bound, and exact 4D lattice Ward identity with deleted-contact mutation.
+      requires: []
+      pass_licenses: [L1_hs_loop_expansion_and_exact_ward]
+      status: established
+    - id: two-transverse-poles-anisotropy-scalar-plaquettes-lean-pysr
+      positive_intent: Verify two-polarization curl-curl Euclidean poles, longitudinal contact null, anisotropic speed mutation, finite-N scalar-only plaquettes, PySR 2.7.3 discovery, and Lean 4.37.1 proofs.
+      requires: [L1_hs_loop_expansion_and_exact_ward]
+      pass_licenses: [L2_two_transverse_poles_anisotropy_and_scalar_plaquettes]
+      status: established
+route_frontier:
+  active_obligation: row-29-em-waves-maxwell
+  considered: [A_scalar_only_emergent_maxwell, B_deleted_contact_and_anisotropic_controls]
+  tried: [hs-bessel-resolution, 11-fft-4d-brillouin-hessian, ward-identity-and-deleted-contact-mutation, two-pol-curl-curl-poles, longitudinal-contact-null, anisotropic-speed-mutation, finite-n-scalar-plaquettes, pysr-2.7.3-discovery, lean4-p288]
+  failure_generated: [deleted-contact-ward-violation]
+  remaining: [nonperturbative-finite-n-4d-coulomb-phase-theorem, dynamical-light-matter-coupling]
+execution_state: complete
+objective_state: complete
