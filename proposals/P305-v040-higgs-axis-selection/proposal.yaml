@@ -1,0 +1,58 @@
+id: P305
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@a737c4e'
+source_baseline: 'emergence@a737c4e'
+selected_attempt: '0001'
+question: Can a common magnetic clock and a sterile link support the P297 flavor axes after coupling all four doublet sectors?
+claims_proposed: []
+allowed_imports: [P283, P289, P297, P299]
+candidates:
+  - id: local
+    description: Local winding square and Gaussian projection.
+  - id: hop
+    description: Finite-range magnetic link with explicit soft breaking and thresholds.
+  - id: sterile_link
+    description: Three-site sterile sector with a dynamical real matrix order parameter.
+candidate_universe:
+  scope: Fixed torus and explicit four-dimensional effective potential through two excited Landau levels, tested through level four.
+  frozen_from:
+    - proposals/P283-flavor-alignment-and-gauged-currents/proposal.yaml
+    - proposals/P289-baryon-isospin-ordering/proposal.yaml
+    - proposals/P297-lepton-neutrino-pmns/proposal.yaml
+    - proposals/P299-running-coupling-weak-decays/proposal.yaml
+  route_families: [local, hop, sterile_link]
+  append_only_expansions: []
+license_registry:
+  - id: L1_conditional_axes
+    proposition: The matched hop potential selects the specified axes to within three parts in ten million in the tested truncation.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0001/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0001/derivation.md
+  - id: L2_sterile_rank
+    proposition: A full-rank sterile link permits the conditional P297 seesaw and leaves the CP conjugate branch open.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0001/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: spectrum
+      positive_intent: Compare fully minimized sign branches and check neutral and charged stability.
+      requires: []
+      pass_licenses: [L1_conditional_axes]
+      status: established
+    - id: rank
+      positive_intent: Separate neutral VEV selection from sterile flavor alignment.
+      requires: [L1_conditional_axes]
+      pass_licenses: [L2_sterile_rank]
+      status: established
+route_frontier:
+  active_obligation: ultraviolet-matching
+  considered: [local, hop, sterile_link]
+  tried: [local, hop, sterile_link]
+  failure_generated: [local-oscillator-mixing, unsuppressed-threshold, inverted-light-quarks, common-copy-rank, single-vev-rank]
+  remaining: [ultraviolet-matching, sterile-origin, quark-hierarchy, CKM-CP]
+execution_state: complete
+objective_state: open

@@ -1,0 +1,90 @@
+id: P304
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@a737c4e'
+source_baseline: 'emergence@a737c4e'
+selected_attempt: '0001'
+question: >-
+  Can one description satisfy both weak thresholds and the axial sign,
+  and does the truncated pion instability survive coupled response?
+claims_proposed: []
+allowed_imports:
+  - P289 matched hedgehog and finite rotor, P298 shifted action and pion slope.
+  - P301 spin-flavor quantization and independent scalar string-arm hypothesis.
+  - P299 quark mass spurion and electron pole, P297 conditional neutrino spectrum.
+candidates:
+  - id: source
+    description: Static finite-transfer correction on the original rotor.
+  - id: core
+    description: Replace the core by three independent scalar arms.
+  - id: eta
+    description: Retain the soliton and couple the octet phase to the rotating light vector.
+  - id: coupled
+    description: Recompute the K=1 stiffness with temporal and spatial vector response.
+candidate_universe:
+  scope: Tree-level sources, distinct-pair EM and the electric K=1 sector.
+  frozen_from:
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+    - proposals/P289-baryon-isospin-ordering/proposal.yaml
+    - proposals/P290-warped-dirac-and-charge/proposal.yaml
+    - proposals/P297-lepton-neutrino-pmns/proposal.yaml
+    - proposals/P298-meson-spectrum-ksrf/proposal.yaml
+    - proposals/P299-running-coupling-weak-decays/proposal.yaml
+    - proposals/P300-nuclear-casimir-deuteron-levels/proposal.yaml
+    - proposals/P301-quark-junction-baryon-structure/proposal.yaml
+    - proposals/P302-unified-particle-stability/proposal.yaml
+  route_families: [source, core, eta, coupled]
+  append_only_expansions: []
+license_registry:
+  - id: L1_source
+    proposition: Static projected EM shifts while zero-transfer axial and scalar charges stay fixed.
+    status: earned
+    evidence: proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/results.json
+    earned_by: proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/derivation.md
+  - id: L2_core
+    proposition: Independent chiral scalar arms clear free beta threshold at unit spurion normalization.
+    status: earned
+    evidence: proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/results.json
+    earned_by: proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/derivation.md
+  - id: L3_eta
+    proposition: The sampled octet phase response misses the diagnostic target.
+    status: earned
+    evidence: proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/results.json
+    earned_by: proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/derivation.md
+  - id: L4_coupled
+    proposition: The tested K=1 electric Hessian resolves the negative mode with a near-zero translation.
+    status: earned
+    evidence: proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/results.json
+    earned_by: proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: source-invariance
+      positive_intent: Separate static EM from zero-transfer scalar and axial currents.
+      requires: []
+      pass_licenses: [L1_source]
+      status: established
+    - id: core-bounds
+      positive_intent: Test independent scalar arms and source sensitivity.
+      requires: []
+      pass_licenses: [L2_core]
+      status: established
+    - id: eta-response
+      positive_intent: Check the signed mixed susceptibility without adding baryon charge.
+      requires: []
+      pass_licenses: [L3_eta]
+      status: established
+    - id: stability
+      positive_intent: Diagnose the K=1 electric instability with the vector constraint and motion restored.
+      requires: []
+      pass_licenses: [L4_coupled]
+      status: established
+route_frontier:
+  active_obligation: v040-baryon-gs-ga-closure
+  considered: [source, core, eta, coupled]
+  tried: [rotor, radial-dirac, octet-response, coupled-galerkin]
+  failure_generated: [axial-deficit, excess-core-mass, frozen-omega, double-counted-winding]
+  remaining: [core-exterior-matching, unrestricted-fluctuations, renormalized-determinant]
+execution_state: complete
+objective_state: open

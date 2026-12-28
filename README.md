@@ -2,9 +2,11 @@
 
 **A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399376.svg)](https://doi.org/10.5281/zenodo.25399376) [![Paper](https://img.shields.io/badge/Paper-Vantasner%20Journal-2b5c8f.svg)](https://vantasner.io/journal/shared-eft-window/)
 
-The current verification suite covers **49/49 proposals (`P254`–`P302`)**, **37 Lean 4.37.1 modules (`1,307` checked theorem declarations**, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **43 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
+The current verification suite covers **53/53 proposals (`P254`–`P306`)**, **41 Lean 4.37.1 modules** (`1,343` checked theorem declarations, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **44 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
 
 ---
+
+The [v0.4.0 frontier synthesis](memory/collab/proposals/v040-frontiers-synthesis.md) follows the same inputs through gravity, baryon currents, flavor, weak thresholds and thermal production. It separates the measurements used for matching from the quantities tested afterwards.
 
 ## What This Program Achieves and Why It Matters
 
@@ -75,7 +77,11 @@ The earlier work below describes a proposed shared infrared effective field theo
 | [`NuclearCasimirDeuteronLevels.lean`](formal/Emergence/NuclearCasimirDeuteronLevels.lean) | 26 | `P300` | Faddeev–Bogomol'nyi lower bound, negative-eigenvalue real-frequency exclusion, $\overline{\mathrm{MS}}$ RG monotonicity, deuteron quadrupole criterion, $O_h$ cubic harmonic exclusions, and exact $4+1$ breakup threshold (`p298_separation_counterexample`). |
 | [`QuarkJunctionAndBaryonStructure.lean`](formal/Emergence/QuarkJunctionAndBaryonStructure.lean) | 22 | `P301` | $\mathbb{Z}_3$ triality charge closure ($qqq$), $120^\circ$ Steiner junction geometry, additive-vs-rotor $4/5$ axial discriminator, and fixed-$q$ variational escape ceiling. |
 | [`UnifiedParticleStability.lean`](formal/Emergence/UnifiedParticleStability.lean) | 35 | `P302` | Derrick uniqueness and collapse no-go, AM–GM topological floor, inhabited typed-`Spectrum` charge and baryon decay exclusions with lighter-charge counterexample, fixed-$I_3$ pion-radiation ceiling, and Hydrogen stability window. |
-| **Total** | **1,307** | **`P254`–`P302`** | **Thirty-seven modules, audited transitively against `[propext, Classical.choice, Quot.sound]` under Lean 4.37.1.** |
+| [PlanckScaleSeparation](formal/Emergence/PlanckScaleSeparation.lean) | 10 | P303 | Lock positivity, unlocked pressure, kinetic sign and generalized masses. |
+| [BaryonCoreClosure](formal/Emergence/BaryonCoreClosure.lean) | 9 | P304 | Transition interference, scalar-arm bounds, charge partition and vector response. |
+| [HiggsAxisSelection](formal/Emergence/HiggsAxisSelection.lean) | 5 | P305 | Hop ordering, alignment determinant, seesaw rank and leakage bound. |
+| [WeakCompletionDMRelic](formal/Emergence/WeakCompletionDMRelic.lean) | 12 | P306 | Projected gauge algebra, longitudinal identity, entropy and dilute evolution. |
+| **Total** | **1,343** | **`P254`–`P306`** | **41 modules audited transitively against `[propext, Classical.choice, Quot.sound]` under Lean 4.37.1.** |
 
 *(The formal proofs certify the stated reduced algebraic and analytic models. The nonlinear soliton BVP and 3D grid spectrum, soft-breaking quadrature, phenomenological conformal running, and microscopic non-perturbative questions remain numerical or open as stated below.)*
 
@@ -92,8 +98,9 @@ The earlier work below describes a proposed shared infrared effective field theo
 * **Microscopic UV Frontiers: Results and Limits (`P268`–`P270`):** [`memory/collab/proposals/emergence-252-uv-frontiers-p268-p270.md`](memory/collab/proposals/emergence-252-uv-frontiers-p268-p270.md)
 * **Reviewed 31-Row `v0.3.0` Matrix (`P284`–`P302`, `attempts/0002/`):** [`memory/collab/proposals/v030-31-row-complete-audit.md`](memory/collab/proposals/v030-31-row-complete-audit.md)
 * **Independent Adversarial Review of `v0.3.0` (`P284`–`P302`):** [`memory/collab/proposals/v030-adversarial-review.md`](memory/collab/proposals/v030-adversarial-review.md)
+* [Connected v0.4.0 frontier calculations (P303–P306)](memory/collab/proposals/v040-frontiers-synthesis.md)
 
-### Release proposal ledger (`P254`–`P302`)
+### Proposal ledger (`P254`–`P306`)
 
 | ID | Stage | Topic | Key Outcome |
 | --- | --- | --- | --- |
@@ -146,6 +153,10 @@ The earlier work below describes a proposed shared infrared effective field theo
 | `P300` | Rows 15–17 (`0002`) | Nuclear spectrum, deuteron & `A=5` exclusion | Classical `B=5` shell remains bound even after angular $\omega$ relaxation (`+55.90 / +60.24 MeV`) and truncated $K=1$ electric modes go negative (real one-loop masses withdrawn); new certified Pauli-projected inert $\alpha+n$ calculation (`alpha_n.md`) excludes a bound 5th nucleon across all partial waves on both branches (`0.849 < 1`, no `A=5` fit; removing projection restores binding). |
 | `P301` | Rows 12, 13 (`0002`) | Quark junction & baryon structure | Conditional minimal-string $\mathbb{Z}_3$ triality closure, $120^\circ$ Steiner junction, $20\times 20$ collective intertwiner, and $4/5$ $N\to\Delta$ axial discriminator (frozen-mass dynamics noted as surrogate). |
 | `P302` | Row 04 (`0002`) | Unified particle stability | Zero negative modes in the two sampled `P282`/`P298` Hessian blocks, Derrick uniqueness/no-go, and `0002` inhabited typed-`Spectrum` charge/baryon conservation theorems with explicit lighter-charge counterexample. |
+| [P303](proposals/P303-v040-planck-scale-separation/attempts/0001/derivation.md) | Stages 2–5 | Induced scale and endpoint forces | Separate UV and shadow locks match two gravitational scales. The mass and force tests depend on the endpoint action. |
+| [P304](proposals/P304-v040-baryon-gs-ga-closure/attempts/0001/derivation.md) | Stages 3–5 | Baryon currents and fluctuations | The coupled electric dipole loses its negative mode. The rotor and resolved core give different decay orderings. |
+| [P305](proposals/P305-v040-higgs-axis-selection/attempts/0001/derivation.md) | Stages 2–4 | Higgs and sterile alignment | A coupled scalar model selects the axes with additional matching. Both CP signs survive. |
+| [P306](proposals/P306-v040-weak-completion-dm-relic/attempts/0001/derivation.md) | Stages 4–5 | Weak current and shadow production | A replacement strip lifts the charged tower. The portal abundance depends on the thermal history and a matched coupling. |
 
 ---
 
@@ -166,16 +177,18 @@ The standalone paper — ***Chiral Gauge Matter, Soliton Clocks, and Bimetric Gr
 
 ## Quickstart & Reproducible Verification
 
-Requires Python 3.11+ and [elan](https://lean-lang.org/install/) with `lake` on `PATH`. The first full run downloads the pinned Lean `4.37.1` toolchain, Mathlib, and its binary cache. From the repository root:
+Full replay needs Python 3.11+, [elan](https://lean-lang.org/install/) with `lake` on `PATH`, and a CUDA host with CuPy for the P304 response calculation. The first full run downloads the pinned Lean `4.37.1` toolchain, Mathlib and its binary cache. On a compute host with the CUDA 12 toolkit and runtime libraries available, run
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -e .
+.venv/bin/pip install -e '.[cuda12]'
+.venv/bin/python scripts/test_verify_all.py
 .venv/bin/python scripts/verify_all.py
 ```
 
 * `--quick` checks proposal manifests, documentation frontmatter and the integrity of the archived P284–P302 JSON files. Run `.venv/bin/python scripts/test_verify_all.py` for negative tests of evidence handling.
-* For P284–P302, `HISTORICAL` labels replays of superseded attempts. The runner compares regenerated results for the selected attempts against committed receipts. A pass can reproduce a counterexample. GPU simulations and discovery searches use archived data during ordinary verification. See the [P284 GPU instructions](proposals/P284-wzw-spin-half-statistics/attempts/0002/derivation.md) for the separate exchange replay.
+* For P284–P302, `HISTORICAL` labels replays of superseded attempts. The runner compares regenerated results for the selected attempts against committed receipts. A pass can reproduce a counterexample. Legacy GPU simulations and discovery searches use archived data. See the [P284 GPU instructions](proposals/P284-wzw-spin-half-statistics/attempts/0002/derivation.md) for the separate exchange replay.
+* P304 runs on the GPU during full verification. P306 consumes the newly regenerated P303–P305 outputs. The shared inputs come from [the reviewed JSON files](scripts/frontier_inputs.py). The metadata-only `--quick` check requires no GPU.
 * Full verification runs standalone oracles in isolated temporary directories, replays [`scripts/verify_marvin_sympy.py`](scripts/verify_marvin_sympy.py), checks coverage and builds Lean with the axiom audit. For P271 it checks the branch and the analytic response controls separately. To evolve the coupled modes and compute the radiated signal on the **same** profile, follow the [profile replay](proposals/P271-nonrigid-rotating-clock/attempts/0001/derivation.md#replay).
 * To verify only the Lean 4 proofs:
 
@@ -192,11 +205,12 @@ cd formal && lake exe cache get && lake build
 2. **`P269` (Microscopic UV Lorentz protection):** What concrete `(4+1)`D wall dynamics implement superfield-regulated $\mathcal{N}=1$ supersymmetry or generate an interacting fixed point with $\gamma_* \ge 0.5$?
 3. **`P270` (Microscopic gravity measure & UV completion):** Does a non-perturbative fermion-to-tetrad path-integral measure $D\chi_\pm \to DE_\pm$ induce the supplied Einstein–Hilbert kinetic terms, select a consistent nonlinear symmetric-tetrad branch, and preserve radiative stability of $\beta_n$ above $\Lambda_3$?
 
-### Active `v0.4.0` Closure Frontiers (from the `v0.3.0` Audit)
-4. **Planck-to-hadron scale separation (`P292`–`P294`):** On the single GeV slab, per-package induced gravity is capped at $M_{\mathrm{red}} \le 11.934\ \mathrm{MeV}$ (yielding a `2,615 km` horizon at the $\rho$-matched point), and identical replication leaves $V/D$ unchanged. Closing this requires a physical UV/IR hierarchy mechanism separating $M_{\mathrm{Pl}}$ and $\Lambda$ from $\Lambda_{\mathrm{QCD}}$.
-5. **Baryon $(g_S, g_A)$ & full coupled one-loop determinant (`P289`, `P298`–`P300`, `P302`):** Recomputing baryon currents self-consistently on the `P298` coupling shift ($\kappa_4 = 0.028995$) to close both the Hydrogen $1S$ capture boundary ($\Delta g_S > +0.252$ on `P282` / $+0.246$ sensitivity on `P298`) and the negative allowed-decay axial asymmetry ($g_A > 1$), plus evaluating the full coupled (non-truncated) fluctuation determinant without negative modes.
-6. **Dynamical Higgs-axis & sterile-neutrino alignment (`P297`):** Deriving a physical symmetry or potential mechanism that selects the pure $H_1$ axis in the 7-mode $H=(12,0,0,+)$ space ($|\varepsilon| \lesssim 3\times 10^{-7}$) and supplies the copy-to-Higgs sterile alignment required for three nonzero neutrino masses.
-7. **Microscopic weak gauge completion & shadow-DM relic/radion screening (`P294`, `P299`):** Deriving the microscopic weak scale ($G_\mu, M_W$) rather than taking it as an input, and computing the shadow-sector relic density ($\Omega_\chi h^2 \approx 0.12$), composite scalar charges, and Solar-System radion screening.
+### What remains open after the v0.4.0 calculations
+
+4. **P303 gravity.** The transported strip separates scales with a matched slope. Its endpoint action and the cancellation of vacuum contributions beyond the free packages still need a microscopic explanation.
+5. **P304 baryons.** The electric dipole test resolves the earlier negative mode in that block. A complete renormalized determinant and a single core with the right mass, currents and pion flux remain open.
+6. **P305 flavor.** The coupled solution requires small threshold corrections, three extra quark overlaps and a sterile link. It leaves the charm hierarchy, quark CP violation and the neutrino CP sign unresolved.
+7. **P306 weak currents and relic.** The weak strip uses independent Z inputs. The matched relic density depends on the thermal history and the uniform portal. The portal itself changes the free-package vacuum and pressure.
 
 ---
 

@@ -22,5 +22,8 @@ dependencies = [
     "sympy>=1.12",
 ]
 
+[project.optional-dependencies]
+cuda12 = ["cupy-cuda12x>=14"]
+
 [tool.setuptools]
 packages = []

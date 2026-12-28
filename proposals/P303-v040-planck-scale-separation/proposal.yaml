@@ -1,0 +1,45 @@
+id: P303
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@a737c4e'
+source_baseline: 'emergence@a737c4e'
+selected_attempt: '0001'
+question: Can a second finite probe separate gravity from matter while keeping every endpoint stable and screening composition-dependent forces?
+claims_proposed: []
+allowed_imports: [P282, P290, P292, P293, P294]
+candidates:
+  - id: locked_quartet
+    description: Shared metric, lifted high strip, four transport and endpoint constraints, discrete shadow swap.
+candidate_universe:
+  scope: Leading free determinants and a matched probe-endpoint effective action.
+  frozen_from:
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+    - proposals/P290-warped-dirac-and-charge/proposal.yaml
+    - proposals/P292-two-face-induced-gravity/proposal.yaml
+    - proposals/P293-two-face-cosmology/proposal.yaml
+    - proposals/P294-shadow-dark-matter/proposal.yaml
+  route_families: [locked_quartet]
+  append_only_expansions: []
+license_registry:
+  - id: L1_conditional_separation
+    proposition: A calibrated transport length and a separately matched shadow length admit a locally stable screened example in the stated effective theory.
+    status: earned
+    evidence: proposals/P303-v040-planck-scale-separation/attempts/0001/results.json
+    earned_by: proposals/P303-v040-planck-scale-separation/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: coupled-lengths
+      positive_intent: Solve the four lengths, including the effect of swap pressure.
+      requires: []
+      pass_licenses: [L1_conditional_separation]
+      status: established
+route_frontier:
+  active_obligation: microscopic-endpoint-action
+  considered: [locked_quartet]
+  tried: [locked_quartet]
+  failure_generated: [unlocked-S, no-strip, light-Y, common-rescaling]
+  remaining: [microscopic-endpoint-action, radiative-stability, nuclear-response]
+execution_state: complete
+objective_state: open

@@ -37,6 +37,10 @@ public import Emergence.RunningCouplingWeakDecays
 public import Emergence.NuclearCasimirDeuteronLevels
 public import Emergence.QuarkJunctionAndBaryonStructure
 public import Emergence.UnifiedParticleStability
+public import Emergence.PlanckScaleSeparation
+public import Emergence.BaryonCoreClosure
+public import Emergence.HiggsAxisSelection
+public import Emergence.WeakCompletionDMRelic
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -77,6 +81,10 @@ import all Emergence.RunningCouplingWeakDecays
 import all Emergence.NuclearCasimirDeuteronLevels
 import all Emergence.QuarkJunctionAndBaryonStructure
 import all Emergence.UnifiedParticleStability
+import all Emergence.PlanckScaleSeparation
+import all Emergence.BaryonCoreClosure
+import all Emergence.HiggsAxisSelection
+import all Emergence.WeakCompletionDMRelic
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -237,3 +245,12 @@ run_cmd do
 #print axioms Emergence.UnifiedParticleStability.electron_charge_conservation_stability
 #print axioms Emergence.UnifiedParticleStability.proton_baryon_conservation_stability
 #print axioms Emergence.UnifiedParticleStability.hydrogen_stability_window_iff
+#print axioms Emergence.PlanckScaleSeparation.lock_hessian_positive
+#print axioms Emergence.PlanckScaleSeparation.positive_pencil
+#print axioms Emergence.BaryonCoreClosure.resolvent_charges
+#print axioms Emergence.BaryonCoreClosure.relative_pair_ceiling
+#print axioms Emergence.HiggsAxisSelection.link_det_square
+#print axioms Emergence.HiggsAxisSelection.seesaw_product
+#print axioms Emergence.WeakCompletionDMRelic.ladder_commutator
+#print axioms Emergence.WeakCompletionDMRelic.longitudinal_current
+#print axioms Emergence.WeakCompletionDMRelic.entropy_jacobian
