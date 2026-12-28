@@ -1,0 +1,86 @@
+id: P310
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: constraint_test
+base_release: 'emergence@2c5cedb'
+source_baseline: 'emergence@2c5cedb'
+selected_attempt: '0001'
+superseded_attempts: []
+question: Does the extra low-energy content of the model survive measured limits?
+claims_proposed: []
+allowed_imports: [P297, P299, P305]
+candidates:
+  - id: repaired
+    description: P305/0003, three extra doublets at 1.5 to 2.3 TeV and a flux scale of 23 PeV. The tested subject.
+  - id: declared
+    description: P305/0002, three extra doublets near 200 GeV and a flux scale of 6 PeV. The failing control.
+candidate_universe:
+  scope: Meson mixing at tree level from neutral scalars and torus gluons, and charged scalars in loops and tree-level currents
+  frozen_from:
+    - proposals/P297-lepton-neutrino-pmns/proposal.yaml
+    - proposals/P299-running-coupling-weak-decays/proposal.yaml
+    - proposals/P305-v040-higgs-axis-selection/proposal.yaml
+  route_families: [repaired, declared]
+  append_only_expansions: []
+license_registry:
+  - id: L1_neutral_exchange
+    proposition: Tree-level exchange of the neutral scalars of P305/0003 stays inside the limits on K, B_d, B_s and D mixing, given P305's single CP phase.
+    status: earned
+    evidence: proposals/P310-low-energy-limits/attempts/0001/results.json
+    earned_by: proposals/P310-low-energy-limits/attempts/0001/derivation.md
+  - id: L2_gluon_levels
+    proposition: With color on P305's torus and no kinetic term at the fixed points, gluon levels break epsilon_K at a flux scale of 6 PeV. The worst case requires at least 18.3 PeV, and 23 PeV passes with the measured sign of quark CP violation.
+    status: earned
+    evidence: proposals/P310-low-energy-limits/attempts/0001/results.json
+    earned_by: proposals/P310-low-energy-limits/attempts/0001/derivation.md
+  - id: L3_charged_scalars
+    proposition: The charged scalars of P305/0002 break B to X_s gamma, B_d and B_s mixing, epsilon_K and R_b. Those of P305/0003 stay inside all of them with theory errors at the worst case.
+    status: earned
+    evidence: proposals/P310-low-energy-limits/attempts/0001/results.json
+    earned_by: proposals/P310-low-energy-limits/attempts/0001/derivation.md
+  - id: L4_sum_rule
+    proposition: The products of up and down couplings of the charged scalars sum to minus one for any vacuum values, so no choice of vacuum makes doublets near 200 GeV acceptable.
+    status: earned
+    evidence: proposals/P310-low-energy-limits/attempts/0001/results.json
+    earned_by: proposals/P310-low-energy-limits/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: neutral-scalars
+      positive_intent: Compute meson mixing from the full neutral spectrum with two matching codes.
+      requires: []
+      pass_licenses: [L1_neutral_exchange]
+      status: established
+    - id: torus-gluons
+      positive_intent: Sum all gluon levels with the actual quark profiles and derive the flux scale they allow.
+      requires: []
+      pass_licenses: [L2_gluon_levels]
+      status: established
+    - id: charged-scalars
+      positive_intent: Compute loop and tree effects of the charged states and compare both spectra with the same limits.
+      requires: []
+      pass_licenses: [L3_charged_scalars, L4_sum_rule]
+      status: established
+    - id: neutron-dipole
+      positive_intent: Test 3. Compute the neutron electric dipole moment.
+      requires: [L3_charged_scalars]
+      pass_licenses: []
+      status: open
+    - id: weak-strip
+      positive_intent: Test 4. Confront the weak strip with muon decay, beta decay and the CKM matrix together.
+      requires: []
+      pass_licenses: []
+      status: open
+    - id: endpoint-scalars
+      positive_intent: Test 5. Confront the light endpoint scalars with measured limits.
+      requires: []
+      pass_licenses: []
+      status: open
+route_frontier:
+  active_obligation: neutron-dipole
+  considered: [repaired, declared]
+  tried: [neutral-scalar-exchange, torus-gluon-exchange, charged-scalar-loops, tree-level-currents]
+  failure_generated: [light-charged-scalars, low-flux-scale]
+  remaining: [neutron-dipole, weak-strip, endpoint-scalars, electroweak-torus-partners, lepton-flavor-violation]
+execution_state: complete
+objective_state: open

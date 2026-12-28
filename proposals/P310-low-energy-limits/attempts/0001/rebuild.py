@@ -9,6 +9,7 @@ import numpy as np
 import verify_p305_v2 as v2
 a = v2.a
 V = a.V_EW
+LIGHT = 1e4                      # GeV. Splits the four lowest doublets from the excited ones (561 TeV and up)
 RECEIPT = json.loads((P305/"0002/results.json").read_text())
 
 

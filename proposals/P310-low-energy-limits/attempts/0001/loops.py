@@ -1,8 +1,7 @@
-"""P310 test 2. Do P305/0002's charged scalars pass loop and tree limits? Choices fixed in P310-PREREG-2.md."""
+"""Test 2: charged scalars in loops and tree-level currents. evaluate() and the soft_* functions are the full test of P305/0002."""
 from charged import *           # first: pins BLAS to one thread before numpy loads
-import argparse
 from scipy.optimize import brentq
-import verify_p310 as t1
+import tree as t1
 
 NL = 3                          # light charged states
 KEYS = ("bsgamma", "Bd", "Bs", "epsK", "dmK", "Rb", "Btaunu", "Dstaunu", "tau_gRR")
@@ -129,17 +128,7 @@ def evaluate():
         fn = lambda s: ratios(observables2(s*M, zu, zd, zl, f))[k]-1
         need[k] = dict(factor=1., lightest_GeV=float(M[0])) if fn(1.) < 0 else dict(factor=brentq(fn, 1., 60., xtol=1e-3), lightest_GeV=None)
         need[k]["lightest_GeV"] = float(M[0]*need[k]["factor"])
-    res["needed_scale"] = need; scan = {}
-    for p in (1/16, 1/8, 1/4, 1/2, 1., 2., 4., 8., 16., 32., 64.):
-        try: q = with_portal(p)
-        except Exception as e: scan[str(p)] = "no match: "+type(e).__name__; continue
-        cq, Lq = light(q); r = ratios(observables2(*Lq, q)); vq = [float(abs(q.vevs[q.model.lll[s]]).max()) for s in range(3)]
-        scan[str(p)] = dict(charged_GeV=Lq[0].tolist(), even_GeV=cq["Me"][:4].tolist(), vevs_e_u_d=vq, lam=float(q.lam), ratios=r)
-    res["soft_mixing_scan"] = scan
-    def cross(k):
-        g = lambda x: ratios(observables2(*light(with_portal(np.exp(x)))[1], f))[k]-1
-        p = float(np.exp(brentq(g, np.log(.125), np.log(100.), xtol=1e-3))); return dict(coefficient=p, times_declared=8*p, lightest_GeV=float(light(with_portal(p))[1][0][0]))
-    res["soft_mixing_needed"] = {k: cross(k) for k in ("bsgamma", "Bs", "Bd", "epsK", "Rb")}
+    res["needed_scale"] = need
     best = lambda m: bsg_full(np.array([m]), np.array([1e-3]), np.array([-1e3]))["linear"]["ratio"]-1
     res["any_VEVs_lightest_mass_GeV"] = float(brentq(best, 200., 3000.))
     res["B_mixing_m_t_at_M_H"] = bmix(M, t, b, mt(M[0]))["Bs"]["C"]
@@ -148,9 +137,15 @@ def evaluate():
     res["C_at_published_1006_0470_bound"] = 1+sum(box_H(MTMT, MTMT, [M[0]], [1.41]))/sum(box_W(MTMT, MTMT))
     return res
 
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--out", type=Path, default=Path(__file__).with_name("results_2.json"))
-    r = evaluate(); ap.parse_args().out.write_text(json.dumps(r, indent=1, allow_nan=False, default=float)+"\n")
-    for k, v in r.items(): print(k, json.dumps(v, default=lambda x: float(x)) if k not in ("main", "soft_mixing_scan", "variants", "validation") else "\n  "+"\n  ".join(f"{a}: {json.dumps(b, default=float)}" for a, b in v.items()))
-    broken = [k for k in KEYS if r["ratios"][k] > 1]
-    print("[RESULT] P305 as declared, charged scalars:", "all within limits" if not broken else f"broken: {broken}")
+def soft_scan(p):
+    """P305/0002 re-matched with soft coefficient p."""
+    try: q = with_portal(p)
+    except Exception as e: return "no match: "+type(e).__name__
+    cq, Lq = light(q); r = ratios(observables2(*Lq, q)); vq = [float(abs(q.vevs[q.model.lll[s]]).max()) for s in range(3)]
+    return dict(charged_GeV=Lq[0].tolist(), even_GeV=cq["Me"][:4].tolist(), vevs_e_u_d=vq, lam=float(q.lam), ratios=r)
+
+def soft_needed(k):
+    """Smallest soft coefficient of P305/0002 that meets limit k."""
+    f, _ = declared()
+    g = lambda x: ratios(observables2(*light(with_portal(np.exp(x)))[1], f))[k]-1
+    p = float(np.exp(brentq(g, np.log(.125), np.log(100.), xtol=1e-3))); return dict(coefficient=p, times_declared=8*p, lightest_GeV=float(light(with_portal(p))[1][0][0]))

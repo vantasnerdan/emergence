@@ -25,7 +25,7 @@ def charged_states(f):
             out["off_"+key+tag] = np.abs(c/D*V*(1-np.eye(3))).max(axis=(1, 2))
     out["kV_even"] = f.n@We
     # charged current couplings straight from the doublets: ubar_L (U_L^dag Y_d U_R^d) d_R phi+, ubar_R (U_R^u^dag Y_u^dag D_L) d_L phi+
-    lo = np.where(mo < 1e3)[0]
+    lo = np.where(mo < LIGHT)[0]; assert len(lo) == 3
     dR = np.einsum("ia,kij,jb->kab", f.L[1].conj(), f.Y[2], f.Rr[2]); uR = np.einsum("ja,kij,ib->kab", f.Rr[1].conj(), f.Y[1].conj(), f.L[2])
     err = 0.
     for i in lo:

@@ -126,9 +126,9 @@ DMK, PHIE, EPS_SM = 3.484e-15, np.deg2rad(43.52), 1.993e-3
 TAUD = 410.3e-15/HBAR
 SMB = {"Bd": .5227e12*HBAR/2, "Bs": 17.744e12*HBAR/2}
 CB = {"Bd": ((.84, 1.10), (-6., 2.3)), "Bs": ((.87, 1.08), (-.19, 1.46))}
-def observables(f, **kw):
-    out = {}
-    M, parts = m12(f, "K", **kw)
+def observables(f, amp=None, **kw):
+    """Limits on M12. amp(system) replaces neutral-scalar exchange by another amplitude."""
+    out = {}; get = amp or (lambda s: m12(f, s, **kw)[0]); M = get("K")
     unit = lambda z: z/abs(z)
     c = f.ckm
     M = M*unit(c[0, 0]*c[0, 1].conj())**2          # rephasing invariant; factor 1 in the PDG convention
@@ -137,14 +137,14 @@ def observables(f, **kw):
     e = np.sin(PHIE)*M.imag/DMK
     out["epsK"] = dict(value=e, limit=[-.14*EPS_SM, .23*EPS_SM], ratio=e/(.23*EPS_SM) if e > 0 else -e/(.14*EPS_SM))
     for s, q in (("Bd", 0), ("Bs", 1)):
-        M, _ = m12(f, s, **kw)
+        M = get(s)
         lam = f.ckm[2, 2]*f.ckm[2, q].conj()     # M12 = <P|H|Pbar> carries (V_tb V_tq^*)^2
         sm = SMB[s]*(lam/abs(lam))**2
         h = M/sm; D = 1+h; C, phi = abs(D), np.rad2deg(np.angle(D)/2)
         (cl, ch), (pl, ph) = CB[s]
         r = max((C-1)/(ch-1) if C > 1 else (1-C)/(1-cl), phi/ph if phi > 0 else phi/pl)
         out[s] = dict(h_re=h.real, h_im=h.imag, h_abs=abs(h), C=C, phi_deg=phi, ratio=r, ratio_h25=abs(h)/.25)
-    M, _ = m12(f, "D", **kw)
+    M = get("D")
     Mi = M*unit(c[1, 1]*c[0, 1].conj())**2
     out["D_size"] = dict(value=2*abs(M)*TAUD, limit=4.90e-3, ratio=2*abs(M)*TAUD/4.90e-3)
     lim = 4.90e-3*np.sin(np.deg2rad(1.48))

@@ -5,15 +5,19 @@ campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@a737c4e'
 source_baseline: 'emergence@a737c4e'
-selected_attempt: '0002'
+selected_attempt: '0003'
 superseded_attempts:
   - attempt: '0001'
     reason: The calibrated light branch retained an excessive charm mass and zero quark CP violation, an unresolved sign choice and a hard threshold failure.
     evidence: proposals/P305-v040-higgs-axis-selection/attempts/0001/derivation.md
     withdrawn_licenses: []
+  - attempt: '0002'
+    reason: Its three extra doublets near 200 GeV and its flux scale of 6 PeV are excluded by flavor data.
+    evidence: proposals/P310-low-energy-limits/attempts/0001/derivation.md
+    withdrawn_licenses: []
 question: Can a common magnetic clock and a sterile link support the P297 flavor axes after coupling all four doublet sectors?
 claims_proposed: []
-allowed_imports: [P283, P289, P297, P299]
+allowed_imports: [P283, P289, P297, P299, P310]
 candidates:
   - id: local
     description: Local winding square and Gaussian projection.
@@ -25,6 +29,8 @@ candidates:
     description: An oriented sterile boundary and a relative quark rotation with three matched angles and a shared phase.
   - id: gram_completion
     description: A one-loop test of complementary charged Yukawa tensors with three heavy thresholds.
+  - id: fixed_point_link
+    description: One assumed link between the four doublets at all four fixed points, a quartic for the top doublet and a flux scale of 23 PeV.
 candidate_universe:
   scope: Fixed torus and explicit four-dimensional effective potential through two excited Landau levels, tested through level four.
   frozen_from:
@@ -33,11 +39,15 @@ candidate_universe:
     - proposals/P297-lepton-neutrino-pmns/proposal.yaml
     - proposals/P299-running-coupling-weak-decays/proposal.yaml
     - proposals/P305-v040-higgs-axis-selection/attempts/0001/results.json
-  route_families: [local, hop, sterile_link, linked_quarks, gram_completion]
+    - proposals/P305-v040-higgs-axis-selection/attempts/0002/results.json
+  route_families: [local, hop, sterile_link, linked_quarks, gram_completion, fixed_point_link]
   append_only_expansions:
     - attempt: '0002'
       reason: Test the unprotected direction and the failed charm and mixing outputs of the original textures.
       added: [linked_quarks, gram_completion]
+    - attempt: '0003'
+      reason: Raise the extra doublets and the gluon levels above the flavor limits of P310.
+      added: [fixed_point_link]
 license_registry:
   - id: L1_conditional_axes
     proposition: The matched hop potential selects the specified axes to within three parts in ten million in the tested truncation.
@@ -55,15 +65,30 @@ license_registry:
     evidence: proposals/P305-v040-higgs-axis-selection/attempts/0002/results.json
     earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md
   - id: L4_matched_quarks
-    proposition: With matched quark masses and mixing angles, the chosen phase link supports opposite nonzero CP invariants in the two sectors and a stable scalar minimum.
+    proposition: With matched quark masses and mixing angles, the chosen phase link supports opposite nonzero CP invariants in the two sectors and a stable tree-level scalar minimum.
     status: earned
     evidence: proposals/P305-v040-higgs-axis-selection/attempts/0002/results.json
     earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md
   - id: L5_spectral_test
-    proposition: The chosen positive Gram completion cancels the one-loop directional term in the infinite-cutoff limit but fails the finite-cutoff shape test after a small mass detuning.
+    proposition: The chosen positive Gram completion cancels the one-loop directional term in the infinite-cutoff limit but at a flux scale of 6 PeV fails the finite-cutoff shape test after a small mass detuning.
     status: earned
     evidence: proposals/P305-v040-higgs-axis-selection/attempts/0002/results.json
     earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md
+  - id: L6_single_light_higgs
+    proposition: With an assumed link of equal weight at the four fixed points, projected on the clock ground states, one light doublet remains and the other three lie at 1.5 to 2.3 TeV. Masses, mixings and axes are kept, and the spectrum meets the tested flavor, Higgs coupling and direct search limits.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0003/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0003/derivation.md
+  - id: L7_stability_window
+    proposition: One added quartic for the top doublet keeps the running potential stable up to the first excited doublet at 2.15 PeV at one and two loops, within a window 13 percent wide at one loop when the heavy doublets are matched at the lightest of their masses.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0003/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0003/derivation.md
+  - id: L8_link_forbidden
+    proposition: The declared Yukawa, Majorana, clock and quartic terms keep three relative doublet phases, so they generate no link at any order of perturbation theory. Equal weights at the four points follow from no symmetry of the model.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0003/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0003/derivation.md
 obligation_graph:
   nodes:
     - id: spectrum
@@ -91,11 +116,21 @@ obligation_graph:
       requires: [L4_matched_quarks]
       pass_licenses: [L5_spectral_test]
       status: established
+    - id: heavy-doublets
+      positive_intent: Find a spectrum with one light doublet that meets the measured limits and stays stable.
+      requires: [L4_matched_quarks]
+      pass_licenses: [L6_single_light_higgs, L7_stability_window, L8_link_forbidden]
+      status: established
+    - id: link-origin
+      positive_intent: Derive the link, its size and its weights from fields of the model or a stated extension.
+      requires: [L8_link_forbidden]
+      pass_licenses: []
+      status: open
 route_frontier:
-  active_obligation: ultraviolet-matching
-  considered: [local, hop, sterile_link, linked_quarks, gram_completion]
-  tried: [local, hop, sterile_link, linked_quarks, gram_completion]
-  failure_generated: [local-oscillator-mixing, unsuppressed-threshold, inverted-light-quarks, common-copy-rank, single-vev-rank, unlinked-CP, detuned-threshold, lepton-poles, individual-CKM]
-  remaining: [ultraviolet-matching, sterile-origin, flavor-parameter-origin, pole-mass-conversion]
+  active_obligation: link-origin
+  considered: [local, hop, sterile_link, linked_quarks, gram_completion, fixed_point_link]
+  tried: [local, hop, sterile_link, linked_quarks, gram_completion, fixed_point_link]
+  failure_generated: [local-oscillator-mixing, unsuppressed-threshold, inverted-light-quarks, common-copy-rank, single-vev-rank, unlinked-CP, detuned-threshold, lepton-poles, individual-CKM, light-extra-doublets, light-gluon-levels]
+  remaining: [link-origin, heavy-threshold-matching, ultraviolet-matching, sterile-origin, flavor-parameter-origin, pole-mass-conversion]
 execution_state: complete
 objective_state: open
