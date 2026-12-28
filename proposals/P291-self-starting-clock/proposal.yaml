@@ -1,0 +1,126 @@
+id: P291
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@5f40992'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (row-03-de-broglie-clock: self-starting, phase-unseeded, gain-independent
+  collective clock locked to the warped P282 5D Dirac rest pole m_0 = 0.7118 MeV; no fit to
+  0.511 MeV assumed, no classical phase seed or imposed rotation).
+question: >-
+  Can a localized collective quantum oscillator start autonomously from a strictly unseeded,
+  zero-coherence all-ground state |g...g><g...g| under purely incoherent DC inversion pumping
+  and common neutral output, locking its phase oscillation frequency rigidly to the warped
+  P282 5D Dirac rest pole m_0 = 0.71180441 MeV independently of trapping widths/positions and
+  DC pump gain?
+positive_objective: >-
+  Establish an autonomous collective neutral-transition clock on the warped P282 Dirac gap
+  (m_0 = 0.71180441 MeV at zero-fit M = m_rho/U) using a same-charge protected zero-mode
+  reference (E_g = 0, overlap 0.70710678 ~ 1/sqrt(2)), an independent graded 3D spatial
+  kink-triplet trap (leaving m_0 strictly invariant to < 1e-12 MeV under arbitrary width/position
+  sweeps via square adjoint-difference Dirac blocks with zero fermion doubling), and exact
+  finite-N permutation-invariant Lindblad evolution from |g...g><g...g| (N = 8..80) demonstrating
+  spontaneous superradiant startup, linearly growing rotating-frame coherence time Gamma*tau_c(N),
+  exact zero frequency pulling across pump gain sweeps, all 5 exposing controls, blind PySR 2.7.3
+  symbolic law discovery, and machine-checked Lean 4.37.1 proofs in
+  formal/Emergence/SelfStartingClock.lean.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS (OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1); exact permutation-invariant HS-orthonormal tensor-word Lindblad solver cross-checked against full 2^N x 2^N Hilbert-space evolution at N = 4 to < 1e-14.
+  - Exact chiral norm balance ||L_e||_z^2 = ||R_e||_z^2 for opposite chiral BCs R(-S) = L(+S) = 0, giving neutral spinor overlap 0.70710678 ~ 1/sqrt(2).
+  - Exact finite-N Lindblad energy ledger d<H>/dt = m_0 [w(N/2 - <J_z>) - (Gamma/N)<J_+ J_->] verified to < 1e-10 throughout startup and steady state.
+  - Exact real rotating-frame regression symmetry on q = -1 enforcing zero imaginary envelope (< 1e-15) and zero frequency pulling across w/Gamma in {0.25, 0.50, 0.75}.
+  - All 5 exposing controls (Gamma = 0 independent decay, w/Gamma = 1.5 above threshold, lifted spectator E_g != 0, dispersive exchange 0.2*(Gamma/N)*J_z^2, and 3D trap width/center sweeps plus naive doubled central-difference discretization control) explicitly verified.
+allowed_imports:
+  - Warped P282 5D Dirac slab a(s) = cosh^{2/5}(5s/2), graded Clifford 3D spatial kink-triplet extension, GKSL Lindblad master equation with incoherent DC pump and common neutral channel.
+candidates:
+  - id: A_autonomous_collective_neutral_clock
+    description: >-
+      Many-emitter active collective neutral-transition clock on the P282 warped Dirac gap
+      m_0 = 0.71180441 MeV with equal-charge protected zero-mode reference E_g = 0, graded 3D
+      kink-triplet trapping, incoherent DC inversion pump w, and common low-reactance neutral
+      channel Gamma/N: self-starts from |g...g><g...g| with gain-independent frequency m_0 and
+      linearly growing coherence time Gamma*tau_c(N).
+  - id: B_exposing_failure_controls
+    description: >-
+      Five exposing controls breaking synchronization (Gamma = 0), superradiant order (w > Gamma),
+      reference locking (E_g != 0), zero frequency pulling (dispersive 0.2*(Gamma/N)*J_z^2), and
+      single-species spatial trapping (naive doubled central difference).
+uniqueness_evidence: null
+selection_criteria:
+  - Warped P282 rest pole m_0 = 0.71180440 MeV (BC residual < 1e-14), chiral norm balance < 1e-10, and neutral overlap 0.70710678.
+  - Graded 3D kink-triplet trap via square adjoint forward-difference blocks (no pinned nullity, no doubling) with max gap shift < 1e-11 MeV across 4 (mu_i, b_i) sweeps and explicit failure of naive central-difference doubler control.
+  - Exact finite-N startup from |g...g><g...g| reproducing <J_+ J_->/N^2 = 0 -> 0.10238 -> 0.12458 -> 0.12246 at N = 48, steady <sigma_i^+ sigma_j^-> = 0.10919, Gamma*tau_c(8..80) = 4.93 -> 70.42, and zero frequency pulling (< 1e-13 MeV) across w/Gamma = 0.25, 0.50, 0.75.
+  - All 5 exposing controls verified quantitatively, plus blind PySR 2.7.3 discovery of the parabolic intensity law (1/2) x (1 - x) and linear coherence-time scaling Gamma*tau_c ~ c * N.
+  - Machine-checked Lean 4.37.1 proofs in formal/Emergence/SelfStartingClock.lean with zero sorry and standard axioms only.
+candidate_universe:
+  scope: >-
+    row-03-de-broglie-clock (Wave 3A): active many-emitter collective neutral-transition clock
+    requiring a same-charge protected zero-mode reference, incoherent DC pump, and low-reactance
+    common output channel. Explicitly NOT a claim that a single passive isolated ground-state
+    electron self-oscillates or that an unpumped classical P282 soliton attracts a limit cycle.
+  frozen_from:
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+  route_families:
+    - A_autonomous_collective_neutral_clock
+    - B_exposing_failure_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_warped_gap_and_3d_graded_kink_invariance
+    proposition: >-
+      On the P282 warped slab a(s) = cosh^{2/5}(5s/2) at zero-fit M = m_rho/U, opposite chiral
+      BCs yield rest pole m_0 = 0.71180440 MeV with exact chiral norm balance and protected
+      same-charge zero-mode reference overlap 0.70710678 ~ 1/sqrt(2); grading with an independent
+      3D spatial kink triplet (square adjoint-difference blocks, no pinned nullity, no doubling)
+      preserves m_0 to < 1e-12 MeV across arbitrary (mu_i, b_i) sweeps while varying the neutral
+      form factor.
+    status: earned
+    evidence: proposals/P291-self-starting-clock/attempts/0001/results.json
+    earned_by: proposals/P291-self-starting-clock/attempts/0001/derivation.md
+  - id: L2_exact_finite_N_startup_rigidity_and_controls
+    proposition: >-
+      Exact finite-N permutation-invariant Lindblad evolution from the strictly unseeded all-ground
+      state |g...g><g...g| (cross-checked at N = 4 against full 2^N x 2^N Hilbert space to < 1e-15)
+      demonstrates spontaneous superradiant startup, linearly growing rotating-frame coherence time
+      Gamma*tau_c(8..80) = 4.93 -> 70.42, exact zero frequency pulling across pump gain sweeps
+      w/Gamma in {0.25, 0.50, 0.75}, and passes all 5 exposing controls.
+    status: earned
+    evidence: proposals/P291-self-starting-clock/attempts/0001/results.json
+    earned_by: proposals/P291-self-starting-clock/attempts/0001/derivation.md
+  - id: L3_pysr_symbolic_laws_and_lean4_proofs
+    proposition: >-
+      Blind PySR 2.7.3 symbolic regression recovers the parabolic superradiant intensity law
+      (1/2) x (1 - x) and linear coherence-time scaling Gamma*tau_c ~ c * N from exact finite-N
+      quantum data, while formal/Emergence/SelfStartingClock.lean machine-checks all 6 analytic
+      pillars in Lean 4.37.1 with zero sorry and standard axioms only.
+    status: earned
+    evidence: proposals/P291-self-starting-clock/attempts/0001/p291_pysr_results.json
+    earned_by: formal/Emergence/SelfStartingClock.lean
+obligation_graph:
+  nodes:
+    - id: warped-dirac-gap-and-3d-trap
+      positive_intent: Derive and verify warped P282 rest pole m_0, protected reference overlap, and graded 3D kink-triplet invariance without fermion doubling.
+      requires: []
+      pass_licenses: [L1_warped_gap_and_3d_graded_kink_invariance]
+      status: established
+    - id: finite-N-autonomous-startup-and-controls
+      positive_intent: Verify exact unseeded finite-N quantum startup, linear coherence-time scaling, zero frequency pulling, and all 5 exposing controls.
+      requires: [L1_warped_gap_and_3d_graded_kink_invariance]
+      pass_licenses: [L2_exact_finite_N_startup_rigidity_and_controls]
+      status: established
+    - id: symbolic-discovery-and-formal-proofs
+      positive_intent: Extract scaling laws blindly via PySR 2.7.3 and formalize all 6 analytic theorems in Lean 4.37.1.
+      requires: [L2_exact_finite_N_startup_rigidity_and_controls]
+      pass_licenses: [L3_pysr_symbolic_laws_and_lean4_proofs]
+      status: established
+route_frontier:
+  active_obligation: row-03-de-broglie-clock-autonomous-startup
+  considered: [A_autonomous_collective_neutral_clock, B_exposing_failure_controls]
+  tried: [warped-p282-dirac-shooting, adjoint-difference-3d-kink-trap, permutation-invariant-lindblad-N8-80, five-exposing-controls, pysr-2.7.3-law-discovery, lean4-self-starting-clock]
+  failure_generated: [naive-central-difference-fermion-doubling, classical-zero-seed-immobility, dispersive-frequency-pulling, above-threshold-superradiant-collapse]
+  remaining: [substrate-derivation-of-protected-reference-anomaly-completion-and-low-reactance-shared-bath]
+execution_state: complete
+objective_state: complete
