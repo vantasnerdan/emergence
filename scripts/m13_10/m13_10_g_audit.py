@@ -70,7 +70,6 @@ AUDIT_CONFIG: dict[str, dict[str, Any]] = {
     "registered": {"rk4_dt": 0.5e-3, "lag_n": 48, "cheb_p282": 130, "cheb_p259": 300, "numerov_h": 0.015},
 }
 PLACEHOLDER_ALLOWED_KEYS = {"attempt_id", "launch_utc", "finish_utc", "complete", "incomplete"}
-_FRESH_SESSION_PREARMS: dict[str, dict[str, str]] = {}
 
 
 def _utc_now() -> str:
@@ -451,9 +450,8 @@ def _audit_row31_numerov(cfg: dict[str, Any], p259_kk: dict[str, Any], p282_kk: 
     return levels
 
 
-def _prearm_all_rows(doc: dict[str, Any], out_path: Path) -> None:
-    """Pre-arm ALL planned target rows atomically BEFORE any shared computation starts."""
-    meta_aid = str(doc["metadata"]["attempt_id"])
+def _prearm_all_rows(doc: dict[str, Any], out_path: Path) -> dict[str, str]:
+    """Pre-arm ALL planned target rows atomically BEFORE any shared computation starts; return invocation-local map."""
     t_launch = str(doc["metadata"]["launch_utc"])
     prearms: dict[str, str] = {}
     for rk in ALL_ROWS:
@@ -461,8 +459,8 @@ def _prearm_all_rows(doc: dict[str, Any], out_path: Path) -> None:
         doc["runs"][rk] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": None, "complete": False, "incomplete": True}
         prearms[rk] = att_id
     doc["metadata"]["prearmed_rows"] = list(ALL_ROWS)
-    _FRESH_SESSION_PREARMS[meta_aid] = prearms
     _atomic_write_json(out_path, doc)
+    return prearms
 
 
 def _execute_row_with_checkpoint(
@@ -474,17 +472,22 @@ def _execute_row_with_checkpoint(
     recover_hw: bool,
     recovery_reason: str,
     is_resume: bool | None = None,
+    fresh_prearms: dict[str, str] | None = None,
 ) -> None:
     runs = doc.setdefault("runs", {})
     doc.setdefault("aborted_attempts", {})
     doc.setdefault("supplemental_repeats", {})
     meta = doc.get("metadata", {})
-    meta_aid = str(meta.get("attempt_id", ""))
-    fresh_map = _FRESH_SESSION_PREARMS.get(meta_aid, {})
     valid_reason = isinstance(recovery_reason, str) and len(recovery_reason.strip()) >= 4
 
     existing = runs.get(row_key)
-    if isinstance(existing, dict) and existing.get("complete") is False and fresh_map.get(row_key) == existing.get("attempt_id"):
+    if (
+        is_resume is not True
+        and isinstance(fresh_prearms, dict)
+        and isinstance(existing, dict)
+        and existing.get("complete") is False
+        and fresh_prearms.get(row_key) == existing.get("attempt_id")
+    ):
         att_id = str(existing["attempt_id"])
         t_launch = str(existing["launch_utc"])
         payload = compute_fn()
@@ -530,7 +533,7 @@ def _execute_row_with_checkpoint(
             is_resume is True
             or (is_resume is None and (
                 meta.get("resumed_from_existing") is True
-                or (meta_aid not in _FRESH_SESSION_PREARMS and out_path.is_file())
+                or (fresh_prearms is None and out_path.is_file())
             ))
         )
         if resumed:
@@ -608,6 +611,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     is_resume = args.out.is_file()
+    fresh_prearms: dict[str, str] | None = None
     if is_resume:
         doc = json.loads(args.out.read_text(encoding="utf-8"))
         em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
@@ -649,7 +653,7 @@ def main(argv: list[str] | None = None) -> int:
             "runs": {},
         }
         # Pre-arm ALL target rows atomically BEFORE any shared Chebyshev computation starts!
-        _prearm_all_rows(doc, args.out)
+        fresh_prearms = _prearm_all_rows(doc, args.out)
 
     p282_meta_box: dict[str, dict[str, float]] = {}
 
@@ -699,6 +703,7 @@ def main(argv: list[str] | None = None) -> int:
             recover_hw=args.recover_hardware_interruption,
             recovery_reason=args.recovery_reason,
             is_resume=is_resume,
+            fresh_prearms=fresh_prearms,
         )
 
     doc["metadata"]["finish_utc"] = _utc_now()

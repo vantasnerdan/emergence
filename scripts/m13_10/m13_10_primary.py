@@ -80,8 +80,6 @@ HELD_OUT_ODE_RTOL = (1e-10, 1e-13)
 KAPLAN_XTOL_FLOOR = 1e-14
 ODE_RTOL_FLOOR = 1e-13
 
-_FRESH_SESSION_PREARMS: dict[str, dict[str, str]] = {}
-
 RUNG_CONFIG: dict[str, dict[str, Any]] = {
     "calibration": {
         "kaplan_xtol": [1e-9, 1e-12],
@@ -623,9 +621,8 @@ def _compute_row31(cfg: dict[str, Any], p259_kk: dict[str, Any], p282_kk: dict[s
     }
 
 
-def _prearm_all_rows(doc: dict[str, Any], out_path: Path) -> None:
-    """Pre-arm ALL planned target rows atomically BEFORE any shared computation starts."""
-    meta_aid = str(doc["metadata"]["attempt_id"])
+def _prearm_all_rows(doc: dict[str, Any], out_path: Path) -> dict[str, str]:
+    """Pre-arm ALL planned target rows atomically BEFORE any shared computation starts; return invocation-local map."""
     t_launch = str(doc["metadata"]["launch_utc"])
     prearms: dict[str, str] = {}
     for rk in ALL_ROWS:
@@ -633,8 +630,8 @@ def _prearm_all_rows(doc: dict[str, Any], out_path: Path) -> None:
         doc["runs"][rk] = {"attempt_id": att_id, "launch_utc": t_launch, "finish_utc": None, "complete": False, "incomplete": True}
         prearms[rk] = att_id
     doc["metadata"]["prearmed_rows"] = list(ALL_ROWS)
-    _FRESH_SESSION_PREARMS[meta_aid] = prearms
     _atomic_write_json(out_path, doc)
+    return prearms
 
 
 def _execute_row_with_checkpoint(
@@ -646,18 +643,23 @@ def _execute_row_with_checkpoint(
     recover_hw: bool,
     recovery_reason: str,
     is_resume: bool | None = None,
+    fresh_prearms: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     runs = doc.setdefault("runs", {})
     doc.setdefault("aborted_attempts", {})
     doc.setdefault("supplemental_repeats", {})
     meta = doc.get("metadata", {})
-    meta_aid = str(meta.get("attempt_id", ""))
-    fresh_map = _FRESH_SESSION_PREARMS.get(meta_aid, {})
     valid_reason = isinstance(recovery_reason, str) and len(recovery_reason.strip()) >= 4
 
     existing = runs.get(row_key)
-    # Case 1: Freshly pre-armed in THIS exact session -> execute and complete in place.
-    if isinstance(existing, dict) and existing.get("complete") is False and fresh_map.get(row_key) == existing.get("attempt_id"):
+    # Case 1: Freshly pre-armed in THIS exact non-resume invocation (invocation-local map, NEVER module-global!).
+    if (
+        is_resume is not True
+        and isinstance(fresh_prearms, dict)
+        and isinstance(existing, dict)
+        and existing.get("complete") is False
+        and fresh_prearms.get(row_key) == existing.get("attempt_id")
+    ):
         att_id = str(existing["attempt_id"])
         t_launch = str(existing["launch_utc"])
         payload = compute_fn()
@@ -705,7 +707,7 @@ def _execute_row_with_checkpoint(
             is_resume is True
             or (is_resume is None and (
                 meta.get("resumed_from_existing") is True
-                or (meta_aid not in _FRESH_SESSION_PREARMS and out_path.is_file())
+                or (fresh_prearms is None and out_path.is_file())
             ))
         )
         if resumed:
@@ -807,6 +809,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     is_resume = args.out.is_file()
+    fresh_prearms: dict[str, str] | None = None
     if is_resume:
         doc = json.loads(args.out.read_text(encoding="utf-8"))
         em = doc.get("metadata", {}) if isinstance(doc, dict) else {}
@@ -851,7 +854,7 @@ def main(argv: list[str] | None = None) -> int:
             "runs": {},
         }
         # Pre-arm ALL target rows atomically BEFORE any shared computation (Dirichlet / KK)!
-        _prearm_all_rows(doc, args.out)
+        fresh_prearms = _prearm_all_rows(doc, args.out)
 
     p282_meta_box: dict[str, dict[str, float]] = {}
 
@@ -860,9 +863,9 @@ def main(argv: list[str] | None = None) -> int:
             p282_meta_box["m"] = _solve_p282_dirichlet(int(cfg["p282_N"][1]))
         return p282_meta_box["m"]
 
-    _execute_row_with_checkpoint(doc, args.out, "row2", lambda: _compute_row2(cfg, _get_p282_meta()), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
-    _execute_row_with_checkpoint(doc, args.out, "row5", lambda: _compute_row5(cfg), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
-    _execute_row_with_checkpoint(doc, args.out, "row6", lambda: _compute_row6(cfg), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
+    _execute_row_with_checkpoint(doc, args.out, "row2", lambda: _compute_row2(cfg, _get_p282_meta()), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume, fresh_prearms=fresh_prearms)
+    _execute_row_with_checkpoint(doc, args.out, "row5", lambda: _compute_row5(cfg), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume, fresh_prearms=fresh_prearms)
+    _execute_row_with_checkpoint(doc, args.out, "row6", lambda: _compute_row6(cfg), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume, fresh_prearms=fresh_prearms)
 
     kk_cache: dict[str, Any] = {}
 
@@ -882,12 +885,12 @@ def main(argv: list[str] | None = None) -> int:
         _build_20_23()
         return kk_cache["row23"]
 
-    r20_saved = _execute_row_with_checkpoint(doc, args.out, "row20", _get_r20, recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
-    _execute_row_with_checkpoint(doc, args.out, "row23", _get_r23, recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
+    r20_saved = _execute_row_with_checkpoint(doc, args.out, "row20", _get_r20, recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume, fresh_prearms=fresh_prearms)
+    _execute_row_with_checkpoint(doc, args.out, "row23", _get_r23, recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume, fresh_prearms=fresh_prearms)
 
     p259_for_31 = kk_cache.get("p259_kk") or r20_saved["p259_R2"]
     p282_for_31 = kk_cache.get("p282_kk") or r20_saved["p282_R2"]
-    _execute_row_with_checkpoint(doc, args.out, "row31", lambda: _compute_row31(cfg, p259_for_31, p282_for_31, _get_p282_meta()), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume)
+    _execute_row_with_checkpoint(doc, args.out, "row31", lambda: _compute_row31(cfg, p259_for_31, p282_for_31, _get_p282_meta()), recover_hw=args.recover_hardware_interruption, recovery_reason=args.recovery_reason, is_resume=is_resume, fresh_prearms=fresh_prearms)
 
     doc["metadata"]["finish_utc"] = _utc_now()
     doc["metadata"]["complete"] = all(

@@ -1239,8 +1239,13 @@ def _coulomb_and_alpha_from_kk(
         return False, {}, "nonpositive_kk_entries"
     if not bool(np.all(np.diff(masses) >= -1e-12)):
         return False, {}, "nonmonotonic_kk_masses"
-    if require_nonzero_weights and float(np.sum(weights)) <= 1e-6:
-        return False, {}, "kk_all_zero_weights"
+    if require_nonzero_weights:
+        w_cut = 1e-14 if model_kind == "p282" else (1e-12 if model_kind == "p259" else 0.0)
+        n_retained = int(np.sum(weights > w_cut))
+        if n_retained < min_modes:
+            return False, {}, f"kk_insufficient_nonzero_modes({n_retained}<{min_modes},cut={w_cut:g})"
+        if float(np.sum(weights)) <= 1e-6:
+            return False, {}, "kk_all_zero_weights"
     r_grid = np.asarray(r_far if r_far is not None else [5.0, 10.0, 20.0, 50.0], dtype=np.float64)
     v_list: list[float] = []
     for rv in r_grid:
@@ -2644,6 +2649,43 @@ def run_fixtures() -> int:
             and evaluate_m13_10(p_n7, copy.deepcopy(a0), mode="calibration", expected_pin=SYNTH_PIN)["rows"]["row31"]["priority"] == 1,
         )
 
+        # 57. entry_1469: 1 nonzero KK weight padded with zeros (P282 n=15, P259 n=10) caught on BOTH primary & audit!
+        with _fixture_toy_spec_ctx(min_kk_modes_p282=15, min_kk_modes_p259=10):
+            p_pad, a_pad = _make_clean_pair("calibration")
+            m282_pad = [0.6 + 0.01 * i for i in range(15)]
+            w282_pad = [0.004] + [0.0] * 14
+            m259_pad = [2.0 + 0.01 * i for i in range(10)]
+            w259_pad = [0.44] + [0.0] * 9
+            w282_pos = [0.004 / 15.0] * 15
+            w259_pos = [0.44 / 10.0] * 10
+            p_valid, a_valid = copy.deepcopy(p_pad), copy.deepcopy(a_pad)
+            for p_doc, a_doc, w82, w59 in ((p_pad, a_pad, w282_pad, w259_pad), (p_valid, a_valid, w282_pos, w259_pos)):
+                for rk_s in ("row20", "row23"):
+                    for rt_s in ("R1", "R2"):
+                        p_doc["runs"][rk_s][f"p282_{rt_s}"]["kk_masses"] = m282_pad
+                        p_doc["runs"][rk_s][f"p282_{rt_s}"]["kk_weights"] = w82
+                        p_doc["runs"][rk_s][f"p259_{rt_s}"]["kk_masses"] = m259_pad
+                        p_doc["runs"][rk_s][f"p259_{rt_s}"]["kk_weights"] = w59
+                    a_doc["runs"][rk_s]["p282"]["kk_masses"] = m282_pad
+                    a_doc["runs"][rk_s]["p282"]["kk_weights"] = w82
+                    a_doc["runs"][rk_s]["p259"]["kk_masses"] = m259_pad
+                    a_doc["runs"][rk_s]["p259"]["kk_weights"] = w59
+                ws59 = _recompute_wall_shift(p_doc["runs"]["row20"]["p259_R2"], W_259_FM_REF)
+                ws82 = _recompute_wall_shift(p_doc["runs"]["row20"]["p282_R2"], p_doc["runs"]["row31"]["w_282_fm"])
+                p_doc["runs"]["row31"]["finite_wall_1s_shift_p259_eV"] = ws59
+                p_doc["runs"]["row31"]["finite_wall_1s_shift_p282_eV"] = ws82
+                a_doc["runs"]["row31"]["finite_wall_1s_shift_p259_eV"] = ws59
+                a_doc["runs"]["row31"]["finite_wall_1s_shift_p282_eV"] = ws82
+            r_v = evaluate_m13_10(p_valid, a_valid, mode="calibration", expected_pin=SYNTH_PIN)
+            r_p = evaluate_m13_10(p_pad, a_valid, mode="calibration", expected_pin=SYNTH_PIN)
+            r_a = evaluate_m13_10(p_valid, a_pad, mode="calibration", expected_pin=SYNTH_PIN)
+            check(
+                "57_entry1469_zero_padded_kk_weights_caught_p1_and_p2",
+                all(r_v["rows"][k]["priority"] == 3 for k in ALL_ROWS)
+                and r_p["rows"]["row20"]["priority"] == 1 and r_p["rows"]["row23"]["priority"] == 1 and r_p["rows"]["row2"]["priority"] == 3
+                and r_a["rows"]["row20"]["priority"] == 2 and r_a["rows"]["row23"]["priority"] == 2 and r_a["rows"]["row2"]["priority"] == 3,
+            )
+
         # 39-48. End-to-end CLI tests (gz receipt, literal null summary, P1-first over malformed audit/receipt, substitution bypass, archive_binding tamper, corrupt gz)
         with tempfile.TemporaryDirectory() as td:
             tdp = Path(td)
@@ -2789,7 +2831,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--g-audit-json", "--audit-json", dest="g_audit_json", type=Path, help="Independent G_audit raw JSON(.gz) bound directly to receipt slot")
     ap.add_argument("--receipt-json", type=Path, help="Required SHA-256 receipt JSON verifying decompressed bytes, archive_commit & solver_pin")
     ap.add_argument("--summary-json", type=Path, help="Required summary JSON to cross-check (required unless --write-summary is given)")
-    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-10-pin-v3")
+    ap.add_argument("--expected-pin", type=str, help="Mandatory 40-hex solver_pin SHA anchored to openwave-m13-10-pin-v4")
     ap.add_argument("--mode", choices=("registered", "calibration"), default="registered", help="Verification rung mode")
     ap.add_argument("--prereg-merge-utc", type=str, default=None, help="Optional ISO-8601 UTC pre-registration merge floor")
     ap.add_argument("--write-summary", type=Path, default=None, help="Write recomputed summary JSON")
