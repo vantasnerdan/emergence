@@ -80,6 +80,13 @@ All seven meet the flavor limits at their own strength.
 **No origin.** The four Yukawa terms and the Majorana mass leave five phase symmetries. Three of them act on the relative phases of the doublets. The quartics and clocks respect them too. So no order of perturbation theory generates $H_r^\dagger H_s$, and neither does a VEV of the neutral sterile field. The color anomaly breaks one of the three by about $10^{-14}$ of what is needed.
 The link needs $\sqrt c\,v=526$ GeV. The sterile scale squared would give $c=3585$, or 23 with a loop factor. $B$ would give $9\times10^9$. A new field or a new breaking term is needed.
 
+**Flux charges need extra heavy fields.** This attempt keeps the quark fluxes of P283: $Q$ (5), $u^c$ (6), $d^c$ (7). As they stand they are anomalous in six dimensions.
+- The cubic color anomaly times flux is $2\cdot5-6-7=-3$, and times hypercharge it is $2/3$. A two-form field cannot cancel either one.
+- Three heavy mirror quarks can. They have the opposite six-dimensional chirality, the same color and weak charges, and no zero modes. An example is $Q'$ (0, twisted), $u'^c$ (1), $d'^c$ (2): the sum becomes $2(5-0)-(6-1)-(7-2)=0$, and the hypercharge term cancels field by field.
+- The mixed anomaly of two gluons with the flux field is $2\cdot5+6+7=23$ per generation. It needs a Green–Schwarz field.
+
+None of these fields is in the model yet. The lepton, weak and gravitational anomalies of the full set have not been worked out. P305/0001 and 0002 have the same gap.
+
 ## 3. The two scales
 
 **Flux scale.** Quarks live on the torus, so color does too. The gluon levels have $m^2=(\pi/6)B(Tk^2+l^2/T)$, and the three generations have different profiles. P310 computes the resulting meson mixing. At its worst case $\epsilon_K$ needs $\sqrt B\ge18.3$ PeV. The rule takes 1.25 times this, rounded up: **23 PeV**. The first gluon level is then at 14.6 PeV.

@@ -27,7 +27,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 REVIEWED = {f"P{n}" for n in range(284, 303)}
 FRONTIERS = {f"P{n}" for n in range(303, 307)}
-CLOSURES = {"P307", "P308", "P309"}
+CLOSURES = {"P307", "P308", "P309", "P310"}
 
 REQUIRED_PROPOSAL_KEYS = {
     "id",
@@ -63,7 +63,7 @@ def check_proposals() -> dict[str, str]:
         if pid in REVIEWED | FRONTIERS | CLOSURES:
             assert data["id"] == pid and pid not in selections, f"Invalid proposal ID in {p}"
             selected = data.get("selected_attempt")
-            first = pid in {"P308", "P309"} and selected == "0001"
+            first = pid in {"P308", "P309", "P310"} and selected == "0001"
             assert first or (isinstance(selected, str) and selected.isdigit() and int(selected) >= 2), p
             selections[pid] = selected
             attempt = p.parent / "attempts" / selected

@@ -2,13 +2,13 @@
 
 **A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399376.svg)](https://doi.org/10.5281/zenodo.25399376) [![Paper](https://img.shields.io/badge/Paper-Vantasner%20Journal-2b5c8f.svg)](https://vantasner.io/journal/shared-eft-window/)
 
-The current verification suite covers **56/56 proposals (`P254`–`P309`)**, **44 Lean 4.37.1 modules** (`1,424` checked theorem declarations, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **47 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
+The current verification suite covers **57/57 proposals (`P254`–`P310`)**, **44 Lean 4.37.1 modules** (`1,424` checked theorem declarations, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **47 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
 
 ---
 
 The [P307–P308 synthesis](memory/collab/proposals/v050-core-closures-synthesis.md) covers single-baryon states and a dynamical vacuum constraint. The single baryon is open. No state meets the joint targets yet. The warm exit gives a conditional relic match through 1 MeV with zero initial mode displacement and velocity.
 
-The [four-page research note](paper/frontiers-v040.pdf) and [v0.4.0 synthesis](memory/collab/proposals/v040-frontiers-synthesis.md) follow the same inputs through gravity, baryon currents, flavor, weak thresholds and thermal production. P303–P306 select attempt `0002`. Its headline results are a mass exclusion for two specified Hamiltonians, a conditional CP relation and a thermal abundance whose vacuum sensitivity survives static pairing. The [note source](paper/frontiers-v040.typ) reads the selected JSON files. To rebuild it from the repository root use `typst compile --root . paper/frontiers-v040.typ` with Typst 0.15.1.
+The [four-page research note](paper/frontiers-v040.pdf) and [v0.4.0 synthesis](memory/collab/proposals/v040-frontiers-synthesis.md) follow the same inputs through gravity, baryon currents, flavor, weak thresholds and thermal production. They use attempt `0002` of P303–P306. P305 and P306 have since moved to attempt `0003`, because flavor data exclude the extra Higgs doublets of P305/0002. The headline results are a mass exclusion for two specified Hamiltonians, a conditional CP relation and a thermal abundance whose vacuum sensitivity survives static pairing. The [note source](paper/frontiers-v040.typ) reads the selected JSON files. To rebuild it from the repository root use `typst compile --root . paper/frontiers-v040.typ` with Typst 0.15.1.
 
 The [independent checks](memory/collab/proposals/v040-independent-checks.md) show that reheating can excite the lightest endpoint mode. At 200 GeV a sudden cold start exceeds the entire relic budget if the mode survives. The fitted portal coefficient assumes negligible residual oscillations.
 
@@ -109,7 +109,7 @@ The earlier work below describes a proposed shared infrared effective field theo
 * [Blind PySR and integral PySINDy results on v0.4.0](memory/collab/proposals/v040-blind-discovery.md) · [Opt-in replay](discovery/v040/README.md)
 * [Single-baryon and dynamical vacuum tests (P307–P308)](memory/collab/proposals/v050-core-closures-synthesis.md) · [Blind warm-exit test](discovery/v050/README.md)
 
-### Proposal ledger (`P254`–`P309`)
+### Proposal ledger (`P254`–`P310`)
 
 | ID | Stage | Topic | Key Outcome |
 | --- | --- | --- | --- |
@@ -164,11 +164,12 @@ The earlier work below describes a proposed shared infrared effective field theo
 | `P302` | Row 04 (`0002`) | Unified particle stability | Zero negative modes in the two sampled `P282`/`P298` Hessian blocks, Derrick uniqueness/no-go, and `0002` inhabited typed-`Spectrum` charge/baryon conservation theorems with explicit lighter-charge counterexample. |
 | [P303](proposals/P303-v040-planck-scale-separation/attempts/0002/derivation.md) | Stages 2–5 | Induced scale and endpoint forces | Separate UV and shadow locks match two gravitational scales. The mass and force tests depend on the endpoint action. |
 | [P304](proposals/P304-v040-baryon-gs-ga-closure/attempts/0002/derivation.md) | Stages 3–5 | Baryon currents and fluctuations | The coupled electric dipole loses its negative mode. The rotor and resolved core give different decay orderings. |
-| [P305](proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md) | Stages 2–4 | Higgs and sterile alignment | A coupled scalar model selects the axes with additional matching. Both CP signs survive. |
-| [P306](proposals/P306-v040-weak-completion-dm-relic/attempts/0002/derivation.md) | Stages 4–5 | Weak current and shadow production | A replacement strip lifts the charged tower. The portal abundance depends on the thermal history and a matched coupling. |
+| [P305](proposals/P305-v040-higgs-axis-selection/attempts/0003/derivation.md) | Stages 2–4 | Higgs and sterile alignment | One light Higgs. An assumed link lifts three extra doublets to 1.5–2.3 TeV and keeps the matched masses and axes. The link has no origin yet. |
+| [P306](proposals/P306-v040-weak-completion-dm-relic/attempts/0003/derivation.md) | Stages 4–5 | Weak current and shadow production | A replacement strip lifts the charged tower. The portal abundance depends on the thermal history and a matched coupling. |
 | [P307](proposals/P307-v050-unified-b1-bound-state/attempts/0002/derivation.md) | Stages 2–5 | One baryon | Open. No state meets the joint targets yet. |
 | [P308](proposals/P308-v050-dynamical-vacuum-protection/attempts/0001/derivation.md) | Stages 2–5 | Vacuum and warm exit | Mean and scale constraints absorb affine terms. The matched warm history depends on flux data, initial conditions and the thermal model. |
 | [P309](proposals/P309-declared-color-input/attempts/0001/derivation.md) | Stage 3 | Color | Assumed, not derived. Quark charges, singlet rules and running follow. The number three stays unexplained. |
+| [P310](proposals/P310-low-energy-limits/attempts/0001/derivation.md) | Stages 2–4 | Low-energy limits | The scalars and torus gluons of P305/0003 stay inside the tested flavor limits. P305/0002 fails. The neutron dipole, the weak strip and the endpoint scalars are untested. |
 
 ---
 
@@ -217,15 +218,16 @@ cd formal && lake exe cache get && lake build
 2. **`P269` (Microscopic UV Lorentz protection):** What concrete `(4+1)`D wall dynamics implement superfield-regulated $\mathcal{N}=1$ supersymmetry or generate an interacting fixed point with $\gamma_* \ge 0.5$?
 3. **`P270` (Microscopic gravity measure & UV completion):** Does a non-perturbative fermion-to-tetrad path-integral measure $D\chi_\pm \to DE_\pm$ induce the supplied Einstein–Hilbert kinetic terms, select a consistent nonlinear symmetric-tetrad branch, and preserve radiative stability of $\beta_n$ above $\Lambda_3$?
 
-### What remains open after P303–P309
+### What remains open after P303–P310
 
 4. **P303 gravity.** The endpoint probe action uses six matched tensions. The paired portal cancels static determinants. Propagating Higgs fields leave a finite positive contribution in the tested band.
 5. **P304 baryons.** The coupled spectrum passes on three regulated radial spaces. A free finite coefficient prevents a unique mass prediction. Neither the scalar-arm recoil prescription nor a spinless Y string at the same tension reaches the nucleon mass.
-6. **P305 flavor.** Charm and three quark angles are matched. The linked CP phase was selected after comparison. Direct kaon and charged-lepton tests still expose discrepancies.
+6. **P305 flavor.** The link between the doublets, its equal weights and the flux scale are inputs. The light Higgs mass is tuned to 1 part in 730 at tree level. The quark fluxes are anomalous without extra heavy fields, which are not in the model yet. Charm and three quark angles are matched. The linked CP phase was selected after comparison. Direct kaon and charged-lepton tests still expose discrepancies.
 7. **P306 weak currents and relic.** The strip overestimates the reference muon coupling at tree level. The paired relic match depends on reheating. Removing homogeneous vacuum and pressure terms via a global constraint requires separate scaling and boundary data.
 8. **P307 unified baryon.** Open. No state meets the joint targets yet.
 9. **P308 vacuum and reheating.** The late cap data, geometric constant and plateau parameters remain inputs. The absolute phase at 1 MeV depends on the equation of state.
 10. **P309 color.** The gauge group, its coupling and the quarks are inputs. Why there are three colors is unsolved. The relation to P282 is not shown.
+11. **P310 low-energy limits.** Open are the neutron dipole moment, the weak strip in muon and beta decay, the light endpoint scalars and heavy partners of the weak bosons on the torus.
 
 ---
 
