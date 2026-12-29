@@ -1,0 +1,92 @@
+id: P315
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism
+base_release: 'emergence@e724ffb'
+source_baseline: 'emergence@e724ffb'
+selected_attempt: '0001'
+superseded_attempts: []
+question: Can P312's 5D dynamical gravity wall and a quantized-flux 2D compact space be unified into one 7D geometry that evades the anisotropic Einstein obstruction at tree level, derives handedness and 3 generations from one 7D Dirac operator, removes photon-GS mixing and the cubic color anomaly, and clears coupled stability and unified low-energy matching?
+claims_proposed: []
+allowed_imports: [P258, P259, P309, P312, P313]
+declared_inputs:
+  - 7D Einstein-Hilbert gravity with bulk cosmological constant, P312 kink scalar, and quantized U(1)_M magnetic monopole flux (n = 3, or primitive flux n_0 = 1 with SM charge q_M = 3) on S^2 (kappa > 0)
+  - Positive-kinetic 6D face terms: UV 6D Einstein-Hilbert curvature (M_{6,UV}^4 > 0) and IR 6D gauge-kinetic term (c_IR > 0), matched at r = F_hat / kappa = 1.50
+  - P309 declared SU(3)_c color and strong coupling, P312 wall catalog and bosonic dark-energy swap quartet, and P313 G2b nucleon matrix-element ceilings
+  - Two U(1)_M-neutral (q_M = 0) 6D Weyl SU(2)_L doublets plus four singlets (Lichnerowicz-gapped at >= sqrt(kappa) ~ M_7 on S^2, zero 4D massless modes) to clear standalone 6D pi_6(SU(2)) = Z_12
+  - Single U(1)_M-shifting Green-Schwarz 2-form B_2 cancelling 4D SU(2)^2 M = +2 and Y^2 M = -2 per generation and giving U(1)_M a heavy Stueckelberg mass
+candidates:
+  - id: unified_wall_sphere
+    description: Warped 7D M_4 x [0, L] x S^2 with P312 kink, n = 3 monopole flux, positive-kinetic UV DGP and IR gauge-kinetic face terms, and one 7D Dirac operator Gamma^y = gamma_5 (x) sigma_3.
+candidate_universe:
+  scope: 7D warped wall-sphere backgrounds embedded from P312's 1,174 walls at r = 1.50, coupled 2-scalar Mukhanov-Sasaki stability, global Spin^c symmetry lift, 6D/4D anomalies, and unified 7D tree-level QCD+QED+weak nucleon matching without glued torus or strip.
+  frozen_from:
+    - proposals/P258-boson-fermion-common-cone/proposal.yaml
+    - proposals/P259-smooth-wall-gauge-inflow/proposal.yaml
+    - proposals/P309-declared-color-input/proposal.yaml
+    - proposals/P312-dynamical-gravity-wall/proposal.yaml
+    - proposals/P313-qcd-matching/proposal.yaml
+  route_families: [unified_wall_sphere]
+  append_only_expansions: []
+license_registry:
+  - id: L1_anisotropy_evasion
+    proposition: Exact 7D Einstein and Gauss-Bonnet flat-torus total-derivative obstruction is proved symbolically and bypassed at tree level on warped M_4 x [0, L] x S^2 (r = 1.50) with positive-kinetic UV DGP and IR gauge-kinetic face terms, passing the DOP853 7D sum rule (< 1e-9), all five 7D sectional curvatures (< M_7^2), and U(1)_M loop control (eps_M < 1e-3).
+    status: earned
+    evidence: proposals/P315-unified-wall-sphere-chirality/attempts/0001/results.json
+    earned_by: proposals/P315-unified-wall-sphere-chirality/attempts/0001/derivation.md
+  - id: L2_coupled_stability
+    proposition: The 5D Einstein-frame 2-scalar system (x, B) satisfies exact Raychaudhuri NEC, analytic pure-AdS_5 x S^2 Robin-BC tachyon freedom for all r > 1/2, exact algebraic Mukhanov-Sasaki boundary self-adjointness, and strictly positive coupled 2x2 stiffness and mass spectra (m_rad > 1 TeV, m_B > 5 mu_5) with nonzero wall-to-S^2 radion coupling.
+    status: earned
+    evidence: proposals/P315-unified-wall-sphere-chirality/attempts/0001/results.json
+    earned_by: proposals/P315-unified-wall-sphere-chirality/attempts/0001/derivation.md
+  - id: L3_single_handedness_global_lift
+    proposition: One 7D Dirac operator with Gamma^y = gamma_5 (x) sigma_3 unifies kink and flux chirality into three chiral 4D generations (n = 3 monopole, neutral Higgs q_M = 0), lifts CP_0 = I o C, P = R_y(pi), and P*CP_0 = R_2 o C globally on both Spin^c (-2, -4) bundles with exact Dirac intertwiners and all nine l = 0, 1, 2 harmonic covariances, and eliminates P305's photon-GS mixing (sum Y q_M^2 = 0) and 6D cubic color-flux anomaly (SU(3)^3 M = 0).
+    status: earned
+    evidence: proposals/P315-unified-wall-sphere-chirality/attempts/0001/results.json
+    earned_by: proposals/P315-unified-wall-sphere-chirality/attempts/0001/derivation.md
+  - id: L4_unified_7d_matching
+    proposition: Every passing 7D wall matches M_red = 2.435e18 GeV (including UV DGP), P312 bosonic dark energy (M_de / k_5 in [0.1, 10]), the brane-Higgs EW precision screen, and unified 7D tree-level QCD+QED+weak nucleon matching (including l = 0, 1, 2 S^2 KK modes, with zero glued torus or strip) below 10 keV average mass and 1 keV n-p under P313 G2b ceilings.
+    status: earned
+    evidence: proposals/P315-unified-wall-sphere-chirality/attempts/0001/results.json
+    earned_by: proposals/P315-unified-wall-sphere-chirality/attempts/0001/derivation.md
+  - id: L5_controls_and_scope
+    proposition: Four exposing mutation controls (kappa = 0 sum-rule failure, r = 0.25 bulk tachyon, P305 flux anomaly separation, and even n = 2 global Spin^c cocycle = -1) pass alongside exact 7D benchmark wall #276 Euclidean gauge and Dirac transfer kernels for Track 2.
+    status: earned
+    evidence: proposals/P315-unified-wall-sphere-chirality/attempts/0001/results.json
+    earned_by: proposals/P315-unified-wall-sphere-chirality/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: anisotropy_evasion
+      positive_intent: Prove the 7D flat-torus obstruction (including Gauss-Bonnet) and solve the backreacted 7D wall-sphere BVP with sub-Planckian curvatures and weak U(1)_M coupling.
+      requires: []
+      pass_licenses: [L1_anisotropy_evasion]
+      status: established
+    - id: coupled_stability
+      positive_intent: Verify zero ghosts, zero tachyons, exact Mukhanov-Sasaki boundary self-adjointness, and nonzero radion-S^2 coupling.
+      requires: [L1_anisotropy_evasion]
+      pass_licenses: [L2_coupled_stability]
+      status: established
+    - id: single_handedness_and_anomalies
+      positive_intent: Unify wall and flux chirality in 7D Clifford algebra, verify global Spin^c CP lifts and Dirac intertwiners, and cancel 6D/4D anomalies without photon-GS mixing or mirror quarks.
+      requires: [L1_anisotropy_evasion]
+      pass_licenses: [L3_single_handedness_global_lift]
+      status: established
+    - id: unified_7d_matching
+      positive_intent: Clear gravity, dark energy, EW screen, and unified 7D tree-level QCD+QED+weak nucleon matching without glued torus or strip.
+      requires: [L1_anisotropy_evasion, L2_coupled_stability, L3_single_handedness_global_lift]
+      pass_licenses: [L4_unified_7d_matching, L5_controls_and_scope]
+      status: established
+    - id: flavor_hierarchy_and_dark_fermion_relic
+      positive_intent: Derive hierarchical quark/lepton masses and CKM mixing from boundary flavor breaking on the round S^2 (Track 2) and recompute the Dirac dark-fermion relic density for primitive q_M = +-1 dark zero modes under the Wilson-line Higgs EW precision constraints.
+      requires: [L3_single_handedness_global_lift, L4_unified_7d_matching]
+      pass_licenses: []
+      status: open
+route_frontier:
+  active_obligation: flavor_hierarchy_and_dark_fermion_relic
+  considered: [unified_wall_sphere]
+  tried: [unified_wall_sphere]
+  failure_generated: [flat-torus-gauss-bonnet-obstruction, wall-928-7d-ew-drop, standalone-6d-su2-mod-6]
+  remaining: [boundary-flavor-hierarchy, wilson-line-ew-precision, primitive-qM-dark-fermion-relic]
+execution_state: complete
+objective_state: open
