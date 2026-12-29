@@ -1,0 +1,87 @@
+id: P313
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism
+base_release: 'emergence@7a20887'
+source_baseline: 'emergence@7a20887'
+selected_attempt: '0001'
+superseded_attempts: []
+question: Below its heavy levels, is the model's strong and electromagnetic sector QCD and QED, and how large is the rest?
+claims_proposed: []
+allowed_imports: [P282, P286, P289, P299, P305, P306, P309, P310, P312]
+declared_inputs:
+  - P309's color and coupling, and its measured bound on the physical strong CP angle
+  - P305/0003's quark masses. The up-down difference is a published lattice value imported through P299
+  - P312's walls, with one profile for quarks and leptons and the Higgs on the inner face
+  - No independent gauge kinetic or contact terms at the faces, and both gauge towers acting in one 4D theory
+  - Ceilings for nucleon matrix elements and a running factor of 10, set by judgment from published estimates
+candidates:
+  - id: tree_matching
+    description: Integrate out all heavy levels at tree level and compare with the standard theory at the same measured inputs.
+candidate_universe:
+  scope: Four-quark, stress-tensor and scalar exchange at tree level on the walls kept by P312 and on the torus of P305/0003
+  frozen_from:
+    - proposals/P305-v040-higgs-axis-selection/proposal.yaml
+    - proposals/P306-v040-weak-completion-dm-relic/proposal.yaml
+    - proposals/P309-declared-color-input/proposal.yaml
+    - proposals/P310-low-energy-limits/proposal.yaml
+    - proposals/P312-dynamical-gravity-wall/proposal.yaml
+  route_families: [tree_matching]
+  append_only_expansions: []
+license_registry:
+  - id: L1_tree_matching
+    proposition: At fixed alpha_s, alpha, G_mu, M_Z and quark masses the tree-level remainder of the wall and torus gauge levels, the strip of P306, the Higgs doublets, radion and gravitons beyond QCD, QED and the standard weak interaction is computed on 1,174 walls.
+    status: earned
+    evidence: proposals/P313-qcd-matching/attempts/0001/results.json
+    earned_by: proposals/P313-qcd-matching/attempts/0001/derivation.md
+  - id: L2_size
+    proposition: Under the stated ceilings for nucleon matrix elements, a stress test and not a strict bound, that remainder moves the average nucleon mass by less than 0.64 keV and the neutron-proton difference by less than 0.84 keV on every wall.
+    status: earned
+    evidence: proposals/P313-qcd-matching/attempts/0001/results.json
+    earned_by: proposals/P313-qcd-matching/attempts/0001/derivation.md
+  - id: L3_low_energy_coupling
+    proposition: P309's coupling gives alpha_s(2 GeV) = 0.3015 with four flavors and Lambda = 334 MeV with three.
+    status: earned
+    evidence: proposals/P313-qcd-matching/attempts/0001/results.json
+    earned_by: proposals/P313-qcd-matching/attempts/0001/derivation.md
+  - id: L4_tree_angle
+    proposition: For real vacuum values with nonzero determinants arg det(M_u M_d) of P305/0003 is 0 or pi at tree level, and pi in its vacuum. The QCD angle stays an input.
+    status: earned
+    evidence: proposals/P313-qcd-matching/attempts/0001/results.json
+    earned_by: proposals/P313-qcd-matching/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: matching
+      positive_intent: Match every listed tree exchange at fixed measured inputs, with absolute benchmarks.
+      requires: []
+      pass_licenses: [L1_tree_matching]
+      status: established
+    - id: size
+      positive_intent: Bound the shifts of nucleon masses. The registered rule failed and was replaced once, before use.
+      requires: [L1_tree_matching]
+      pass_licenses: [L2_size]
+      status: established
+    - id: running
+      positive_intent: Run the coupling to 2 GeV and compare with an independent code.
+      requires: []
+      pass_licenses: [L3_low_energy_coupling]
+      status: established
+    - id: angle
+      positive_intent: Find the signed determinant of the quark matrices.
+      requires: []
+      pass_licenses: [L4_tree_angle]
+      status: established
+    - id: loops
+      positive_intent: Match at one loop, including the strong CP angle.
+      requires: [L1_tree_matching, L4_tree_angle]
+      pass_licenses: []
+      status: open
+route_frontier:
+  active_obligation: loops
+  considered: [tree_matching]
+  tried: [tree_matching]
+  failure_generated: [placeholder-matrix-elements, electroweak-upper-estimate, strip-left-out]
+  remaining: [loops, matrix-elements, joined-torus-and-wall, nucleon-targets-of-P307]
+execution_state: complete
+objective_state: open
