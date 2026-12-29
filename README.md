@@ -2,7 +2,7 @@
 
 **A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399376.svg)](https://doi.org/10.5281/zenodo.25399376) [![Paper](https://img.shields.io/badge/Paper-Vantasner%20Journal-2b5c8f.svg)](https://vantasner.io/journal/shared-eft-window/)
 
-The current verification suite covers **58/58 proposals (`P254`–`P310`, `P312`)**, **45 Lean 4.37.1 modules** (`1,432` checked theorem declarations, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **47 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
+The current verification suite covers **58/58 proposals (`P254`–`P310`, `P312`)**, **45 Lean 4.37.1 modules** (`1,446` checked theorem declarations, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **47 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
 
 ---
 
@@ -88,8 +88,8 @@ The earlier work below describes a proposed shared infrared effective field theo
 | [UnifiedB1BoundState](formal/Emergence/UnifiedB1BoundState.lean) | 25 | P307 | Spectral flow, projected charge, Feynman–Hellmann, stationarity and pole response. |
 | [DynamicalVacuumProtection](formal/Emergence/DynamicalVacuumProtection.lean) | 6 | P308 | Affine response, source Hessian, relative flux, cap limit and driven scaling. |
 | [DeclaredColorInput](formal/Emergence/DeclaredColorInput.lean) | 6 | P309 | Quark charges for any number of colors, integer singlet charge, sixteen-flavor limit and exchange bound. |
-| [DynamicalGravityWall](formal/Emergence/DynamicalGravityWall.lean) | 8 | P312 | Swap ratio, sign and bound, linked relic mass, absorbed constants and Hubble bound. |
-| **Total** | **1,432** | **`P254`–`P312`** | **45 modules audited transitively against `[propext, Classical.choice, Quot.sound]` under Lean 4.37.1.** |
+| [DynamicalGravityWall](formal/Emergence/DynamicalGravityWall.lean) | 22 | P312 | Swap ratio, sign and bound, linked relic mass, absorbed constants and Hubble bound. |
+| **Total** | **1,446** | **`P254`–`P312`** | **45 modules audited transitively against `[propext, Classical.choice, Quot.sound]` under Lean 4.37.1.** |
 
 *(The formal proofs certify the stated reduced algebraic and analytic models. The nonlinear soliton BVP and 3D grid spectrum, soft-breaking quadrature, phenomenological conformal running, and microscopic non-perturbative questions remain numerical or open as stated below.)*
 
@@ -171,7 +171,7 @@ The earlier work below describes a proposed shared infrared effective field theo
 | [P308](proposals/P308-v050-dynamical-vacuum-protection/attempts/0001/derivation.md) | Stages 2–5 | Vacuum and warm exit | Mean and scale constraints absorb affine terms. The matched warm history depends on flux data, initial conditions and the thermal model. |
 | [P309](proposals/P309-declared-color-input/attempts/0001/derivation.md) | Stage 3 | Color | Assumed, not derived. Quark charges, singlet rules and running follow. The number three stays unexplained. |
 | [P310](proposals/P310-low-energy-limits/attempts/0001/derivation.md) | Stages 2–4 | Low-energy limits | The scalars and torus gluons of P305/0003 stay inside the tested flavor limits. P305/0002 fails. The neutron dipole, the weak strip and the endpoint scalars are untested. |
-| [P312](proposals/P312-dynamical-gravity-wall/attempts/0001/derivation.md) | Stages 2–5 | Wall length, gravity and dark sector | One stabilized 5D wall replaces P303's four locks. Newton's constant and both dark densities are matched. Vacuum tensor modes from inflation would exclude it, if the wall was present then. |
+| [P312](proposals/P312-dynamical-gravity-wall/attempts/0001/derivation.md) | Stages 2–5 | Wall length, gravity and dark sector | One stabilized 5D wall replaces P303's four locks. Newton's constant and both dark densities are matched. Vacuum tensor modes from inflation with r above 4.7e-20 would exclude it, if the wall was present and settled then. |
 
 ---
 

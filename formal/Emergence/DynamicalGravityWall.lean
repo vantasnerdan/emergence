@@ -39,7 +39,8 @@ theorem swap_log_le {A B C D : ℝ} (hB : 0 < B) (hC : 0 < C) (h : A*D - B*C = 1
 theorem portal_from_mass {a b mu e2 : ℝ} (ha : 0 < a) (hmu : 0 < mu) :
     e2*b/mu = (b/a)*(e2*a*mu)/mu^2 := by field_simp
 
-/-- Relic density proportional to `m * kappa^2` with the linked coupling fixes one mass. -/
+/-- For a fixed yield `Y`, a relic density `Y * m * kappa^2` with the linked coupling fixes one mass.
+The radion resonance, whose vertex depends on `m`, is outside this statement. -/
 theorem relic_mass_unique {Y r mu m n : ℝ} (hY : 0 < Y) (hr : 0 < r) (hmu : 0 < mu)
     (hm : 0 < m) (hn : 0 < n)
     (h : Y*m*(r*m/mu^2)^2 = Y*n*(r*n/mu^2)^2) : m = n := by

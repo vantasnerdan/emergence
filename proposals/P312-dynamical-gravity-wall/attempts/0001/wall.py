@@ -48,40 +48,46 @@ def scales(D, S, R):
     I = simpson(np.exp(2*(S-S[-1]))/R, S); k = MRED*D[:, 4]**1.5/np.sqrt(I); return k, k*np.exp(-S[-1])
 
 
-def radion(D, n=450, top=9.):
-    """Lowest scalar level m^2/mu^2 with stiff faces, by shooting. A level at or below zero would be a tachyon."""
-    u, b, t = D[:, [0]], D[:, [1]]**2, D[:, [3]]; X, Q = climb(D, slope(D)[:, None], 2*n, top, keep=True); d = top/n; W = len(D)
-    R = np.sqrt((b[:, 0]*Q[..., 0]**2/2-U(X[..., 0], u[:, 0], b[:, 0]))/6)[..., None]
-    def end(m2):
-        F = np.ones_like(m2); G = 2*t*F
-        def f(j, F, G):
-            a = -R[j]; r = -4*a+Ux(X[j], u, b)/(b*Q[j]); e = np.exp(-j*d); return -G/R[j], -(-2*a*G+4*b*Q[j]**2/3*F+2*r*G+4*a*r*F-m2*e*F)/R[j]
-        for i in range(n):
-            j = 2*i; k1 = f(j, F, G); k2 = f(j+1, F+d/2*k1[0], G+d/2*k1[1]); k3 = f(j+1, F+d/2*k2[0], G+d/2*k2[1]); k4 = f(j+2, F+d*k3[0], G+d*k3[1])
-            F, G = F+d/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]), G+d/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]); c = np.hypot(F, G); F, G = F/c, G/c
-        return G-2*R[-1]*F
-    tachyon = end(np.concatenate([-np.geomspace(1e3, 1e-6, 40)])[None]*np.ones((W, 1))); g = np.geomspace(1e-5, 60, 60)[None]*np.ones((W, 1))
-    no_tachyon = (np.sign(tachyon) == np.sign(tachyon[:, -1:])).all(1) & (np.sign(tachyon[:, -1]) == np.sign(end(g)[:, 0]))
-    for _ in range(5):
-        v = np.sign(end(g)); c = v[:, 1:]*v[:, :-1] < 0; i = np.argmax(c, 1); ok = c.any(1); j = np.arange(W); lo, hi = g[j, i], g[j, i+1]; g = lo[:, None]+(hi-lo)[:, None]*np.linspace(0, 1, 16)
-        if _ == 0: found = ok
-    return np.where(found, (lo+hi)/2, np.nan), no_tachyon
+def curvature(D, S, x, R):
+    """Largest sectional curvatures anywhere on the wall, square roots in units of M5: |A'| and |A''+A'^2|^(1/2)."""
+    u, b, t = D[:, 0], D[:, 1]**2, D[:, 3]; bp2 = 2*(6*R*R+U(x, u, b)); return D[:, 4]*R.max(0), D[:, 4]*np.sqrt(np.abs(R*R-bp2/3)).max(0)
 
 
-def radion_norm(D, m2, e=1e-3):
-    """d(canonical field)/d ln mu over mu. V'(ln mu) = 12 mu^4 (|A'|-t), so m^2 norm^2 = 12 d|A'|/d ln mu."""
-    u, b = D[:, [0]], D[:, [1]]**2; p = slope(D)[:, None]*(1+np.array([[-e, 0, e]])); J = np.sqrt((b*p*p/2-U(1-D[:, [2]], u, b))/6); S = height(D, p, 800)
-    return np.sqrt(12*(J[:, 2]-J[:, 0])/(S[:, 0]-S[:, 2])/m2)*D[:, 4]**-1.5
+def lowest(D, p, h2=0., n=500, top=12.):
+    """Lowest scalar level with stiff faces, lam = m^2+4h^2 in inner k units, and the mode on the grid (S, Y, P Y').
+    -(P Y')' + (2/3) Y/a^2 = lam P Y/a^2, P = 1/(a^2 b x'^2), Y'=0 at the faces, a = e^S, F = Y/a^2. Every coefficient is positive
+    where x' does not vanish, so lam > 0. The outer slope P Y' falls from a positive value and first crosses zero at the lowest lam."""
+    u, b = D[:, 0], D[:, 1]**2; X, Q = climb(D, p[:, None], 2*n, top, h2, True); X, Q = X[..., 0], Q[..., 0]; h2 = np.broadcast_to(np.asarray(h2, float).reshape(-1), p.shape); S = np.linspace(0, top, 2*n+1)[:, None]
+    R = np.sqrt((b*Q*Q/2-U(X, u, b))/6+h2*np.exp(-2*S)); e = np.exp(-2*S); one = Q.min(0) > 0; c1 = b*Q*Q/(e*R); c2 = 2*e/(3*R); c3 = e*e/(b*Q*Q*R); d = top/n      # Y_S = c1 Z, Z_S = (c2 - lam c3) Y
+    hi = simpson(c2, S)/simpson(c3, S); lo = np.zeros_like(hi)
+    def shoot(lam, keep=False):
+        Y, Z, out = np.ones_like(lam), np.zeros_like(lam), []; low = np.ones(len(lam), bool)
+        for i in range(0, 2*n, 2):
+            if keep: out.append((Y, Z))
+            g = [c2[j]-lam*c3[j] for j in (i, i+1, i+2)]; k1 = c1[i]*Z, g[0]*Y; k2 = c1[i+1]*(Z+d/2*k1[1]), g[1]*(Y+d/2*k1[0]); k3 = c1[i+1]*(Z+d/2*k2[1]), g[1]*(Y+d/2*k2[0]); k4 = c1[i+2]*(Z+d*k3[1]), g[2]*(Y+d*k3[0])
+            Y, Z = Y+d/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]), Z+d/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]); low &= Y > 0
+        if keep: return np.array([o[0] for o in out]+[Y]), np.array([o[1] for o in out]+[Z])
+        return low & (Z > 0), Z
+    hi = hi*(1+1e-9); shoot0 = zl = shoot(lo)[1]; zh = shoot(hi)[1]
+    for i in range(40):                                              # bisection, then regula falsi with halving (Illinois)
+        m = (lo+hi)/2 if i < 8 else np.where(zh < 0, hi-zh*(hi-lo)/(zh-zl), (lo+hi)/2); g, z = shoot(m); last = np.zeros_like(lo, int) if i <= 8 else last
+        zl, zh, lo, hi = np.where(g, z, np.where(last < 0, zl/2, zl)), np.where(g, np.where(last > 0, zh/2, zh), z), np.where(g, m, lo), np.where(g, hi, m); last = np.where(g, 1, -1)
+        if i > 8 and np.all((hi-lo < 1e-11*hi) | (np.abs(z) < 1e-12*np.abs(shoot0))): lo = np.where(np.abs(z) < 1e-12*np.abs(shoot0), m, lo); break
+    Y, Z = shoot(lo, True); S, e, R, c1 = S[::2], e[::2], R[::2], c1[::2]
+    norm2 = np.sum((lambda f: (f[1:]+f[:-1])/2*np.diff(S, axis=0))(6*e*Y*Y/R+9*Z*Z*c1), axis=0); return lo, one, np.sqrt(norm2)*D[:, 4]**-1.5, (S, Y)
 
 
-def hubble(D, n=400, top=5.):
-    """Largest Hubble rate over mu(0) of any stationary wall with an inflating 4D section, and |A'| there."""
-    u, b, t = D[:, [0]], D[:, [1]]**2, D[:, [3]]; p = slope(D)[:, None]*(1-np.r_[0, 1e-3, np.linspace(.02, 2, 79)]); h2 = np.maximum((6*t*t+U(1-D[:, [2]], u, b)-b*p*p/2)/6, 0)
-    S = height(D, p, n, top, h2); H = np.sqrt(h2)*np.exp(S[:, :1]-S); i = np.nanargmax(H, 1); out = H[np.arange(len(D)), i]; inside = (i > 0) & (i < 80)
-    for m in np.where((i > 1) & (i < 79))[0]:
-        z = slice(i[m]-1, i[m]+2)
-        if np.isfinite(H[m, z]).all(): c = np.polyfit(p[m, z]-p[m, i[m]], H[m, z]/out[m], 2); out[m] *= 1-c[1]**2/(4*c[0])
-    return out, inside
+def rates(D, z, n=500, top=8.):
+    """Hubble rate at the outer face over mu(0), for inner slopes z times the flat one, z in [-1, 1], shape (walls, m)."""
+    u, b, t = D[:, [0]], D[:, [1]]**2, D[:, [3]]; p0 = slope(D)[:, None]; h2 = b*p0*p0*(1-z*z)/12
+    return np.sqrt(h2)*np.exp(height(D, p0, n, top)-height(D, p0*z, n, top, h2)), h2
+
+
+def hubble(D, n=500, top=8.):
+    """Largest Hubble rate of any stationary wall. Both signs of the inner slope are searched, and the maximum is itself a solution."""
+    g = np.r_[0, np.geomspace(1e-6, 2, 140)]; z = 1-g[None]*np.ones((len(D), 1)); H, _ = rates(D, z, n, top); j = np.arange(len(D)); i = np.nanargmax(H, 1); lo, hi = z[j, np.minimum(i+1, 140)], z[j, np.maximum(i-1, 0)]; edge = (i == 0) | (i == 140)
+    for _ in range(6): q = lo[:, None]+(hi-lo)[:, None]*np.linspace(0, 1, 9); H, h2 = rates(D, q, n, top); i = np.nanargmax(H, 1); lo, hi = q[j, np.maximum(i-1, 0)], q[j, np.minimum(i+1, 8)]
+    return H[j, i], ~edge, q[j, i], h2[j, i]
 
 
 def gluon(D, S, x, R):

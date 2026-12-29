@@ -12,12 +12,13 @@ claims_proposed: []
 allowed_imports: [P258, P259, P292, P293, P294, P303, P306, P308]
 declared_inputs:
   - Newton's constant, the dark energy density and the dark matter density, matched
-  - Six wall numbers between 0.1 and 10, curvature at the inner face at most M5, and one ratio of order one
+  - Six wall numbers between 0.1 and 10, both curvatures at most M5, and one ratio of order one
+  - Bulk profiles of the visible gauge fields and fermions from P258 and P259, the same for all species, with the Higgs on the inner face
   - One tuning of the outer tension
   - P293's discrete exchange of boundary projectors and P292's equal spectra across spins
   - Shadow parity, and fermion number broken only at the inner face
   - P308's reference split and flux data
-  - The wall is present when CMB scales leave the horizon, and no epoch before 200 GeV was hotter
+  - The wall is present and nearly stationary when CMB scales leave the horizon, and no epoch before 200 GeV was hotter
 candidates:
   - id: stabilized_wall
     description: Five-dimensional gravity with one scalar and two faces. Gravity is the massless mode, and the shadow fields live on the same wall.
@@ -34,29 +35,29 @@ candidate_universe:
   append_only_expansions: []
 license_registry:
   - id: L1_locked_length
-    proposition: Each stored wall has a static solution with a fixed length, a positive lowest scalar level and no scalar level below zero, without the four locks of P303.
+    proposition: Each wall in the set has a static solution with a fixed length and only positive scalar levels, without the four locks of P303.
     status: earned
     evidence: proposals/P312-dynamical-gravity-wall/attempts/0001/results.json
     earned_by: proposals/P312-dynamical-gravity-wall/attempts/0001/derivation.md
   - id: L2_swap_energy
-    proposition: A discrete exchange for a neutral bulk scalar pair gives the observed dark energy density for a bulk mass between 0.1 and 10 k on 1,412 of 1,413 walls. The remaining wall needs 10.49 k and is left out.
+    proposition: A discrete exchange for a neutral bulk scalar pair gives the observed dark energy density for a bulk mass between 0.1 and 10 k on 1,174 walls with curvature below M5. One further wall needs 10.49 k and is left out.
     status: earned
     evidence: proposals/P312-dynamical-gravity-wall/attempts/0001/results.json
     earned_by: proposals/P312-dynamical-gravity-wall/attempts/0001/derivation.md
   - id: L3_linked_relic
-    proposition: One overlap sets the mass and the Higgs coupling of a bulk fermion. The observed relic density then fixes a mass between 0.07 and 51 MeV over the set.
+    proposition: One overlap sets the mass and the Higgs coupling of a bulk fermion. The observed relic density then fixes a mass between 0.07 and 51 MeV over the set, for the stated thermal history.
     status: earned
     evidence: proposals/P312-dynamical-gravity-wall/attempts/0001/results.json
     earned_by: proposals/P312-dynamical-gravity-wall/attempts/0001/derivation.md
   - id: L4_tensor_ceiling
-    proposition: No wall in the set is stationary above a Hubble rate of 61 TeV. Vacuum tensor modes with r above 6.1e-20 exclude every such wall present at horizon exit.
+    proposition: No wall in the set is stationary above a Hubble rate of 54 TeV. Standard vacuum tensor modes with r above 4.7e-20 exclude every such wall that is present and nearly stationary at horizon exit.
     status: earned
     evidence: proposals/P312-dynamical-gravity-wall/attempts/0001/results.json
     earned_by: proposals/P312-dynamical-gravity-wall/attempts/0001/derivation.md
 obligation_graph:
   nodes:
     - id: length
-      positive_intent: Solve every wall with its full backreaction and test its lowest scalar level.
+      positive_intent: Solve every wall with its full backreaction and find its lowest scalar level.
       requires: []
       pass_licenses: [L1_locked_length]
       status: established
@@ -84,7 +85,7 @@ route_frontier:
   active_obligation: wall-origin
   considered: [stabilized_wall]
   tried: [stabilized_wall]
-  failure_generated: [weak-scalar, old-shadow-mass, high-scale-inflation]
+  failure_generated: [weak-scalar, old-shadow-mass, high-scale-inflation, large-curvature]
   remaining: [wall-origin, higgs-mass, face-rule-for-chirality, equal-spectra-across-spins]
 execution_state: complete
 objective_state: open
