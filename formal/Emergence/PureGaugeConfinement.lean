@@ -10,21 +10,23 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 
 /-!
-# P286 Attempt 0003: Pure SU(3)_c Confinement, V-Scheme Matching & Weighted Continuum Limits
+# P286 Attempt 0003: Pure SU(3)_c Confinement, V-Scheme Matching & Three-Point Affine Recovery
 
-Machine-checked algebraic and normalization identities shared across `P286/attempts/0003`:
+Nine source theorems checking conditional algebraic identities, signs, and exact affine recovery
+used in `P286/attempts/0003` (Airy numerics, Beneke PS matching, the radial Schrödinger solver,
+and lattice fits remain numerical and outside Lean):
 1. **Sommer–Cornell scale identity:** `r0^2 * (sigma + e / r0^2) = 33 / 20 ↔ r0^2 * sigma = 33 / 20 - e`,
    positivity of `r0^2 * sigma` for `e < 33 / 20`, and strict decrease in `e`.
-2. **Absolute-normalization Coulomb 2S–1S benchmark:** for reduced mass `mu = m_c / 2` and
-   `E_n = -(m_c * e^2) / (4 * n^2)`, `E_1 < E_2 < 0` and `E_2 - E_1 = 3 * m_c * e^2 / 16`.
+2. **Coulomb 2S–1S algebraic check:** taking `E_n = -(m_c * e^2) / (4 * n^2)` as input for reduced
+   mass `mu = m_c / 2`, `E_1 < E_2 < 0` and `E_2 - E_1 = 3 * m_c * e^2 / 16`.
 3. **1-loop SU(3)_c V-scheme static-potential shift (`a1(nf) = 31/3 - 10*nf/9`):**
    exact rational values at `nf = 0, 3, 4, 5`, strict positivity for `nf ≤ 9`, and strict enhancement
    `alpha_V > alpha_MSbar` for every `alpha_MSbar > 0` and `a1 > 0`.
 4. **2-loop SU(3)_c beta coefficients (`beta0 = 11 - 2*nf/3`, `beta1 = 102 - 38*nf/3`):**
    strict positivity for `nf ≤ 8` (covering the physical flavor thresholds `nf = 0, 3, 4, 5, 6`).
-5. **Weighted linear-in-`a^2` continuum regression uniqueness:** for three lattice spacings with
-   positive weights and non-zero weighted variance, exact linear data `y_i = c0 + c1 * x_i`
-   uniquely recovers the continuum intercept `c0` and slope `c1`.
+5. **Three-point weighted affine recovery:** for three points with positive weights and `x1 ≠ x2`,
+   the weighted regression determinant is strictly positive and exact affine data `y_i = c0 + c1 * x_i`
+   recovers `c0` and `c1`.
 -/
 
 namespace Emergence.PureGaugeConfinement

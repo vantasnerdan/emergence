@@ -5,8 +5,8 @@
     "g_dual_2p25_retired": true,
     "arbitrary_alpha_s_0p36_retired": true,
     "replacement_sources": [
-      "Astra 24^3x48 & 16^3x32 FP64 pure-SU(3)_c Wilson lattice (Track A)",
-      "P309 declared SU(3)_c 2-loop MS-bar + 1-loop V-scheme running (Track B)"
+      "Astra 24^3x48 & 16^3x32 FP64 pure-SU(3)_c Wilson lattice (Track A, dimensionless static potential)",
+      "P309 declared SU(3)_c 2-loop MS-bar + frozen momentum-space 1-loop V-scheme running (Track B)"
     ]
   },
   "sympy_identities": {
@@ -59,6 +59,7 @@
     "gluon_ghost_dressing_sha256": "583128a771ca2e895e9c661006c3986b6a2c76931b5b5c0a7ce5476cd9244e5b",
     "observables24_sha256": "b7da5e8b082d87968c3d0320071f856c67a2e8584ef0d9d7ebf2ee137c9dd8a1",
     "observables16_sha256": "d9ff6b3d397213ec62d15664d0dc8b8f26621b68ae824cc6a1ce0fc3c3b676f1",
+    "controls_scope": "First saved field per (L, beta) ensemble; polar-projected APE with det phase.",
     "max_unitarity_det": 1.3334236103572998e-15,
     "max_delta_overrelax": 2.220446049250313e-16,
     "max_delta_gauge": 0.0,
@@ -68,34 +69,45 @@
     "min_physical_plaquette": 0.5745413873614522,
     "max_landau_residual": 9.994091508954806e-14,
     "max_landau_plaquette_drift": 1.5425438704141925e-12,
-    "landau_mom3_pilot_24": [
-      {
-        "beta": 5.85,
-        "alpha_T_mu3": 0.22184956655977245,
-        "alpha_T_mu3_se": 0.016074655963531564,
-        "m_screen_GeV": 0.3161253230701985,
-        "m_screen_GeV_se": 0.01362455455272598
-      },
-      {
-        "beta": 6.0,
-        "alpha_T_mu3": 0.2475599343028645,
-        "alpha_T_mu3_se": 0.006091776905591707,
-        "m_screen_GeV": 0.2818615729646451,
-        "m_screen_GeV_se": 0.02170633323457902
-      },
-      {
-        "beta": 6.2,
-        "alpha_T_mu3": 0.24810651358484773,
-        "alpha_T_mu3_se": 0.011467713295470167,
-        "m_screen_GeV": 0.2935794362029617,
-        "m_screen_GeV_se": 0.00805686561886996
-      }
-    ]
+    "landau_mom3_legacy_scale_pilot_24": {
+      "note": "Phase 1 legacy-scale (sigma=0.18648744 GeV^2) diagnostics; first gauge copy, 3 configs/ensemble, Gribov/scale outside SE; unused in 0003 gaps.",
+      "ensembles": [
+        {
+          "beta": 5.85,
+          "legacy_scale_sigma_GeV2": 0.18648744,
+          "n_configs": 3,
+          "alpha_T_mu3_legacy_scale": 0.22184956655977245,
+          "alpha_T_mu3_se": 0.016074655963531564,
+          "m_screen_GeV_legacy_scale": 0.3161253230701985,
+          "m_screen_GeV_se": 0.01362455455272598
+        },
+        {
+          "beta": 6.0,
+          "legacy_scale_sigma_GeV2": 0.18648744,
+          "n_configs": 3,
+          "alpha_T_mu3_legacy_scale": 0.2475599343028645,
+          "alpha_T_mu3_se": 0.006091776905591707,
+          "m_screen_GeV_legacy_scale": 0.2818615729646451,
+          "m_screen_GeV_se": 0.02170633323457902
+        },
+        {
+          "beta": 6.2,
+          "legacy_scale_sigma_GeV2": 0.18648744,
+          "n_configs": 3,
+          "alpha_T_mu3_legacy_scale": 0.24810651358484773,
+          "alpha_T_mu3_se": 0.011467713295470167,
+          "m_screen_GeV_legacy_scale": 0.2935794362029617,
+          "m_screen_GeV_se": 0.00805686561886996
+        }
+      ]
+    }
   },
-  "track_a_lattice_continuum": {
+  "track_a_lattice_fixed_L_intercepts": {
+    "scope_caveat": "Three beta values at fixed site count L=24 (1 dof), cross-checked against L=16; changing physical box size La means no controlled fixed-physical-volume infinite-volume limit is claimed.",
     "volume_24": {
       "L": 24,
       "N_configs": 96,
+      "n_blocks": 12,
       "ensembles": [
         {
           "L": 24,
@@ -144,37 +156,40 @@
         }
       ],
       "r0_sqrt_sigma_span_pct": 1.4531108108767101,
-      "continuum_r0_sqrt_sigma": {
+      "fixed_L_a2_intercept_r0_sqrt_sigma": {
         "intercept": 1.1885498775567083,
-        "intercept_se": 0.003499795051631751,
+        "intercept_se_fixed_x": 0.003499795051631751,
         "slope": -0.4922787828517873,
-        "slope_se": 0.10975464517386012,
+        "slope_se_fixed_x": 0.10975464517386012,
         "chi2": 2.7435149749527854,
-        "dof": 1
+        "dof": 1,
+        "intercept_se_joint_jackknife": 0.003695724716513994
       },
-      "continuum_e_coulomb": {
+      "fixed_L_a2_intercept_e_coulomb": {
         "intercept": 0.23769960132709675,
-        "intercept_se": 0.008212556543253773,
+        "intercept_se_fixed_x": 0.008212556543253773,
         "slope": 1.1504336530111188,
-        "slope_se": 0.2564315515996727,
+        "slope_se_fixed_x": 0.2564315515996727,
         "chi2": 2.7882810302399434,
-        "dof": 1
+        "dof": 1,
+        "intercept_se_joint_jackknife": 0.008671612886964367
       },
+      "joint_jackknife_corr_e_r0s": -0.9999729658839589,
       "systematics": {
         "t_minus": {
           "r0_sqrt_sigma": {
             "intercept": 1.189016973518972,
-            "intercept_se": 0.0014214391764881627,
+            "intercept_se_fixed_x": 0.0014214391764881627,
             "slope": -0.42297980491332854,
-            "slope_se": 0.03758073536300096,
+            "slope_se_fixed_x": 0.03758073536300096,
             "chi2": 0.4585875422592141,
             "dof": 1
           },
           "e_coulomb": {
             "intercept": 0.23649585349384128,
-            "intercept_se": 0.0033407960772079454,
+            "intercept_se_fixed_x": 0.0033407960772079454,
             "slope": 0.9911864200310783,
-            "slope_se": 0.0879511322669349,
+            "slope_se_fixed_x": 0.0879511322669349,
             "chi2": 0.493740804404857,
             "dof": 1
           }
@@ -182,17 +197,17 @@
         "t_plus": {
           "r0_sqrt_sigma": {
             "intercept": 1.1885612585346286,
-            "intercept_se": 0.007884080721341037,
+            "intercept_se_fixed_x": 0.007884080721341037,
             "slope": -0.4972529582729388,
-            "slope_se": 0.24099773878095476,
+            "slope_se_fixed_x": 0.24099773878095476,
             "chi2": 0.23010315391703193,
             "dof": 1
           },
           "e_coulomb": {
             "intercept": 0.23766237405246615,
-            "intercept_se": 0.01848540354919172,
+            "intercept_se_fixed_x": 0.01848540354919172,
             "slope": 1.162332135656333,
-            "slope_se": 0.5627981997130012,
+            "slope_se_fixed_x": 0.5627981997130012,
             "chi2": 0.2366106608869282,
             "dof": 1
           }
@@ -200,17 +215,17 @@
         "no_correction": {
           "r0_sqrt_sigma": {
             "intercept": 1.1760105367498634,
-            "intercept_se": 0.004118568204548404,
+            "intercept_se_fixed_x": 0.004118568204548404,
             "slope": -0.6944511400178849,
-            "slope_se": 0.12940946283545493,
+            "slope_se_fixed_x": 0.12940946283545493,
             "chi2": 2.8284326384602743,
             "dof": 1
           },
           "e_coulomb": {
             "intercept": 0.2676906580903829,
-            "intercept_se": 0.00950444927046413,
+            "intercept_se_fixed_x": 0.00950444927046413,
             "slope": 1.593895129291243,
-            "slope_se": 0.2967041198919735,
+            "slope_se_fixed_x": 0.2967041198919735,
             "chi2": 2.908243574637219,
             "dof": 1
           }
@@ -218,17 +233,17 @@
         "omit_r2": {
           "r0_sqrt_sigma": {
             "intercept": 1.1937638914764765,
-            "intercept_se": 0.00985068010200738,
+            "intercept_se_fixed_x": 0.00985068010200738,
             "slope": -0.7207684583047647,
-            "slope_se": 0.3470396981048096,
+            "slope_se_fixed_x": 0.3470396981048096,
             "chi2": 2.4168716177124008,
             "dof": 1
           },
           "e_coulomb": {
             "intercept": 0.22539295270222356,
-            "intercept_se": 0.023159187133671277,
+            "intercept_se_fixed_x": 0.023159187133671277,
             "slope": 1.6909873613757571,
-            "slope_se": 0.8124658849337782,
+            "slope_se_fixed_x": 0.8124658849337782,
             "chi2": 2.4319260155320785,
             "dof": 1
           }
@@ -238,6 +253,7 @@
     "volume_16": {
       "L": 16,
       "N_configs": 72,
+      "n_blocks": 9,
       "ensembles": [
         {
           "L": 16,
@@ -286,37 +302,40 @@
         }
       ],
       "r0_sqrt_sigma_span_pct": 1.406206508728598,
-      "continuum_r0_sqrt_sigma": {
+      "fixed_L_a2_intercept_r0_sqrt_sigma": {
         "intercept": 1.1882185368209568,
-        "intercept_se": 0.00802653074529364,
+        "intercept_se_fixed_x": 0.00802653074529364,
         "slope": -0.5318700085347485,
-        "slope_se": 0.2473028798121937,
+        "slope_se_fixed_x": 0.2473028798121937,
         "chi2": 1.7784143923548057,
-        "dof": 1
+        "dof": 1,
+        "intercept_se_joint_jackknife": 0.008553728971079477
       },
-      "continuum_e_coulomb": {
+      "fixed_L_a2_intercept_e_coulomb": {
         "intercept": 0.23862756865896112,
-        "intercept_se": 0.01881350887572813,
+        "intercept_se_fixed_x": 0.01881350887572813,
         "slope": 1.2393020714255647,
-        "slope_se": 0.5775894082276952,
+        "slope_se_fixed_x": 0.5775894082276952,
         "chi2": 1.7977888926129835,
-        "dof": 1
+        "dof": 1,
+        "intercept_se_joint_jackknife": 0.020040258889041176
       },
+      "joint_jackknife_corr_e_r0s": -0.9999737986617432,
       "systematics": {
         "t_minus": {
           "r0_sqrt_sigma": {
             "intercept": 1.1898012120301742,
-            "intercept_se": 0.003783696494844072,
+            "intercept_se_fixed_x": 0.003783696494844072,
             "slope": -0.43554421373973107,
-            "slope_se": 0.0947147460772027,
+            "slope_se_fixed_x": 0.0947147460772027,
             "chi2": 0.06605333753592914,
             "dof": 1
           },
           "e_coulomb": {
             "intercept": 0.2346412113910603,
-            "intercept_se": 0.008885677561124104,
+            "intercept_se_fixed_x": 0.008885677561124104,
             "slope": 1.021127607232485,
-            "slope_se": 0.22158030724872502,
+            "slope_se_fixed_x": 0.22158030724872502,
             "chi2": 0.06096498344882057,
             "dof": 1
           }
@@ -324,17 +343,17 @@
         "t_plus": {
           "r0_sqrt_sigma": {
             "intercept": 1.181664680196753,
-            "intercept_se": 0.020825017299491305,
+            "intercept_se_fixed_x": 0.020825017299491305,
             "slope": -0.34864205168409595,
-            "slope_se": 0.6898126130786968,
+            "slope_se_fixed_x": 0.6898126130786968,
             "chi2": 3.1966057200603153,
             "dof": 1
           },
           "e_coulomb": {
             "intercept": 0.25367361007275446,
-            "intercept_se": 0.049300687094390006,
+            "intercept_se_fixed_x": 0.049300687094390006,
             "slope": 0.8379838750938938,
-            "slope_se": 1.6304417516609995,
+            "slope_se_fixed_x": 1.6304417516609995,
             "chi2": 3.2021673013375604,
             "dof": 1
           }
@@ -342,17 +361,17 @@
         "no_correction": {
           "r0_sqrt_sigma": {
             "intercept": 1.1726945300149696,
-            "intercept_se": 0.009524000186554808,
+            "intercept_se_fixed_x": 0.009524000186554808,
             "slope": -0.6788093140502842,
-            "slope_se": 0.2914048521037453,
+            "slope_se_fixed_x": 0.2914048521037453,
             "chi2": 1.3248035482071545,
             "dof": 1
           },
           "e_coulomb": {
             "intercept": 0.27557092072757766,
-            "intercept_se": 0.021922706599296536,
+            "intercept_se_fixed_x": 0.021922706599296536,
             "slope": 1.55177573612474,
-            "slope_se": 0.6674387052423658,
+            "slope_se_fixed_x": 0.6674387052423658,
             "chi2": 1.3493365770409809,
             "dof": 1
           }
@@ -360,26 +379,26 @@
         "omit_r2": {
           "r0_sqrt_sigma": {
             "intercept": 1.2015779495580103,
-            "intercept_se": 0.02419894755616467,
+            "intercept_se_fixed_x": 0.02419894755616467,
             "slope": -1.226278163069288,
-            "slope_se": 0.7053807284489766,
+            "slope_se_fixed_x": 0.7053807284489766,
             "chi2": 0.04001322116795743,
             "dof": 1
           },
           "e_coulomb": {
             "intercept": 0.20810680745194596,
-            "intercept_se": 0.05566581785262643,
+            "intercept_se_fixed_x": 0.05566581785262643,
             "slope": 2.8342758689436955,
-            "slope_se": 1.606345927018274,
+            "slope_se_fixed_x": 1.606345927018274,
             "chi2": 0.03475732067249619,
             "dof": 1
           }
         }
       }
     },
-    "finite_volume_agreement_sigma": {
-      "r0_sqrt_sigma": 0.03784002793043456,
-      "e_coulomb": 0.04520520157017129
+    "two_volume_agreement_sigma": {
+      "r0_sqrt_sigma": 0.03555930673676551,
+      "e_coulomb": 0.0424972213927029
     },
     "luscher_pi_over_12": 0.2617993877991494,
     "glueball_0pp_status": "unresolved_plateau_across_operators",
@@ -405,77 +424,178 @@
     }
   },
   "charmonium": {
-    "pdg_2024_spin_averaged_2S_1S_MeV": 605.3477500000004,
-    "pdg_2024_spin_averaged_err_MeV": 0.24637674403238632,
+    "pdg_2024_spin_averaged_2S_1S_MeV": 605.2977500000002,
+    "pdg_2024_spin_averaged_err_MeV": 0.24640071529928642,
     "p309_alpha_tau_cross_check": 0.3133073750052992,
-    "charm_mass_conversion": {
-      "mc_MSbar_GeV": 1.273,
-      "mc_MSbar_err_GeV": 0.005,
-      "mu_f_GeV": 1.0,
-      "alpha_s_at_mc": 0.37378382088005385,
-      "m_pole_1loop_GeV": 1.4749471677575585,
-      "m_pole_2loop_GeV": 1.6609055187200163,
-      "m_PS_1loop_GeV": 1.3163083871153287,
-      "m_PS_2loop_GeV": 1.3637983094869242,
-      "m_PS_adopted_GeV": 1.3637983094869242,
-      "m_PS_err_GeV": 0.07
-    },
-    "string_tension_sources": {
-      "quenched_sommer_r0_0500fm": {
-        "description": "Astra 24^3 pure-SU(3)_c r0*sqrt(sigma) + Sommer (1994) quenched r0 = 0.500(10) fm",
-        "sigma_GeV2": 0.2200228342903938,
-        "sigma_err_GeV2": 0.008895788759048328,
-        "sqrt_sigma_GeV": 0.4690659167861099,
-        "matched_sector": "quenched_pure_SU3"
+    "charm_mass_ps_scheme": {
+      "mu_f_0p5_GeV": {
+        "mc_MSbar_GeV": 1.273,
+        "mc_MSbar_err_PDG2024_GeV": 0.0046,
+        "mu_f_GeV": 0.5,
+        "alpha_s_at_mc": 0.37378382088005385,
+        "m_pole_1loop_GeV": 1.4749471677575585,
+        "m_pole_2loop_GeV": 1.6609055187200163,
+        "m_PS_1loop_GeV": 1.3956277774364436,
+        "m_PS_2loop_GeV": 1.4829152922654987
       },
-      "light_meson_regge_alpha_prime_088": {
-        "description": "Light-meson Regge slope alpha' = 0.88(5) GeV^-2 (rho/a2/rho3, non-charmonium)",
-        "sigma_GeV2": 0.18085788987715382,
-        "sigma_err_GeV2": 0.010276016470292831,
-        "sqrt_sigma_GeV": 0.4252738998306313,
-        "matched_sector": "unquenched_physical_QCD"
+      "mu_f_1p0_GeV": {
+        "mc_MSbar_GeV": 1.273,
+        "mc_MSbar_err_PDG2024_GeV": 0.0046,
+        "mu_f_GeV": 1.0,
+        "alpha_s_at_mc": 0.37378382088005385,
+        "m_pole_1loop_GeV": 1.4749471677575585,
+        "m_pole_2loop_GeV": 1.6609055187200163,
+        "m_PS_1loop_GeV": 1.3163083871153287,
+        "m_PS_2loop_GeV": 1.3637983094869242
       },
-      "flag_nf211_r0_0472fm": {
-        "description": "Astra 24^3 r0*sqrt(sigma) + FLAG 2024 Nf=2+1+1 r0 = 0.472(5) fm (non-charmonium)",
-        "sigma_GeV2": 0.2469015215302645,
-        "sigma_err_GeV2": 0.005429295229539193,
-        "sqrt_sigma_GeV": 0.4968918610022351,
-        "matched_sector": "mixed_quenched_r0_unquenched_scale"
+      "mu_f_1p5_GeV": {
+        "mc_MSbar_GeV": 1.273,
+        "mc_MSbar_err_PDG2024_GeV": 0.0046,
+        "mu_f_GeV": 1.5,
+        "alpha_s_at_mc": 0.37378382088005385,
+        "m_pole_1loop_GeV": 1.4749471677575585,
+        "m_pole_2loop_GeV": 1.6609055187200163,
+        "m_PS_1loop_GeV": 1.2369889967942138,
+        "m_PS_2loop_GeV": 1.2669026646397463
       }
     },
-    "track_a_pure_su3_lattice": {
-      "quenched_sommer_r0_0500fm": {
+    "pdg_2024_regge_derivation": {
+      "mesons": [
+        {
+          "name": "rho(770)",
+          "J": 1,
+          "mass_GeV": 0.77526,
+          "err_GeV": 0.00025
+        },
+        {
+          "name": "a2(1320)",
+          "J": 2,
+          "mass_GeV": 1.3182,
+          "err_GeV": 0.0006
+        },
+        {
+          "name": "rho3(1690)",
+          "J": 3,
+          "mass_GeV": 1.6888,
+          "err_GeV": 0.0021
+        },
+        {
+          "name": "a4(1970)",
+          "J": 4,
+          "mass_GeV": 1.967,
+          "err_GeV": 0.016
+        }
+      ],
+      "alpha_prime_4state_GeV_inv2": 0.9152780228243547,
+      "alpha_0_4state": 0.4269378964849421,
+      "alpha_prime_half_spread_GeV_inv2": 0.051721496927098154,
+      "pairwise_slopes": [
+        {
+          "pair": "rho(770)-a2(1320)",
+          "alpha_prime_GeV_inv2": 0.8797990611861995,
+          "sigma_GeV2": 0.1808991963202516
+        },
+        {
+          "pair": "a2(1320)-rho3(1690)",
+          "alpha_prime_GeV_inv2": 0.8973485325031302,
+          "sigma_GeV2": 0.17736134548293828
+        },
+        {
+          "pair": "rho3(1690)-a4(1970)",
+          "alpha_prime_GeV_inv2": 0.9832420550403959,
+          "sigma_GeV2": 0.1618675099137786
+        }
+      ],
+      "sigma_GeV2": 0.17388699293879778,
+      "sigma_err_GeV2": 0.009826189798804218,
+      "sqrt_sigma_GeV": 0.41699759344485166,
+      "sigma_3state_crosscheck_GeV2": 0.1791360936604936
+    },
+    "track_a_scale_conversions": {
+      "fixed_quenched_sommer_convention_r0_050fm": {
+        "label": "Fixed quenched convention r0 = 0.50 fm (Sommer 1994, hep-lat/9310022)",
+        "note": "Convention-dependent conversion only; Sommer (1994) supplies no independent non-charmonium quenched SU(3) error. Physical-MeV gate left open.",
+        "r0_fm": 0.5,
+        "r0_err_fm": null,
+        "sigma_GeV2": 0.2200228342903938,
         "gap_2S_1S_MeV": 620.5188079237086,
-        "err_total_MeV": 18.416590811567318,
-        "err_sigma_MeV": 16.037408996835257,
-        "err_mc_MeV": 8.879590537424765,
-        "err_e_lat_MeV": 1.767823994805462,
-        "diff_vs_PDG_MeV": 15.17105792370819,
-        "z_score": 0.8236975386372377,
-        "passes_1sigma_and_100MeV_gate": true
+        "diff_vs_PDG_MeV": 15.221057923708372,
+        "err_lattice_joint_jackknife_MeV": 0.6000150904044598,
+        "err_r0_input_MeV": 0.0,
+        "err_alpha_s_MZ_via_PS_MeV": 0.4698803863962264,
+        "err_mc_MSbar_via_PS_MeV": 0.6842020645227986,
+        "err_parametric_quad_MeV": 1.0241768164385479,
+        "ps_muf_0p5_to_1p5_range_MeV": [
+          606.313641090819,
+          633.452806342319
+        ],
+        "ps_1loop_crosscheck_MeV": 626.6881327384197,
+        "coherent_fit_window_controls": {
+          "t_minus": {
+            "gap_MeV": 620.571551506234,
+            "shift_vs_primary_MeV": 0.05274358252540878
+          },
+          "t_plus": {
+            "gap_MeV": 620.5183901136928,
+            "shift_vs_primary_MeV": -0.0004178100157332665
+          },
+          "no_correction": {
+            "gap_MeV": 618.684883274609,
+            "shift_vs_primary_MeV": -1.833924649099572
+          },
+          "omit_r2": {
+            "gap_MeV": 621.3624607135164,
+            "shift_vs_primary_MeV": 0.8436527898078339
+          }
+        }
       },
-      "light_meson_regge_alpha_prime_088": {
-        "gap_2S_1S_MeV": 547.5633549292231,
-        "err_total_MeV": 21.336986051976524,
-        "err_sigma_MeV": 19.822660737237097,
-        "err_mc_MeV": 7.713348410427701,
-        "err_e_lat_MeV": 1.6832561831141568,
-        "diff_vs_PDG_MeV": -57.78439507077724,
-        "z_score": 2.707999296181259,
-        "passes_1sigma_and_100MeV_gate": false
-      },
-      "flag_nf211_r0_0472fm": {
+      "flag2024_nf2p1_r0_0472fm": {
+        "label": "FLAG 2024 Nf = 2+1 r0 = 0.472(5) fm (arXiv:2411.04268 p. 192)",
+        "note": "Mixed conversion pairing quenched r0*sqrt(sigma) with Nf=2+1 dynamical r0; diagnostic cross-check only.",
+        "r0_fm": 0.472,
+        "r0_err_fm": 0.005,
+        "sigma_GeV2": 0.2469015215302645,
         "gap_2S_1S_MeV": 668.0034136119685,
-        "err_total_MeV": 13.592232778380616,
-        "err_sigma_MeV": 9.406577764198454,
-        "err_mc_MeV": 9.641122004749203,
-        "err_e_lat_MeV": 1.8203991752668847,
-        "diff_vs_PDG_MeV": 62.65566361196818,
-        "z_score": 4.608909663529474,
-        "passes_1sigma_and_100MeV_gate": false
+        "diff_vs_PDG_MeV": 62.70566361196836,
+        "err_lattice_joint_jackknife_MeV": 0.7381780076691716,
+        "err_r0_input_MeV": 9.063918347559541,
+        "err_alpha_s_MZ_via_PS_MeV": 0.5101819153734422,
+        "err_mc_MSbar_via_PS_MeV": 0.7428855168258863,
+        "err_parametric_quad_MeV": 9.138472906351295,
+        "ps_muf_0p5_to_1p5_range_MeV": [
+          652.5757577749962,
+          682.0436478666584
+        ],
+        "ps_1loop_crosscheck_MeV": 674.7011541107671,
+        "coherent_fit_window_controls": {
+          "t_minus": {
+            "gap_MeV": 668.072930033156,
+            "shift_vs_primary_MeV": 0.06951642118747259
+          },
+          "t_plus": {
+            "gap_MeV": 668.0033539661539,
+            "shift_vs_primary_MeV": -5.9645814644682105e-05
+          },
+          "no_correction": {
+            "gap_MeV": 665.7030231300993,
+            "shift_vs_primary_MeV": -2.3003904818692718
+          },
+          "omit_r2": {
+            "gap_MeV": 669.041355052026,
+            "shift_vs_primary_MeV": 1.037941440057466
+          }
+        }
+      },
+      "pdg2024_regge_cross_check": {
+        "label": "Mixed quenched e_lat + reproduced PDG 2024 light-meson Regge sigma",
+        "sigma_GeV2": 0.17388699293879778,
+        "gap_2S_1S_MeV": 534.0287788873994,
+        "diff_vs_PDG_MeV": -71.26897111260075,
+        "note": "Mixed quenched-Coulomb / unquenched-Regge cross-check only."
       }
     },
     "track_b_p309_v_scheme": {
+      "scope_note": "Freezes the momentum-space 1-loop V-scheme coupling alpha_V(mu) at mu = q into a non-relativistic Cornell potential. A coordinate-space 1-loop potential at fixed mu carries a1 + 2*beta0*[ln(mu*r) + gamma_E] (Beneke 1998, Sec. 3); radial running, relativistic corrections, and sea/threshold effects remain unquantified.",
       "scale_rule": "mu0 = 2.0 GeV, varied over [mu0/2, 2*mu0] = [1.0, 4.0] GeV",
       "coupling_table": {
         "mu_1.0_GeV": {
@@ -510,73 +630,158 @@
         }
       },
       "gaps": {
-        "quenched_sommer_r0_0500fm": {
-          "gap_2S_1S_MeV": 671.6000618752173,
-          "scale_range_MeV": [
-            642.450479238202,
-            760.7945038773175
-          ],
-          "err_total_sym_MeV": 61.9306388358671,
-          "err_total_asym_MeV": [
-            34.406033665403776,
-            91.04792951373872
-          ],
-          "err_scale_sym_MeV": 59.17201231955778,
-          "err_sigma_MeV": 16.484131278223902,
-          "err_mc_MeV": 7.391851729778076,
-          "err_alpha_s_MZ_MeV": 2.776855898308339,
-          "diff_vs_PDG_MeV": 66.25231187521695,
-          "z_score_sym": 1.0697740060745733,
-          "passes_sym_1sigma_and_100MeV_gate": false,
-          "passes_asym_1sigma_and_100MeV_gate": false
+        "pdg2024_light_meson_regge": {
+          "label": "Reproduced PDG 2024 light-meson Chew-Frautschi Regge tension (rho, a2, rho3, a4)",
+          "note": "Primary Track B non-charmonium unquenched string-tension source.",
+          "sigma_GeV2": 0.17388699293879778,
+          "sigma_err_GeV2": 0.009826189798804218,
+          "gap_2S_1S_mu2_MeV": 582.6281971028941,
+          "diff_vs_PDG_MeV": -22.669552897106087,
+          "parametric_errors_MeV": {
+            "sigma": 19.78223977638146,
+            "alpha_s_MZ_coherent_at_mu2": 2.344813050759285,
+            "alpha_s_MZ_coherent_at_mu1": 9.979025978699042,
+            "alpha_s_MZ_coherent_at_mu4": 0.8994364938119475,
+            "mc_MSbar_coherent": 0.46491092749278096,
+            "quadrature_total": 19.926146164869966
+          },
+          "scale_prescription_envelope_MeV": {
+            "mu_4_GeV": 554.7933113072961,
+            "mu_2_GeV": 582.6281971028941,
+            "mu_1_GeV": 669.105612687907,
+            "asym_around_mu2": [
+              27.834885795597984,
+              86.47741558501286
+            ],
+            "half_span": 57.156150690305424,
+            "midrange_MeV": 611.9494619976015
+          },
+          "ps_scheme_sensitivity_MeV": {
+            "mu_f_0p5_GeV": 573.1153637968655,
+            "mu_f_1p0_GeV": 582.6281971028941,
+            "mu_f_1p5_GeV": 591.5208634976267,
+            "half_span_muf": 9.202749850380599,
+            "ps_1loop_at_muf1": 586.8444942147114,
+            "order_shift_2L_minus_1L": -4.216297111817312
+          },
+          "combined_envelope_MeV": {
+            "asym_down_up": [
+              35.52922973758412,
+              89.18785916734852
+            ],
+            "interval": [
+              547.0989673653099,
+              671.8160562702426
+            ],
+            "sym_half_width": 61.2255458736412,
+            "pdg_in_combined_envelope_and_le_100MeV": true,
+            "pdg_in_scale_envelope_alone_and_le_100MeV": true
+          }
         },
-        "light_meson_regge_alpha_prime_088": {
-          "gap_2S_1S_MeV": 596.5612368511247,
-          "scale_range_MeV": [
-            568.5157199879817,
-            683.4670229266285
-          ],
-          "err_total_sym_MeV": 61.36754250554043,
-          "err_total_asym_MeV": [
-            35.34226616201928,
-            89.52731658408734
-          ],
-          "err_scale_sym_MeV": 57.475651469323395,
-          "err_sigma_MeV": 20.403512465024864,
-          "err_mc_MeV": 6.247497663216195,
-          "err_alpha_s_MZ_MeV": 2.681457324638481,
-          "diff_vs_PDG_MeV": -8.786513148875656,
-          "z_score_sym": 0.14317735367465298,
-          "passes_sym_1sigma_and_100MeV_gate": true,
-          "passes_asym_1sigma_and_100MeV_gate": true
+        "fixed_quenched_sommer_r0_050fm": {
+          "label": "Fixed quenched convention r0 = 0.50 fm + Astra 24^3 r0*sqrt(sigma)",
+          "note": "Cross-check pairing perturbative nf=3,4 V-scheme with fixed quenched-convention sigma.",
+          "sigma_GeV2": 0.2200228342903938,
+          "sigma_err_GeV2": 0.0,
+          "gap_2S_1S_mu2_MeV": 671.6000618752173,
+          "diff_vs_PDG_MeV": 66.30231187521713,
+          "parametric_errors_MeV": {
+            "sigma": 0.0,
+            "alpha_s_MZ_coherent_at_mu2": 2.386551577096043,
+            "alpha_s_MZ_coherent_at_mu1": 10.129084606364529,
+            "alpha_s_MZ_coherent_at_mu4": 0.8930509744704409,
+            "mc_MSbar_coherent": 0.5694196915749217,
+            "quadrature_total": 2.453541769624656
+          },
+          "scale_prescription_envelope_MeV": {
+            "mu_4_GeV": 642.450479238202,
+            "mu_2_GeV": 671.6000618752173,
+            "mu_1_GeV": 760.7945038773175,
+            "asym_around_mu2": [
+              29.149582637015328,
+              89.19444200210023
+            ],
+            "half_span": 59.17201231955778,
+            "midrange_MeV": 701.6224915577598
+          },
+          "ps_scheme_sensitivity_MeV": {
+            "mu_f_0p5_GeV": 659.9092963604068,
+            "mu_f_1p0_GeV": 671.6000618752173,
+            "mu_f_1p5_GeV": 682.4623492836253,
+            "half_span_muf": 11.27652646160925,
+            "ps_1loop_at_muf1": 676.7572930132615,
+            "order_shift_2L_minus_1L": -5.157231138044153
+          },
+          "combined_envelope_MeV": {
+            "asym_down_up": [
+              31.50225441852951,
+              89.88691583887041
+            ],
+            "interval": [
+              640.0978074566877,
+              761.4869777140877
+            ],
+            "sym_half_width": 60.2868721879031,
+            "pdg_in_combined_envelope_and_le_100MeV": false,
+            "pdg_in_scale_envelope_alone_and_le_100MeV": false
+          }
         },
-        "flag_nf211_r0_0472fm": {
-          "gap_2S_1S_MeV": 720.386962711638,
-          "scale_range_MeV": [
-            690.5451824893573,
-            811.0485451106294
-          ],
-          "err_total_sym_MeV": 61.62695177614319,
-          "err_total_asym_MeV": [
-            32.529185838190465,
-            91.58132237279465
-          ],
-          "err_scale_sym_MeV": 60.25168131063606,
-          "err_sigma_MeV": 9.660676292335912,
-          "err_mc_MeV": 8.138745176437201,
-          "err_alpha_s_MZ_MeV": 2.8369428947983,
-          "diff_vs_PDG_MeV": 115.03921271163767,
-          "z_score_sym": 1.8666880329436073,
-          "passes_sym_1sigma_and_100MeV_gate": false,
-          "passes_asym_1sigma_and_100MeV_gate": false
+        "flag2024_nf2p1_r0_0472fm": {
+          "label": "FLAG 2024 Nf = 2+1 r0 = 0.472(5) fm + Astra 24^3 r0*sqrt(sigma)",
+          "note": "Cross-check pairing perturbative V-scheme with mixed quenched-r0*sqrt(sigma) / Nf=2+1 r0.",
+          "sigma_GeV2": 0.2469015215302645,
+          "sigma_err_GeV2": 0.00545166018492574,
+          "gap_2S_1S_mu2_MeV": 720.386962711638,
+          "diff_vs_PDG_MeV": 115.08921271163786,
+          "parametric_errors_MeV": {
+            "sigma": 9.700474707326975,
+            "alpha_s_MZ_coherent_at_mu2": 2.4071050319697065,
+            "alpha_s_MZ_coherent_at_mu1": 10.213478019922775,
+            "alpha_s_MZ_coherent_at_mu4": 0.8877575684608701,
+            "mc_MSbar_coherent": 0.6269745513467342,
+            "quadrature_total": 10.014312820681242
+          },
+          "scale_prescription_envelope_MeV": {
+            "mu_4_GeV": 690.5451824893573,
+            "mu_2_GeV": 720.386962711638,
+            "mu_1_GeV": 811.0485451106294,
+            "asym_around_mu2": [
+              29.841780222280704,
+              90.66158239899141
+            ],
+            "half_span": 60.25168131063606,
+            "midrange_MeV": 750.7968637999934
+          },
+          "ps_scheme_sensitivity_MeV": {
+            "mu_f_0p5_GeV": 707.4969458017995,
+            "mu_f_1p0_GeV": 720.386962711638,
+            "mu_f_1p5_GeV": 732.3340749398576,
+            "half_span_muf": 12.418564569029058,
+            "ps_1loop_at_muf1": 726.0624115934655,
+            "order_shift_2L_minus_1L": -5.675448881827492
+          },
+          "combined_envelope_MeV": {
+            "asym_down_up": [
+              34.014274121922526,
+              91.99207832717578
+            ],
+            "interval": [
+              686.3726885897155,
+              812.3790410388139
+            ],
+            "sym_half_width": 62.32794163121429,
+            "pdg_in_combined_envelope_and_le_100MeV": false,
+            "pdg_in_scale_envelope_alone_and_le_100MeV": false
+          }
         }
       }
     },
-    "mutation_controls": {
+    "model_mutation_controls": {
+      "note": "Tests the Cornell model's sensitivity to sigma and a1; does not decompose experimental QCD.",
       "zero_sigma_track_a_MeV": 14.44772337194612,
       "zero_sigma_track_b_MeV": 51.86276913805666,
-      "track_b_drop_a1_MSbar_only_MeV": 582.8079423682674,
-      "track_b_a1_shift_MeV": 13.753294482857314
+      "track_b_drop_a1_MSbar_only_MeV": 568.9727880453718,
+      "track_b_a1_shift_MeV": 13.65540905752232
     }
   }
 }

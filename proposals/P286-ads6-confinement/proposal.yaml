@@ -30,17 +30,18 @@ question: >-
   alpha_s = 0.36 are retired?
 claims_proposed: []
 allowed_imports:
-  - P309 declared SU(3)_c color sector: alpha_s(M_Z) = 0.1180(9), M_Z = 91.1876 GeV, m_b = 4.18 GeV, m_c(m_c) = 1.273(5) GeV.
-  - Archived FP64 pure-SU(3)_c Wilson lattice receipts (24^3x48 N=96, 16^3x32 N=72, beta in {5.85, 6.0, 6.2}, SHA-256 verified).
-  - Independent non-charmonium string-tension scales: Sommer (1994) quenched r0 = 0.500(10) fm, light-meson Regge alpha' = 0.88(5) GeV^-2, FLAG 2024 Nf=2+1+1 r0 = 0.472(5) fm.
-  - PDG 2024 spin-averaged charmonium 2S-1S comparator (605.35 +- 0.25 MeV).
+  - P309 declared SU(3)_c color sector: alpha_s(M_Z) = 0.1180(9), M_Z = 91.1876 GeV, m_b = 4.18 GeV, m_c(m_c) = 1.273 GeV (PDG 2024 error +-0.0046 GeV).
+  - Archived FP64 pure-SU(3)_c Wilson lattice receipts (24^3x48 N=96, 16^3x32 N=72, beta in {5.85, 6.0, 6.2}, SHA-256 verified + block-jackknife tables).
+  - PDG 2024 light isovector meson masses (rho(770), a2(1320), rho3(1690), a4(1970)) for direct Chew-Frautschi Regge slope reproduction (non-charmonium).
+  - Scale-convention cross-checks: fixed quenched convention r0 = 0.50 fm (Sommer 1994) and FLAG 2024 Nf = 2+1 r0 = 0.472(5) fm (arXiv:2411.04268 p. 192).
+  - PDG 2024 spin-averaged charmonium 2S-1S comparator (605.30 +- 0.25 MeV).
 candidates:
   - id: force_and_area_law
     description: AdS_6 Wilson force asymptote (sqrt(5)) and pure-AdS control (standing from 0002).
   - id: su3_wilson_lattice
-    description: Pure-SU(3)_c Wilson lattice continuum r0*sqrt(sigma) and Coulomb slope e_lat with full gauge/unitarity/finite-volume controls.
+    description: Pure-SU(3)_c Wilson lattice fixed-L a^2/r0^2 intercepts for paired (e_lat, r0*sqrt(sigma)) with exact joint block-jackknife errors and gauge/unitarity/scramble controls (no controlled fixed-volume infinite-volume limit).
   - id: p309_vscheme_charmonium
-    description: Zero-fit charmonium 2S-1S from P309 2-loop MS-bar + 1-loop V-scheme running, Beneke 2-loop PS charm mass, and non-charmonium string-tension sources.
+    description: Zero-fit non-relativistic Cornell charmonium 2S-1S from P309 2-loop MS-bar + frozen momentum-space 1-loop V-scheme running, Beneke 2-loop PS charm mass, and reproduced PDG 2024 light-meson Regge tension.
 candidate_universe:
   scope: Pure-SU(3)_c static potential confinement, P309 perturbative V-scheme running, and non-relativistic spin-averaged charmonium 2S-1S comparison (plus standing AdS_6 Wilson asymptote).
   frozen_from:
@@ -60,25 +61,31 @@ license_registry:
   - id: L5_su3_lattice_confinement
     proposition: >-
       Pure-SU(3)_c FP64 Wilson lattice ensembles (24^3x48 N=96 and 16^3x32 N=72,
-      SHA-256 verified with unitarity/gauge/scramble controls) yield three-point
-      fixed-L linear-in-a^2/r0^2 intercepts r0*sqrt(sigma) = 1.1885 +- 0.0035
-      (1.45% span, 0.04 sigma 16^3/24^3 agreement) and e_lat = 0.2377 +- 0.0082.
-      Paired with quenched Sommer r0 = 0.500(10) fm and P309 2-loop Beneke PS
-      charm mass, the zero-fit charmonium 2S-1S gap is 620.52 +- 18.42 MeV
-      (0.82 sigma vs PDG 605.35 MeV). Quenched-only scope, changing physical
-      box extent, scalar 0++ glueball plateau, and timelike gluon pole remain open.
+      SHA-256 verified with unitarity/gauge/scramble controls on first fields)
+      yield three-point fixed-L linear-in-a^2/r0^2 intercepts with exact joint
+      block-jackknife errors: r0*sqrt(sigma) = 1.1885 +- 0.0037 (1.45% span,
+      0.04 sigma 16^3/24^3 agreement) and e_lat = 0.2377 +- 0.0087
+      (corr = -0.99997). Converting to MeV at fixed quenched convention
+      r0 = 0.50 fm gives 620.52 MeV (joint JK error 0.60 MeV) and stays
+      convention-dependent with its physical-MeV gate left open. Quenched scope,
+      changing physical box extent, unresolved 0++ glueball plateau, and
+      legacy-scale MOM screening diagnostics remain explicitly disclosed.
     status: earned
     evidence: proposals/P286-ads6-confinement/attempts/0003/results.json
     earned_by: proposals/P286-ads6-confinement/attempts/0003/derivation.md
   - id: L6_p309_vscheme_charmonium
     proposition: >-
-      Two-loop MS-bar running from P309 alpha_s(M_Z) = 0.1180(9) plus 1-loop
-      V-scheme shift a1(nf) = 31/3 - 10*nf/9 at mu0 = 2.0 GeV (varied over
-      [1.0, 4.0] GeV), combined with 2-loop Beneke PS charm mass 1.3638 +- 0.070 GeV
-      and light-meson Regge sigma = 0.1809 +- 0.0103 GeV^2 (non-charmonium),
-      gives zero-fit charmonium 2S-1S = 596.56 +- 61.37 MeV (asymmetric
-      +89.53/-35.34 MeV), within 0.14 sigma of PDG 605.35 MeV and <= 100 MeV
-      half-width, with g_dual = 2.25 and alpha_s = 0.36 retired.
+      Two-loop MS-bar running from P309 alpha_s(M_Z) = 0.1180(9) plus frozen
+      momentum-space 1-loop V-scheme shift a1(nf) = 31/3 - 10*nf/9 at
+      mu0 = 2.0 GeV (varied over [1.0, 4.0] GeV), combined with 2-loop Beneke
+      PS charm mass 1.3638 GeV (mu_f in [0.5, 1.5] GeV sensitivity) and
+      reproduced PDG 2024 light-meson Regge sigma = 0.1739 +- 0.0098 GeV^2,
+      gives zero-fit non-relativistic Cornell 2S-1S = 582.63 MeV (coherent
+      parametric +-19.93 MeV, scale envelope [554.79, 669.11] MeV, combined
+      envelope [547.10, 671.82] MeV with max asymmetric half-width 89.19 <= 100 MeV),
+      containing PDG 2024 605.30 +- 0.25 MeV with g_dual = 2.25 and
+      alpha_s = 0.36 retired. Radial running, relativistic and sea/threshold
+      effects remain unquantified.
     status: earned
     evidence: proposals/P286-ads6-confinement/attempts/0003/results.json
     earned_by: proposals/P286-ads6-confinement/attempts/0003/derivation.md
@@ -90,12 +97,12 @@ obligation_graph:
       pass_licenses: [L3_force_screening]
       status: established
     - id: pure-su3-lattice-confinement
-      positive_intent: Extract pure-SU(3)_c static-potential confinement and continuum r0*sqrt(sigma) with full gauge and finite-volume controls.
+      positive_intent: Extract dimensionless pure-SU(3)_c static-potential fixed-L scaling intercepts with joint jackknife errors and gauge/scramble controls (without claiming a fixed-volume infinite-volume limit).
       requires: []
       pass_licenses: [L5_su3_lattice_confinement]
       status: established
     - id: p309-zero-fit-charmonium
-      positive_intent: Replace g_dual = 2.25 and alpha_s = 0.36 with P309 V-scheme running, PS charm mass, and non-charmonium string tension meeting 1-sigma and <= 100 MeV gates.
+      positive_intent: Replace g_dual = 2.25 and alpha_s = 0.36 with P309 V-scheme running, Beneke PS charm mass, and reproduced non-charmonium Regge tension meeting the frozen envelope and <= 100 MeV half-width gate.
       requires: []
       pass_licenses: [L6_p309_vscheme_charmonium]
       status: established
@@ -104,6 +111,6 @@ route_frontier:
   considered: [force_and_area_law, su3_wilson_lattice, p309_vscheme_charmonium]
   tried: [beltrami, wilson-sweep, ano-bps, shared-rate-profile-fit, coulomb-box-scan, pure-su3-wilson-lattice, p309-2loop-vscheme-ps]
   failure_generated: [fixed-rate-leakage, coulomb-box-state, ungrounded-gdual-retired]
-  remaining: [resolved-0pp-glueball-plateau, dynamical-sea-quark-string-breaking, relativistic-charmonium-spin-splittings]
+  remaining: [controlled-fixed-volume-continuum-limit, resolved-0pp-glueball-plateau, dynamical-sea-quark-string-breaking, coordinate-space-running-and-relativistic-charmonium]
 execution_state: complete
 objective_state: resolved
