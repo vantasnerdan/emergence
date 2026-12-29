@@ -14,7 +14,7 @@ NAMES = "k mu mr norm H z zero low_ok edge_ok xg limit M slope tangential mixed"
 
 
 def solve(D):
-    S, x, R = W.profile(D); k, mu = W.scales(D, S, R); p = W.slope(D); lam, one, norm, mode = W.lowest(D, p); mr = np.sqrt(lam)*mu; norm = norm*mu
+    S, x, R = W.profile(D); k, mu = W.scales(D, S, R); assert R.min() >= 1; p = W.slope(D); lam, one, norm, mode = W.lowest(D, p); mr = np.sqrt(lam)*mu; norm = norm*mu
     H, inside, z, h2 = W.hubble(D); top, two, _, _ = W.lowest(D, p*z, h2[:, None]); xg, low = W.gluon(D, S, x, R); M, slope = K.match(S, R, mu); a, b = W.curvature(D, S, x, R)
     out = [k, mu, mr, norm, H*mu, z, (top-4*h2)/lam, one & two, inside, xg*mu, low, M, slope, a, b]; yr = np.array([K.resonance(TRS[1], q) for q in mr]); args = mu, mr, norm, S, R, mode
     for r in RATIOS: out += K.relic(*args, r, yr=yr)
@@ -63,7 +63,7 @@ def evaluate(cores):
                 gravity=dict(k_over_M5=spread(D[:, 4]), k_GeV=spread(v["k"]), warped_scale_GeV=spread(mu), radion_GeV=spread(mr), radion_norm_GeV=spread(norm), radion_range_m=spread(HBARC/mr), first_gluon_GeV=spread(v["xg"]), log10_extra_force_at_1fm=float(((np.log(2*(W.MRED/norm)**2*(1+reach))-reach)/np.log(10)).max())),
                 swap=dict(target_GeV4=K.V_DE, bulk_mass_over_k=spread(v["M"]), dlnV_dlnM=spread(v["slope"]), closed_form_error=ads),
                 shadow={str(q): dict(mass_MeV=spread(1e3*a[0]), bulk_mass_over_k=spread(a[2]), radion_slope=spread(a[3]), walls_with_resonance_above_5_percent=int((a[1] > .05).sum())) for q, a in zip(RATIOS, rel)},
-                relic_checks=dict(yield_from_pairs=float(pair), pairs_below_160_GeV=float(low), mass_change_pairs_below_160_times_0_or_3=spread(np.maximum(change(none), change(triple))), mass_change_150_to_300_GeV=spread(np.maximum(change(early), change(late))), largest_yield_over_equilibrium=float((K.NEED/rel[:, 0]/yeq).max()), radion_width_over_hubble_at_200_GeV_min=float((width/200**2/hub).min()), graviton_level_amplitude_over_direct_max=float(kk.max())),
+                relic_checks=dict(yield_from_pairs=float(pair), pairs_below_160_GeV=float(low), mass_change_pairs_below_160_times_0_or_3=spread(np.maximum(change(none), change(triple))), mass_change_150_to_300_GeV=spread(np.maximum(change(early), change(late))), largest_yield_over_equilibrium=float((K.NEED/rel[:, 0]/yeq).max()), radion_width_over_hubble_at_200_GeV_min=float((width/200**2/hub).min()), graviton_benchmark_amplitude_over_direct_max=float(kk.max())),
                 vacuum=dict(shift_of_ln_mu_from_face_energy_1p2e8_GeV4=spread(4*1.2e8/(mr*norm)**2)), inflation=dict(H_max_GeV=spread(H), H_max_over_radion=spread(H/mr), m2_at_H_max_over_flat=float(abs(v["zero"]).max()), tensor_ratio_ceiling=spread(r)),
                 controls=dict(b_over_a_for_old_shadow_mass=spread(need), e_folds=spread(np.log(v["k"]/mu)), e_folds_with_scalar_scaled_by_0p1=spread(short(D)), inflation_at_1e13_GeV_over_ceiling=float((1e13/H).min())), refinement=fine)
 

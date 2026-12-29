@@ -59,10 +59,10 @@ def resonance(TR, m):
 
 def relic(mu, mr, norm, S, R, mode, ratio, TR=200., yr=None, broken=1.):
     """Mass with the observed abundance for kappa = (b/a) m/mu^2. The radion adds a resonance, and its exchange interferes with the pair channel
-    (taken at the mean s = 12 T^2). `broken` scales the pair channel below 160 GeV, where four massless states are only a stand-in."""
+    (destructive below the pole for b/a > 0, taken at one representative point, s = 12 T^2). `broken` scales the pair channel below 160 GeV, where four massless states are only a stand-in."""
     T, d, p = channels(TR); p = p*np.where(T < 160, broken, 1.); L = np.log(T); yd = trapezoid(d, L); e = 12*T[:, None]**2; yr = np.array([resonance(TR, q) for q in mr]) if yr is None else yr; s, m = np.full_like(mu, 1.5), 0.; g2 = ratio**2/mu**4
     for _ in range(12):
-        yp = trapezoid(p[:, None]*(1+s/norm**2*e/(mr**2-e)*mu**2/ratio)**2, L, axis=0); a = g2*(yd+yp); c = (s/norm)**2*yr; old, m = m, (NEED/(a+c))**(1/3)
+        yp = trapezoid(p[:, None]*(1+s/norm**2*e/(e-mr**2)*mu**2/ratio)**2, L, axis=0); a = g2*(yd+yp); c = (s/norm)**2*yr; old, m = m, (NEED/(a+c))**(1/3)
         if np.abs(old/m-1).max() < 1e-9: break
         mass, s = overlap(S, R, m/mu, mode)
     return m, c/a, mass, s

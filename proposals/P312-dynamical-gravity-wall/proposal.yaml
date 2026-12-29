@@ -50,7 +50,7 @@ license_registry:
     evidence: proposals/P312-dynamical-gravity-wall/attempts/0001/results.json
     earned_by: proposals/P312-dynamical-gravity-wall/attempts/0001/derivation.md
   - id: L4_tensor_ceiling
-    proposition: No wall in the set is stationary above a Hubble rate of 54 TeV. Standard vacuum tensor modes with r above 4.7e-20 exclude every such wall that is present and nearly stationary at horizon exit.
+    proposition: The search over both slope signs finds no stationary wall in the set above a Hubble rate of 54 TeV. Standard vacuum tensor modes with r above 4.7e-20 exclude every such wall that is present and nearly stationary at horizon exit.
     status: earned
     evidence: proposals/P312-dynamical-gravity-wall/attempts/0001/results.json
     earned_by: proposals/P312-dynamical-gravity-wall/attempts/0001/derivation.md
