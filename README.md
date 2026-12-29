@@ -2,7 +2,7 @@
 
 **A [Vantasner AG](https://vantasner.io/) research project (Basel, Switzerland)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399376.svg)](https://doi.org/10.5281/zenodo.25399376) [![Paper](https://img.shields.io/badge/Paper-Vantasner%20Journal-2b5c8f.svg)](https://vantasner.io/journal/shared-eft-window/)
 
-The current verification suite covers **57/57 proposals (`P254`–`P310`)**, **44 Lean 4.37.1 modules** (`1,424` checked theorem declarations, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **47 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
+The current verification suite covers **58/58 proposals (`P254`–`P310`, `P312`)**, **45 Lean 4.37.1 modules** (`1,432` checked theorem declarations, zero `sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`), **47 memory/synthesis documents**, and **41 SHA-256-locked archived `v0.3.0` JSON receipts**. The [reviewed 31-row matrix](memory/collab/proposals/v030-31-row-complete-audit.md) links to the selected `attempts/0002/` corrections for `P284`–`P302`, and the [adversarial review](memory/collab/proposals/v030-adversarial-review.md) records every release finding, failed prediction, fit, and conditional scope honestly. *(Tag `v0.1.0` at `e627fb68` preserves the published Zenodo baseline intact; tag `v0.3.0` at `74174bd` preserves the pre-audit 31-row snapshot.)*
 
 ---
 
@@ -88,7 +88,8 @@ The earlier work below describes a proposed shared infrared effective field theo
 | [UnifiedB1BoundState](formal/Emergence/UnifiedB1BoundState.lean) | 25 | P307 | Spectral flow, projected charge, Feynman–Hellmann, stationarity and pole response. |
 | [DynamicalVacuumProtection](formal/Emergence/DynamicalVacuumProtection.lean) | 6 | P308 | Affine response, source Hessian, relative flux, cap limit and driven scaling. |
 | [DeclaredColorInput](formal/Emergence/DeclaredColorInput.lean) | 6 | P309 | Quark charges for any number of colors, integer singlet charge, sixteen-flavor limit and exchange bound. |
-| **Total** | **1,424** | **`P254`–`P309`** | **44 modules audited transitively against `[propext, Classical.choice, Quot.sound]` under Lean 4.37.1.** |
+| [DynamicalGravityWall](formal/Emergence/DynamicalGravityWall.lean) | 8 | P312 | Swap ratio, sign and bound, linked relic mass, absorbed constants and Hubble bound. |
+| **Total** | **1,432** | **`P254`–`P312`** | **45 modules audited transitively against `[propext, Classical.choice, Quot.sound]` under Lean 4.37.1.** |
 
 *(The formal proofs certify the stated reduced algebraic and analytic models. The nonlinear soliton BVP and 3D grid spectrum, soft-breaking quadrature, phenomenological conformal running, and microscopic non-perturbative questions remain numerical or open as stated below.)*
 
@@ -109,7 +110,7 @@ The earlier work below describes a proposed shared infrared effective field theo
 * [Blind PySR and integral PySINDy results on v0.4.0](memory/collab/proposals/v040-blind-discovery.md) · [Opt-in replay](discovery/v040/README.md)
 * [Single-baryon and dynamical vacuum tests (P307–P308)](memory/collab/proposals/v050-core-closures-synthesis.md) · [Blind warm-exit test](discovery/v050/README.md)
 
-### Proposal ledger (`P254`–`P310`)
+### Proposal ledger (`P254`–`P312`)
 
 | ID | Stage | Topic | Key Outcome |
 | --- | --- | --- | --- |
@@ -170,6 +171,7 @@ The earlier work below describes a proposed shared infrared effective field theo
 | [P308](proposals/P308-v050-dynamical-vacuum-protection/attempts/0001/derivation.md) | Stages 2–5 | Vacuum and warm exit | Mean and scale constraints absorb affine terms. The matched warm history depends on flux data, initial conditions and the thermal model. |
 | [P309](proposals/P309-declared-color-input/attempts/0001/derivation.md) | Stage 3 | Color | Assumed, not derived. Quark charges, singlet rules and running follow. The number three stays unexplained. |
 | [P310](proposals/P310-low-energy-limits/attempts/0001/derivation.md) | Stages 2–4 | Low-energy limits | The scalars and torus gluons of P305/0003 stay inside the tested flavor limits. P305/0002 fails. The neutron dipole, the weak strip and the endpoint scalars are untested. |
+| [P312](proposals/P312-dynamical-gravity-wall/attempts/0001/derivation.md) | Stages 2–5 | Wall length, gravity and dark sector | One stabilized 5D wall replaces P303's four locks. Newton's constant and both dark densities are matched. Vacuum tensor modes from inflation would exclude it, if the wall was present then. |
 
 ---
 
@@ -218,7 +220,7 @@ cd formal && lake exe cache get && lake build
 2. **`P269` (Microscopic UV Lorentz protection):** What concrete `(4+1)`D wall dynamics implement superfield-regulated $\mathcal{N}=1$ supersymmetry or generate an interacting fixed point with $\gamma_* \ge 0.5$?
 3. **`P270` (Microscopic gravity measure & UV completion):** Does a non-perturbative fermion-to-tetrad path-integral measure $D\chi_\pm \to DE_\pm$ induce the supplied Einstein–Hilbert kinetic terms, select a consistent nonlinear symmetric-tetrad branch, and preserve radiative stability of $\beta_n$ above $\Lambda_3$?
 
-### What remains open after P303–P310
+### What remains open after P303–P312
 
 4. **P303 gravity.** The endpoint probe action uses six matched tensions. The paired portal cancels static determinants. Propagating Higgs fields leave a finite positive contribution in the tested band.
 5. **P304 baryons.** The coupled spectrum passes on three regulated radial spaces. A free finite coefficient prevents a unique mass prediction. Neither the scalar-arm recoil prescription nor a spinless Y string at the same tension reaches the nucleon mass.
@@ -228,6 +230,7 @@ cd formal && lake exe cache get && lake build
 9. **P308 vacuum and reheating.** The late cap data, geometric constant and plateau parameters remain inputs. The absolute phase at 1 MeV depends on the equation of state.
 10. **P309 color.** The gauge group, its coupling and the quarks are inputs. Why there are three colors is unsolved. The relation to P282 is not shown.
 11. **P310 low-energy limits.** Open are the neutron dipole moment, the weak strip in muon and beta decay, the light endpoint scalars and heavy partners of the weak bosons on the torus.
+12. **P312 dynamical wall.** Open are the origin of the wall, the Higgs mass, a rule for chirality at the faces and equal spectra across spins. P282's hadron slab is not part of this wall.
 
 ---
 
