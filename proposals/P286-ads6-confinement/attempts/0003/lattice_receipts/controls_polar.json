@@ -1,0 +1,92 @@
+[
+  {
+    "L": 16,
+    "beta": 5.85,
+    "P": 0.5745413873614522,
+    "unitary_det": [
+      1.1102230246251565e-15,
+      1.1226435567921847e-15
+    ],
+    "delta_overrelax": 1.1102230246251565e-16,
+    "delta_gauge": 0.0,
+    "delta_smear_W_max": 1.1102230246251565e-16,
+    "delta_smear_glue_max": 2.220446049250313e-16,
+    "P_scrambled": -8.526422956008797e-05,
+    "Hessian_per_site_error": 2.096391477079962e-09
+  },
+  {
+    "L": 16,
+    "beta": 6.0,
+    "P": 0.5941738696479171,
+    "unitary_det": [
+      8.881784197001252e-16,
+      1.3334236103572998e-15
+    ],
+    "delta_overrelax": 1.1102230246251565e-16,
+    "delta_gauge": 0.0,
+    "delta_smear_W_max": 5.551115123125783e-17,
+    "delta_smear_glue_max": 2.220446049250313e-16,
+    "P_scrambled": 0.00029640237807789844,
+    "Hessian_per_site_error": 3.3126187452825473e-09
+  },
+  {
+    "L": 16,
+    "beta": 6.2,
+    "P": 0.6139691847458688,
+    "unitary_det": [
+      1.1102230246251565e-15,
+      1.1322097734007353e-15
+    ],
+    "delta_overrelax": 0.0,
+    "delta_gauge": 0.0,
+    "delta_smear_W_max": 1.1102230246251565e-16,
+    "delta_smear_glue_max": 2.220446049250313e-16,
+    "P_scrambled": -7.137730309541809e-05,
+    "Hessian_per_site_error": 2.055265310371701e-09
+  },
+  {
+    "L": 24,
+    "beta": 5.85,
+    "P": 0.5754816822839408,
+    "unitary_det": [
+      1.1102230246251565e-15,
+      1.3334236103572998e-15
+    ],
+    "delta_overrelax": 0.0,
+    "delta_gauge": 0.0,
+    "delta_smear_W_max": 5.551115123125783e-17,
+    "delta_smear_glue_max": 3.3306690738754696e-16,
+    "P_scrambled": 0.00012454771894822991,
+    "Hessian_per_site_error": 6.356411426018312e-10
+  },
+  {
+    "L": 24,
+    "beta": 6.0,
+    "P": 0.5937926849338121,
+    "unitary_det": [
+      1.1102230246251565e-15,
+      1.1322097734007353e-15
+    ],
+    "delta_overrelax": -1.1102230246251565e-16,
+    "delta_gauge": 0.0,
+    "delta_smear_W_max": 1.3877787807814457e-17,
+    "delta_smear_glue_max": 3.3306690738754696e-16,
+    "P_scrambled": 8.975697721296044e-05,
+    "Hessian_per_site_error": 1.5963405193056244e-09
+  },
+  {
+    "L": 24,
+    "beta": 6.2,
+    "P": 0.6136451410162735,
+    "unitary_det": [
+      1.1102230246251565e-15,
+      1.1322097734007353e-15
+    ],
+    "delta_overrelax": -2.220446049250313e-16,
+    "delta_gauge": 0.0,
+    "delta_smear_W_max": 1.1102230246251565e-16,
+    "delta_smear_glue_max": 3.3306690738754696e-16,
+    "P_scrambled": -3.88003507892386e-05,
+    "Hessian_per_site_error": 1.2816604458116475e-09
+  }
+]

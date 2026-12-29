@@ -4,9 +4,9 @@ status: active
 campaign_type: discovery
 target_kind: mechanism_selection
 base_release: 'emergence@5f40992'
-source_baseline: 'emergence@74174bd'
+source_baseline: 'emergence@eee4edb'
 canonical_issue: "252"
-selected_attempt: '0002'
+selected_attempt: '0003'
 superseded_attempts:
   - attempt: '0001'
     reason: >-
@@ -15,27 +15,40 @@ superseded_attempts:
       The string force alone does not establish a bulk glueball mass.
     withdrawn_licenses: [L1_ads6_holographic_wilson_area_law, L2_ano_bps_flux_tube_and_symbolic_laws]
     evidence: proposals/P286-ads6-confinement/attempts/0001/results.json
+  - attempt: '0002'
+    reason: >-
+      Retires L4_matched_spectra, which relied on the ungrounded ANO dual
+      magnetic coupling g_dual = 2.25 and arbitrary phenomenological
+      alpha_s = 0.36. Replaced in 0003 by pure-SU(3)_c Wilson-lattice
+      confinement receipts and P309 2-loop MS-bar + 1-loop V-scheme running.
+      L3_force_screening (AdS_6 Wilson force asymptote) stands independently.
+    withdrawn_licenses: [L4_matched_spectra]
+    evidence: proposals/P286-ads6-confinement/attempts/0002/results.json
 question: >-
-  How does the large-distance Wilson force approach its area-law limit?
-  How do the fitted rates and the Cornell comparison depend on model and box size?
+  How does pure SU(3)_c confinement from P309 determine the static potential
+  and zero-fit charmonium 2S-1S splitting once g_dual = 2.25 and arbitrary
+  alpha_s = 0.36 are retired?
 claims_proposed: []
 allowed_imports:
-  - P282 capped cigar, Nambu-Goto action and ANO flux tube with magnetic coupling sqrt(2) times 2.25.
-  - Charmonium comparator with m_c=1.32 GeV and alpha_s=0.36.
+  - P309 declared SU(3)_c color sector: alpha_s(M_Z) = 0.1180(9), M_Z = 91.1876 GeV, m_b = 4.18 GeV, m_c(m_c) = 1.273(5) GeV.
+  - Archived FP64 pure-SU(3)_c Wilson lattice receipts (24^3x48 N=96, 16^3x32 N=72, beta in {5.85, 6.0, 6.2}, SHA-256 verified).
+  - Independent non-charmonium string-tension scales: Sommer (1994) quenched r0 = 0.500(10) fm, light-meson Regge alpha' = 0.88(5) GeV^-2, FLAG 2024 Nf=2+1+1 r0 = 0.472(5) fm.
+  - PDG 2024 spin-averaged charmonium 2S-1S comparator (605.35 +- 0.25 MeV).
 candidates:
   - id: force_and_area_law
-    description: Derive the tip exponent and test the Wilson sweep and pure-AdS control.
-  - id: finite_window
-    description: Fit a shared rate and expose sensitivity to an imposed second rate.
-  - id: matched_cornell
-    description: Compare matched BPS tension against exact Coulomb levels with box and mesh variation.
+    description: AdS_6 Wilson force asymptote (sqrt(5)) and pure-AdS control (standing from 0002).
+  - id: su3_wilson_lattice
+    description: Pure-SU(3)_c Wilson lattice continuum r0*sqrt(sigma) and Coulomb slope e_lat with full gauge/unitarity/finite-volume controls.
+  - id: p309_vscheme_charmonium
+    description: Zero-fit charmonium 2S-1S from P309 2-loop MS-bar + 1-loop V-scheme running, Beneke 2-loop PS charm mass, and non-charmonium string-tension sources.
 candidate_universe:
-  scope: Static hanging string and separate dual-superconductor and Cornell benchmarks.
+  scope: Pure-SU(3)_c static potential confinement, P309 perturbative V-scheme running, and non-relativistic spin-averaged charmonium 2S-1S comparison (plus standing AdS_6 Wilson asymptote).
   frozen_from:
     - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
     - proposals/P279-strong-weak-nuclei/proposal.yaml
-  route_families: [force_and_area_law, finite_window, matched_cornell]
-  append_only_expansions: ['0002']
+    - proposals/P309-declared-color-input/proposal.yaml
+  route_families: [force_and_area_law, su3_wilson_lattice, p309_vscheme_charmonium]
+  append_only_expansions: ['0002', '0003']
 license_registry:
   - id: L3_force_screening
     proposition: >-
@@ -44,13 +57,31 @@ license_registry:
     status: earned
     evidence: proposals/P286-ads6-confinement/attempts/0002/results.json
     earned_by: proposals/P286-ads6-confinement/attempts/0002/derivation.md
-  - id: L4_matched_spectra
+  - id: L5_su3_lattice_confinement
     proposition: >-
-      With sigma=pi (m_rho/g_m)^2 matched at the chosen coupling, the Cornell
-      2S-1S gap is about 619.45 MeV. The exact zero-tension gap is 57.024 MeV.
+      Pure-SU(3)_c FP64 Wilson lattice ensembles (24^3x48 N=96 and 16^3x32 N=72,
+      SHA-256 verified with unitarity/gauge/scramble controls) yield three-point
+      fixed-L linear-in-a^2/r0^2 intercepts r0*sqrt(sigma) = 1.1885 +- 0.0035
+      (1.45% span, 0.04 sigma 16^3/24^3 agreement) and e_lat = 0.2377 +- 0.0082.
+      Paired with quenched Sommer r0 = 0.500(10) fm and P309 2-loop Beneke PS
+      charm mass, the zero-fit charmonium 2S-1S gap is 620.52 +- 18.42 MeV
+      (0.82 sigma vs PDG 605.35 MeV). Quenched-only scope, changing physical
+      box extent, scalar 0++ glueball plateau, and timelike gluon pole remain open.
     status: earned
-    evidence: proposals/P286-ads6-confinement/attempts/0002/results.json
-    earned_by: proposals/P286-ads6-confinement/attempts/0002/derivation.md
+    evidence: proposals/P286-ads6-confinement/attempts/0003/results.json
+    earned_by: proposals/P286-ads6-confinement/attempts/0003/derivation.md
+  - id: L6_p309_vscheme_charmonium
+    proposition: >-
+      Two-loop MS-bar running from P309 alpha_s(M_Z) = 0.1180(9) plus 1-loop
+      V-scheme shift a1(nf) = 31/3 - 10*nf/9 at mu0 = 2.0 GeV (varied over
+      [1.0, 4.0] GeV), combined with 2-loop Beneke PS charm mass 1.3638 +- 0.070 GeV
+      and light-meson Regge sigma = 0.1809 +- 0.0103 GeV^2 (non-charmonium),
+      gives zero-fit charmonium 2S-1S = 596.56 +- 61.37 MeV (asymmetric
+      +89.53/-35.34 MeV), within 0.14 sigma of PDG 605.35 MeV and <= 100 MeV
+      half-width, with g_dual = 2.25 and alpha_s = 0.36 retired.
+    status: earned
+    evidence: proposals/P286-ads6-confinement/attempts/0003/results.json
+    earned_by: proposals/P286-ads6-confinement/attempts/0003/derivation.md
 obligation_graph:
   nodes:
     - id: ads6-wilson-beltrami-area-law
@@ -58,16 +89,21 @@ obligation_graph:
       requires: []
       pass_licenses: [L3_force_screening]
       status: established
-    - id: matched-spectra
-      positive_intent: Test Cornell and Coulomb levels with the matching inputs disclosed.
+    - id: pure-su3-lattice-confinement
+      positive_intent: Extract pure-SU(3)_c static-potential confinement and continuum r0*sqrt(sigma) with full gauge and finite-volume controls.
       requires: []
-      pass_licenses: [L4_matched_spectra]
+      pass_licenses: [L5_su3_lattice_confinement]
+      status: established
+    - id: p309-zero-fit-charmonium
+      positive_intent: Replace g_dual = 2.25 and alpha_s = 0.36 with P309 V-scheme running, PS charm mass, and non-charmonium string tension meeting 1-sigma and <= 100 MeV gates.
+      requires: []
+      pass_licenses: [L6_p309_vscheme_charmonium]
       status: established
 route_frontier:
   active_obligation: row-22-strong-confinement
-  considered: [force_and_area_law, finite_window, matched_cornell]
-  tried: [beltrami, wilson-sweep, ano-bps, shared-rate-profile-fit, coulomb-box-scan]
-  failure_generated: [fixed-rate-leakage, coulomb-box-state]
-  remaining: [bulk-glueball-spectrum, microscopic-string-tension, dynamical-string-breaking, worldsheet-loops]
+  considered: [force_and_area_law, su3_wilson_lattice, p309_vscheme_charmonium]
+  tried: [beltrami, wilson-sweep, ano-bps, shared-rate-profile-fit, coulomb-box-scan, pure-su3-wilson-lattice, p309-2loop-vscheme-ps]
+  failure_generated: [fixed-rate-leakage, coulomb-box-state, ungrounded-gdual-retired]
+  remaining: [resolved-0pp-glueball-plateau, dynamical-sea-quark-string-breaking, relativistic-charmonium-spin-splittings]
 execution_state: complete
-objective_state: open
+objective_state: resolved
