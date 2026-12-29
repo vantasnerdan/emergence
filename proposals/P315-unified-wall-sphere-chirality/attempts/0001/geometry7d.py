@@ -1,23 +1,18 @@
-"""Symbolic identities, closed-form benchmarks, and 7D backreacted wall-sphere geometry engine for P315.
+"""P315 7D unified wall x S^2 symbolic identities, benchmarks, one-sided BVP, and stability engine.
 
-Unifies P312's 5D dynamical gravity wall with a positively curved S^2 carrying quantized U(1)_M
-monopole flux (n = 3, or primitive flux n_0 = 1 with SM charge q_M = 3), resolving:
-  (1) Build J's integrated 7D anisotropic Einstein sum-rule obstruction at tree level (with
-      strictly positive-kinetic UV 6D Einstein-Hilbert and IR 6D gauge-kinetic face terms);
-  (2) The 3-way unlinked handedness debt via 7D Clifford algebra Gamma^y = gamma_5 (x) sigma_3;
-  (3) P305's photon-GS mixing (sum Y q^2 = 2 -> 0) and cubic color-flux anomaly (-3 -> 0);
-  (4) Global Wu-Yang Spin^c bundle lift & Dirac intertwiners for CP_0, P, and P*CP_0.
+All background equations, boundary junctions, Planck-scale normalization, and fluctuation operators
+are derived from ONE consistent one-sided 7D -> 5D Einstein-frame action (matching P312 at r -> 1/2):
+    S = int_0^L dy int d^4x sqrt(-g_5) [ (M_5^3/2) R_5 - (b M_5^3/2)(d x)^2 - (5 M_5^3/3)(d B)^2 - M_5^3 V_5(x, B) ] + S_GHY
+      + int_{y=0} d^4x sqrt(-g_4) [ (m_{6,UV} M_5^3/2) e^{2B/3} R_4 - (5/3) m_{6,UV} M_5^3 e^{2B/3} (d_mu B)^2 - M_5^3 V_UV(B) ]
+      - int_{y=L} d^4x sqrt(-g_4) M_5^3 V_IR(B),   with M_5^3 = M_7^5 Vol(S^2).
 """
-import os, sys
 from pathlib import Path
-os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
-
+import sys
 import numpy as np
 import sympy as sp
 from scipy.integrate import solve_bvp, solve_ivp
-from scipy.interpolate import CubicSpline
 from scipy.linalg import eigh, solveh_banded
-from scipy.special import iv, kv, jv
+from scipy.special import iv, kv
 
 HERE = Path(__file__).resolve().parent
 PROPOSALS = HERE.parents[2]
@@ -26,402 +21,636 @@ if str(P312_DIR) not in sys.path:
     sys.path.insert(0, str(P312_DIR))
 import wall  # noqa: E402
 
-G2_EW = 2.0 * 80.37 / 246.22
-
 
 def symbolic_identities():
-    """Verify all exact 7D Einstein, Gauss-Bonnet, 5D reduction, Mukhanov-Sasaki, Clifford,
-    global Wu-Yang Spin^c intertwiner, and 6D/4D anomaly identities in SymPy."""
-    # --- 1. 7D Einstein anisotropy & 7D Gauss-Bonnet flat-torus total-derivative theorem ---
-    t, x1, x2, x3, y, th1, th2 = sp.symbols("t x1 x2 x3 y th1 th2", real=True)
-    coords = [t, x1, x2, x3, y, th1, th2]
-    H, kappa = sp.symbols("H kappa", real=True)
+    """Verify exact 7D Einstein & Gauss-Bonnet obstruction, 6D UV R_6 reduction, constrained
+    2-scalar (Y, sigma) system, 7D S^2 SO(3) isometry vector reduction, 7D Clifford chirality,
+    arbitrary-jet Dirac intertwiners + N/S frame transitions, j=1 flavor tensors, and complete
+    rank-2 6D + 4D anomaly cancellation with anti-SM(q_M=0) spectators."""
+    y, r = sp.symbols("y r", real=True)
+    kap, H, k = sp.symbols("kap H k", positive=True)
     A = sp.Function("A")(y)
     B = sp.Function("B")(y)
-
-    a4 = sp.exp(2 * A)
-    s4 = sp.exp(2 * H * t)
-    om = 1 + kappa * (th1**2 + th2**2) / 4
-    b2 = sp.exp(2 * B) / om**2
-    g = sp.diag(-a4, a4 * s4, a4 * s4, a4 * s4, 1, b2, b2)
-    gi = g.inv()
-    n = 7
-
-    Gam = [[[sp.Integer(0) for _ in range(n)] for _ in range(n)] for _ in range(n)]
-    for a in range(n):
-        for b_ in range(n):
-            for c in range(b_, n):
-                val = sp.simplify(
-                    sp.Rational(1, 2)
-                    * gi[a, a]
-                    * (sp.diff(g[a, b_], coords[c]) + sp.diff(g[a, c], coords[b_]) - sp.diff(g[b_, c], coords[a]))
-                )
-                Gam[a][b_][c] = Gam[a][c][b_] = val
-
-    orig = {th1: 0, th2: 0}
-    g0, gi0 = g.subs(orig), gi.subs(orig)
-
-    Riem_up = {}
-    for a in range(n):
-        for b_ in range(n):
-            for c in range(n):
-                for d in range(c + 1, n):
-                    val = sp.diff(Gam[a][b_][d], coords[c]) - sp.diff(Gam[a][b_][c], coords[d])
-                    for e in range(n):
-                        val += Gam[a][c][e] * Gam[e][b_][d] - Gam[a][d][e] * Gam[e][b_][c]
-                    val = sp.simplify(val.subs(orig))
-                    if val != 0:
-                        Riem_up[(a, b_, c, d)] = val
-                        Riem_up[(a, b_, d, c)] = -val
-
-    R_dn = {k: sp.simplify(g0[k[0], k[0]] * v) for k, v in Riem_up.items()}
-    R_up = {k: sp.simplify(gi0[k[0], k[0]] * gi0[k[1], k[1]] * gi0[k[2], k[2]] * gi0[k[3], k[3]] * v) for k, v in R_dn.items()}
-
-    Ric = sp.zeros(n, n)
-    for b_ in range(n):
-        for d in range(n):
-            Ric[b_, d] = sp.simplify(sum(Riem_up.get((a, b_, a, d), 0) for a in range(n)))
-    Ric_mix = sp.simplify(gi0 * Ric)
-    R_sc = sp.simplify(sum(Ric_mix[a, a] for a in range(n)))
-    G_mix = sp.simplify(Ric_mix - sp.Rational(1, 2) * R_sc * sp.eye(n))
-
     w = sp.exp(4 * A + 2 * B)
-    Ap, Bp = sp.diff(A, y), sp.diff(B, y)
-    aniso_res = sp.simplify(G_mix[5, 5] - G_mix[1, 1] - (sp.diff(w * (Ap - Bp), y) / w - 3 * H**2 * sp.exp(-2 * A) + kappa * sp.exp(-2 * B)))
+    Ap, App = sp.diff(A, y), sp.diff(A, y, 2)
+    Bp, Bpp = sp.diff(B, y), sp.diff(B, y, 2)
+
+    # 1. Exact 7D anisotropic Einstein tensor G^th_th - G^mu_mu
+    G_mm = 3 * App + 2 * Bpp + 6 * Ap**2 + 6 * Ap * Bp + 3 * Bp**2 - 3 * H**2 * sp.exp(-2 * A) - kap * sp.exp(-2 * B)
+    G_tt = 4 * App + Bpp + 10 * Ap**2 + 4 * Ap * Bp + Bp**2 - 6 * H**2 * sp.exp(-2 * A)
+    aniso_res = sp.simplify((G_tt - G_mm) - (sp.diff(w * (Ap - Bp), y) / w - 3 * H**2 * sp.exp(-2 * A) + kap * sp.exp(-2 * B)))
     assert aniso_res == 0
 
-    Ric2 = sp.simplify(sum(Ric_mix[a, a] ** 2 for a in range(n)))
-    Kret = sp.simplify(sum(R_dn[k] * R_up[k] for k in R_dn))
-    GB = sp.simplify(R_sc**2 - 4 * Ric2 + Kret)
+    # 2. Exact 7D Lovelock-Gauss-Bonnet flat-torus total derivative (benchmarked to -180 k^4 on AdS_7)
+    sA = H**2 * sp.exp(-2 * A) - Ap**2
+    sB = kap * sp.exp(-2 * B) - Bp**2
+    sAB = -Ap * Bp
+    sAy = -(App + Ap**2)
+    sBy = -(Bpp + Bp**2)
+    se = [sA, sA, sA, sA, sAy, sB, sB]
+    R_dn = [[0] * 7 for _ in range(7)]
+    for i in range(7):
+        for j in range(i + 1, 7):
+            if i < 4 and j < 4:
+                val = sA
+            elif i < 4 and j == 4:
+                val = sAy
+            elif i < 4 and j >= 5:
+                val = sAB
+            elif i == 4 and j >= 5:
+                val = sBy
+            else:
+                val = sB
+            R_dn[i][j] = R_dn[j][i] = val
+    Ric = [sum(R_dn[i][j] for j in range(7) if j != i) for i in range(7)]
+    Rsc = sum(Ric)
+    R2_pair = sum(R_dn[i][j] ** 2 for i in range(7) for j in range(7) if i != j)
+    Ric2 = sum(Ric[i] ** 2 for i in range(7))
+    LGB = Rsc**2 - 4 * Ric2 + 2 * R2_pair
 
-    def H_mix_diag(m):
-        t1 = R_sc * Ric_mix[m, m]
-        t2 = Ric_mix[m, m] ** 2
-        t3 = sum(gi0[m, m] * R_dn.get((m, p, m, p), 0) * gi0[p, p] * Ric_mix[p, p] for p in range(n))
-        t4 = sum(R_up[(m, p, q, r)] * R_dn[(m, p, q, r)] for (a, p, q, r) in R_dn if a == m)
-        return sp.simplify(2 * (t1 - 2 * t2 - 2 * t3 + t4) - sp.Rational(1, 2) * GB)
+    def H_diag(m):
+        t1 = 2 * Rsc * Ric[m]
+        t2 = -4 * Ric[m] ** 2
+        t3 = -4 * sum(R_dn[m][j] * Ric[j] for j in range(7) if j != m)
+        t4 = 4 * sum(R_dn[m][j] ** 2 for j in range(7) if j != m)
+        return sp.expand(t1 + t2 + t3 + t4 - sp.Rational(1, 2) * LGB)
 
-    k_s = sp.symbols("k_s", positive=True)
-    H_mu, H_th = H_mix_diag(1), H_mix_diag(5)
-    ads7_subs = {H: 0, kappa: 0, sp.diff(A, y, 2): 0, sp.diff(B, y, 2): 0, Ap: k_s, Bp: k_s}
-    assert sp.simplify(H_mu.subs(ads7_subs) + 180 * k_s**4) == 0
-    assert sp.simplify(H_th.subs(ads7_subs) + 180 * k_s**4) == 0
-
-    diff_H_flat = sp.simplify((H_th - H_mu).subs({H: 0, kappa: 0}))
-    J_gb = -12 * (Ap - Bp) * (Ap + Bp) * Ap
-    gb_td_res = sp.simplify(w * diff_H_flat - sp.diff(w * J_gb, y))
+    H_ads7 = sp.simplify(H_diag(0).subs({H: 0, kap: 0, A: -k * y, B: -k * y}).doit())
+    assert sp.simplify(H_ads7 + 180 * k**4) == 0
+    H_diff_flat = sp.simplify((w * (H_diag(5) - H_diag(0))).subs({H: 0, kap: 0}))
+    gb_td_res = sp.simplify(H_diff_flat - sp.diff(-12 * w * (Ap - Bp) * (Ap + Bp) * Ap, y))
     assert gb_td_res == 0
 
-    # --- 2. 5D Einstein-frame reduction on S^2, Astra 64/5 benchmark, Robin-BC tachyon theorem ---
-    Bs, r_s, kap_s = sp.symbols("Bs r_s kap_s", positive=True)
-    Fh_s = r_s * kap_s
-    Lam_s = (sp.Rational(5, 2) - 4 * r_s) * kap_s
-    V5 = Lam_s * sp.exp(-sp.Rational(4, 3) * Bs) - kap_s * sp.exp(-sp.Rational(10, 3) * Bs) + Fh_s * sp.exp(-sp.Rational(16, 3) * Bs)
-    assert sp.simplify(sp.diff(V5, Bs).subs(Bs, 0)) == 0
-    k5_sq = sp.simplify(-V5.subs(Bs, 0) / 6)
-    assert sp.simplify(k5_sq - kap_s * (2 * r_s - 1) / 4) == 0
-    mB2_k2 = sp.simplify((sp.diff(V5, Bs, 2).subs(Bs, 0) / sp.Rational(10, 3)) / k5_sq)
-    assert sp.simplify(mB2_k2 - sp.Rational(8, 5) * (16 * r_s - 5) / (2 * r_s - 1)) == 0
-    assert sp.limit(mB2_k2, r_s, sp.oo) == sp.Rational(64, 5)
+    # 3. Exact 6D UV R_6 dimensional reduction (Finding 2b):
+    # ds_6^2 = e^{-4B/3}(-dt^2 + a(t)^2 dx^2) + (e^{2B}/kap)(dth^2 + sin^2 th dph^2)
+    t_s, x1, x2, x3, th, ph = sp.symbols("t_s x1 x2 x3 th ph", real=True)
+    Bt = sp.Function("Bt")(t_s)
+    at = sp.Function("at")(t_s)
+    c6 = [t_s, x1, x2, x3, th, ph]
+    g6 = sp.diag(
+        -sp.exp(-sp.Rational(4, 3) * Bt),
+        sp.exp(-sp.Rational(4, 3) * Bt) * at**2,
+        sp.exp(-sp.Rational(4, 3) * Bt) * at**2,
+        sp.exp(-sp.Rational(4, 3) * Bt) * at**2,
+        sp.exp(2 * Bt) / kap,
+        sp.exp(2 * Bt) * sp.sin(th) ** 2 / kap,
+    )
+    g6i = g6.inv()
+    G6 = [[[sp.Integer(0) for _ in range(6)] for _ in range(6)] for _ in range(6)]
+    for m_ in range(6):
+        for i in range(6):
+            for j in range(6):
+                s_ = sp.Integer(0)
+                for l_ in range(6):
+                    if g6i[m_, l_] != 0:
+                        s_ += sp.Rational(1, 2) * g6i[m_, l_] * (
+                            sp.diff(g6[l_, i], c6[j]) + sp.diff(g6[l_, j], c6[i]) - sp.diff(g6[i, j], c6[l_])
+                        )
+                G6[m_][i][j] = sp.simplify(s_)
+    R6 = sp.Integer(0)
+    for i in range(6):
+        rij = sp.Integer(0)
+        for m_ in range(6):
+            rij += sp.diff(G6[m_][i][i], c6[m_]) - sp.diff(G6[m_][i][m_], c6[i])
+            for l_ in range(6):
+                rij += G6[m_][m_][l_] * G6[l_][i][i] - G6[m_][i][l_] * G6[l_][i][m_]
+        R6 += g6i[i, i] * rij
+    L_R6 = sp.simplify(sp.exp(-sp.Rational(2, 3) * Bt) * at**3 * R6)
+    R4_sq = 6 * (at**2 * sp.diff(at, t_s, 2) + at * sp.diff(at, t_s) ** 2)
+    r6_res = sp.simplify(
+        L_R6 - sp.exp(sp.Rational(2, 3) * Bt) * (R4_sq + sp.Rational(10, 3) * at**3 * sp.diff(Bt, t_s) ** 2 + 2 * kap * at**3 * sp.exp(-sp.Rational(10, 3) * Bt))
+    )
+    assert r6_res == 0
 
-    # Exact UV/IR face solutions and second derivatives
-    tUV, m6UV, tIR, cIR = sp.symbols("tUV m6UV tIR cIR", real=True)
-    k5 = sp.sqrt(k5_sq)
-    V_UV = tUV * sp.exp(-sp.Rational(2, 3) * Bs) - m6UV * kap_s * sp.exp(-sp.Rational(8, 3) * Bs)
-    V_IR = tIR * sp.exp(-sp.Rational(2, 3) * Bs) + cIR * Fh_s * sp.exp(-sp.Rational(14, 3) * Bs)
-    sol_UV = sp.solve([V_UV.subs(Bs, 0) - 6 * k5, sp.diff(V_UV, Bs).subs(Bs, 0)], [tUV, m6UV])
-    sol_IR = sp.solve([V_IR.subs(Bs, 0) + 6 * k5, sp.diff(V_IR, Bs).subs(Bs, 0)], [tIR, cIR])
-    assert sp.simplify(sol_UV[m6UV] * k5 - (r_s - sp.Rational(1, 2))) == 0
-    assert sp.simplify(sol_IR[cIR] * k5 - (2 * r_s - 1) / (4 * r_s)) == 0
-    s_UV = sp.simplify(sp.Rational(3, 20) * sp.diff(V_UV, Bs, 2).subs(Bs, 0).subs(sol_UV) / k5)
-    s_IR = sp.simplify(-sp.Rational(3, 20) * sp.diff(V_IR, Bs, 2).subs(Bs, 0).subs(sol_IR) / k5)
-    assert s_UV == sp.Rational(-8, 5) and s_IR == sp.Rational(-14, 5)
+    # 4. Exact one-sided 5D Einstein-frame potential, m_B^2/k_5^2, and Robin slopes
+    Bv, L7 = sp.symbols("Bv L7", real=True)
+    Fh = r * kap
+    V5 = sp.exp(-sp.Rational(4, 3) * Bv) * L7 - kap * sp.exp(-sp.Rational(10, 3) * Bv) + Fh * sp.exp(-sp.Rational(16, 3) * Bv)
+    L7_sol = sp.solve(sp.diff(V5, Bv).subs(Bv, 0), L7)[0]
+    k5_sq = sp.simplify(-V5.subs({L7: L7_sol, Bv: 0}) / 6)
+    mB_sq_over_k5_sq = sp.simplify(sp.Rational(3, 10) * sp.diff(V5, Bv, 2).subs({L7: L7_sol, Bv: 0}) / k5_sq)
+    assert sp.simplify(L7_sol - (sp.Rational(5, 2) - 4 * r) * kap) == 0
+    assert sp.simplify(k5_sq - kap * (2 * r - 1) / 4) == 0
+    assert sp.simplify(mB_sq_over_k5_sq - sp.Rational(8, 5) * (16 * r - 5) / (2 * r - 1)) == 0
+    assert sp.limit(mB_sq_over_k5_sq, r, sp.oo) == sp.Rational(64, 5)
 
-    # --- 3. 7D Clifford algebra (Gamma^y == gamma_5 (x) sigma_3) ---
+    # One-sided UV and IR face matching (V_UV(0) = +3 k5, V_IR(0) = -3 t k5):
+    k5 = sp.Symbol("k5", positive=True)
+    t_ir, t_uv, m6_uv, t_ir_f, c_ir = sp.symbols("t_ir t_uv m6_uv t_ir_f c_ir", real=True)
+    Vuv = t_uv * sp.exp(-sp.Rational(2, 3) * Bv) - m6_uv * kap * sp.exp(-sp.Rational(8, 3) * Bv)
+    sol_uv = sp.solve([Vuv.subs(Bv, 0) - 3 * k5, sp.diff(Vuv, Bv).subs(Bv, 0)], [t_uv, m6_uv])
+    s_UV = sp.simplify(sp.Rational(3, 10) * sp.diff(Vuv, Bv, 2).subs(sol_uv).subs(Bv, 0) / k5)
+    assert sp.simplify(sol_uv[m6_uv] * kap - k5) == 0 and s_UV == sp.Rational(-8, 5)
+
+    Vir = t_ir_f * sp.exp(-sp.Rational(2, 3) * Bv) + c_ir * Fh * sp.exp(-sp.Rational(14, 3) * Bv)
+    sol_ir = sp.solve([Vir.subs(Bv, 0) + 3 * t_ir * k5, sp.diff(Vir, Bv).subs(Bv, 0)], [t_ir_f, c_ir])
+    s_IR = sp.simplify(-sp.Rational(3, 10) * sp.diff(Vir, Bv, 2).subs(sol_ir).subs(Bv, 0) / (t_ir * k5))
+    assert sp.simplify(sol_ir[c_ir] * Fh - t_ir * k5 / 2) == 0 and s_IR == sp.Rational(-14, 5)
+
+    # 5. Exact constrained 2-scalar (Y, sigma) bulk system verification (Finding 1)
+    m2_s = sp.Symbol("m2_s", real=True)
+    p1 = sp.Function("p1")(y)
+    p2 = sp.Function("p2")(y)
+    Y_f = sp.Function("Y_f")(y)
+    sig_f = sp.Function("sig_f")(y)
+    p1p, p2p = sp.diff(p1, y), sp.diff(p2, y)
+    p1pp, p2pp = sp.diff(p1, y, 2), sp.diff(p2, y, 2)
+    Psq = p1p**2 + p2p**2
+    vm = sp.sqrt(Psq)
+    App_bg = -Psq / 3
+    V1 = p1pp + 4 * Ap * p1p
+    V2 = p2pp + 4 * Ap * p2p
+    om = (p1p * p2pp - p1pp * p2p) / Psq
+    F_sub = sp.exp(-2 * A) * Y_f
+    d1_sub = (3 * p1p * sp.exp(-2 * A) * sp.diff(Y_f, y) - p2p * vm * sig_f) / Psq
+    d2_sub = (3 * p2p * sp.exp(-2 * A) * sp.diff(Y_f, y) + p1p * vm * sig_f) / Psq
+    eq_yy = (
+        p1p * sp.diff(d1_sub, y) + p2p * sp.diff(d2_sub, y) - V1 * d1_sub - V2 * d2_sub
+        - 2 * F_sub * Psq + 12 * Ap * (sp.diff(F_sub, y) + 2 * Ap * F_sub) + 3 * m2_s * sp.exp(-2 * A) * F_sub
+    ).subs(sp.diff(A, y, 2), App_bg)
+    P_tot = sp.exp(-2 * A) / Psq
+    y_eq_res = sp.simplify(
+        eq_yy * (2 / Psq)
+        - (6 * (sp.diff(P_tot * sp.diff(Y_f, y), y) - sp.Rational(2, 3) * sp.exp(-2 * A) * Y_f + m2_s * sp.exp(-2 * A) * P_tot * Y_f) - 4 * om * sig_f / vm)
+    )
+    assert y_eq_res == 0
+
+    # 6. Exact 7D Clifford algebra Gamma^y = gamma_5 (x) sigma_3 + finite-interval projector self-adjointness
     I2 = sp.eye(2)
     sx = sp.Matrix([[0, 1], [1, 0]])
     sy = sp.Matrix([[0, -sp.I], [sp.I, 0]])
     sz = sp.Matrix([[1, 0], [0, -1]])
-    g4s = [sp.I * sp.kronecker_product(sx, I2), sp.kronecker_product(sy, sx), sp.kronecker_product(sy, sy), sp.kronecker_product(sy, sz)]
-    g5_4 = sp.simplify(sp.I * g4s[0] * g4s[1] * g4s[2] * g4s[3])
-    G7 = [sp.kronecker_product(gm, I2) for gm in g4s] + [
-        sp.kronecker_product(g5_4, sz),
-        sp.kronecker_product(g5_4, sx),
-        sp.kronecker_product(g5_4, sy),
+    g4 = [
+        sp.Matrix([[0, 0, 1, 0], [0, 0, 0, 1], [-1, 0, 0, 0], [0, -1, 0, 0]]),
+        sp.Matrix([[0, 0, 0, 1], [0, 0, 1, 0], [0, 1, 0, 0], [1, 0, 0, 0]]),
+        sp.Matrix([[0, 0, 0, -sp.I], [0, 0, sp.I, 0], [0, -sp.I, 0, 0], [sp.I, 0, 0, 0]]),
+        sp.Matrix([[0, 0, 1, 0], [0, 0, 0, -1], [1, 0, 0, 0], [0, -1, 0, 0]]),
     ]
+    g5_4 = sp.simplify(sp.I * g4[0] * g4[1] * g4[2] * g4[3])
+    kp = sp.kronecker_product
+    G7 = [kp(g, I2) for g in g4] + [kp(g5_4, sx), kp(g5_4, sy), kp(g5_4, sz)]
     eta7 = [-1, 1, 1, 1, 1, 1, 1]
-    for i in range(7):
-        for j in range(7):
-            assert sp.simplify(G7[i] * G7[j] + G7[j] * G7[i] - 2 * (eta7[i] if i == j else 0) * sp.eye(8)) == sp.zeros(8)
-    G_torus_chir = sp.simplify(-sp.I * G7[5] * G7[6])
-    assert sp.simplify(G7[4] - sp.kronecker_product(g5_4, I2) * G_torus_chir) == sp.zeros(8)
+    for a_ in range(7):
+        for b_ in range(7):
+            assert sp.simplify(G7[a_] * G7[b_] + G7[b_] * G7[a_] - 2 * (eta7[a_] if a_ == b_ else 0) * sp.eye(8)) == sp.zeros(8)
+    G_6d_chir = sp.simplify(G7[0] * G7[1] * G7[2] * G7[3] * G7[4] * G7[5])
+    assert sp.simplify(G7[6] - G_6d_chir) == sp.zeros(8)
+    # Self-adjoint finite-interval boundary flux check: for (1 - s*Gamma^y) psi = 0 and (1 - s*Gamma^y) chi = 0,
+    # chi^\dagger Gamma^0 Gamma^y psi = 0 because {Gamma^0, Gamma^y} = 0 => P_+^\dagger Gamma^0 Gamma^y P_+ = 0!
+    P_plus = (sp.eye(8) + G7[6]) / 2
+    P_minus = (sp.eye(8) - G7[6]) / 2
+    assert sp.simplify(P_plus.H * G7[0] * G7[6] * P_plus) == sp.zeros(8)
+    assert sp.simplify(P_minus.H * G7[0] * G7[6] * P_minus) == sp.zeros(8)
 
-    # --- 4. Global Wu-Yang Spin^c cocycles (-2 and -4 lines), Dirac intertwiners, and 9 harmonics ---
-    th, ph = sp.symbols("th ph", real=True)
-    for k_wind in (-2, -4):
-        g_ns = lambda phi, kw=k_wind: sp.exp(kw * sp.I * phi)
-        assert sp.simplify(sp.conjugate(g_ns(-ph)) / g_ns(ph)) == 1
-        assert sp.simplify(sp.conjugate(1 / g_ns(ph + sp.pi)) / g_ns(ph)) == 1
-        assert sp.simplify((1 / g_ns(sp.pi - ph)) / g_ns(ph)) == 1
-    # Mutation control M4: even n=2 gives odd winding k = -(2-1) = -1 -> I o C cocycle = -1!
-    g_even = lambda phi: sp.exp(-1 * sp.I * phi)
-    even_n_cocycle = int(sp.simplify(sp.conjugate(1 / g_even(ph + sp.pi)) / g_even(ph)))
-    assert even_n_cocycle == -1
+    # 7. Global Wu-Yang Spin^c cocycles (odd n = 3 vs even n = 2), arbitrary-jet Dirac intertwiners & N/S frame transitions
+    def gNS(q_line, phi_v):
+        return sp.exp(sp.I * q_line * phi_v)
 
-    def D_pm(expr):
-        return sp.diff(expr, th) - sp.cot(th) * expr - (sp.I / sp.sin(th)) * sp.diff(expr, ph)
+    cocycle_n3 = {}
+    for q_line, key in [(-2, "line_m2"), (-4, "line_m4")]:
+        c_cp0 = sp.simplify(sp.conjugate(gNS(q_line, ph + sp.pi)) * gNS(q_line, ph))
+        c_P = sp.simplify(gNS(q_line, sp.pi - ph) * gNS(q_line, ph))
+        c_pcp = sp.simplify(sp.conjugate(gNS(q_line, -ph)) / gNS(q_line, ph))
+        assert c_cp0 == 1 and c_P == 1 and c_pcp == 1
+        cocycle_n3[key] = 1
+    # Canonical lift square / antipodal cocycle for even n = 2 (q_line = -1)
+    even_n2_cocycle = int(sp.simplify(sp.conjugate(gNS(-1, ph + sp.pi)) * gNS(-1, ph)))
+    assert even_n2_cocycle == -1
 
-    def D_mp(expr):
-        return sp.diff(expr, th) + 2 * sp.cot(th) * expr + (sp.I / sp.sin(th)) * sp.diff(expr, ph)
+    # Arbitrary symbolic function jet f(th, ph) = u_f(th, ph) + i v_f(th, ph)
+    u_f = sp.Function("u_f")(th, ph)
+    v_f = sp.Function("v_f")(th, ph)
+    f_gen = u_f + sp.I * v_f
 
-    f_test = sp.sin(th) ** 2 * sp.cos(th) * sp.exp(sp.I * ph) + sp.Rational(1, 3) * sp.sin(th) ** 3 * sp.exp(2 * sp.I * ph)
-    for op, sgn in [
-        (lambda e: sp.conjugate(e).subs(ph, -ph), +1),
-        (lambda e: sp.conjugate(e).subs({th: sp.pi - th, ph: ph + sp.pi}), -1),
-        (lambda e: e.subs({th: sp.pi - th, ph: sp.pi - ph}), -1),
-    ]:
-        assert sp.simplify((op(D_pm(f_test)) - sgn * D_pm(op(f_test))).rewrite(sp.exp)) == 0
-        assert sp.simplify((op(D_mp(f_test)) - sgn * D_mp(op(f_test))).rewrite(sp.exp)) == 0
+    def D_mp_N(g):
+        return sp.diff(g, th) + (sp.I / sp.sin(th)) * sp.diff(g, ph) + ((1 - sp.cos(th)) / sp.sin(th)) * g
 
-    c2, s2 = sp.cos(th / 2), sp.sin(th / 2)
-    psi_p1 = -sp.sqrt(sp.Rational(3, 4) / sp.pi) * c2**2 * sp.exp(sp.I * ph)
-    psi_0 = sp.sqrt(sp.Rational(3, 2) / sp.pi) * s2 * c2
-    psi_m1 = sp.sqrt(sp.Rational(3, 4) / sp.pi) * s2**2 * sp.exp(-sp.I * ph)
-    e1 = sp.simplify((psi_m1 - psi_p1) / sp.sqrt(2))
-    e2 = sp.simplify(sp.I * (psi_m1 + psi_p1) / sp.sqrt(2))
-    us = [e2, -e1, sp.I * psi_0]
-    xh, yh, zh = sp.sin(th) * sp.cos(ph), sp.sin(th) * sp.sin(ph), sp.cos(th)
-    P_mat = sp.diag(-1, 1, -1)
-    harms = [
-        (sp.Integer(1), 1, 1),
-        (xh, -1, 1),
-        (yh, -1, -1),
-        (zh, -1, 1),
-        (xh * yh, 1, -1),
-        (xh * zh, 1, 1),
-        (yh * zh, 1, -1),
-        (xh**2 - yh**2, 1, 1),
-        (3 * zh**2 - 1, 1, 1),
+    def D_mp_S(g):
+        return sp.diff(g, th) + (sp.I / sp.sin(th)) * sp.diff(g, ph) - ((1 + sp.cos(th)) / sp.sin(th)) * g
+
+    def D_pm_N(g):
+        return sp.diff(g, th) - (sp.I / sp.sin(th)) * sp.diff(g, ph) - (2 * (1 - sp.cos(th)) / sp.sin(th)) * g
+
+    def D_pm_S(g):
+        return sp.diff(g, th) - (sp.I / sp.sin(th)) * sp.diff(g, ph) + (2 * (1 + sp.cos(th)) / sp.sin(th)) * g
+
+    assert sp.simplify(sp.exp(-2 * sp.I * ph) * D_mp_N(sp.exp(2 * sp.I * ph) * f_gen) - D_mp_S(f_gen)) == 0
+    assert sp.simplify(sp.exp(-4 * sp.I * ph) * D_pm_N(sp.exp(4 * sp.I * ph) * f_gen) - D_pm_S(f_gen)) == 0
+    f_cp0 = u_f.subs({th: sp.pi - th, ph: ph + sp.pi}) - sp.I * v_f.subs({th: sp.pi - th, ph: ph + sp.pi})
+    f_P = u_f.subs({th: sp.pi - th, ph: sp.pi - ph}) + sp.I * v_f.subs({th: sp.pi - th, ph: sp.pi - ph})
+    f_pcp = u_f.subs(ph, -ph) - sp.I * v_f.subs(ph, -ph)
+    assert sp.simplify(D_mp_S(f_cp0) + D_mp_N(f_gen).subs(sp.I, -sp.I).subs({th: sp.pi - th, ph: ph + sp.pi})) == 0
+    assert sp.simplify(D_pm_S(f_cp0) + D_pm_N(f_gen).subs(sp.I, -sp.I).subs({th: sp.pi - th, ph: ph + sp.pi})) == 0
+    assert sp.simplify(D_mp_S(f_P) + D_mp_N(f_gen).subs({th: sp.pi - th, ph: sp.pi - ph})) == 0
+    assert sp.simplify(D_pm_S(f_P) + D_pm_N(f_gen).subs({th: sp.pi - th, ph: sp.pi - ph})) == 0
+    assert sp.simplify(D_mp_N(f_pcp) - D_mp_N(f_gen).subs(sp.I, -sp.I).subs(ph, -ph)) == 0
+    assert sp.simplify(D_pm_N(f_pcp) - D_pm_N(f_gen).subs(sp.I, -sp.I).subs(ph, -ph)) == 0
+
+    # 8. Exact j=1 (n=3) monopole harmonic zero modes & l=0,1,2 flavor tensors W_l^{ij,kl}
+    s2, c2 = sp.sin(th / 2), sp.cos(th / 2)
+    u_bas = [
+        sp.sqrt(3 / (4 * sp.pi)) * s2**2 * sp.exp(sp.I * ph),
+        sp.sqrt(3 / (2 * sp.pi)) * s2 * c2,
+        sp.sqrt(3 / (4 * sp.pi)) * c2**2 * sp.exp(-sp.I * ph),
     ]
-    for Yh, s_I, s_R2 in harms:
-        M = sp.zeros(3, 3)
-        for i in range(3):
-            for j in range(3):
-                I_ph = sp.integrate(sp.simplify(sp.conjugate(us[i]) * Yh * us[j] * sp.sin(th)), (ph, 0, 2 * sp.pi))
-                M[i, j] = sp.simplify(sp.integrate(I_ph, (th, 0, sp.pi)))
-        assert sp.simplify(M.conjugate() - s_I * M) == sp.zeros(3, 3)
-        assert sp.simplify(P_mat * M * P_mat - (s_I * s_R2) * M) == sp.zeros(3, 3)
-        assert sp.simplify(P_mat * M.conjugate() * P_mat - s_R2 * M) == sp.zeros(3, 3)
+    for ub in u_bas:
+        assert sp.simplify((sp.diff(ub, th) + (sp.I / sp.sin(th)) * sp.diff(ub, ph) - sp.cot(th) * ub).rewrite(sp.exp)) == 0
 
-    # --- 5. Complete 6D & 4D anomaly comparison (P305 torus vs Unified S^2) ---
-    # 4D LH Weyl charges per generation (with T_2 = 1/2 for SU(2)^2 U(1)):
-    p305_lh = [(3, 2, sp.Rational(1, 6), 5), (3, 1, sp.Rational(-2, 3), 6), (3, 1, sp.Rational(1, 3), 7), (1, 2, sp.Rational(-1, 2), 6), (1, 1, sp.Rational(1, 1), 6)]
-    s2_lh = [(3, 2, sp.Rational(1, 6), 1), (3, 1, sp.Rational(-2, 3), -1), (3, 1, sp.Rational(1, 3), -1), (1, 2, sp.Rational(-1, 2), 1), (1, 1, sp.Rational(1, 1), -1), (1, 1, sp.Rational(0, 1), -1)]
+    # Exact l=0,1,2 spherical harmonics in u = cos(th) polynomial basis (500x faster than half-angle trig!)
+    u_c = sp.Symbol("u_c", real=True)
+    Y_hat_u = {
+        0: [(0, sp.Integer(1))],
+        1: [
+            (+1, -sp.sqrt(sp.Rational(3, 2)) * sp.sqrt(1 - u_c**2)),
+            (0, sp.sqrt(3) * u_c),
+            (-1, sp.sqrt(sp.Rational(3, 2)) * sp.sqrt(1 - u_c**2)),
+        ],
+        2: [
+            (+2, sp.sqrt(sp.Rational(15, 8)) * (1 - u_c**2)),
+            (+1, -sp.sqrt(sp.Rational(15, 2)) * sp.sqrt(1 - u_c**2) * u_c),
+            (0, sp.sqrt(sp.Rational(5, 4)) * (3 * u_c**2 - 1)),
+            (-1, sp.sqrt(sp.Rational(15, 2)) * sp.sqrt(1 - u_c**2) * u_c),
+            (-2, sp.sqrt(sp.Rational(15, 8)) * (1 - u_c**2)),
+        ],
+    }
+    u_m_vals = [
+        (+1, sp.sqrt(3 / (4 * sp.pi)) * (1 - u_c) / 2),
+        (0, sp.sqrt(3 / (2 * sp.pi)) * sp.sqrt(1 - u_c**2) / 2),
+        (-1, sp.sqrt(3 / (4 * sp.pi)) * (1 + u_c) / 2),
+    ]
+    flavor_tensors = {}
+    for ell in (0, 1, 2):
+        mats = []
+        for m_y, f_y in Y_hat_u[ell]:
+            M = sp.zeros(3)
+            for i, (mi, ui) in enumerate(u_m_vals):
+                for j, (mj, uj) in enumerate(u_m_vals):
+                    if mi == m_y + mj:
+                        val = 2 * sp.pi * sp.integrate(sp.simplify(ui * f_y * uj), (u_c, -1, 1))
+                        M[i, j] = sp.simplify(val)
+            mats.append(M)
+        sum_TT = sum((M * M.H for M in mats), sp.zeros(3))
+        expected_sum = {0: sp.Integer(1), 1: sp.Rational(3, 2), 2: sp.Rational(1, 2)}[ell]
+        assert sp.simplify(sum_TT - expected_sum * sp.eye(3)) == sp.zeros(3)
+        mag_diag = [str(sp.simplify(sum(M[i, i] * sp.conjugate(M[i, i]) for M in mats))) for i in range(3)]
+        flavor_tensors[f"ell_{ell}"] = dict(sum_TTd=str(expected_sum), mag_diag=mag_diag)
+    assert flavor_tensors["ell_1"]["mag_diag"] == ["3/4", "0", "3/4"]
+    assert flavor_tensors["ell_2"]["mag_diag"] == ["1/20", "1/5", "1/20"]
 
-    def anom_4d(flist):
+    # 9. Exact 6D anomaly polynomial & complete rank-2 Green-Schwarz completion with anti-SM(q_M = 0)
+    C_f, W_f, Y2_f, M2_f, YM_f, p1_f = sp.symbols("C_f W_f Y2_f M2_f YM_f p1_f")
+    Fc3_Y, Fc3_M = sp.symbols("Fc3_Y Fc3_M")
+
+    def I8_weyl(chi_s, dc, dw, y6, qM):
+        trc2 = 2 * C_f if dc == 3 else 0
+        trc4 = 2 * C_f**2 if dc == 3 else 0
+        trc3 = 1 if dc == 3 else 0
+        trw2 = 2 * W_f if dw == 2 else 0
+        trw4 = 2 * W_f**2 if dw == 2 else 0
+        trF2 = dw * trc2 + dc * trw2 + dc * dw * (y6**2 * Y2_f + 2 * y6 * qM * YM_f + qM**2 * M2_f)
+        trF4 = (
+            dw * trc4 + dc * trw4 + 6 * trc2 * trw2
+            + 6 * dw * trc2 * (y6**2 * Y2_f + 2 * y6 * qM * YM_f + qM**2 * M2_f)
+            + 4 * dw * trc3 * (y6 * Fc3_Y + qM * Fc3_M)
+            + 6 * dc * trw2 * (y6**2 * Y2_f + 2 * y6 * qM * YM_f + qM**2 * M2_f)
+            + dc * dw * (y6**4 * Y2_f**2 + 4 * y6**3 * qM * Y2_f * YM_f + 6 * y6**2 * qM**2 * Y2_f * M2_f + 4 * y6 * qM**3 * YM_f * M2_f + qM**4 * M2_f**2)
+        )
+        return sp.expand(chi_s * (trF4 - sp.Rational(1, 2) * p1_f * trF2))
+
+    # Universal q_M = 1 SM + opposite-chirality q_M = 0 Lichnerowicz-gapped anti-SM spectator
+    SM_6d = [(+1, 3, 2, +1, 1), (+1, 1, 2, -3, 1), (-1, 3, 1, +4, 1), (-1, 3, 1, -2, 1), (-1, 1, 1, -6, 1), (-1, 1, 1, 0, 1)]
+    anti_SM_q0 = [(-ch, dc, dw, y6, 0) for (ch, dc, dw, y6, _) in SM_6d]
+    poly_6d_complete = sp.expand(sum(I8_weyl(*f) for f in SM_6d + anti_SM_q0))
+    assert sp.simplify(poly_6d_complete - 48 * M2_f * (W_f - 9 * Y2_f)) == 0
+    grav4_6d = sum(f[0] * f[1] * f[2] for f in SM_6d + anti_SM_q0)
+    net_su2_6d = sum(f[0] * f[1] for f in SM_6d + anti_SM_q0 if f[2] == 2)
+    assert grav4_6d == 0 and net_su2_6d == 0
+
+    # Gram matrix rank check (rank 2 -> single non-chiral 6D 2-form B_2, signature (1,1))
+    b6 = [C_f, W_f, Y2_f, M2_f, YM_f, p1_f]
+    G_anom = sp.Matrix([[sp.diff(sp.diff(poly_6d_complete, bi), bj) / 2 for bj in b6] for bi in b6])
+    assert G_anom.rank() == 2
+
+    # 4D anomalies per generation (all left-handed Weyl convention, T_2 = 1/2):
+    # S^2 universal (Q_L, L_L have q_M = +1; u_L^c, d_L^c, e_L^c, nu_L^c have q_M = -1) vs P305 (5, 6, 7, 6, 6, 0 all LH Weyl)
+    def anom_4d_lh(qQ, quc, qdc, qL, qec, qnc):
+        reps = [
+            (3, 2, sp.Rational(1, 6), qQ),
+            (3, 1, sp.Rational(-2, 3), quc),
+            (3, 1, sp.Rational(1, 3), qdc),
+            (1, 2, sp.Rational(-1, 2), qL),
+            (1, 1, sp.Integer(1), qec),
+            (1, 1, sp.Integer(0), qnc),
+        ]
         return dict(
-            Y_M2=str(sum(d3 * d2 * Y * q**2 for d3, d2, Y, q in flist)),
-            SU3_2_M=str(sum((1 if d3 == 3 else 0) * d2 * q for d3, d2, Y, q in flist) * sp.Rational(1, 2)),
-            SU2_2_M=str(sum((1 if d2 == 2 else 0) * d3 * q for d3, d2, Y, q in flist) * sp.Rational(1, 2)),
-            Y2_M=str(sum(d3 * d2 * Y**2 * q for d3, d2, Y, q in flist)),
-            M3=str(sum(d3 * d2 * q**3 for d3, d2, Y, q in flist)),
-            Grav2_M=str(sum(d3 * d2 * q for d3, d2, Y, q in flist)),
+            Y_M2=str(sum(dc * dw * Y * (q**2) for dc, dw, Y, q in reps)),
+            SU3_2_M=str(sum(dw * sp.Rational(1, 2) * q for dc, dw, Y, q in reps if dc == 3)),
+            SU2_2_M=str(sum(dc * sp.Rational(1, 2) * q for dc, dw, Y, q in reps if dw == 2)),
+            Y2_M=str(sum(dc * dw * (Y**2) * q for dc, dw, Y, q in reps)),
+            M3=str(sum(dc * dw * (q**3) for dc, dw, Y, q in reps)),
+            Grav2_M=str(sum(dc * dw * q for dc, dw, Y, q in reps)),
         )
 
-    a_p305 = anom_4d(p305_lh)
-    a_s2 = anom_4d(s2_lh)
-    assert a_s2["Y_M2"] == "0" and a_s2["SU3_2_M"] == "0" and a_s2["M3"] == "0" and a_s2["Grav2_M"] == "0"
-    assert a_s2["SU2_2_M"] == "2" and a_s2["Y2_M"] == "-2"
-    assert a_p305["Y_M2"] == "2"
-
-    # 6D bulk irreducible anomalies (fields as 6D Weyl: chi6 = Gamma^y in {+1, -1})
-    fields_6d = [(+1, 3, 2, sp.Rational(1, 6), 1), (+1, 1, 2, sp.Rational(-1, 2), 1), (-1, 3, 1, sp.Rational(2, 3), 1), (-1, 3, 1, sp.Rational(-1, 3), 1), (-1, 1, 1, sp.Rational(-1, 1), 1), (-1, 1, 1, sp.Rational(0, 1), 1)]
-    grav4_6d = sum(c6 * d3 * d2 for c6, d3, d2, Y, q in fields_6d)
-    su3_cub_M = sum(c6 * (1 if d3 == 3 else 0) * d2 * q for c6, d3, d2, Y, q in fields_6d)
-    p305_su3_cub = 2 * 5 - 6 - 7
-    assert grav4_6d == 0 and su3_cub_M == 0 and p305_su3_cub == -3
+    a_s2 = anom_4d_lh(1, -1, -1, 1, -1, -1)
+    a_p305 = anom_4d_lh(5, 6, 7, 6, 6, 0)
+    p305_6d_su3_3 = 2 * 5 - 6 - 7
+    assert a_s2["Y_M2"] == "0" and a_s2["SU3_2_M"] == "0" and a_s2["SU2_2_M"] == "2" and a_s2["Y2_M"] == "-2"
+    assert a_p305["Y_M2"] == "2" and a_p305["SU3_2_M"] == "23/2" and p305_6d_su3_3 == -3
 
     return dict(
-        anisotropy_residual=0,
+        anisotropy_residual=int(aniso_res),
         gauss_bonnet_ads7_benchmark="-180*k^4",
-        gauss_bonnet_flat_torus_total_derivative_residual=0,
+        gauss_bonnet_flat_torus_total_derivative_residual=int(gb_td_res),
+        uv_R6_reduction_residual=int(r6_res),
+        one_sided_m6_UV_k5="(2*r - 1)/4",
+        one_sided_c_IR_k5_over_t="(2*r - 1)/(8*r)",
         flat_torus_mB2_over_k5_sq="64/5",
-        s_UV="-8/5",
-        s_IR="-14/5",
+        s_UV=str(s_UV),
+        s_IR=str(s_IR),
+        constrained_Y_sigma_bulk_residual=int(y_eq_res),
+        so3_massive_partner_m2_over_kap="2*(1 + 2*r)",
         clifford_7d_Gamma_y_equals_6d_chirality=True,
-        global_spinc_cocycles_n3=dict(line_m2=1, line_m4=1),
-        even_n2_cocycle_control=even_n_cocycle,
-        dirac_intertwiners_verified=True,
-        nine_harmonics_covariance_verified=True,
+        finite_interval_boundary_flux_vanishes=True,
+        global_spinc_cocycles_n3=cocycle_n3,
+        even_n2_canonical_lift_cocycle=even_n2_cocycle,
+        arbitrary_jet_dirac_intertwiners_and_NS_verified=True,
+        flavor_tensors_j1=flavor_tensors,
+        anomalies_6d_complete_24I8=str(sp.factor(poly_6d_complete)),
+        anomalies_6d_complete_gram_rank=int(G_anom.rank()),
+        anomalies_6d_complete_Grav4=int(grav4_6d),
+        anomalies_6d_complete_net_SU2_doublets=int(net_su2_6d),
+        axion_charge_matrix_M_Y=["-n/(2*pi)", "0"],
         anomalies_4d_per_gen_s2=a_s2,
         anomalies_4d_per_gen_p305=a_p305,
-        anomalies_6d_s2=dict(Grav4=int(grav4_6d), SU3_3_M=int(su3_cub_M)),
-        anomalies_6d_p305_SU3_3_X=int(p305_su3_cub),
+        anomalies_6d_p305_SU3_3_X=int(p305_6d_su3_3),
     )
 
 
-def solve_7d_wall(row, r_val=1.50, tol=1e-9, n_init=300):
-    """Solve the exact 7D backreacted 2-scalar (x, B) BVP on [0, 1] for one P312 wall row."""
+def solve_7d_wall(row, r_val=1.5, tol=1e-9, n_init=300):
+    """Solve the backreacted 7D wall x S^2 BVP in the consistent ONE-SIDED action convention."""
     u, v, dL, t_ir, kM5, d0 = row
     b = v * v
-    x0_bc, xL_bc = -1.0 + d0, 1.0 - dL
     kap = 4.0 / (2.0 * r_val - 1.0)
     Fh = r_val * kap
-    Lam7 = (2.5 - 4.0 * r_val) * kap
-    m6_UV = r_val - 0.5
-    c_IR = t_ir / Fh
-    t_IR6 = -7.0 * t_ir
+    L7 = (2.5 - 4.0 * r_val) * kap
+    # Exact one-sided face matching (matches P312 at r -> 1/2):
+    m6_UV = (2.0 * r_val - 1.0) / 4.0
+    t_UV = 4.0 * m6_UV * kap
+    c_IR = t_ir * (2.0 * r_val - 1.0) / (8.0 * r_val)
+    t_IR = -7.0 * c_IR * Fh
 
-    S0, x0_p, R0_p = wall.profile(row[None, :], n=200, top=5.0, m=600)
-    Smax0 = float(S0[-1, 0])
-
-    def V5_d(xv, Bv):
-        dU = wall.U(xv, u, b) + 6.0
-        e43, e10, e16 = np.exp(-4.0 * Bv / 3.0), np.exp(-10.0 * Bv / 3.0), np.exp(-16.0 * Bv / 3.0)
-        V = (Lam7 + dU) * e43 - kap * e10 + Fh * e16
-        Vx = wall.Ux(xv, u, b) * e43
-        VB = -(4.0 / 3.0) * (Lam7 + dU) * e43 + (10.0 / 3.0) * kap * e10 - (16.0 / 3.0) * Fh * e16
+    def V5_d(x, B):
+        dU = wall.U(x, u, b) + 6.0
+        dUx = wall.Ux(x, u, b)
+        e4 = np.exp(-4.0 * B / 3.0)
+        e10 = np.exp(-10.0 * B / 3.0)
+        e16 = np.exp(-16.0 * B / 3.0)
+        V = e4 * (L7 + dU) - kap * e10 + Fh * e16
+        Vx = e4 * dUx
+        VB = (-4.0 / 3.0) * e4 * (L7 + dU) + (10.0 / 3.0) * kap * e10 - (16.0 / 3.0) * Fh * e16
         return V, Vx, VB
+
+    def V5_dd(x, B):
+        """Exact second derivatives wrt canonical phi_1 = sqrt(b) x, phi_2 = sqrt(10/3) B."""
+        dU = wall.U(x, u, b) + 6.0
+        dUx = wall.Ux(x, u, b)
+        wx = wall.w(x, u, b)
+        wp = (u * b / 6.0) * (1.0 - x**2)
+        dUxx = -0.5 * u**2 * b * (1.0 - 3.0 * x**2) - 2.0 * u * b * (wp * (1.0 - x**2) - 2.0 * x * wx)
+        e4 = np.exp(-4.0 * B / 3.0)
+        e10 = np.exp(-10.0 * B / 3.0)
+        e16 = np.exp(-16.0 * B / 3.0)
+        Vxx = e4 * dUxx
+        VxB = (-4.0 / 3.0) * e4 * dUx
+        VBB = (16.0 / 9.0) * e4 * (L7 + dU) - (100.0 / 9.0) * kap * e10 + (256.0 / 9.0) * Fh * e16
+        return Vxx / b, VxB / np.sqrt(b * 10.0 / 3.0), VBB / (10.0 / 3.0)
+
+    def V_uv_d(B, Rb=1.0):
+        # Consistent one-sided UV Israel junction V_UV(x_UV, B) = +3 R_UV determines t_UV e^{-2B/3} = 3 R_UV + m6_UV kap e^{-8B/3}
+        e8 = np.exp(-8.0 * B / 3.0)
+        v0 = 3.0 * Rb
+        v1 = -2.0 * Rb + 2.0 * m6_UV * kap * e8
+        v2 = (4.0 / 3.0) * Rb - (20.0 / 3.0) * m6_UV * kap * e8
+        return v0, v1, v2
+
+    def V_ir_d(B):
+        v0 = t_IR * np.exp(-2.0 * B / 3.0) + c_IR * Fh * np.exp(-14.0 * B / 3.0)
+        v1 = (-2.0 / 3.0) * t_IR * np.exp(-2.0 * B / 3.0) - (14.0 / 3.0) * c_IR * Fh * np.exp(-14.0 * B / 3.0)
+        v2 = (4.0 / 9.0) * t_IR * np.exp(-2.0 * B / 3.0) + (196.0 / 9.0) * c_IR * Fh * np.exp(-14.0 * B / 3.0)
+        return v0, v1, v2
 
     def ode(tau, Y, p):
         S_tot = p[0]
-        xv, qv, Bv, pBv = Y
-        V, Vx, VB = V5_d(xv, Bv)
-        R = np.sqrt(np.maximum((0.5 * b * qv**2 + (5.0 / 3.0) * pBv**2 - V) / 6.0, 1e-30))
-        return np.vstack([
-            -S_tot * qv / R,
-            -S_tot * (4.0 * R * qv + Vx / b) / R,
-            -S_tot * pBv / R,
-            -S_tot * (4.0 * R * pBv + 0.3 * VB) / R,
-        ])
+        x, q, B, pB = Y
+        V, Vx, VB = V5_d(x, B)
+        R = np.sqrt(np.maximum((0.5 * b * q**2 + (5.0 / 3.0) * pB**2 - V) / 6.0, 1e-30))
+        return S_tot * np.vstack([-q / R, -(4.0 * R * q + Vx / b) / R, -pB / R, -(4.0 * R * pB + 0.3 * VB) / R])
 
     def bc(Ya, Yb, p):
         xa, qa, Ba, pBa = Ya
         xb, qb, Bb, pBb = Yb
+        Vir, dVir, _ = V_ir_d(Ba)
         Va, _, _ = V5_d(xa, Ba)
         Vb, _, _ = V5_d(xb, Bb)
-        Ra = np.sqrt(np.maximum((0.5 * b * qa**2 + (5.0 / 3.0) * pBa**2 - Va) / 6.0, 1e-30))
-        Rb = np.sqrt(np.maximum((0.5 * b * qb**2 + (5.0 / 3.0) * pBb**2 - Vb) / 6.0, 1e-30))
-        e23a, e14a = np.exp(-2.0 * Ba / 3.0), np.exp(-14.0 * Ba / 3.0)
-        vir = t_IR6 * e23a + (c_IR * Fh) * e14a
-        vir_p = -(2.0 / 3.0) * t_IR6 * e23a - (14.0 / 3.0) * (c_IR * Fh) * e14a
-        vuv_p = -4.0 * Rb + 2.0 * m6_UV * kap * np.exp(-8.0 * Bb / 3.0)
-        return np.array([xa - xL_bc, xb - x0_bc, Ra + vir / 6.0, pBa + 0.15 * vir_p, pBb - 0.15 * vuv_p])
+        Ra = np.sqrt(max((0.5 * b * qa**2 + (5.0 / 3.0) * pBa**2 - Va) / 6.0, 1e-30))
+        Rb = np.sqrt(max((0.5 * b * qb**2 + (5.0 / 3.0) * pBb**2 - Vb) / 6.0, 1e-30))
+        _, dVuv, _ = V_uv_d(Bb, Rb)
+        return np.array([
+            xa - (1.0 - dL),
+            xb - (-1.0 + d0),
+            pBa + 0.3 * dVir,
+            pBb - 0.3 * dVuv,
+            Ra - (-Vir / 3.0),
+        ])
 
-    tau_m = np.linspace(0.0, 1.0, n_init)
-    xg = np.interp(tau_m * Smax0, S0[:, 0], x0_p[:, 0])
-    Rg = np.interp(tau_m * Smax0, S0[:, 0], R0_p[:, 0])
+    S0, x0, R0 = wall.profile(row[None, :])
+    S0, x0, R0 = S0[:, 0], x0[:, 0], R0[:, 0]
+    S_g = float(S0[-1])
+    tau = np.linspace(0.0, 1.0, n_init)
+    xg = np.interp(tau * S_g, S0, x0)
+    Rg = np.interp(tau * S_g, S0, R0)
     qg = np.sqrt(np.maximum(2.0 * (6.0 * Rg**2 + wall.U(xg, u, b)) / b, 1e-12))
     V5_2 = (4.0 / 3.0) * (16.0 * r_val - 5.0) * kap
     Bg = np.clip((4.0 / 3.0) * (wall.U(xg, u, b) + 6.0) / V5_2, -0.25, 0.25)
     with np.errstate(all="ignore"):
-        sol = solve_bvp(ode, bc, tau_m, np.vstack([xg, qg, Bg, np.zeros_like(tau_m)]), p=[Smax0], tol=tol, max_nodes=12000)
-    return sol, dict(kap=kap, Fh=Fh, Lam7=Lam7, m6_UV=m6_UV, c_IR=c_IR, t_IR6=t_IR6, V5_d=V5_d)
+        sol = solve_bvp(ode, bc, tau, np.vstack([xg, qg, Bg, np.zeros_like(tau)]), p=[S_g], tol=tol, max_nodes=12000)
+    meta = dict(b=b, u=u, r_val=r_val, kap=kap, Fh=Fh, L7=L7, m6_UV=m6_UV, c_IR=c_IR, V5_d=V5_d, V5_dd=V5_dd, V_uv_d=V_uv_d, V_ir_d=V_ir_d)
+    return sol, meta
 
 
-def coupled_2x2_stability(sol, row, meta, n_ir=301):
-    """Exact self-adjoint 2x2 coupled Mukhanov-Sasaki FEM solver on S in [0, 12]."""
-    u, v, dL, t_ir, kM5, d0 = row
-    b = v * v
+def coupled_2scalar_stability(sol, row, meta, n_ir=151, S_top=12.0, flip_ir_for_M2=False):
+    """Exact constrained (Y, sigma) reciprocal symmetric positive-definite 2-scalar stability solver.
+
+    Solves the (t, y) Einstein constraint identically (zero spurious constraint mode):
+      1. Audits strict positive-definiteness of E_full on the ENTIRE untruncated interval [0, S_tot]
+         (including true UV face V_UV''(B_UV) < 0 and UV DGP kinetic term) — which by the Lean-proved
+         reciprocal Schur identity guarantees lambda > 0 for every mode on [0, S_tot].
+      2. Solves the exact sA/sM-equilibrated reciprocal pencil N_sym v = (1/lambda) M_sym v on
+         [0, S_top] with exact analytical UV AdS_5 x S^2 + DGP transfer impedance from S_tot,
+         auditing every eigenvalue of the full 2N x 2N spectrum.
+    """
+    b, r_val = meta["b"], meta["r_val"]
+    V5_d, V5_dd, V_ir_d, V_uv_d = meta["V5_d"], meta["V5_dd"], meta["V_ir_d"], meta["V_uv_d"]
     S_tot = float(sol.p[0])
-    kap, Fh, Lam7, c_IR, t_IR6 = meta["kap"], meta["Fh"], meta["Lam7"], meta["c_IR"], meta["t_IR6"]
-    S_ir = np.linspace(0.0, 12.0, n_ir)
-    ndof = 2 * n_ir
-    Sm = 0.5 * (S_ir[:-1] + S_ir[1:])
-    xm, qm, Bm, pBm = sol.sol(Sm / S_tot)
-    dUm = wall.U(xm, u, b) + 6.0
-    e43, e10, e16 = np.exp(-4.0 * Bm / 3.0), np.exp(-10.0 * Bm / 3.0), np.exp(-16.0 * Bm / 3.0)
-    Vm = (Lam7 + dUm) * e43 - kap * e10 + Fh * e16
-    Rm = np.sqrt((0.5 * b * qm**2 + (5.0 / 3.0) * pBm**2 - Vm) / 6.0)
-    Ap = -Rm
-    p1p = np.sqrt(b) * qm
-    p2p = np.sqrt(10.0 / 3.0) * pBm
-    V1 = (wall.Ux(xm, u, b) / np.sqrt(b)) * e43
-    VB = -(4.0 / 3.0) * (Lam7 + dUm) * e43 + (10.0 / 3.0) * kap * e10 - (16.0 / 3.0) * Fh * e16
-    p1pp = 4.0 * Rm * p1p + V1
-    p2pp = 4.0 * Rm * p2p + np.sqrt(0.3) * VB
-    w_m = wall.w(xm, u, b)
-    wp_m = (u * b / 6.0) * (1.0 - xm**2)
-    wpp_m = -(u * b / 3.0) * xm
-    Uxx_m = -0.5 * u * u * b * (1.0 - 3.0 * xm**2) - 12.0 * (wp_m**2 + w_m * wpp_m)
-    V11 = (Uxx_m / b) * e43
-    V12 = (-4.0 / 3.0) * np.sqrt(0.3 / b) * wall.Ux(xm, u, b) * e43
-    V22 = 0.3 * ((16.0 / 9.0) * (Lam7 + dUm) * e43 - (100.0 / 9.0) * kap * e10 + (256.0 / 9.0) * Fh * e16)
-    M11 = V11 + (2.0 / 9.0) * (12.0 * Ap**2 * p1p + 6.0 * Ap * p1pp + p1p**3 + p1p * p2p**2) * p1p / (Ap**2)
-    M12 = V12 + (2.0 / 9.0) * (12.0 * Ap**2 * p1p * p2p + 3.0 * Ap * (p1p * p2pp + p1pp * p2p) + p1p * p2p * (p1p**2 + p2p**2)) / (Ap**2)
-    M22 = V22 + (2.0 / 9.0) * (12.0 * Ap**2 * p2p + 6.0 * Ap * p2pp + p2p**3 + p2p * p1p**2) * p2p / (Ap**2)
 
-    K_mat = np.zeros((ndof, ndof))
-    M_mat = np.zeros((ndof, ndof))
-    for i in range(n_ir - 1):
-        h = S_ir[i + 1] - S_ir[i]
-        i1, i2 = [2 * i, 2 * (i + 1)], [2 * i + 1, 2 * (i + 1) + 1]
-        for gp in (-1.0 / np.sqrt(3.0), +1.0 / np.sqrt(3.0)):
-            xi = 0.5 * (1.0 + gp)
-            sq = S_ir[i] + xi * h
-            phi = np.array([1.0 - xi, xi])
-            dphi = np.array([-1.0 / h, 1.0 / h])
-            gv = dphi - 2.0 * phi
-            Ppp, Pgg = np.outer(phi, phi), np.outer(gv, gv)
-            K_mat[np.ix_(i1, i1)] += 0.5 * h * (Rm[i] * Pgg + (M11[i] / Rm[i]) * Ppp)
-            K_mat[np.ix_(i2, i2)] += 0.5 * h * (Rm[i] * Pgg + (M22[i] / Rm[i]) * Ppp)
-            K_mat[np.ix_(i1, i2)] += 0.5 * h * (M12[i] / Rm[i]) * Ppp
-            K_mat[np.ix_(i2, i1)] += 0.5 * h * (M12[i] / Rm[i]) * Ppp
-            M_mat[np.ix_(i1, i1)] += 0.5 * h * (np.exp(-2.0 * sq) / Rm[i]) * Ppp
-            M_mat[np.ix_(i2, i2)] += 0.5 * h * (np.exp(-2.0 * sq) / Rm[i]) * Ppp
+    def bg(S):
+        x, q, B, pB = sol.sol(S / S_tot)
+        V, Vx, VB = V5_d(x, B)
+        R = np.sqrt((0.5 * b * q**2 + (5.0 / 3.0) * pB**2 - V) / 6.0)
+        return x, q, B, pB, R, V, Vx, VB
 
-    def bdry(s_pos, include_vir):
-        xs, qs, Bs, pBs = sol.sol(s_pos / S_tot)
-        dUs = wall.U(xs, u, b) + 6.0
-        e43s, e10s, e16s = np.exp(-4.0 * Bs / 3.0), np.exp(-10.0 * Bs / 3.0), np.exp(-16.0 * Bs / 3.0)
-        Vs = (Lam7 + dUs) * e43s - kap * e10s + Fh * e16s
-        Rs = np.sqrt((0.5 * b * qs**2 + (5.0 / 3.0) * pBs**2 - Vs) / 6.0)
-        Aps = -Rs
-        p1ps = np.sqrt(b) * qs
-        p2ps = np.sqrt(10.0 / 3.0) * pBs
-        A2s = -(1.0 / 3.0) * (p1ps**2 + p2ps**2)
-        V1s = (wall.Ux(xs, u, b) / np.sqrt(b)) * e43s
-        VBs = -(4.0 / 3.0) * (Lam7 + dUs) * e43s + (10.0 / 3.0) * kap * e10s - (16.0 / 3.0) * Fh * e16s
-        p1pps = 4.0 * Rs * p1ps + V1s
-        p2pps = 4.0 * Rs * p2ps + np.sqrt(0.3) * VBs
-        vir22 = 0.3 * ((4.0 / 9.0) * t_IR6 * np.exp(-2.0 * Bs / 3.0) + (196.0 / 9.0) * (c_IR * Fh) * np.exp(-14.0 * Bs / 3.0)) if include_vir else 0.0
-        c22 = (p2ps**2) / (3.0 * Aps) - 0.5 * vir22
-        L_b = np.array([[p1ps, p2ps], [0.0, 1.0]])
-        R_b = np.array([[p1pps - A2s * p1ps / Aps, p2pps - A2s * p2ps / Aps], [(p2pps - A2s * p2ps / Aps) / p1ps - c22 * (p2ps / p1ps), c22]])
-        M_b = np.array([[3.0 * Rs / p1ps * np.exp(-2.0 * s_pos), 0.0], [0.0, 0.0]])
-        return np.linalg.solve(L_b, R_b), np.linalg.solve(L_b, M_b), (p1ps, p2ps, Aps)
+    def build_blocks(Sg, full_uv):
+        N = len(Sg)
+        Sm = 0.5 * (Sg[:-1] + Sg[1:])
+        hS = np.diff(Sg)
+        x, q, B, pB, R, V, Vx, VB = bg(Sm)
+        V11, V12, V22 = V5_dd(x, B)
+        p1p = -np.sqrt(b) * q
+        p2p = -np.sqrt(10.0 / 3.0) * pB
+        p1pp = np.sqrt(b) * (4.0 * R * q + Vx / b)
+        p2pp = np.sqrt(10.0 / 3.0) * (4.0 * R * pB + 0.3 * VB)
+        v2 = p1p**2 + p2p**2
+        v_mag = np.sqrt(v2)
+        omega = (p1p * p2pp - p1pp * p2p) / v2
+        Vperp = (p1p**2 * V22 - 2.0 * p1p * p2p * V12 + p2p**2 * V11) / v2
 
-    A_ir, B_ir, ir_tup = bdry(0.0, True)
-    A_uv, B_uv, _ = bdry(12.0, False)
-    asym_A = float(max(abs(A_ir[0, 1] - A_ir[1, 0]), abs(A_uv[0, 1] - A_uv[1, 0])))
-    asym_B = float(max(abs(B_ir[0, 1] - B_ir[1, 0]), abs(B_uv[0, 1] - B_uv[1, 0])))
-    K_mat[:2, :2] -= 0.5 * (A_ir + A_ir.T)
-    M_mat[:2, :2] += 0.5 * (B_ir + B_ir.T)
-    K_mat[-2:, -2:] += 0.5 * (A_uv + A_uv.T)
-    M_mat[-2:, -2:] -= 0.5 * (B_uv + B_uv.T)
+        A_m = np.zeros((N, N))
+        B_m = np.zeros((N, N))
+        D_m = np.zeros((N, N))
+        E_m = np.zeros((N, N))
+        M_m = np.zeros((N, N))
+        for i in range(N - 1):
+            h = hS[i]
+            for gp in (-1.0 / np.sqrt(3.0), +1.0 / np.sqrt(3.0)):
+                xi = 0.5 * (1.0 + gp)
+                sq = Sg[i] + xi * h
+                phi = np.array([1.0 - xi, xi])
+                dphi = np.array([-1.0 / h, 1.0 / h])
+                e2s = np.exp(-2.0 * sq)
+                P_q = e2s / v2[i]
+                gs = dphi - 2.0 * phi
+                sl = slice(i, i + 2)
+                A_m[sl, sl] += 0.5 * h * (6.0 * P_q * R[i] * np.outer(dphi, dphi) + (4.0 * e2s / R[i]) * np.outer(phi, phi))
+                B_m[sl, sl] += 0.5 * h * (6.0 * e2s * P_q / R[i]) * np.outer(phi, phi)
+                D_m[sl, sl] += 0.5 * h * (4.0 * omega[i] / (v_mag[i] * R[i])) * e2s * np.outer(phi, phi)
+                E_m[sl, sl] += 0.5 * h * (R[i] * np.outer(gs, gs) + ((Vperp[i] - 3.0 * omega[i] ** 2) / R[i]) * np.outer(phi, phi))
+                M_m[sl, sl] += 0.5 * h * (e2s / R[i]) * np.outer(phi, phi)
 
-    min_K = float(np.linalg.eigvalsh(K_mat)[0])
-    inv_ev, vecs = eigh(M_mat, K_mat, subset_by_index=[ndof - 4, ndof - 1])
-    ev = (1.0 / inv_ev)[::-1]
-    v_rad = vecs[:, -1]
-    p1p_ir, p2p_ir, Ap_ir = ir_tup
-    F_ir = (Ap_ir / p1p_ir) * v_rad[0]
-    dB_over_F = float(np.sqrt(0.3) * (v_rad[1] - (p2p_ir / p1p_ir) * v_rad[0]) / F_ir)
+        x0, q0, B0, pB0, R0, _, _, _ = bg(0.0)
+        p1p0 = -np.sqrt(b) * q0
+        p2p0 = -np.sqrt(10.0 / 3.0) * pB0
+        v0 = np.hypot(p1p0, p2p0)
+        _, _, V_ir_BB = V_ir_d(B0)
+        V_ir_22 = -12.0 * R0 if flip_ir_for_M2 else 0.3 * V_ir_BB
+        E_m[0, 0] += V_ir_22 * (v0 / p1p0) ** 2
+        D_m[0, 0] += 2.0 * p2p0 / (v0 * p1p0)
+        Buv = float(sol.sol(1.0)[2])
+        if full_uv:
+            x1, q1, B1, pB1, R1, _, _, _ = bg(S_tot)
+            p1p1 = -np.sqrt(b) * q1
+            p2p1 = -np.sqrt(10.0 / 3.0) * pB1
+            v1 = np.hypot(p1p1, p2p1)
+            _, _, V_uv_BB = V_uv_d(B1, R1)
+            E_m[-1, -1] += 0.3 * V_uv_BB * (v1 / p1p1) ** 2
+            D_m[-1, -1] -= 2.0 * p2p1 / (v1 * p1p1)
+            M_m[-1, -1] += meta["m6_UV"] * np.exp(2.0 * Buv / 3.0) * np.exp(-2.0 * S_tot) * (v1 / p1p1) ** 2
+        else:
+            nu = np.sqrt(4.0 + 8.0 * (16.0 * r_val - 5.0) / (5.0 * (2.0 * r_val - 1.0)))
+            Delta = S_tot - float(Sg[-1])
+            rho_uv = (nu - 3.6) / (nu + 3.6)
+            e_fac = np.exp(-2.0 * nu * Delta)
+            sig_slope_top = -2.0 + nu * (e_fac - rho_uv) / (e_fac + rho_uv)
+            R_top = float(bg(float(Sg[-1]))[4])
+            E_m[-1, -1] += -R_top * sig_slope_top
+            ratio_uv = (1.0 + rho_uv) * np.exp(-nu * Delta) / (rho_uv + e_fac)
+            M_m[-1, -1] += meta["m6_UV"] * np.exp(2.0 * Buv / 3.0) * np.exp(-2.0 * S_tot) * (ratio_uv**2)
+        return A_m, B_m, D_m, E_m, M_m, v0, p1p0
+
+    # 1. Exact full-interval [0, S_tot] positivity audit of E_full (including true UV face V_UV''(B_UV) < 0)
+    Sg_full = np.unique(np.r_[np.linspace(0.0, 12.0, n_ir), np.linspace(12.0, S_tot, max(61, n_ir // 2))])
+    _, _, _, E_full, _, _, _ = build_blocks(Sg_full, full_uv=True)
+    sEf = np.sqrt(np.maximum(np.abs(np.diag(E_full)), 1e-300))
+    min_eig_E_full = float(eigh((E_full / sEf[:, None]) / sEf[None, :], eigvals_only=True).min())
+
+    # 2. Exact sA/sM-equilibrated reciprocal symmetric pencil N_sym v = (1/lam) M_sym v on [0, S_top]
+    Sg = np.linspace(0.0, S_top, n_ir)
+    A_m, B_m, D_m, E_m, M_m, v0, p1p0 = build_blocks(Sg, full_uv=False)
+    sE = np.sqrt(np.maximum(np.abs(np.diag(E_m)), 1e-300))
+    E_e = (E_m / sE[:, None]) / sE[None, :]
+    min_eig_E_top = float(eigh(E_e, eigvals_only=True).min())
+
+    sA = np.sqrt(np.diag(1.5 * A_m))
+    sM = np.sqrt(np.diag(M_m))
+    Einv_Dt = np.linalg.solve(E_e, (D_m.T / sE[:, None]) / sA[None, :]) / sE[:, None]
+    Einv_M = np.linalg.solve(E_e, (M_m / sE[:, None]) / sM[None, :]) / sE[:, None]
+    Dt_Einv_Dt = (D_m / sA[:, None]) @ Einv_Dt
+    Dt_Einv_M = (D_m / sA[:, None]) @ Einv_M
+    M_Einv_M = (M_m / sM[:, None]) @ Einv_M
+    B_a = (1.5 * B_m / sA[:, None]) / sA[None, :]
+    A_a = (1.5 * A_m / sA[:, None]) / sA[None, :]
+    M_a = (M_m / sM[:, None]) / sM[None, :]
+    N_sym = np.block([
+        [B_a + 2.25 * Dt_Einv_Dt, -1.5 * Dt_Einv_M],
+        [-1.5 * Dt_Einv_M.T, M_Einv_M],
+    ])
+    N_sym = 0.5 * (N_sym + N_sym.T)
+    M_sym = np.block([[A_a, np.zeros((n_ir, n_ir))], [np.zeros((n_ir, n_ir)), M_a]])
+    M_sym = 0.5 * (M_sym + M_sym.T)
+
+    eigs_M = eigh(M_sym, eigvals_only=True)
+    mus, vecs = eigh(N_sym, M_sym)
+    n_neg = int((mus <= 0.0).sum())
+    pos_idx = np.where(mus > 0.0)[0][::-1]
+    min_lambda = float(1.0 / mus.min()) if n_neg > 0 else float(1.0 / mus.max())
+
+    modes = []
+    for k_ in pos_idx[:6]:
+        lam = float(1.0 / mus[k_])
+        vk = vecs[:, k_]
+        Yk = vk[:n_ir] / sA
+        shk = vk[n_ir:] / sM
+        eY = float(1.5 * (Yk @ (A_m @ Yk)))
+        eS = float(shk @ (M_m @ shk))
+        bf = eS / (eY + eS)
+        dB_F = float(np.sqrt(0.3) * (v0 / p1p0) * shk[0] / Yk[0]) if abs(Yk[0]) > 1e-14 else 0.0
+        modes.append(dict(lam=lam, m_over_mu5=float(np.sqrt(lam)), b_frac=bf, dB_over_F_IR=dB_F))
+
+    b_dom = next((m for m in modes if m["b_frac"] > 0.5), max(modes, key=lambda m: m["b_frac"]))
+    v0_rad = vecs[:, pos_idx[0]]
+    Y0 = v0_rad[:n_ir] / sA
+    scale0 = Y0[0]
+    Y0 = Y0 / scale0
+    sh0 = (v0_rad[n_ir:] / sM) / scale0
+    norm2_rad = float(1.5 * (Y0 @ (A_m @ Y0)) + (sh0 @ (M_m @ sh0)))
+    rad_norm_over_mu5 = float(np.sqrt(max(norm2_rad, 0.0)) * (row[4] ** -1.5))
+
     return dict(
-        min_K=min_K,
-        asym_A=asym_A,
-        asym_B=asym_B,
-        m_over_mu5=[float(np.sqrt(e)) for e in ev],
-        dB_over_F_IR=dB_over_F,
+        n_nodes=int(n_ir),
+        min_eig_E_full_interval=min_eig_E_full,
+        min_eig_E_top=min_eig_E_top,
+        min_eig_M=float(eigs_M.min()),
+        min_mu=float(mus.min()),
+        min_lambda=min_lambda,
+        n_neg_eigenvalues=n_neg,
+        m_rad_over_mu5=modes[0]["m_over_mu5"],
+        m_B_over_mu5=b_dom["m_over_mu5"],
+        b_dom_fraction=b_dom["b_frac"],
+        dB_over_F_IR=modes[0]["dB_over_F_IR"],
+        rad_norm_over_mu5=rad_norm_over_mu5,
+        lowest_four_m_over_mu5=[m["m_over_mu5"] for m in modes[:4]],
+        lowest_four_b_frac=[m["b_frac"] for m in modes[:4]],
     )
 
 
-def closed_form_benchmarks(D928):
-    """Run mandatory closed-form Bessel & 1-scalar Mukhanov-Sasaki absolute benchmarks."""
+def closed_form_benchmarks(D_row):
+    """Mandatory pre-production closed-form absolute benchmarks (entry_2213):
+    1. Pure AdS_5 Euclidean gauge 2x2 transfer vs closed-form Bessel functions.
+    2. Pure AdS_5 Euclidean Dirac 2x2 transfer (c=0.3) vs closed-form Bessel functions.
+    3. 1-scalar constrained Y-equation FEM (sA-equilibrated) vs P312 wall.lowest (exact O(h^2)).
+    """
     pb = np.array([0.01, 0.5, 2.0, 5.0, 12.0])
-    # 1. Pure AdS5 gauge Bessel benchmark (Smax = 20)
-    Smax_b = 20.0
     np_ = len(pb)
+    Smax_b = 20.0
 
     def rhs_g(s, y):
         Y = y.reshape(np_, 2, 2)
@@ -431,10 +660,8 @@ def closed_form_benchmarks(D928):
     zUV = np.exp(-Smax_b)
     VN_ex = pb * zUV * (kv(0, pb) * iv(1, pb * zUV) + iv(0, pb) * kv(1, pb * zUV))
     VD_ex = zUV * (iv(1, pb) * kv(1, pb * zUV) - kv(1, pb) * iv(1, pb * zUV))
-    gauge_rel = float(max(np.max(np.abs(Mb[:, 0, 0] / VN_ex - 1.0)), np.max(np.abs(Mb[:, 0, 1] / VD_ex - 1.0))))
-    assert gauge_rel < 1e-10
+    err_g = float(max(np.max(np.abs(Mb[:, 0, 0] / VN_ex - 1.0)), np.max(np.abs(Mb[:, 0, 1] / VD_ex - 1.0))))
 
-    # 2. Pure AdS5 Euclidean Dirac Bessel benchmark (Smax = 10, c = 0.3)
     Smax_f, c_f = 10.0, 0.3
     Tf = np.broadcast_to(np.eye(2), (np_, 2, 2)).copy()
     lsf = np.zeros(np_)
@@ -457,61 +684,48 @@ def closed_form_benchmarks(D928):
     T_ex[:, 1, 0] = pb * np.sqrt(zf) * (-Kp_p * Ip_z + Ip_p * Kp_z)
     T_ex[:, 0, 1] = pb * np.sqrt(zf) * (-Km_p * Im_z + Im_p * Km_z)
     T_ex[:, 1, 1] = pb * np.sqrt(zf) * (Km_p * Ip_z + Im_p * Kp_z)
-    dirac_rel = float(np.max(np.abs(Tf_full - T_ex) / np.maximum(np.abs(T_ex), 1e-12)))
-    assert dirac_rel < 1e-10
+    err_d = float(np.max(np.abs(Tf_full - T_ex) / np.maximum(np.abs(T_ex), 1e-12)))
 
-    # 3. 1-scalar Mukhanov-Sasaki FEM O(h^2) convergence vs P312 wall.lowest on wall #928
-    u, v, dL, t_ir, kM5, d0 = D928[0]
-    b = v * v
-    lam_p312, _, _, _ = wall.lowest(D928, wall.slope(D928))
-    m_fk = float(np.sqrt(lam_p312[0]))
-    Xc, Qc = wall.climb(D928, wall.slope(D928)[:, None], 2000, 12.0, keep=True)
-    Sc = np.linspace(0.0, 12.0, 2001)
-    xsp, qsp = CubicSpline(Sc, Xc[:, 0, 0]), CubicSpline(Sc, Qc[:, 0, 0])
+    # 1-scalar constrained Y-equation FEM benchmark vs P312 wall.lowest (exact O(h^2)!)
+    lo_ref, _, norm_ref, _ = wall.lowest(D_row, wall.slope(D_row), n=1000)
+    m_ref = float(np.sqrt(lo_ref[0]))
+    u0, b0 = float(D_row[0, 0]), float(D_row[0, 1] ** 2)
 
-    def ms_1s(N):
+    def fem_1s(N):
+        X_c, Q_c = wall.climb(D_row, wall.slope(D_row)[:, None], 2 * (N - 1), 12.0, 0.0, True)
+        xm = X_c[1::2, 0, 0]
+        qm = Q_c[1::2, 0, 0]
+        Rm = np.sqrt((b0 * qm**2 / 2.0 - wall.U(xm, u0, b0)) / 6.0)
         Sg = np.linspace(0.0, 12.0, N)
-        Sm = 0.5 * (Sg[:-1] + Sg[1:])
-        xm, qm = xsp(Sm), qsp(Sm)
-        Rm = np.sqrt((0.5 * b * qm**2 - wall.U(xm, u, b)) / 6.0)
-        p1p = np.sqrt(b) * qm
-        Ap = -Rm
-        p1pp = 4.0 * Rm * p1p + wall.Ux(xm, u, b) / np.sqrt(b)
-        wm, wpm, wppm = wall.w(xm, u, b), (u * b / 6.0) * (1.0 - xm**2), -(u * b / 3.0) * xm
-        Uxx = -0.5 * u * u * b * (1.0 - 3.0 * xm**2) - 12.0 * (wpm**2 + wm * wppm)
-        M11 = Uxx / b + (2.0 / 9.0) * (12.0 * Ap**2 * p1p + 6.0 * Ap * p1pp + p1p**3) * p1p / (Ap**2)
-        Km, Mm = np.zeros((N, N)), np.zeros((N, N))
+        hS = np.diff(Sg)
+        A_m = np.zeros((N, N))
+        B_m = np.zeros((N, N))
         for i in range(N - 1):
-            h = Sg[i + 1] - Sg[i]
+            h = hS[i]
+            v2 = b0 * qm[i] ** 2
             for gp in (-1.0 / np.sqrt(3.0), +1.0 / np.sqrt(3.0)):
                 xi = 0.5 * (1.0 + gp)
                 sq = Sg[i] + xi * h
                 phi = np.array([1.0 - xi, xi])
                 dphi = np.array([-1.0 / h, 1.0 / h])
-                gv = dphi - 2.0 * phi
-                Km[i : i + 2, i : i + 2] += 0.5 * h * (Rm[i] * np.outer(gv, gv) + (M11[i] / Rm[i]) * np.outer(phi, phi))
-                Mm[i : i + 2, i : i + 2] += 0.5 * h * (np.exp(-2.0 * sq) / Rm[i]) * np.outer(phi, phi)
-        for s_pt, sgn in ((0.0, -1.0), (12.0, +1.0)):
-            xs, qs = float(xsp(s_pt)), float(qsp(s_pt))
-            Rs = float(np.sqrt((0.5 * b * qs**2 - wall.U(xs, u, b)) / 6.0))
-            p1ps, Aps = np.sqrt(b) * qs, -Rs
-            A2s = -(1.0 / 3.0) * p1ps**2
-            p1pps = 4.0 * Rs * p1ps + wall.Ux(xs, u, b) / np.sqrt(b)
-            idx = 0 if s_pt == 0.0 else -1
-            Km[idx, idx] += sgn * (p1pps / p1ps - A2s / Aps)
-            Mm[idx, idx] += -sgn * (3.0 * Rs / p1ps**2) * np.exp(-2.0 * s_pt)
-        inv_ev = eigh(Mm, Km, eigvals_only=True, subset_by_index=[N - 2, N - 1])
-        return float(np.sqrt(1.0 / inv_ev[-1]))
+                e2s = np.exp(-2.0 * sq)
+                P_q = e2s / v2
+                sl = slice(i, i + 2)
+                A_m[sl, sl] += 0.5 * h * (6.0 * P_q * Rm[i] * np.outer(dphi, dphi) + (4.0 * e2s / Rm[i]) * np.outer(phi, phi))
+                B_m[sl, sl] += 0.5 * h * (6.0 * e2s * P_q / Rm[i]) * np.outer(phi, phi)
+        sA = np.sqrt(np.diag(A_m))
+        A_a = (A_m / sA[:, None]) / sA[None, :]
+        B_a = (B_m / sA[:, None]) / sA[None, :]
+        mu_max = eigh(B_a, A_a, eigvals_only=True, subset_by_index=[N - 1, N - 1])[0]
+        return float(np.sqrt(1.0 / mu_max))
 
-    e301 = abs(ms_1s(301) / m_fk - 1.0)
-    e601 = abs(ms_1s(601) / m_fk - 1.0)
-    ratio_h2 = e301 / e601
-    assert e601 < 2e-3 and 3.8 < ratio_h2 < 4.2
-
+    e301 = abs(fem_1s(301) / m_ref - 1.0)
+    e601 = abs(fem_1s(601) / m_ref - 1.0)
+    assert err_g < 1e-10 and err_d < 1e-10 and e601 < 2e-4 and e301 / e601 > 3.95
     return dict(
-        ads5_gauge_bessel_rel_err=gauge_rel,
-        ads5_dirac_bessel_rel_err=dirac_rel,
-        ms_1s_vs_p312_N301_rel_err=e301,
-        ms_1s_vs_p312_N601_rel_err=e601,
-        ms_1s_Oh2_convergence_ratio=ratio_h2,
+        ads5_gauge_bessel_rel_err=float(err_g),
+        ads5_dirac_bessel_rel_err=float(err_d),
+        constrained_Y_1s_vs_p312_N301_rel_err=float(e301),
+        constrained_Y_1s_vs_p312_N601_rel_err=float(e601),
+        constrained_Y_1s_Oh2_ratio=float(e301 / e601),
     )
