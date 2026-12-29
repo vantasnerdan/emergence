@@ -45,6 +45,7 @@ public import Emergence.UnifiedB1BoundState
 public import Emergence.DynamicalVacuumProtection
 public import Emergence.DeclaredColorInput
 public import Emergence.DynamicalGravityWall
+public import Emergence.PureGaugeConfinement
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -93,6 +94,7 @@ import all Emergence.UnifiedB1BoundState
 import all Emergence.DynamicalVacuumProtection
 import all Emergence.DeclaredColorInput
 import all Emergence.DynamicalGravityWall
+import all Emergence.PureGaugeConfinement
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -300,3 +302,10 @@ run_cmd do
 #print axioms Emergence.DynamicalGravityWall.relic_mass_unique
 #print axioms Emergence.DynamicalGravityWall.settled_energy
 #print axioms Emergence.DynamicalGravityWall.hubble_ceiling
+#print axioms Emergence.PureGaugeConfinement.sommer_cornell_iff
+#print axioms Emergence.PureGaugeConfinement.coulomb_reduced_mass_2s_1s
+#print axioms Emergence.PureGaugeConfinement.v_scheme_a1_su3_pos
+#print axioms Emergence.PureGaugeConfinement.v_scheme_strictly_enhances_coupling
+#print axioms Emergence.PureGaugeConfinement.two_loop_beta_pos
+#print axioms Emergence.PureGaugeConfinement.weighted_continuum_intercept_exact
+#print axioms Emergence.PureGaugeConfinement.weighted_continuum_det_pos

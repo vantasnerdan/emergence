@@ -1,0 +1,159 @@
+{
+  "note": "Secondary inverse-propagator line fits up to indicated momenta in GeV, unweighted, zero bin included. Shape mass sqrt(intercept/slope) only if positive. Window dependence is a diagnostic, no pole interpretation.",
+  "ensembles": [
+    {
+      "L": 16,
+      "beta": 5.85,
+      "screen_MOM3": 0.30755610515322557,
+      "shape": {
+        "0.8": {
+          "n": 4,
+          "intercept": 0.07711344889233172,
+          "slope": 0.34193068509924845,
+          "relative_residual": 0.08603709094010911,
+          "shape_mass_GeV": 0.47489328145672943
+        },
+        "1.0": {
+          "n": 5,
+          "intercept": 0.07463129379511274,
+          "slope": 0.35775384324568393,
+          "relative_residual": 0.06129640787501785,
+          "shape_mass_GeV": 0.4567392467159723
+        },
+        "1.25": {
+          "n": 7,
+          "intercept": 0.04917763431256949,
+          "slope": 0.45718746844232766,
+          "relative_residual": 0.08379364395447718,
+          "shape_mass_GeV": 0.3279719165313958
+        }
+      }
+    },
+    {
+      "L": 16,
+      "beta": 6.0,
+      "screen_MOM3": 0.3312888375705777,
+      "shape": {
+        "1.0": {
+          "n": 3,
+          "intercept": 0.11001292730168521,
+          "slope": 0.325729515882217,
+          "relative_residual": 0.0011013287582477276,
+          "shape_mass_GeV": 0.5811567729095054
+        },
+        "1.25": {
+          "n": 4,
+          "intercept": 0.09331629864206174,
+          "slope": 0.41112404202433767,
+          "relative_residual": 0.06835871974203697,
+          "shape_mass_GeV": 0.47642255614974505
+        }
+      }
+    },
+    {
+      "L": 16,
+      "beta": 6.2,
+      "screen_MOM3": 0.30131873461527287,
+      "shape": {
+        "1.0": {
+          "n": 3,
+          "intercept": 0.07616007122784396,
+          "slope": 0.3454139068294343,
+          "relative_residual": 0.05584495736174248,
+          "shape_mass_GeV": 0.46956288399824053
+        },
+        "1.25": {
+          "n": 4,
+          "intercept": 0.0694180359484116,
+          "slope": 0.38013113102644397,
+          "relative_residual": 0.06077688574181457,
+          "shape_mass_GeV": 0.4273359621313305
+        }
+      }
+    },
+    {
+      "L": 24,
+      "beta": 5.85,
+      "screen_MOM3": 0.3161253230701985,
+      "shape": {
+        "0.8": {
+          "n": 5,
+          "intercept": 0.10641382825814208,
+          "slope": 0.2812694565284751,
+          "relative_residual": 0.06275593428293372,
+          "shape_mass_GeV": 0.6150886973143711
+        },
+        "1.0": {
+          "n": 7,
+          "intercept": 0.09098830043086319,
+          "slope": 0.37369228539721927,
+          "relative_residual": 0.07132366006020141,
+          "shape_mass_GeV": 0.4934415432885963
+        },
+        "1.25": {
+          "n": 8,
+          "intercept": 0.07636099515870542,
+          "slope": 0.4281490579436699,
+          "relative_residual": 0.08747373442386175,
+          "shape_mass_GeV": 0.4223167369554876
+        }
+      }
+    },
+    {
+      "L": 24,
+      "beta": 6.0,
+      "screen_MOM3": 0.2818615729646451,
+      "shape": {
+        "0.8": {
+          "n": 4,
+          "intercept": 0.08239168948970818,
+          "slope": 0.3408455047783858,
+          "relative_residual": 0.013239067175567824,
+          "shape_mass_GeV": 0.49165778341730476
+        },
+        "1.0": {
+          "n": 6,
+          "intercept": 0.07297592882690132,
+          "slope": 0.39744147550259756,
+          "relative_residual": 0.04267063198601166,
+          "shape_mass_GeV": 0.428502364201304
+        },
+        "1.25": {
+          "n": 7,
+          "intercept": 0.058801159883849305,
+          "slope": 0.4459267328492101,
+          "relative_residual": 0.06768989874227183,
+          "shape_mass_GeV": 0.3631292160828103
+        }
+      }
+    },
+    {
+      "L": 24,
+      "beta": 6.2,
+      "screen_MOM3": 0.2935794362029617,
+      "shape": {
+        "0.8": {
+          "n": 4,
+          "intercept": 0.07828350866718334,
+          "slope": 0.30600870163432586,
+          "relative_residual": 0.0563060006796243,
+          "shape_mass_GeV": 0.5057876876545506
+        },
+        "1.0": {
+          "n": 5,
+          "intercept": 0.05769843095608292,
+          "slope": 0.4078364772006686,
+          "relative_residual": 0.10476801233069093,
+          "shape_mass_GeV": 0.37613086104763177
+        },
+        "1.25": {
+          "n": 6,
+          "intercept": 0.038003283394336757,
+          "slope": 0.4751933306463443,
+          "relative_residual": 0.09944740373204067,
+          "shape_mass_GeV": 0.28279738664489285
+        }
+      }
+    }
+  ]
+}

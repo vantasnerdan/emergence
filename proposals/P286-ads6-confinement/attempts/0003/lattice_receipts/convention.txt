@@ -1,0 +1,26 @@
+Pure SU(3) Wilson action, periodic. No dynamical quarks. Each independent (L,beta)
+chain starts at identity. Single Philox key per chain; red-black SU(2) subgroup
+heatbath plus 2 microcanonical passes per cycle; save every 4 after 100/130 cycles.
+Pilot data have been viewed, including on-axis 1/r fits at t=2,3,4 and partial 24^3
+beta 5.85. Locked analysis for all ensembles below. Treat the pilot as exploratory.
+Scale solely for dimensionful conversion: P286 sigma=0.18648744 GeV^2 and
+Schrodinger kinetic m_c=1.32 GeV. No Coulomb term supplied from P286.
+Wilson ratios after 24 spatial APE steps (0.57), t->t+1 at t=3,3,4 for beta=5.85,6,6.2;
+r=2..6,8,10 capped at L/2. Fit equal-weight Cornell with infinite-lattice
+tree Coulomb for on-axis artifacts. r0 from continuum part of that fit.
+Report uncorrected 1/r and adjacent t controls and all measured W. Block jackknife 8.
+Glueball scalar vacuum-subtracted spatial squares sizes 1,2,3 at 4,12,24 APE steps.
+Split halves, fit C1/C0 variational vector on opposite half (keep 5 leading
+standardized C0 modes), effective masses by periodic cosh ratios. Test t=1-3.
+MOM 3 GeV gluon and ghost, linear midpoint gluon, all directions, Faddeev-Popov
+symmetric Hessian and zero-mode projected point source varying SU(3) generator.
+Report screening estimator D_R(0)^(-1/2), low momentum shape separately. No
+physical timelike mass follows from that estimator. All scale, finite volume,
+Gribov and statistical limitations stay explicit. No use of target windows to fit.
+Controls update. Four SU(2) maximization cycles in APE were insufficient to ensure
+gauge covariance at roundoff (see ctrl.log). Repeat the *same* smearing counts
+and weights with polar projection and determinant phase correction on all fields.
+Keep finite-cycle files as controls. Independent supplemental glue cross-check:
+all 4 time axes using two levels of covariant two-link Teper blocking on the
+first 48 large-volume configurations per beta. Fit with the same split, keep
+four modes in the six-element basis. Block axes together for all statistical errors.
