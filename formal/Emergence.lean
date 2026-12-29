@@ -47,6 +47,7 @@ public import Emergence.DeclaredColorInput
 public import Emergence.DynamicalGravityWall
 public import Emergence.PureGaugeConfinement
 public import Emergence.QcdMatching
+public import Emergence.UnifiedWallSphere
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -97,6 +98,7 @@ import all Emergence.DeclaredColorInput
 import all Emergence.DynamicalGravityWall
 import all Emergence.PureGaugeConfinement
 import all Emergence.QcdMatching
+import all Emergence.UnifiedWallSphere
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -319,3 +321,17 @@ run_cmd do
 #print axioms Emergence.QcdMatching.charged_remainder
 #print axioms Emergence.QcdMatching.det_link
 #print axioms Emergence.QcdMatching.det_product_real
+#print axioms Emergence.UnifiedWallSphere.s2_stationarity_iff
+#print axioms Emergence.UnifiedWallSphere.ads5_curvature_and_branch
+#print axioms Emergence.UnifiedWallSphere.b_modulus_mass_gt_flat_torus_limit
+#print axioms Emergence.UnifiedWallSphere.one_sided_uv_face_dgp_positive
+#print axioms Emergence.UnifiedWallSphere.one_sided_ir_face_gauge_kinetic_bounds
+#print axioms Emergence.UnifiedWallSphere.complete_square_robin_positivity
+#print axioms Emergence.UnifiedWallSphere.raychaudhuri_nec
+#print axioms Emergence.UnifiedWallSphere.block_schur_quadratic_positive
+#print axioms Emergence.UnifiedWallSphere.so3_isometry_massive_partner_positive
+#print axioms Emergence.UnifiedWallSphere.spinc_antipodal_cocycle_odd_vs_even
+#print axioms Emergence.UnifiedWallSphere.s2_anti_sm_6d_anomaly_factorized
+#print axioms Emergence.UnifiedWallSphere.s2_universal_4d_anomalies
+#print axioms Emergence.UnifiedWallSphere.p305_vs_s2_anomaly_separation
+#print axioms Emergence.UnifiedWallSphere.axion_charge_hypercharge_null
