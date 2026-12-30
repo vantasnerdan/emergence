@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "emergence"
-version = "0.4.0"
-description = "Five-stage continuum effective field theory emergence program (Stages 0-5, UV frontiers, v0.2 NEC-clean unification, reviewed v0.3 31-row suite, connected v0.4 frontiers and v0.5 baryon and vacuum tests, P254-P308) by Vantasner AG."
+version = "0.7.0"
+description = "Trimmed core of the Emergence effective field theory and Lean 4 formal verification program (P286, P309, P312, P315; full v0.1-v0.6 archive at git tag v0.6.0-archive)."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
