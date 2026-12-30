@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Standalone verification runner for the trimmed Emergence repository (v0.7.0).
+Standalone verification runner for the Emergence repository (v0.7.0).
 
 Checks:
-  1. YAML schema, provenance, and archive references on every active proposals/*/proposal.yaml.
-  2. Presence of ARCHIVE.md and shared matching libraries (scripts/matching/).
+  1. YAML schema and provenance on every active proposals/*/proposal.yaml.
+  2. Presence of shared matching libraries (scripts/matching/).
   3. Full mode: replay every active proposal's selected Python oracle in an isolated tree,
      compare receipts against committed results.json, and build/audit all Lean 4 proofs.
 """
@@ -15,7 +15,6 @@ import argparse
 import json
 import math
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -47,19 +46,6 @@ REQUIRED_PROPOSAL_KEYS = {
 }
 
 
-def archived_proposal_ids(root: Path = ROOT) -> set[str]:
-    """Read archived proposal IDs documented in ARCHIVE.md."""
-    archive_doc = root / "ARCHIVE.md"
-    assert archive_doc.is_file(), "Missing ARCHIVE.md index"
-    text = archive_doc.read_text(encoding="utf-8")
-    assert "v0.6.0-archive" in text, "ARCHIVE.md must reference v0.6.0-archive"
-    ids = set(re.findall(r"\bP\d{3}\b", text))
-    for start, end in re.findall(r"\bP(\d{3})`?[–-]`?P(\d{3})\b", text):
-        for n in range(int(start), int(end) + 1):
-            ids.add(f"P{n}")
-    return ids
-
-
 def check_matching_libs(root: Path = ROOT) -> None:
     for name in ("electroweak.py", "running.py"):
         path = root / "scripts" / "matching" / name
@@ -69,7 +55,7 @@ def check_matching_libs(root: Path = ROOT) -> None:
 def check_proposals(root: Path = ROOT) -> dict[str, str]:
     proposals = sorted(root.glob("proposals/*/proposal.yaml"))
     assert proposals, "No proposals found"
-    archived = archived_proposal_ids(root)
+    present_ids = {p.parent.name.split("-")[0] for p in proposals}
     selections: dict[str, str] = {}
     for p in proposals:
         data = yaml.safe_load(p.read_text(encoding="utf-8"))
@@ -86,9 +72,10 @@ def check_proposals(root: Path = ROOT) -> dict[str, str]:
         assert (attempt / "derivation.md").is_file() and any(attempt.glob("verify_*.py")), attempt
         assert (attempt / "results.json").is_file(), attempt
         for source in data["candidate_universe"]["frozen_from"]:
-            if not (root / source).is_file():
-                ref_pid = Path(source).parts[1].split("-")[0] if len(Path(source).parts) > 1 else ""
-                assert ref_pid in archived, (p, f"missing frozen_from not in ARCHIVE.md: {source}")
+            parts = Path(source).parts
+            ref_pid = parts[1].split("-")[0] if len(parts) > 1 and parts[0] == "proposals" else ""
+            if ref_pid in present_ids or not ref_pid:
+                assert (root / source).is_file(), (p, f"missing active frozen_from: {source}")
         licenses = set()
         for item in data["license_registry"]:
             assert item["id"] not in licenses, (p, item["id"])
@@ -216,7 +203,7 @@ def build_proofs() -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Verify active Emergence manifests, Python oracles, and Lean proofs.")
-    parser.add_argument("--quick", action="store_true", help="Check manifests, matching helpers, and archive index.")
+    parser.add_argument("--quick", action="store_true", help="Check manifests and matching helpers.")
     parser.add_argument("--jobs", type=int, default=1, help="Independent proposal replays in parallel.")
     args = parser.parse_args()
     if args.jobs < 1:

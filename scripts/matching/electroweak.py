@@ -2,7 +2,7 @@
 couplings f_n and Higgs couplings h_n relative to the massless mode: aff = sum f^2/m^2, afh = sum f h/m^2, ahh = sum h^2/m^2 (GeV^-2).
 t = T3 - s2 Q. Flux conservation gives D_W3 = -T3 F + t Fh, D_B = -Y F - t Fh. With the photon pole removed
 C_ij = 4 t t'/v^2 + g2^2[T T' aff - (T t'+t T')afh + t t' ahh] + gY^2[Y Y' aff + (Y t'+t Y')afh + t t' ahh].
-Charged exchange between quarks is 4/v^2 + g2^2 X, X = aff-2afh+ahh. P306's strip weakens both lepton vertices, so muon decay measures
+Charged exchange between quarks is 4/v^2 + g2^2 X, X = aff-2afh+ahh. A lepton-vertex suppression r = 1-eps weakens both lepton vertices, so muon decay measures
 A = 4 sqrt2 G_mu = r (4/v^2 + g2^2 X), r = 1-eps. Then 4/v^2 = A(1+eps) - g2^2 X, the quark charged remainder is A eps, and
 ds2 = s2 c2/(c2-s2) (M_W^2 X - M_Z^2 ahh - eps)."""
 import numpy as np

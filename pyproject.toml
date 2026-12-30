@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "emergence"
 version = "0.7.0"
-description = "Trimmed core of the Emergence effective field theory and Lean 4 formal verification program (P286, P309, P312, P315; full v0.1-v0.6 archive at git tag v0.6.0-archive)."
+description = "Formally verified effective field theory workspace in Lean 4 and Python (P286, P309, P312, P315) by Vantasner AG."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
