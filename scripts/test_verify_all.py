@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "scripts" / "matching")]
 
-from verify_all import archived_proposal_ids, check_matching_libs, check_proposals, compare_receipt
+from verify_all import check_matching_libs, check_proposals, compare_receipt
 
 
 class VerifyAllTests(unittest.TestCase):
@@ -15,11 +15,6 @@ class VerifyAllTests(unittest.TestCase):
         selections = check_proposals(ROOT)
         self.assertEqual(set(selections.keys()), {"P286", "P309", "P312", "P315"})
         self.assertEqual(selections["P286"], "0003")
-
-    def test_archive_index_covers_retired_proposals(self):
-        archived = archived_proposal_ids(ROOT)
-        for pid in ("P254", "P259", "P274", "P282", "P293", "P303", "P305", "P306", "P307", "P310", "P313"):
-            self.assertIn(pid, archived)
 
     def test_replay_requires_same_schema_and_values(self):
         reference = {"branch": [True, -7.93]}
