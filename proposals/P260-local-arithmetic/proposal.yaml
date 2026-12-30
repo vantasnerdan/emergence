@@ -1,0 +1,275 @@
+id: P260
+schema_version: 2
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+question: >-
+  On a genuinely branching Bruhat-Tits component, can a weighted or defect
+  construction remove infinite nonradial Weyl zero multiplicity and supply a
+  tensor massless source atom, separately deciding whether its positive
+  spectral gap closes? Can a spatially varying integer/placed-tensor field
+  coupled through the simultaneous adelic comparison produce an actual
+  anisotropic-shear cost rather than an equimeasurable label potential?
+campaign_type: discovery
+target_kind: mechanism_selection
+status: draft
+execution_authorized: false
+discovery_state: complete
+discovery_deliverable: memory/marvin/proposals/P260-local-arithmetic.md
+scientific_authority:
+  issue: https://github.com/vantasnerdan/substrate-framework/issues/252#issuecomment-7846477426
+  steering: Dan clean-slate entry_93 and Main final P260 allocation
+  prior_canon_role: Optional comparison only; not a premise or gate
+  base_release_role: Storage provenance only
+shared_plan:
+  id: emergence-round2-gravity-tree-20261218
+  initial_revision: 12605b5356c7a43527e61598512c1bc7fcae4511d461c55869abe6b05b518916
+  template: original-physics-invention
+  template_revision: 0e9292432ffbf22ed7eabf5520a1c15404c0f20859e4b6e46fe2e7807bd861ac
+  work_item: tree-local
+  sole_writer: InterfaceSol
+  first_scope: P257 delivered first; P259 is not owned
+candidate_universe:
+  scope: >-
+    Clean-slate bounded P260 discovery only: full branching weighted operators
+    and local arithmetic/shear consumers. No registry, release, P253, claim
+    execution or new code. Preserve the wider physical-origin frontier.
+  frozen_from:
+    - Issue 252 Round-2 physical objectives and clean-slate steering
+    - Main weighted-incidence and BV spatial-coupling seeds, disclosed exposure
+    - Explicit full Hilbert spaces, source normalization and continuum shape class
+    - Primary simultaneous-comparison matrix specialization, independently proved here
+  route_families:
+    - A-full-branching-weighted-incidence
+    - Aprime-depth-decaying-conductance
+    - B-local-transported-height-or-jet-potential
+    - C-local-adelic-singleton-and-Frobenius-BV-surface-energy
+  append_only_expansions:
+    - Finite-rank repairs of old backward shift analyzed and insufficient for its infinite kernel
+    - A genuinely gapless absolutely continuous bath remains a different unexecuted asymptotic construction
+    - Microscopic origin of weights, field assignments and surface tension remains open
+obligation_graph:
+  nodes:
+    - id: weighted-tree
+      positive_intent: Construct one unpaired normalizable Weyl mode and a tensor zero on the full branching Hilbert spaces
+      requires: []
+      pass_licenses: [L-tree]
+      does_not_license: [Derived Weyl representations, Derived Lorentz cone, Anomaly-free gauge theory, Arithmetic origin of Einstein kinetics]
+      maximum_verdict: Conditional exact operator construction
+      failure_scope: Specified finite-mass weighted vertex-to-edge incidence model
+      unlocks: [spectrum, comparison]
+      status: established
+      license_chain:
+        object: Rooted q-ary tree with mu_v=a^depth, c_e=mu_child and 0<qa<1
+        symmetry_or_conservation: Full connected graph incidence, positive physical kinetic norms, no radial projection
+        ensemble: Linear L vertex and R edge Weyl modes on supplied real M4
+        variational_functional: Positive H0/H1 kinetic terms and Hermitian internal Dirac block with t d and t ddagger
+        admissible_space: Full l2(vertices,mu) and l2(edges,c), bounded incidence on their whole domains
+        representation_coverage: All siblings, all depths and flow/adjoint kernel retained; finite regulator field imbalance explicit
+        observable: d onto, one constant weighted kernel, no adjoint mirror, all nonzero modes chirally paired
+        numerical_representation: Exact B=R(I-rV) and Neumann inverse proof; finite 31-vertex exact witness only corroborates definitions
+        permitted_verdict: One normalizable unpaired L zero with full branching intact, conditional on supplied field complex
+    - id: spectrum
+      positive_intent: Normalize the root source pole and resolve the positive-gap and conductance-decay alternatives
+      requires: [L-tree]
+      pass_licenses: [L-spectrum]
+      does_not_license: [Pure-point accumulation called an absolutely continuous band, Nonlinear multigravity health, Isolated chiral EFT for decaying conductance]
+      maximum_verdict: Exact analytic linear spectrum and source statement
+      failure_scope: Specified positive weighted quadratic Einstein/Fierz-Pauli theory
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: Tensor H=d dagger d on same weighted tree, with positive supplied 4D Einstein kinetic and edge FP mass terms
+        symmetry_or_conservation: Conserved root sources and normalizable diagonal massless gauge parameter
+        ensemble: Full linear conserved-source exchange including traceful sources
+        variational_functional: Mstar^2 mu weighted Einstein quadratic action and Mstar^2 mg^2 c weighted FP edge differences
+        admissible_space: Bounded positive H with physical root coupling and both massless and massive source constraints
+        representation_coverage: Simple zero atom, massive nonradial bands, optional compact conductance operator, root cyclic radial block
+        observable: Atom weight 1-qa; Einstein -1/2 trace at zero; healthy massive -1/3 exchange; gap versus spectral-type distinction
+        numerical_representation: BBdagger lower bound, sibling Weyl sequence, compactness and Jacobi cyclicity proofs, no finite-spectrum extrapolation
+        permitted_verdict: Default has a massless atom plus positive gap; decaying conductance has same atom and pure-point accumulation at zero
+    - id: local-spatial
+      positive_intent: Define a local integer/tensor field and an actual shear-sensitive arithmetic-compatible continuum energy
+      requires: []
+      pass_licenses: [L-spatial]
+      does_not_license: [ATG creates surface tension, Derived physical placement metric, Quantum information capacity, Dynamical particle stability]
+      maximum_verdict: Conditional analytic continuum construction and adverse controls
+      failure_scope: Integer BV fields on supplied Euclidean R3 with fixed-volume shape comparison
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: Spatial integer matrix labels T(x), finite-prime Smith loss on nonzero jumps, Frobenius BV norm energy
+        symmetry_or_conservation: Transported det-one shear preserves pointwise value distribution and occupied volume
+        ensemble: Static local-potential versus fixed-volume surface-energy shape family
+        variational_functional: Local transported height/jet potential and sigma total variation; singleton BV equals local exp-adelic-loss jump action
+        admissible_space: Compact piecewise constant/BV integer fields with all intermediate labels allowed; zero vacuum, nonzero jump loss only
+        representation_coverage: Full anisotropic ellipsoidal shear, matched scalar tension, higher-rank matrix looseness and logarithmic-jump relaxation
+        observable: Local potential unchanged; actual area energy grows and has positive shear curvature; arithmetic lower bound and supplied geometry separate
+        numerical_representation: Independent AM-GM/Smith-minor proof, exact integer/Fraction witnesses and spherical moments, no PDE simulation
+        permitted_verdict: A true spatial coupling penalizes shear, but its force is the supplied BV surface tension, not a new arithmetic mechanism
+    - id: comparison
+      positive_intent: Deliver two positive constructions with their actual imported physics and open origin bridge
+      requires: [L-spectrum, L-spatial]
+      pass_licenses: [L-comparison]
+      does_not_license: [Full issue 252 completion, Claim promotion, New campaign permission]
+      maximum_verdict: Concrete discovery brief
+      failure_scope: These specified operator and continuum energy families
+      unlocks: [physical-origin]
+      status: established
+      license_chain:
+        object: Integrated full branching source and local integer-field shape comparison
+        symmetry_or_conservation: Preserve scientific clean slate and the real meaning of kinetic metrics, placement, norm and energy units
+        ensemble: Exposed exploratory derivation and bounded exact checks
+        variational_functional: Declared weighted Dirac/tensor and BV energies kept distinct from arithmetic identities alone
+        admissible_space: No radial truncation, discarded mirrors, empty-class success or forbidden intermediate labels
+        representation_coverage: Full graph, zero/cokernel, source trace/residue, compact threshold, local versus geometric coupling
+        observable: Which mathematical change actually removes multiplicity and which physical input actually restores shear
+        numerical_representation: Analytic infinite-space results with exact finite corroboration and scoped record validation
+        permitted_verdict: Bank conditional weighted-incidence and local-BV results, with microscopic physical origin still open
+    - id: physical-origin
+      positive_intent: Derive weights, incidence field complex and spatial geometry/tension from a common continuum substrate
+      requires: []
+      pass_licenses: []
+      does_not_license: [Execution under this draft, Relabelling supplied spin or geometry as arithmetic emergence]
+      maximum_verdict: Open construction
+      failure_scope: Broader models unexhausted
+      unlocks: []
+      status: active
+      license_chain:
+        object: Missing shared physical mechanism selecting the tree measure/operator and real spatial action
+        symmetry_or_conservation: Must derive or state Lorentz, gauge, charge and mechanical conservation inputs
+        ensemble: Not constructed or executed
+        variational_functional: No field-origin action supplied by a prime label, height inequality or Planck pole alone
+        admissible_space: Must retain full nonradial modes and honest continuum/regulator limits
+        representation_coverage: No universal arithmetic no-go, nonlinear spectrum or dynamical stability assertion
+        observable: Parent real physical fields and coupled responses rather than another passing control
+        numerical_representation: Missing mechanism rather than a precision-limited numerical remainder
+        permitted_verdict: Open; separate owner authorization required
+license_registry:
+  - id: L-tree
+    proposition: >-
+      With mu=a^depth, c=mu_child and r=sqrt(qa)<1, full weighted
+      vertex-to-edge incidence conjugates to R(I-rV), is onto, has one
+      normalizable constant kernel and zero adjoint kernel. All nonzero
+      singular modes pair. The vertex/edge Weyl field content is supplied.
+    status: earned
+    evidence: memory/marvin/proposals/P260-local-arithmetic.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol exact infinite-space invertibility/adjoint proof with full 31-vertex exact corroboration
+  - id: L-spectrum
+    proposition: >-
+      The declared positive tensor H=d dagger d has root zero-mode
+      residue 1-qa, Einstein massless trace and healthy massive FP
+      channels, with nonzero gap at least (1-sqrt(qa))^2. Replacing c
+      by c/(1+depth)^2 keeps the simple zero and no flow mirror but
+      makes the operator compact with positive eigenvalues accumulating
+      at zero, not an absolutely continuous gapless band.
+    status: earned
+    evidence: memory/marvin/proposals/P260-local-arithmetic.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol spectral bound, Weyl sequence, compactness, root cyclicity and normalized source derivation at exploratory scope
+  - id: L-spatial
+    proposition: >-
+      Pointwise transported integer/jet height potentials are shear
+      invariant. Frobenius BV surface energy has a simultaneous-adelic
+      jump lower bound; for singleton label 2 it equals both a local
+      exponentiated adelic-loss action and ordinary surface tension
+      2 sigma times area. Fixed-volume shear increases the actual area;
+      no arithmetic-derived force or tension is earned.
+    status: earned
+    evidence: memory/marvin/proposals/P260-local-arithmetic.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol independent matrix comparison and continuum area proofs plus exact arithmetic/shear/relaxation controls
+  - id: L-comparison
+    proposition: >-
+      Weighted incidence rather than weights alone removes the old
+      infinite chiral kernel without removing branching. A local spatial
+      BV coupling rather than a label potential penalizes shear. Both
+      are positive conditional constructions; their microscopic physical
+      origin, real spin/gauge dynamics and nonlinear completion remain open.
+    status: earned
+    evidence: memory/marvin/proposals/P260-local-arithmetic.md
+    earned_by: InterfaceSol integrated author self-review; not independent claim acceptance or promotion
+source_inventory:
+  - source: Gubser A p-adic version of AdS/CFT
+    access: https://arxiv.org/html/1705.00373v1
+    extracted: Sections 2-3, actual Bruhat-Tits branching/boundary and distinction from real spacetime
+  - source: OpenAI Simultaneous adelic comparison and arithmetic tensor geometry December 14 2026
+    access: https://raw.githubusercontent.com/openai/math/d8a83e95f2784780115951f4e26343f0de305676/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/paper.pdf
+    extracted: Pages 1-4, Definition 1.2, Theorem 1.3 and Smith matrix specialization; only the elementary matrix case is independently consumed
+  - source: OpenAI Arithmetic tensor geometry December 11 directory
+    access: https://raw.githubusercontent.com/openai/math/d8a83e95f2784780115951f4e26343f0de305676/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf
+    extracted: Pages 1-3, auxiliary placed indices/wire geometry; no physical 3D action or headline theorem imported
+  - source: External source revision
+    access: https://github.com/openai/math/commit/d8a83e95f2784780115951f4e26343f0de305676
+    extracted: Immutable source pin only; collection not treated as accepted scientific authority
+  - source: Main discovery seeds and elementary operator/geometry facts
+    access: Direct assignment and explicit proofs in the prose record
+    extracted: Weighted incidence, conductance variant, local jump idea; discovery exposure disclosed and consequential spectral/microstructure refinements derived
+invariants:
+  - Clean slate per Dan entry_93; prior claims/ansatze optional only
+  - Full q>=2 branching Hilbert spaces, no radial ansatz or discarded angular zero sectors
+  - Positive action-derived mu/c kinetic norms and source normalization explicit
+  - Vertex L and edge R field assignment is supplied and differs from two chiralities per vertex
+  - Four-dimensional Lorentz cone, spin representations and Einstein/FP gauge structure are imports, not arithmetic emergence
+  - Massless spectral atom, positive spectral gap, compact eigenvalue accumulation and absolutely continuous band are distinct
+  - Physical R3 area and auxiliary ATG leg placements not identified without a map
+  - Integer labels dimensionless, sigma energy/area and conserved/fixed volume supplied
+  - Arithmetic matrix comparison is proved directly; no RH/abc/Lean headline used as authority
+  - Only two P260 records; no registry/release/P253/P259/code/campaign/PR/commit/push/heavy compute or live-session action
+allowed_imports:
+  - Explicit tree topology, positive weighted incidence and elementary bounded-operator/spectral facts with proofs
+  - Standard supplied quadratic Einstein and Fierz-Pauli conserved-source polarization constraints
+  - Ordinary Smith normal form, AM-GM, Cauchy-Binet and integer product formula; no general external tensor theorem required
+  - Euclidean BV norm, surface-area transformation and isoperimetry as declared physical geometry
+  - Installed exact SymPy and Fraction checks at exploratory scope
+candidates:
+  - id: A
+    description: Full weighted vertex-edge incidence with finite total mu, one kernel, no adjoint mirror, tensor zero and gapped positive modes
+  - id: Aprime
+    description: Same weighted vertices with c divided by (1+depth)^2, giving one zero and compact positive-spectrum accumulation at zero
+  - id: B
+    description: Spatially transported local integer/jet height potential, tested and found equimeasurable under det-one shear
+  - id: C
+    description: Actual local singleton adelic/BV action and matrix Frobenius BV energy with pointwise arithmetic lower bound, tested on a fixed-volume ball shear
+uniqueness_evidence: null
+selection_criteria:
+  - Finite full-space chiral kernel and no normalizable adjoint mirror with branching retained
+  - Correct physical source pole, trace and residue with explicit imported field structure
+  - Spectral type and gap decisions earned analytically, not from tiny finite eigenvalues
+  - Actual local spatial energy variation, not only label or height variation
+  - Matched scalar-surface comparator and adverse term/volume/microstructure controls
+claims_proposed: []
+comparators_blinded_until: null
+exposure: Main seeds and primary sources read during exploratory discovery; no blinded prediction or production preregistration claimed
+route_frontier:
+  active_obligation: physical-origin
+  considered: [A-full-branching-weighted-incidence, Aprime-depth-decaying-conductance, B-local-transported-height-or-jet-potential, C-local-adelic-singleton-and-Frobenius-BV-surface-energy]
+  tried: [Full-operator-Neumann-kernel-source-proof, Compact-conductance-Weyl-root-spectrum-proof, Matrix-Smith-comparison, BV-ball-shear-and-log-jump-control]
+  failure_generated: [Gapless-absolutely-continuous-bath-unexecuted, Physical-origin-of-weights-and-surface-energy-unexecuted]
+  remaining: [Common-physical-origin-and-dictionary, Nonlinear-tensor-control, Optional-gapless-continuous-asymptotics-not-a-handoff-target, Dynamical-localization]
+execution_state: active
+objective_state: active
+state_semantics: >-
+  Active schema state preserves scientific physical-origin frontier, not a
+  running campaign or execution authority. Bounded discovery and the shared
+  P257/P260 plan can close without completing issue 252.
+exhaustion_certificate:
+  historical_routes: []
+  external_routes: []
+  failure_generated_routes: []
+  equivalence_partition: []
+  adversarial_generation_artifact: null
+  adversarial_reviewer: null
+  adversarial_reviewer_role: null
+  infinite_class_coverage: []
+  route_verdicts: []
+  routes_remaining: null
+  review: null
+exploratory_evidence:
+  method: Exact installed-Python full finite tree, nonradial asymptotic formula, Smith/Fraction and shear/microstructure check
+  runtime_seconds: 1.24
+  exit_status: 0
+  result: 31 vertices/30 edges rank 30, one constant kernel and no adjoint kernel, exact B=R(I-rV), finite root weight 256/341, Weyl formulas tend to zero, matrix comparisons hold, area curvature 64*pi/15 and logarithmic-jump failure exposed
+  scope: Finite corroboration and exact algebra only; infinite spectrum proved analytically, no radial extrapolation or PDE dynamics
+record_validation:
+  interpreter: /home/administrator/substrate-framework/.venv/bin/python
+  proposal_api: substrate_framework.governance.validate_proposal
+  memory_command: memory validate --base /home/administrator/substrate-p255 /home/administrator/substrate-p255/memory/marvin/proposals/P260-local-arithmetic.md
+  scope: Only these two records; schema/frontmatter alignment does not validate emergent physical claims

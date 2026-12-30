@@ -1,0 +1,102 @@
+id: P273
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@e627fb68cca78b54fb0bf9f22cd6f3396c600804'
+source_baseline: 'emergence@e627fb68cca78b54fb0bf9f22cd6f3396c600804'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate Track B v0.2.0 concrete (4+1)D wall realization
+  of P269's superfield-regulated UV Lorentz protection via 1/2-BPS kink +
+  finite-thickness stereoma sequestering).
+question: >-
+  What concrete (4+1)D wall dynamics realize P269's superfield-regulated N=1
+  UV Lorentz protection across an entire trapped KK tower and suppress
+  preferred-frame Collins speed splitting below 1e-15 without fine-tuning?
+positive_objective: >-
+  Upgrade P259's exact phi^4 kink to a 5D N=1 1/2-BPS domain wall
+  (W(phi) = lam (v^2 phi - phi^3/3)), prove exact Darboux SUSY-QM boson-fermion
+  KK degeneracy and Yukawa overlap equality across the trapped tower, show that
+  two-face stereoma kink-antikink separation exponentially sequesters SUSY
+  breaking to m_soft/Lambda = exp(-M_mess d) < 1e-6 for M_mess d >= 14
+  (driving the 4-level KK-summed speed shift to 1.49e-17 << 1e-15), verify all
+  exposing mutation controls, and formalize the core theorems in Lean 4.
+claims_proposed: []
+invariants:
+  - Clean-slate #252 Track B feature branch; main and v0.1.0 (e627fb6) untouched.
+  - Exact continuity with P259's phi^4 kink profile phi_0(y) = v tanh(y/w) and P269's compensated IBP one-loop soft-SUSY quadrature.
+  - Explicitly retains the common spatial superfield regulator assumption K = 1/f commuting with the 4D N=1 wall supercharges; does not claim an all-orders lattice proof.
+  - Exposing mutations (non-BPS wall, thin stereoma M_mess d = 1, 1% Yukawa overlap mismatch) must all restore unsuppressed |Delta c| >> 1e-15.
+allowed_imports:
+  - Standard 5D N=1 (8-supercharge) BPS domain walls (Dvali-Shifman / Shifman-Yung), Darboux supersymmetric quantum mechanics, Randall-Sundrum / Kaplan-Schmaltz sequestered SUSY breaking, and P269's regulated one-loop Wess-Zumino kernels.
+candidates:
+  - id: A_5d_bps_stereoma_sequestered_lorentz
+    description: >-
+      5D N=1 1/2-BPS phi^4 kink wall preserving 4D N=1 SUSY locally at each face
+      with exact Darboux boson-fermion KK degeneracy and exponentially sequestered
+      two-face SUSY breaking m_soft/Lambda = exp(-M_mess d).
+  - id: B_non_bps_or_thin_wall_control
+    description: >-
+      Exposing controls breaking BPS degeneracy, shrinking stereoma thickness
+      to M_mess d = 1, or detuning Yukawa overlaps by 1%: all restore O(1e-8..1e-6)
+      preferred-frame speed shifts.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact SymPy + Lean 4.37.1 proof of Bogomol'nyi completion, 1/2-BPS kink ODE, Darboux partner potentials, zero-mode annihilation, arbitrary-m_n 3-kernel cancellation, and exp(-14) < 1e-6 bound.
+  - Second-order O(h^2) convergence of Darboux H_- / H_+ KK spectrum (alpha=3.5, 4 bound states) with O(h^2)-vanishing boson-fermion splitting.
+  - Multi-KK-summed preferred-frame Collins shift < 1e-15 for both Gaussian and rational spatial cutoffs at M_mess d = 14.0 (same O(1) bulk-mass scale as P272).
+  - All three exposing mutation controls fail the 1e-15 target by > 7 orders of magnitude.
+candidate_universe:
+  scope: >-
+    One-loop microscopic (4+1)D 1/2-BPS stereoma realization of P269 UV Lorentz
+    protection; all-orders non-perturbative regulator realization remains open.
+  frozen_from:
+    - proposals/P259-smooth-wall-gauge-inflow/proposal.yaml
+    - proposals/P269-uv-custodial-lorentz-symmetry/proposal.yaml
+  route_families:
+    - A_5d_bps_stereoma_sequestered_lorentz
+    - B_non_bps_or_thin_wall_control
+  append_only_expansions: []
+license_registry:
+  - id: L1_bps_kink_and_darboux_kk_pairing
+    proposition: >-
+      The 5D N=1 superpotential W(phi) = lam (v^2 phi - phi^3 / 3) saturates the
+      exact Bogomol'nyi bound on P259's phi^4 kink phi_0(y) = v tanh(y/w),
+      yielding exact Darboux partner Hamiltonians H_- = A^dag A and H_+ = A A^dag
+      with O(h^2)-verified degenerate boson-fermion KK towers (m_n^2 = (2 alpha n - n^2)/w^2)
+      and pointwise 3-kernel cancellation at every KK level.
+    status: earned
+    evidence: proposals/P273-wall-uv-lorentz/attempts/0001/results.json
+    earned_by: proposals/P273-wall-uv-lorentz/attempts/0001/derivation.md
+  - id: L2_sequestered_kk_sum_and_mutations
+    proposition: >-
+      On the finite-thickness two-face stereoma (kink at -d/2, anti-kink at +d/2),
+      sequestered inter-face SUSY breaking m_soft/Lambda = exp(-M_mess d) yields
+      m_soft/Lambda < 1e-6 for M_mess d >= 14 (machine-checked in Lean 4) and
+      suppresses the 4-level KK-summed Collins speed shift to 1.494e-17 (Gaussian)
+      and 1.438e-17 (rational) at g_Y = 0.01, while non-BPS, thin-wall (M_mess d = 1),
+      and 1% Yukawa-mismatch mutations all fail closed (> 1e-8).
+    status: earned
+    evidence: proposals/P273-wall-uv-lorentz/attempts/0001/results.json
+    earned_by: proposals/P273-wall-uv-lorentz/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: bps-darboux-wall
+      positive_intent: Upgrade P259 kink to 5D N=1 1/2-BPS wall and verify exact Darboux KK boson-fermion degeneracy.
+      requires: []
+      pass_licenses: [L1_bps_kink_and_darboux_kk_pairing]
+      status: established
+    - id: sequestered-kk-lorentz
+      positive_intent: Verify multi-KK-summed preferred-frame speed shift < 1e-15 under two-face stereoma sequestering and exposing mutations.
+      requires: [L1_bps_kink_and_darboux_kk_pairing]
+      pass_licenses: [L2_sequestered_kk_sum_and_mutations]
+      status: established
+route_frontier:
+  active_obligation: p274-induced-tetrad-measure-gravity
+  considered: [A_5d_bps_stereoma_sequestered_lorentz, B_non_bps_or_thin_wall_control]
+  tried: [5d-bps-kink, darboux-kk-sl, compensated-multi-kk-collins, lean4-wall-uv-lorentz]
+  failure_generated: [non-bps-collins-restoration, thin-stereoma-Md1-restoration, yukawa-mismatch-restoration]
+  remaining: [all-orders-nonperturbative-cutoff-preservation, dynamical-gauge-sector-susy-soft-terms]
+execution_state: complete
+objective_state: complete

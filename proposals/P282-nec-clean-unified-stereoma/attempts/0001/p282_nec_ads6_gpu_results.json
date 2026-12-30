@@ -1,0 +1,73 @@
+{
+  "proposal": "P282",
+  "title": "Target A+ NEC-Exact UV-Capped 6D AdS_6 Soliton GPU Suite (RTX 3070 CuPy)",
+  "wall_s": 154.38147312996443,
+  "nec_ads6_maxwell_rho": {
+    "r_uv": 10.0,
+    "s_max": 2.579842965214274,
+    "lam1_ads6_discrete": 3.519131235942784,
+    "lam2_ads6_discrete": 9.931973000097528,
+    "m_a1_over_m_rho_discrete": 1.6799642257543737,
+    "lam1_flat_control": 0.37071423141363913,
+    "photon_neumann_ads6": {
+      "E0": 16.693473240420147,
+      "E1": 16.69347327837514,
+      "energy_drift": 2.273642714605155e-09,
+      "vg_continuum_theory": 1.0,
+      "vg_discrete_theory": 0.9878177838164718,
+      "vg_measured": 0.9853291019784984,
+      "vg_rel_err_vs_discrete": 0.0025193733892481997,
+      "mode_purity": 1.0
+    },
+    "rho_dirichlet_ads6": {
+      "E0": 26.023116035103865,
+      "E1": 26.02311607203441,
+      "energy_drift": 1.419143806853955e-09,
+      "vg_continuum_theory": 0.7998564232368228,
+      "vg_discrete_theory": 0.7889511578270453,
+      "vg_measured": 0.7881155208645163,
+      "vg_rel_err_vs_discrete": 0.001059174518268675,
+      "mode_purity": 1.0000000000000002
+    },
+    "rho_dirichlet_flat_control": {
+      "E0": 17.674948825852066,
+      "E1": 17.674948863687177,
+      "energy_drift": 2.140606539625214e-09,
+      "vg_continuum_theory": 0.9716001813907883,
+      "vg_discrete_theory": 0.9595442722867731,
+      "vg_measured": 0.9574100971633792,
+      "vg_rel_err_vs_discrete": 0.002224154929618546,
+      "mode_purity": 1.0
+    }
+  },
+  "nec_ads6_3d_solitons": {
+    "params": {
+      "N": 80,
+      "L": 4.0,
+      "m_pi": 1.5104978354978353,
+      "m_V": 8.39025974025974,
+      "kappa4": 0.018927,
+      "g_omega_ads6_r10": 8.6884
+    },
+    "B1_nec_ads6": {
+      "E_tot": 14.518017441216777,
+      "M_cl_MeV": 1341.4648115684304,
+      "B_tot": 0.996060179494164,
+      "r_rms_fm": 0.48655392254006313,
+      "Q_zz_body_fm2": -8.334728464583968e-18,
+      "Q_d_lab_axial_fm2": 1.6669456929167936e-18,
+      "max_grad": 0.040350504522140174
+    },
+    "B2_nec_ads6": {
+      "E_tot": 27.795403284728145,
+      "M_cl_MeV": 2568.295263508881,
+      "B_tot": 1.9939752713925873,
+      "r_rms_fm": 0.6821569579931114,
+      "Q_zz_body_fm2": -0.22845319426909133,
+      "Q_d_lab_axial_fm2": 0.04569063885381827,
+      "max_grad": 0.06300311307433315,
+      "binding_fraction": 0.04272730773084921,
+      "E_bind_MeV": 114.63435962797982
+    }
+  }
+}

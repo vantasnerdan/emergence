@@ -1,0 +1,366 @@
+{
+  "part1_collins_baseline": {
+    "regulators": {
+      "gaussian": {
+        "I_f_exact": "1/2",
+        "I_f_float": 0.5,
+        "xi_at_gY_001": 3.377372788077926e-06,
+        "Delta_c_at_gY_001": 8.443431970194816e-07
+      },
+      "exponential": {
+        "I_f_exact": "1/4",
+        "I_f_float": 0.25,
+        "xi_at_gY_001": 2.533029591058445e-06,
+        "Delta_c_at_gY_001": 6.332573977646112e-07
+      },
+      "rational_pv": {
+        "I_f_exact": "1/3",
+        "I_f_float": 0.3333333333333333,
+        "xi_at_gY_001": 2.8144773233982714e-06,
+        "Delta_c_at_gY_001": 7.036193308495679e-07
+      }
+    },
+    "dual_kinetic_identity_verified": true,
+    "collins_gaussian_benchmark_Delta_c": 8.443431970194816e-07
+  },
+  "part2_custodial_susy": {
+    "scope": "one-loop specified kernels; Delta_c=-gY^2*I_raw/(4*pi^3), including the universal Collins term",
+    "quadratic_regulation": "K multiplies Kahler, supersymmetric mass and soft scalar quadratic terms; cubic superpotential is local",
+    "exact_WZ_cancellation_verified": true,
+    "two_leg_Leibniz_identity_verified": true,
+    "mf_over_Lambda_benchmark": 0.0001,
+    "regulators": {
+      "gaussian": {
+        "H_f_exact_Lambda1": "exp(-2*r**2)",
+        "Collins_Delta_c_at_gY_001": 8.443431970194816e-07,
+        "pure_fermion_raw_integral": -1.0471971095424426,
+        "pure_fermion_massless_limit_exact": "-pi/3",
+        "pure_fermion_quad_error_estimate": 1.019724591784817e-11,
+        "soft_breaking_scan": [
+          {
+            "m_soft_over_Lambda": 0.0,
+            "raw_integral": 0.0,
+            "Delta_c_over_Delta_c_Collins": -0.0,
+            "Delta_c_at_gY_001": -0.0,
+            "Delta_c_quad_error_estimate": 0.0
+          },
+          {
+            "m_soft_over_Lambda": 1e-06,
+            "raw_integral": -2.4404829007624182e-11,
+            "Delta_c_over_Delta_c_Collins": 2.3304895031255182e-11,
+            "Delta_c_at_gY_001": 1.967732957689343e-17,
+            "Delta_c_quad_error_estimate": 4.8236508848655505e-24
+          },
+          {
+            "m_soft_over_Lambda": 5e-06,
+            "raw_integral": -6.101050036950067e-10,
+            "Delta_c_over_Delta_c_Collins": 5.826073628589564e-10,
+            "Delta_c_at_gY_001": 4.919205633634204e-16,
+            "Delta_c_quad_error_estimate": 1.1966518535089457e-22
+          },
+          {
+            "m_soft_over_Lambda": 1e-05,
+            "raw_integral": -2.4402228602522996e-09,
+            "Delta_c_over_Delta_c_Collins": 2.3302411827299813e-09,
+            "Delta_c_at_gY_001": 1.96752329005269e-15,
+            "Delta_c_quad_error_estimate": 6.141827345069654e-23
+          },
+          {
+            "m_soft_over_Lambda": 0.0001,
+            "raw_integral": -2.411940144540251e-07,
+            "Delta_c_over_Delta_c_Collins": 2.3032331786721692e-07,
+            "Delta_c_at_gY_001": 1.944719265561402e-13,
+            "Delta_c_quad_error_estimate": 2.6705517809305035e-24
+          },
+          {
+            "m_soft_over_Lambda": 0.001,
+            "raw_integral": -1.9652653170739454e-05,
+            "Delta_c_over_Delta_c_Collins": 1.8766901381962766e-05,
+            "Delta_c_at_gY_001": 1.5845705510995768e-11,
+            "Delta_c_quad_error_estimate": 9.9755989696098e-22
+          },
+          {
+            "m_soft_over_Lambda": 0.01,
+            "raw_integral": -0.0012555510345013338,
+            "Delta_c_over_Delta_c_Collins": 0.0011989629206701807,
+            "Delta_c_at_gY_001": 1.0123361855464753e-09,
+            "Delta_c_quad_error_estimate": 1.0332859654579339e-21
+          },
+          {
+            "m_soft_over_Lambda": 0.1,
+            "raw_integral": -0.05458263157397577,
+            "Delta_c_over_Delta_c_Collins": 0.05212257373177202,
+            "Delta_c_at_gY_001": 4.400934054156804e-08,
+            "Delta_c_quad_error_estimate": 2.7809821690453562e-18
+          }
+        ],
+        "mutation_M1a_msoft_over_Lambda": 100.0,
+        "mutation_M1a_decoupled_superpartner_ratio": 0.9952997089909356,
+        "mutation_M1b": {
+          "fermion_raw_integral": -0.7853978957869031,
+          "trilinear_mass_raw_integral": -1.298782531856471e-07,
+          "trilinear_mass_quad_error_estimate": 1.089896607277286e-17,
+          "trilinear_mass_contribution_over_Collins": 1.2402459596781864e-07,
+          "full_raw_integral": -0.7853980256651832,
+          "full_ratio_over_Collins": 0.7499998684753753,
+          "raw_quad_error_estimate": 4.10181029390479e-11,
+          "component_quad_error_estimate": 1.0100486966377364e-10
+        },
+        "gaussian_shortcut_relative_error_at_msoft_1e_minus4": 0.0,
+        "direct_vs_integrated_by_parts_difference_at_msoft_1e_minus4": -3.4709821991705126e-18,
+        "direct_quad_error_estimate_at_msoft_1e_minus4": 8.953859879499261e-16
+      },
+      "rational_pv": {
+        "H_f_exact_Lambda1": "(r**2 + 3)/(3*(r**2 + 1)**4)",
+        "Collins_Delta_c_at_gY_001": 7.036193308495679e-07,
+        "pure_fermion_raw_integral": -0.8726641938455475,
+        "pure_fermion_massless_limit_exact": "-5*pi/18",
+        "pure_fermion_quad_error_estimate": 4.673400322695558e-12,
+        "soft_breaking_scan": [
+          {
+            "m_soft_over_Lambda": 0.0,
+            "raw_integral": 0.0,
+            "Delta_c_over_Delta_c_Collins": -0.0,
+            "Delta_c_at_gY_001": -0.0,
+            "Delta_c_quad_error_estimate": 0.0
+          },
+          {
+            "m_soft_over_Lambda": 1e-06,
+            "raw_integral": -2.3869583907979753e-11,
+            "Delta_c_over_Delta_c_Collins": 2.735252833321252e-11,
+            "Delta_c_at_gY_001": 1.924576768285884e-17,
+            "Delta_c_quad_error_estimate": 3.809195263934447e-24
+          },
+          {
+            "m_soft_over_Lambda": 5e-06,
+            "raw_integral": -5.967238762207891e-10,
+            "Delta_c_over_Delta_c_Collins": 6.837951928427633e-10,
+            "Delta_c_at_gY_001": 4.811315160261763e-16,
+            "Delta_c_quad_error_estimate": 9.430380056586692e-23
+          },
+          {
+            "m_soft_over_Lambda": 1e-05,
+            "raw_integral": -2.3866983505666828e-09,
+            "Delta_c_over_Delta_c_Collins": 2.7349548491661187e-09,
+            "Delta_c_at_gY_001": 1.924367100874045e-15,
+            "Delta_c_quad_error_estimate": 6.177891908060266e-23
+          },
+          {
+            "m_soft_over_Lambda": 0.0001,
+            "raw_integral": -2.358415662491212e-07,
+            "Delta_c_over_Delta_c_Collins": 2.702545275965929e-07,
+            "Delta_c_at_gY_001": 1.9015630986658082e-13,
+            "Delta_c_quad_error_estimate": 3.8734960670784577e-23
+          },
+          {
+            "m_soft_over_Lambda": 0.001,
+            "raw_integral": -1.9117431160938502e-05,
+            "Delta_c_over_Delta_c_Collins": 2.190696241307324e-05,
+            "Delta_c_at_gY_001": 1.541416223403323e-11,
+            "Delta_c_quad_error_estimate": 9.668483011987713e-22
+          },
+          {
+            "m_soft_over_Lambda": 0.01,
+            "raw_integral": -0.0012021697855518986,
+            "Delta_c_over_Delta_c_Collins": 0.001377585099405421,
+            "Delta_c_at_gY_001": 9.692955058319777e-10,
+            "Delta_c_quad_error_estimate": 1.0334409238520248e-21
+          },
+          {
+            "m_soft_over_Lambda": 0.1,
+            "raw_integral": -0.04978737072612202,
+            "Delta_c_over_Delta_c_Collins": 0.05705212431319954,
+            "Delta_c_at_gY_001": 4.0142977532799824e-08,
+            "Delta_c_quad_error_estimate": 2.7815639352215903e-18
+          }
+        ],
+        "mutation_M1a_msoft_over_Lambda": 100.0,
+        "mutation_M1a_decoupled_superpartner_ratio": 0.9952868957579134,
+        "mutation_M1b": {
+          "fermion_raw_integral": -0.6108649776852559,
+          "trilinear_mass_raw_integral": -1.2632936112645922e-07,
+          "trilinear_mass_quad_error_estimate": 7.602790827224149e-17,
+          "trilinear_mass_contribution_over_Collins": 1.4476278442260323e-07,
+          "full_raw_integral": -0.6108651040146438,
+          "full_ratio_over_Collins": 0.6999998462371827,
+          "raw_quad_error_estimate": 3.5521021105893076e-11,
+          "component_quad_error_estimate": 9.555338663769142e-11
+        },
+        "gaussian_shortcut_relative_error_at_msoft_1e_minus4": 0.02405136827017614,
+        "direct_vs_integrated_by_parts_difference_at_msoft_1e_minus4": 4.583401156711426e-18,
+        "direct_quad_error_estimate_at_msoft_1e_minus4": 8.884594016440804e-16
+      }
+    },
+    "quadrature_error_scope": "QUADPACK estimates only, not rigorous enclosures or model errors"
+  },
+  "part3_conformal_rg": {
+    "weak_P267_5weyl_control": {
+      "scope": "linear-in-speed-mismatch, one-loop, massless anomaly-free U(1); no thresholds or other interactions",
+      "coefficient_source": "https://arxiv.org/html/1110.0132v1#S2.E1",
+      "fermion_coefficient": 5.333333333333333,
+      "photon_coefficient_per_Weyl": 1.3333333333333333,
+      "charges": [
+        1,
+        5,
+        -7,
+        -8,
+        9
+      ],
+      "sum_q_squared": 220,
+      "b0": 146.66666666666666,
+      "e_UV": 0.1,
+      "e_IR": 0.07427477668048743,
+      "decades": 19,
+      "initial_fermion_speed_offsets": [
+        8.443431970194816e-07,
+        8.443431970194816e-07,
+        8.443431970194816e-07,
+        8.443431970194816e-07,
+        8.443431970194816e-07
+      ],
+      "initial_photon_speed_offset": 0.0,
+      "photon_speed_offset_IR": 2.863024287155553e-07,
+      "species": [
+        {
+          "charge": 1,
+          "q_squared": 1,
+          "fermion_speed_offset_IR": 8.371151227277508e-07,
+          "fermion_minus_photon_IR": 5.508126940120964e-07,
+          "retained_initial_mismatch_fraction": 0.6523564066797207
+        },
+        {
+          "charge": 5,
+          "q_squared": 25,
+          "fermion_speed_offset_IR": 6.865699298475026e-07,
+          "fermion_minus_photon_IR": 4.002675011318217e-07,
+          "retained_initial_mismatch_fraction": 0.47405782689403997
+        },
+        {
+          "charge": -7,
+          "q_squared": 49,
+          "fermion_speed_offset_IR": 5.728105666544088e-07,
+          "fermion_minus_photon_IR": 2.86508137938686e-07,
+          "retained_initial_mismatch_fraction": 0.33932663749770864
+        },
+        {
+          "charge": -8,
+          "q_squared": 64,
+          "fermion_speed_offset_IR": 5.164255020861166e-07,
+          "fermion_minus_photon_IR": 2.3012307337035203e-07,
+          "retained_initial_mismatch_fraction": 0.27254684372738824
+        },
+        {
+          "charge": 9,
+          "q_squared": 81,
+          "fermion_speed_offset_IR": 4.63585148919407e-07,
+          "fermion_minus_photon_IR": 1.772827202035722e-07,
+          "retained_initial_mismatch_fraction": 0.2099652378669923
+        }
+      ],
+      "max_mismatch_IR": 5.508126940120964e-07,
+      "min_mismatch_IR": 1.772827202035722e-07,
+      "speed_matrix": [
+        [
+          6.666666666666666,
+          33.33333333333333,
+          65.33333333333333,
+          85.33333333333333,
+          108.0
+        ],
+        [
+          1.3333333333333333,
+          166.66666666666663,
+          65.33333333333333,
+          85.33333333333333,
+          108.0
+        ],
+        [
+          1.3333333333333333,
+          33.33333333333333,
+          326.66666666666663,
+          85.33333333333333,
+          108.0
+        ],
+        [
+          1.3333333333333333,
+          33.33333333333333,
+          65.33333333333333,
+          426.66666666666663,
+          108.0
+        ],
+        [
+          1.3333333333333333,
+          33.33333333333333,
+          65.33333333333333,
+          85.33333333333333,
+          540.0
+        ]
+      ],
+      "mismatch_matrix_eigenvalues": [
+        5.991570653105723,
+        147.32209221771402,
+        283.327298687643,
+        378.2565390556894,
+        651.7691660525145
+      ],
+      "integrated_loop_time_tau": 0.0020277188952395474,
+      "normalized_ODE_vs_matrix_max_error": 3.309852392163748e-13,
+      "normalized_weighted_invariant_error": 8.881784197001252e-16,
+      "max_UV_q2_e2_over_16pi2": 0.0051293849218933514,
+      "UV_sum_q2_e2_over_16pi2": 0.013931662750821448
+    },
+    "conformal_model_scope": "assumed beta(g), gamma_LV(g)=gamma_* g^2 and separate eta_A; no microscopic CFT constructed",
+    "conformal_initial_g": 0.8,
+    "conformal_integrated_g_squared_19dec": 43.18661676688687,
+    "conformal_exposure_ODE_vs_analytic_error": 4.973799150320701e-13,
+    "conformal_fixed_point_scan": [
+      {
+        "assumed_gamma_LV_star": 0.25,
+        "g_IR": 0.999999999999807,
+        "Delta_c_IR_from_0p1_19dec": 2.046787054644386e-06,
+        "Delta_c_IR_from_Collins_19dec": 1.7281907253365292e-11,
+        "fixed_point_decades_from_0p1_to_1e15": 56.0,
+        "fixed_point_decades_from_Collins_to_1e15": 35.70607603425643,
+        "trajectory_decades_from_0p1_to_1e15": 56.244290646070574,
+        "trajectory_decades_from_Collins_to_1e15": 35.950366680327
+      },
+      {
+        "assumed_gamma_LV_star": 0.5,
+        "g_IR": 0.999999999999807,
+        "Delta_c_IR_from_0p1_19dec": 4.189337247059841e-11,
+        "Delta_c_IR_from_Collins_19dec": 3.5372384045752996e-16,
+        "fixed_point_decades_from_0p1_to_1e15": 28.0,
+        "fixed_point_decades_from_Collins_to_1e15": 17.853038017128213,
+        "trajectory_decades_from_0p1_to_1e15": 28.244290646070578,
+        "trajectory_decades_from_Collins_to_1e15": 18.09732866319879
+      },
+      {
+        "assumed_gamma_LV_star": 1.0,
+        "g_IR": 0.999999999999807,
+        "Delta_c_IR_from_0p1_19dec": 1.7550546569602932e-20,
+        "Delta_c_IR_from_Collins_19dec": 1.4818684600017832e-25,
+        "fixed_point_decades_from_0p1_to_1e15": 14.0,
+        "fixed_point_decades_from_Collins_to_1e15": 8.926519008564107,
+        "trajectory_decades_from_0p1_to_1e15": 14.244290646070576,
+        "trajectory_decades_from_Collins_to_1e15": 9.170809654345359
+      },
+      {
+        "assumed_gamma_LV_star": 1.5,
+        "g_IR": 0.999999999999807,
+        "Delta_c_IR_from_0p1_19dec": 7.352515845029535e-30,
+        "Delta_c_IR_from_Collins_19dec": 6.208046734728633e-35,
+        "fixed_point_decades_from_0p1_to_1e15": 9.333333333333334,
+        "fixed_point_decades_from_Collins_to_1e15": 5.951012672376071,
+        "trajectory_decades_from_0p1_to_1e15": 9.577623979290523,
+        "trajectory_decades_from_Collins_to_1e15": 6.195303044986425
+      }
+    ],
+    "assumed_photon_eta_A": 1.0,
+    "assumed_photon_ZA_and_initial_ZF": [
+      1.0,
+      1.0
+    ],
+    "conformal_dual_kinetic_16dec_ratio": 1e-16
+  },
+  "status": "PASS"
+}

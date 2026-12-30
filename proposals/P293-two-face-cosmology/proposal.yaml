@@ -1,0 +1,49 @@
+id: P293
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
+canonical_issue: "252"
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: Bracketing a root did not establish global uniqueness.
+    withdrawn_licenses: [L1_two_face_positive_V_and_radion_stationarity, L2_pysr_asymptotic_law_and_lean4_proofs]
+    evidence: proposals/P293-two-face-cosmology/attempts/0001/results.json
+question: What local stationary point survives at fixed input separation?
+claims_proposed: []
+allowed_imports:
+  - Discrete projector swap and canonical kinetic sign on the specified branch.
+candidates:
+  - id: local_gap_root
+    description: At the P282 separation the gap root near 25.0764 yields positive Einstein-frame curvature. The continuous twist destabilizes the swap.
+candidate_universe:
+  scope: Discrete projector swap and canonical kinetic sign on the specified branch.
+  frozen_from:
+    - proposals/P292-two-face-induced-gravity/proposal.yaml
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+  route_families: [local_gap_root]
+  append_only_expansions: ['0002']
+license_registry:
+  - id: L3_local_gap_root
+    proposition: At the P282 separation the gap root near 25.0764 yields positive Einstein-frame curvature. The continuous twist destabilizes the swap.
+    status: earned
+    evidence: proposals/P293-two-face-cosmology/attempts/0002/results.json
+    earned_by: proposals/P293-two-face-cosmology/attempts/0002/derivation.md
+obligation_graph:
+  nodes:
+    - id: row-28-cosmology-lambda
+      positive_intent: What local stationary point survives at fixed input separation?
+      requires: []
+      pass_licenses: [L3_local_gap_root]
+      status: established
+route_frontier:
+  active_obligation: kinetic-term-origin
+  considered: [local_gap_root]
+  tried: [local_gap_root]
+  failure_generated: [detuned-gap, continuous-twist]
+  remaining: [kinetic-term-origin, Hubble-scale]
+execution_state: complete
+objective_state: open

@@ -1,0 +1,43 @@
+{
+  "point_subtracted_integral": -1.280372305546776,
+  "weyl_beta": 0.0092877751672143,
+  "sources": [
+    {
+      "Omega": 0.9350471987560687,
+      "J": 1.9364917009177571,
+      "E": 27.7782216635511,
+      "modes": {
+        "equilibrium_offset": 1.446124706671293e-07,
+        "frequency": 0.9350469333820952,
+        "shear_coefficient": 6.934252343178899,
+        "no_gyro_frequencies": [
+          2.6333374165127985,
+          4.390367157944117,
+          4.582838045238235,
+          5.67753406842093
+        ],
+        "coupled_frequencies": [
+          2.4995542836518534,
+          4.5612488713759625,
+          4.645675138487484,
+          5.679451962088881
+        ],
+        "peak_displacements_8_turns": [
+          0.0010394568387840856,
+          0.002,
+          0.0057352370486874,
+          0.0016518992164814307
+        ],
+        "quadratic_energy_relative_drift": 2.6423307986078726e-14
+      },
+      "moment_per_eta": 1.6405642280860278,
+      "point_power_per_eta2": 0.10914893090469746,
+      "no_polarization_per_eta2": 0.0978056810934546,
+      "photon_per_eta2": 0.09379417592624271,
+      "inclusive_per_eta2_mu_eq_Omega": 0.09271560986854926,
+      "angular_spectral_relative_change": 1.264716701638434e-11,
+      "example_eta_at_Omega": 0.005066059182116889,
+      "local_rotations_per_fractional_charge": 113242.50337177515
+    }
+  ]
+}

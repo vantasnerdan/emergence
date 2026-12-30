@@ -1,0 +1,106 @@
+id: P300
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
+canonical_issue: "252"
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: >-
+      The truncated operator has negative modes. Deuteron binding was calibrated
+      separately per axial coupling. The old breakup check compared energies
+      per particle instead of total energies. Cluster geometries were imposed.
+    withdrawn_licenses: [L1_row15_exact_1loop_pion_casimir, L2_row16_quantum_3s1_3d1_deuteron, L3_row17_rational_map_nuclei_fr_bands]
+    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0001/results.json
+question: >-
+  Does the truncated electric K=1 operator permit a real one-loop mass?
+  Which deuteron observables survive calibration, and does the B=5 shell lie
+  above the B=4 plus B=1 threshold on either background? Can a fifth nucleon
+  bind to the occupied alpha core with the same row 16 calibrated forces?
+claims_proposed: []
+allowed_imports:
+  - P282 and P298 tree backgrounds, radial hedgehog and rational-map solvers from attempt 0001.
+  - Empirical nucleon mass, deuteron binding input and separate empirical axial benchmark.
+  - Inert spin-isospin saturated alpha core, direct folding and orthogonality to the occupied radial orbital.
+candidates:
+  - id: spectral_diagnostic
+    description: Compute the lowest two squared frequencies and the free box floor independently.
+  - id: calibrated_deuteron
+    description: Compare tree couplings with the empirical case after separate fits and weaken the scalar attraction.
+  - id: total_energy_channels
+    description: Recompute B=1 through 5 energies, the B=4 axial control and triangle sensitivity.
+  - id: alpha_nucleon
+    description: Relax angular omega exchange and test the Pauli-allowed half-line Hamiltonian without fitting A=5.
+candidate_universe:
+  scope: >-
+    Two tree-level backgrounds. The historical shell sample comprises B=1 through 8,
+    12 and 16. The selected threshold test uses B=1 through 5. The quantum
+    channel uses the relaxed degree-four density and the row 16 interaction.
+  frozen_from:
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+    - proposals/P298-meson-spectrum-ksrf/proposal.yaml
+  route_families: [spectral_diagnostic, calibrated_deuteron, total_energy_channels, alpha_nucleon]
+  append_only_expansions: ['0002']
+license_registry:
+  - id: L4_truncated_negative_mode
+    proposition: >-
+      The electric K=1 pion operator used in attempt 0001 has negative squared
+      frequency on both backgrounds. Its real one-loop masses are withdrawn.
+    status: earned
+    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/results.json
+    earned_by: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/derivation.md
+  - id: L5_calibrated_deuteron
+    proposition: >-
+      At fitted binding, P298 gives Q_d=0.1663 fm^2 and eta_d=0.01663.
+      Q_d=0.2609 fm^2 and eta_d=0.02557 use empirical g_A=1.2754.
+    status: earned
+    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/results.json
+    earned_by: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/derivation.md
+  - id: L6_classical_separation
+    proposition: >-
+      The 4+1 channel has the lowest positive separation energy among all six partitions on both classical rational-map backgrounds.
+      The B=4 cubic trial map beats the axial control. Cluster selection remains open.
+    status: earned
+    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/results.json
+    earned_by: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/derivation.md
+  - id: L7_alpha_nucleon_gap
+    proposition: >-
+      The relaxed classical shell remains below 4+1. In the inert alpha plus
+      nucleon Hamiltonian, Pauli projection excludes binding in every partial
+      wave on both branches. The unprojected s wave binds.
+    status: earned
+    evidence: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/results.json
+    earned_by: proposals/P300-nuclear-casimir-deuteron-levels/attempts/0002/alpha_n.md
+obligation_graph:
+  nodes:
+    - id: row-15-spectrum-diagnostic
+      positive_intent: Resolve the negative mode against the free box floor.
+      requires: []
+      pass_licenses: [L4_truncated_negative_mode]
+      status: established
+    - id: row-16-calibration
+      positive_intent: Separate model results and empirical benchmarks.
+      requires: []
+      pass_licenses: [L5_calibrated_deuteron]
+      status: established
+    - id: row-17-separation
+      positive_intent: Compare total energies within each background.
+      requires: []
+      pass_licenses: [L6_classical_separation]
+      status: established
+    - id: row-17-alpha-nucleon-gap
+      positive_intent: Decide subthreshold binding without a finite-box inference or an A=5 fit.
+      requires: [L5_calibrated_deuteron, L6_classical_separation]
+      pass_licenses: [L7_alpha_nucleon_gap]
+      status: established
+route_frontier:
+  active_obligation: wave-5a-nuclear-casimir-deuteron-levels
+  considered: [spectral_diagnostic, calibrated_deuteron, total_energy_channels, alpha_nucleon]
+  tried: [numerov-phase-shifts, radial-banded-eigenvalues, deuteron-refits, rational-map-bvp, geometric-sensitivity, angular-omega, half-line-kernel]
+  failure_generated: [negative-mode, fitted-binding, reversed-breakup-verdict, imposed-cluster-spacing, omitted-pauli-projection, excessive-attraction]
+  remaining: [full-coupled-fluctuation-determinant, independent-scalar-interaction, microscopic-cluster-selection]
+execution_state: complete
+objective_state: open

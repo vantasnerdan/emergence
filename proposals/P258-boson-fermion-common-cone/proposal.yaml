@@ -1,0 +1,242 @@
+id: P258
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate exploratory structural kinematics comparison with
+  no fitted empirical comparators; all dispersion relations, one-loop velocity
+  ratios, and RG flows are derived analytically and verified against mutation
+  controls).
+question: >-
+  In a clean-slate pre-Lorentzian (4+1)D continuum substrate (supplying
+  Euclidean space R^4 and Newtonian time t, with no supplied Minkowski metric),
+  which minimal mechanism yields a single shared IR (3+1)D Lorentzian causal
+  cone for BOTH a trapped chiral Weyl fermion and a bosonic wave mode without
+  fine-tuning, and what UV/coupling mutations break boson-fermion speed
+  universality?
+positive_objective: >-
+  Deliver an analytically derived, symbolically and numerically checked,
+  mutation-tested comparison of three distinct clean-slate mechanisms
+  (uncoupled baseline, composite wall-bending Goldstone boson induced from a
+  single (4+1)D band-inversion fermionic substrate, and one-loop RG velocity
+  convergence for unequal UV speeds), completely ungated by prior repository
+  claims. Exploratory discovery only; no registry claim promotion.
+coordination_boundary: >-
+  P258 runs on branch research/P254-toy-slice-1-clock in clean worktree
+  /home/dan/substrate-framework-p254 off pinned main 14e0b08f, leaving P253
+  untouched. Per Dan's director steering (Fleet entry_93), P258 is a clean-slate
+  exploratory track not gated by prior substrate-framework claims.
+claims_proposed: []
+invariants:
+  - Clean-slate #252 track: do NOT gate or constrain constructions by prior repository claims; treat prior claims and Round-1 drafts as optional comparison points only.
+  - Supply only Euclidean space R^4 and Newtonian time t in the microscopic substrate; distinguish explicitly what is derived (shared IR Lorentzian cone) vs what UV/symmetry assumptions are required.
+  - No registry, release, or canonical source modifications during exploratory discovery.
+  - Every positive common-cone mechanism must be paired with exposing mutation tests (bare independent boson kinetic speed, UV Wilson band curvature, or decoupled RG flow) that fail cleanly.
+allowed_imports:
+  - Standard mathematical physics results derived directly in the attempt (Jackiw-Rebbi / Kaplan kink zero mode, one-loop fermion bubble derivative expansion, 1-loop Yukawa RG velocity-ratio flow).
+candidates:
+  - id: A_uncoupled_nonrel_baseline
+    description: >-
+      Naive uncoupled pre-Lorentzian (4+1)D non-relativistic fermion (p^2/2m)
+      or independent-speed Weyl fermion (v_F) plus separate barotropic boson
+      (c_s), establishing the generic boson-fermion speed mismatch obstruction.
+  - id: B_composite_kink_goldstone
+    description: >-
+      Single pre-Lorentzian (4+1)D band-inversion fermionic substrate with
+      emergent Fermi speed v_F, UV Wilson band curvature b, and a spontaneous
+      dividing-wall condensate M(y)=m_0 tanh(y/w) having ZERO bare independent
+      kinetic term. Tests whether the trapped (3+1)D chiral Weyl fermion and
+      the fermion-induced wall-bending Goldstone boson share the exact same IR
+      cone c_B = c_F = v_F, plus UV-curvature and bare-kinetic mutations.
+  - id: C_rg_velocity_attractor
+    description: >-
+      Yukawa-coupled (3+1)D chiral fermion and boson starting with unequal bare
+      UV speeds c_F != c_B; tests one-loop RG flow toward the Lorentz-invariant
+      fixed point c_B/c_F = 1, comparing marginal-logarithmic (3+1)D flow
+      against power-law fixed-point flow and g=0 freeze-out mutation.
+uniqueness_evidence: null
+selection_criteria:
+  - Simultaneous existence of a normalizable unpaired (3+1)D chiral Weyl zero mode and a propagating (3+1)D bosonic mode on the same dividing wall.
+  - Exact IR speed equality c_B = c_F without fine-tuning independent bare velocities.
+  - Quantitative UV-cutoff and coupling sensitivity under explicit exposing mutations.
+candidate_universe:
+  scope: >-
+    Clean-slate (4+1)D -> (3+1)D dividing-wall mechanisms for derived common
+    boson-fermion Lorentzian cones without a supplied Minkowski metric.
+  frozen_from:
+    - vantasnerdan/substrate-framework#252 (Round-2 node [P2] boson-fermion-common-cone)
+    - Fleet emergence director steering entry_93 (clean-slate, non-gated)
+  route_families:
+    - A_uncoupled_nonrel_baseline
+    - B_composite_kink_goldstone
+    - C_rg_velocity_attractor
+  append_only_expansions: []
+license_registry:
+  - id: L1_uncoupled_obstruction
+    proposition: >-
+      Explicit verification that uncoupled non-relativistic or independent-cone
+      boson/fermion substrates fail common-cone universality without a shared
+      dynamical origin or RG coupling.
+    status: earned
+    evidence: proposals/P258-boson-fermion-common-cone/attempts/0001/results.json
+    earned_by: proposals/P258-boson-fermion-common-cone/attempts/0001/derivation.md
+  - id: L2_composite_common_cone
+    proposition: >-
+      Exact symbolic and numerical verification that a single (4+1)D band-
+      inversion fermionic substrate with a smooth tanh kink traps one
+      normalizable (3+1)D chiral Weyl zero mode (c_F = v_F) AND induces a
+      wall-bending Goldstone boson with c_B = v_F identically in the IR
+      (zero bare boson speed), while UV Wilson curvature b > 0 and any bare
+      boson kinetic term c_0 != v_F expose finite speed splitting.
+    status: earned
+    evidence: proposals/P258-boson-fermion-common-cone/attempts/0001/verify_p258_stdout.txt
+    earned_by: proposals/P258-boson-fermion-common-cone/attempts/0001/derivation.md
+  - id: L3_rg_velocity_flow
+    proposition: >-
+      Exact one-loop RG velocity-ratio flow verification for unequal UV speeds
+      c_B != c_F, contrasting logarithmic (3+1)D convergence against power-law
+      nontrivial-fixed-point convergence and g=0 freeze-out.
+    status: earned
+    evidence: proposals/P258-boson-fermion-common-cone/attempts/0001/results.json
+    earned_by: proposals/P258-boson-fermion-common-cone/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: O1_uncoupled_obstruction
+      status: established
+      positive_intent: >-
+        Establish the baseline obstruction for uncoupled boson/fermion speeds.
+      requires: []
+      pass_licenses:
+        - L1_uncoupled_obstruction
+      does_not_license:
+        - Does not forbid coupled or composite common-cone mechanisms.
+      maximum_verdict: >-
+        Exact dispersion/velocity-ratio obstruction in uncoupled models.
+      failure_scope: >-
+        Uncoupled non-relativistic and independent-speed two-sector models.
+      unlocks: []
+      license_chain:
+        object: >-
+          Uncoupled (4+1)D Schrodinger/Weyl fermion + acoustic boson dispersions.
+        symmetry_or_conservation: >-
+          Spatial rotation and translation symmetry along the 3D wall.
+        ensemble: >-
+          Linearized harmonic dispersion analysis.
+        variational_functional: >-
+          Decoupled quadratic fermion and boson actions.
+        admissible_space: >-
+          Plane waves along R^3_x with normalizable transverse wall profiles.
+        representation_coverage: >-
+          Exact Fourier dispersion relations.
+        observable: >-
+          Asymptotic/IR group velocity ratio c_B / c_F.
+        numerical_representation: >-
+          Exact SymPy evaluation.
+        permitted_verdict: >-
+          Refuted for uncoupled common-cone universality.
+    - id: O2_composite_common_cone
+      status: established
+      positive_intent: >-
+        Derive and verify Route B: trapped (3+1)D chiral Weyl fermion and
+        fermion-induced wall-bending Goldstone boson sharing c_B = c_F = v_F
+        in the IR, plus numerical bound-state check and UV/bare-kinetic
+        mutations.
+      requires: []
+      pass_licenses:
+        - L2_composite_common_cone
+      does_not_license:
+        - Does not establish dynamical 4D spin-2 gravity or UV Lorentz invariance.
+      maximum_verdict: >-
+        Exact symbolic + numerical quadrature/spectral verification of IR
+        boson-fermion common cone and its UV/bare-kinetic breakdown scales.
+      failure_scope: >-
+        One-loop derivative expansion around a smooth 4+1D kink in a band-
+        inversion fermionic substrate.
+      unlocks: []
+      license_chain:
+        object: >-
+          (4+1)D Dirac-Wilson kink Hamiltonian H_5[M] with M(y)=m_0 tanh(y/w),
+          chiral zero mode f_+(y)=N sech^(m_0 w/v_F)(y/w), and one-loop
+          fermion-induced effective action for wall bending delta M = -M_0'(y) phi.
+        symmetry_or_conservation: >-
+          Transverse translation invariance (guaranteeing exact Goldstone zero
+          mode M_0'(y)), 3D wall spatial isotropy, chiral/parity grading.
+        ensemble: >-
+          One-loop Euclidean/Minkowski derivative expansion around stationary kink.
+        variational_functional: >-
+          Hubbard-Stratonovich action S = int [bar(Psi)(i d_t - H_5[M])Psi - M^2/(2g)].
+        admissible_space: >-
+          L^2(R_y) transverse bound modes for both fermion and Goldstone boson.
+        representation_coverage: >-
+          Exact analytic kink profiles + independent FD transverse eigensolver
+          (crossed mesh/domain) + direct symbolic & numeric one-loop bubble
+          derivative evaluation with and without Wilson term b > 0.
+        observable: >-
+          Normalizable chiral zero mode vs non-normalizable mirror, Goldstone
+          velocity squared c_B^2 = Z_x / Z_t, speed mismatch |c_B - c_F|/v_F
+          under b > 0 and c_0 != v_F mutations.
+        numerical_representation: >-
+          SymPy symbolic derivation + 1D FD Sturm-Liouville ladder + scipy
+          numerical quadrature of the regularized one-loop Wilson-fermion bubble.
+        permitted_verdict: >-
+          Established IR boson-fermion common cone from single fermionic
+          substrate (conditional on compositeness / zero bare boson kinetic term
+          and IR regime b*Lambda << v_F).
+    - id: O3_rg_velocity_flow
+      status: established
+      positive_intent: >-
+        Verify one-loop RG velocity-ratio convergence c_B/c_F -> 1 for unequal
+        bare UV speeds in Yukawa-coupled (3+1)D vs nontrivial-fixed-point
+        models, with g=0 freeze-out mutation.
+      requires: []
+      pass_licenses:
+        - L3_rg_velocity_flow
+      does_not_license:
+        - Does not claim experimental Lorentz-violation bounds are satisfied in (3+1)D without checking logarithmic running length.
+      maximum_verdict: >-
+        Exact one-loop RG flow derivation and numerical ODE verification of
+        logarithmic vs power-law convergence rates.
+      failure_scope: >-
+        Perturbative one-loop Yukawa RG for boson-fermion velocity mismatch.
+      unlocks: []
+      license_chain:
+        object: >-
+          One-loop RG ODE system for velocity ratio r(l)=c_B(l)/c_F(l) and
+          Yukawa coupling g(l).
+        symmetry_or_conservation: >-
+          Rotational isotropy in 3D space; Lorentz symmetry emerges at r=1.
+        ensemble: >-
+          Wilsonian momentum-shell RG flow l = ln(Lambda/mu).
+        variational_functional: >-
+          Yukawa-coupled (3+1)D Weyl fermion + real scalar action with c_F != c_B.
+        admissible_space: >-
+          Perturbative weak-coupling regime g^2/(4 pi^2) << 1, |r - 1| < 1.
+        representation_coverage: >-
+          Exact analytic linearization about r=1 + closed-form integration +
+          numerical RK45 verification.
+        observable: >-
+          Residual speed mismatch |r(l) - 1| across decades of RG scale l.
+        numerical_representation: >-
+          SymPy closed-form solution + scipy solve_ivp cross-check.
+        permitted_verdict: >-
+          Established perturbative RG attractor at r=1 with explicit logarithmic
+          slowdown caveat in (3+1)D vs power-law convergence at g_* > 0.
+route_frontier:
+  considered:
+    - A_uncoupled_nonrel_baseline
+    - B_composite_kink_goldstone
+    - C_rg_velocity_attractor
+  tried:
+    - A_uncoupled_nonrel_baseline
+    - B_composite_kink_goldstone
+    - C_rg_velocity_attractor
+  failure_generated: []
+  remaining: []
+  active_obligation: null
+execution_state: terminal_success
+objective_state: complete
+exhaustion_certificate: null

@@ -1,0 +1,196 @@
+id: P261
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate exploratory single-wall coexistence analysis with
+  no fitted empirical comparators).
+question: >-
+  Can a single clean-slate dynamical smooth dividing wall simultaneously
+  support (1) a common IR Lorentzian cone shared by trapped chiral Weyl
+  fermions, a wall-bending Goldstone boson, and a massless 4D U(1) gauge
+  boson, (2) autonomous 4D anomaly cancellation (sum q_i = sum q_i^3 = 0,
+  vanishing y=+-oo bulk CS surface flux), and (3) positive Sakharov induced
+  4D Newton constant M_ind^2 > 0 once ALL spin-0, spin-1/2 (Lichnerowicz),
+  and spin-1 (vector + Faddeev-Popov ghost) one-loop contributions are
+  combined on one shared background?
+positive_objective: >-
+  Construct and verify an explicit clean-slate unified smooth-wall benchmark
+  (ungated by prior repo claims per Fleet entry_93), proving exact coexistence
+  conditions for anomaly-free chiral fermions + gapped massless 4D U(1) gauge
+  + shared IR cone + positive combined M_ind^2 > 0, alongside exposing
+  anti-gravity, bare-speed, and anomaly mutations plus explicit remaining
+  imports (independently varied intrinsic metric and vacuum-energy tuning).
+  Exploratory discovery only; no registry claim promotion.
+coordination_boundary: >-
+  P261 runs on branch research/P254-toy-slice-1-clock in clean worktree
+  /home/dan/substrate-framework-p254 off pinned main 14e0b08f, leaving P253
+  untouched. Per Dan's clean-slate steering (entry_93), prior repository
+  claims are optional comparison points only.
+claims_proposed: []
+invariants:
+  - Clean-slate #252 track: no gating or constraints from prior repository claims.
+  - All three spin sectors (scalar, Weyl fermion, massless U(1) gauge + ghosts) must be accounted for simultaneously in M_ind^2 with exact Seeley-DeWitt / Lichnerowicz / Faddeev-Popov signs.
+  - Both pure U(1)^3 (sum q_i^3 = 0) and mixed gauge-gravitational (sum q_i = 0) anomaly cancellation must hold for an autonomous 4D chiral gauge + gravity EFT.
+  - Retain explicit accounting of every remaining supplied input (independently varied intrinsic 4D metric g_{mu nu}, flat-saddle vacuum tuning, UV regulator matching).
+  - Pair every positive coexistence check with exposing mutations (gauge-dominated anti-gravity, non-minimal scalar anti-gravity, bare gauge speed mismatch, anomalous single fermion).
+allowed_imports:
+  - Standard first-principles QFT results derived directly in the attempt (Seeley-DeWitt a_1 heat-kernel coefficients for spin-0, Lichnerowicz spin-1/2, Feynman-gauge spin-1 + 2 ghosts; 1-loop U(1) vacuum polarization; Stora-Zumino anomaly sums).
+candidates:
+  - id: A_bare_gauge_anomalous_wall
+    description: >-
+      Naive combination of a single q=1 Weyl fermion + bare independent-speed
+      4D gauge boson on a smooth wall; exposes gauge-speed mismatch,
+      nonvanishing y=+-oo surface flux, and negative M_ind^2 when gauge-
+      dominated.
+  - id: B_unified_anomaly_free_induced_wall
+    description: >-
+      Single dynamical smooth phi^4 kink (N_0=2 bound scalars, xi=0) trapping
+      an anomaly-free purely chiral U(1) Weyl set (minimal N_W=5 charges
+      {1,5,-7,-8,9} or SM 1-gen N_W=15) and a gapped massless 4D U(1) gauge
+      boson (N_1=1, dielectric Z=sech^4(y/w), fermion-induced kinetic
+      dominance giving c_gamma = c_F = c_B = v_F), with combined induced
+      gravity M_ind^2 = (Lambda^2 / 96 pi^2)(N_0(1-6 xi) + N_W - 4 N_1) > 0
+      on an independently varied intrinsic wall metric g_{mu nu}.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact simultaneous satisfaction of sum q_i = 0, sum q_i^3 = 0, massless gapped 4D gauge mode, common IR cone speed c_gamma = c_F = c_B = v_F, and M_ind^2 > 0.
+  - Clear isolation of every remaining hidden import (intrinsic metric variation, quartic vacuum-energy tuning, UV Wilson curvature bound).
+  - Clean failure of all four exposing mutations.
+candidate_universe:
+  scope: >-
+    Clean-slate single-wall coexistence of derived common IR cone, chiral
+    anomaly-free gauge localization, and combined-spin Sakharov induced gravity.
+  frozen_from:
+    - vantasnerdan/substrate-framework#252 (Round-3 [R3-P1] unified-wall-coexistence)
+    - Fleet emergence director steering entry_93 & heuristic entry_206
+  route_families:
+    - A_bare_gauge_anomalous_wall
+    - B_unified_anomaly_free_induced_wall
+  append_only_expansions: []
+license_registry:
+  - id: L1_combined_spin_induced_gravity
+    proposition: >-
+      Exact first-principles derivation of combined spin-0 + Lichnerowicz
+      spin-1/2 + Feynman-gauge spin-1 (with 2 FP ghosts) Sakharov induced
+      Newton constant M_ind^2 = (Lambda^2/(96 pi^2))(N_0(1-6 xi)+N_W-4 N_1)
+      and quartic vacuum energy delta_rho_E, verifying M_ind^2 > 0 for the
+      minimal 5-Weyl unified wall (+3 units), SM 1-gen U(1)_Y (+13 units), and
+      full SM (+1 unit), while exposing anti-gravity mutations.
+    status: earned
+    evidence: proposals/P261-unified-wall-coexistence/attempts/0001/results.json
+    earned_by: proposals/P261-unified-wall-coexistence/attempts/0001/derivation.md
+  - id: L2_unified_cone_and_anomaly_freedom
+    proposition: >-
+      Exact symbolic verification of autonomous 4D chiral anomaly cancellation
+      (sum q_i = sum q_i^3 = 0, vanishing y=+-oo gauge & mixed-gravitational
+      CS flux) and exact fermion-induced U(1) polarization transversality and
+      shared speed c_gamma = c_F = c_B = v_F on the dynamical smooth wall,
+      with bare-speed and anomalous-fermion mutations.
+    status: earned
+    evidence: proposals/P261-unified-wall-coexistence/attempts/0001/verify_p261_stdout.txt
+    earned_by: proposals/P261-unified-wall-coexistence/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: O1_combined_spin_induced_gravity
+      status: established
+      positive_intent: >-
+        Derive and verify the combined multi-spin one-loop M_ind^2 sign and
+        vacuum-energy accounting on the unified wall.
+      requires: []
+      pass_licenses:
+        - L1_combined_spin_induced_gravity
+      does_not_license:
+        - Does not derive the independently varied 4D intrinsic metric g_{mu nu} or solve cosmological constant tuning dynamically.
+      maximum_verdict: >-
+        Exact Seeley-DeWitt / Lichnerowicz / Faddeev-Popov one-loop sign and
+        positivity criterion across spin-0, spin-1/2, and spin-1.
+      failure_scope: >-
+        Covariant proper-time one-loop induced gravity on a smooth dividing wall.
+      unlocks:
+        - O2_unified_cone_and_anomaly_freedom
+      license_chain:
+        object: >-
+          One-loop Euclidean effective actions for N_0 real scalars (coupling
+          xi), N_W 2-component Weyl fermions, and N_1 massless 4D gauge bosons
+          plus 2 N_1 Faddeev-Popov ghosts on intrinsic wall metric g_{mu nu}.
+        symmetry_or_conservation: >-
+          4D diffeomorphism invariance and 4D U(1) gauge invariance.
+        ensemble: >-
+          One-loop proper-time heat-kernel expansion with sharp covariant UV
+          cutoff Lambda^{-2}.
+        variational_functional: >-
+          Gamma_E = Gamma_E^(0) + Gamma_E^(1/2) + Gamma_E^(1).
+        admissible_space: >-
+          Smooth Lorentzian/Euclidean wall metrics g_{mu nu} near Minkowski.
+        representation_coverage: >-
+          Exact algebraic heat-kernel a_0, a_1 trace derivations in SymPy.
+        observable: >-
+          Sign and magnitude of N_eff = N_0(1-6 xi) + N_W - 4 N_1 and quartic
+          vacuum-energy degree-of-freedom balance N_B - N_F.
+        numerical_representation: >-
+          Exact rational/SymPy algebra plus exact integral evaluations.
+        permitted_verdict: >-
+          Established positivity window N_0(1-6 xi) + N_W - 4 N_1 > 0 with
+          explicit anti-gravity mutations and vacuum-tuning disclosure.
+    - id: O2_unified_cone_and_anomaly_freedom
+      status: established
+      positive_intent: >-
+        Verify simultaneous autonomous 4D chiral anomaly cancellation and
+        shared fermion-gauge-Goldstone IR speed c_gamma = c_F = c_B = v_F on
+        the dynamical smooth wall.
+      requires:
+        - L1_combined_spin_induced_gravity
+      pass_licenses:
+        - L2_unified_cone_and_anomaly_freedom
+      does_not_license:
+        - Does not establish UV Lorentz invariance under large Wilson curvature b or dynamical non-Abelian confinement.
+      maximum_verdict: >-
+        Exact symbolic verification of joint anomaly cancellation, transverse
+        fermion-induced Maxwell kinetic speed c_gamma = v_F, and mutations.
+      failure_scope: >-
+        One-loop induced gauge kinematics and anomaly sums on the smooth kink.
+      unlocks: []
+      license_chain:
+        object: >-
+          Purely chiral anomaly-free charge sets ({1,5,-7,-8,9} and SM 6Y),
+          one-loop 4D Weyl fermion vacuum polarization Pi^{mu nu}(p; v_F), and
+          dynamical smooth kink dielectric gauge localization.
+        symmetry_or_conservation: >-
+          4D U(1) Ward identity p_mu Pi^{mu nu} = 0, vanishing pure U(1)^3 and
+          mixed gauge-gravitational anomalies.
+        ensemble: >-
+          One-loop Euclidean vacuum polarization and Stora-Zumino anomaly sums.
+        variational_functional: >-
+          S_wall[Psi, A, phi; g] with fermion-induced gauge kinetic dominance.
+        admissible_space: >-
+          Localized 4D zero modes on the smooth phi^4 kink.
+        representation_coverage: >-
+          Exact SymPy tensor trace and Ward-identity verification.
+        observable: >-
+          sum q_i, sum q_i^3, Ward residual p_mu Pi^{mu nu}, induced photon
+          speed squared c_gamma^2 = Z_B_spatial / Z_E_temporal, and mutation
+          splits.
+        numerical_representation: >-
+          Exact SymPy tensor algebra.
+        permitted_verdict: >-
+          Established conditional single-wall coexistence benchmark with
+          complete ledger of remaining open bridges (intrinsic metric origin,
+          vacuum tuning, UV curvature control).
+route_frontier:
+  considered:
+    - A_bare_gauge_anomalous_wall
+    - B_unified_anomaly_free_induced_wall
+  tried:
+    - A_bare_gauge_anomalous_wall
+    - B_unified_anomaly_free_induced_wall
+  failure_generated: []
+  remaining: []
+  active_obligation: null
+execution_state: terminal_success
+objective_state: complete
+exhaustion_certificate: null

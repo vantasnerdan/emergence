@@ -1,51 +1,126 @@
-"""Regression tests for verify_all manifest checks, receipt comparison, and matching helpers."""
+"""Regression tests for historical evidence and cross-proposal replay."""
+import json
+import math
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "scripts" / "matching")]
-
-from verify_all import check_matching_libs, check_proposals, compare_receipt
+from verify_all import ROOT, check_evidence, compare_receipt
 
 
-class VerifyAllTests(unittest.TestCase):
-    def test_quick_checks_pass(self):
-        check_matching_libs(ROOT)
-        selections = check_proposals(ROOT)
-        self.assertEqual(set(selections.keys()), {"P286", "P309", "P312", "P315"})
-        self.assertEqual(selections["P286"], "0003")
+class EvidenceTests(unittest.TestCase):
+    def test_gravity_and_flavor_change_relic_inputs(self):
+        """Exercise the actual P306 sources on changed P303 and P305 branches."""
+        attempt, = ROOT.glob("proposals/P306-*/attempts/0002")
+        sys.path.insert(0, str(attempt))
+        from verify_p306_v2 import scalar_data, thermal_history, transmission, weak, check_spurion, load
+        from frontier_inputs import B_CHI
+
+        gravity, scalar = load("P303"), load("P305")
+        g = gravity["transfer"]
+        h = scalar["transfer"] | {k: scalar["flavor"][k] for k in ("charged_u_d_GeV", "ckm_abs")}
+        raw = scalar["unmatched_quarks"]["flavor"]["charged_u_d_GeV"]
+        original = gravity["cosmology"]["original"]
+        with self.assertRaises(AssertionError):
+            scalar_data(h | {"v_GeV": 246.22})
+        with self.assertRaises(AssertionError):
+            check_spurion(h | {"ud_MSbar_2GeV_MeV": [1000*row[0] for row in raw[1:]]})
+        with self.assertRaises(AssertionError):
+            transmission(g | {"L_chi": original["L"]})
+
+        _, tower = weak(h, load("P304")["weak_inputs"])
+        nominal = load("P306")["paired"]["thermal"]["Omega_h2_c1"]
+        for updated in (g | {"D_GeV2": gravity["geometry"]["round_M_red_GeV"]**2},
+                        g | {"L_chi": original["L"], "V_swap_GeV4": original["V_GeV4"]}):
+            # Radiation domination implies Y proportional to sqrt(D) exp(-b L).
+            hb, _ = transmission(updated)
+            actual = thermal_history(updated, h, tower, hb, 2)["Omega_h2_c1"]
+            ratio = (math.sqrt(updated["D_GeV2"]/g["D_GeV2"])
+                     * math.exp(-B_CHI*(updated["L_chi"]-g["L_chi"])))
+            self.assertLess(actual, nominal)
+            self.assertAlmostEqual(actual/(nominal*ratio), 1.0, places=9)
+
+    def test_frontier_handoffs(self):
+        for attempt in ("0001", "0002"):
+            with self.subTest(attempt=attempt):
+                self.check_handoffs(attempt)
+
+    def check_handoffs(self, attempt):
+        def result(pid):
+            path, = ROOT.glob(f"proposals/{pid}-*/attempts/{attempt}/results.json")
+            return json.loads(path.read_text())
+
+        # Exact identity for the stored transfers catches branch drift below
+        # numerical replay tolerances, including the rounded shadow gap.
+        gravity, baryons, scalar, weak = map(result, ("P303", "P304", "P305", "P306"))
+        upstream = weak["upstream"]
+        self.assertEqual(gravity["transfer"], upstream["P303"])
+        self.assertEqual(baryons["weak_inputs"], upstream["P304"])
+        if attempt == "0002":
+            self.assertEqual(gravity["partners"], upstream["P303_partners"])
+            self.assertEqual(baryons["weak_inputs_finite"], upstream["P304_finite"])
+            for key in ("ckm_re", "ckm_im", "ckm_J"):
+                self.assertEqual(scalar["flavor"][key], upstream["P305"][key])
+            paired = weak["paired"]
+            c = paired["c_matched"]
+            self.assertEqual(c, weak["global_response"]["paired_c"])
+            self.assertAlmostEqual(c**2 * paired["thermal"]["Omega_h2_c1"], .12, places=12)
+        self.assertEqual(gravity["geometry"]["b"], weak["inputs"]["b"])
+        for key, value in scalar["transfer"].items():
+            if key != "mixing":
+                self.assertEqual(value, upstream["P305"][key], key)
+        for key in ("charged_u_d_GeV", "ckm_abs"):
+            self.assertEqual(scalar["flavor"][key], upstream["P305"][key])
+        vevs = scalar["transfer"]["vevs_GeV"]
+        columns = zip(*scalar["transfer"]["mixing"], strict=True)
+        for column, recorded in zip(columns, upstream["P305"]["projection"], strict=True):
+            dot = math.fsum(x*y for x, y in zip(column, vevs, strict=True))
+            self.assertAlmostEqual(abs(dot)/scalar["transfer"]["v_GeV"], recorded, places=14)
+
+    def test_gpu_replay_compares_physics_across_hosts(self):
+        reference = {"gpu": {"device": "reference", "projected": 2.48}}
+        compare_receipt(reference, {"gpu": {"device": "other", "projected": 2.48}}, "P304-test")
+        with self.assertRaisesRegex(ValueError, "projected"):
+            compare_receipt(reference, {"gpu": {"device": "other", "projected": -2.48}}, "P304-test")
+
+    def test_missing_and_corrupt_companions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for line in (ROOT / "scripts/v030_evidence.sha256").read_text().splitlines():
+                _, name = line.split(maxsplit=1)
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, root / name)
+            check_evidence(root)
+            receipt = next(root.glob("proposals/P285-*/attempts/0001/p285_gpu_results.json"))
+            receipt.unlink()
+            with self.assertRaisesRegex(ValueError, "inventory mismatch"):
+                check_evidence(root)
+            receipt.write_text("{}")
+            with self.assertRaisesRegex(ValueError, "evidence changed"):
+                check_evidence(root)
 
     def test_replay_requires_same_schema_and_values(self):
         reference = {"branch": [True, -7.93]}
-        compare_receipt(reference, {"branch": [True, -7.93000001]}, "P315")
-        for mutation in (
-            {},
-            {"branch": [True]},
-            {"branch": [1, -7.93]},
-            {"branch": [False, -7.93]},
-            {"branch": [True, 7.93]},
-            {"branch": [True, float("nan")]},
-        ):
+        compare_receipt(reference, {"branch": [True, -7.93000001]}, "P300")
+        for mutation in ({}, {"branch": [True]}, {"branch": [1, -7.93]},
+                         {"branch": [False, -7.93]}, {"branch": [True, 7.93]},
+                         {"branch": [True, float("nan")]}):
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
-                compare_receipt(reference, mutation, "P315")
+                compare_receipt(reference, mutation, "P300")
 
-    def test_small_physical_scales_are_resolved(self):
-        for name, scale in (
-            ("rate.triplet_s_inv", 1.4e-12),
-            ("wall.V_swap_GeV4", 2.53e-47),
-            ("sector.transfer.h_b", 4.626e-12),
-        ):
+    def test_small_physical_rates_are_resolved(self):
+        with self.assertRaisesRegex(ValueError, "triplet_s_inv"):
+            compare_receipt({"triplet_s_inv": 1.4e-12}, {"triplet_s_inv": 0.0}, "P299")
+
+    def test_small_frontier_scales_are_resolved(self):
+        for name, scale in (("P303.transfer.V_swap_GeV4", 2.53e-47),
+                            ("P303.partners.h_b", 4.626e-12),
+                            ("P305.scalar.HLL_norm", 1.348e-11),
+                            ("P306-weak.portal", 4.62e-12)):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "mismatch"):
                 compare_receipt(scale, 0.0, name)
-
-    def test_matching_helpers_import_and_run(self):
-        import electroweak as E
-        import running as Q
-
-        m = Q.model()
-        self.assertAlmostEqual(m["as4_2"], 0.3014957, places=5)
-        self.assertAlmostEqual(E.MZ, 91.1876, places=4)
 
 
 if __name__ == "__main__":

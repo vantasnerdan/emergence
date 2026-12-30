@@ -1,0 +1,146 @@
+{
+  "proposal": "P290",
+  "pysr_version": "2.7.3",
+  "runtime_seconds": 97.79873046092689,
+  "experiment_a_warped_tunneling_law": {
+    "description": "Blind PySR symbolic regression on Prufer ODE light-mode sweep (M in [1.5, 3.5], y = ln(m_0(M)/U))",
+    "n_points": 31,
+    "exact_analytic_slope_neg_2S": -5.159685930428548,
+    "ols_linear_slope": -4.630710500804244,
+    "ols_linear_intercept": 2.318454683577612,
+    "pysr_best_equation": "(log(M - 0.48652193) - (M * 5.1569176)) + 2.981931",
+    "pysr_best_complexity": 10,
+    "pysr_best_loss": 7.085527e-08,
+    "pysr_best_r2": 0.9999999906987633,
+    "pysr_linear_law": {
+      "complexity": 5,
+      "loss": 0.0020390148,
+      "score": 4.246157518491069,
+      "equation": "2.318461 - (M * 4.630713)"
+    },
+    "pysr_discovered_slope": -4.630713,
+    "pysr_discovered_intercept": 2.318461,
+    "pysr_linear_r2": 0.9997326343433475,
+    "rel_diff_slope_vs_neg_2S": 0.10252037382915147,
+    "note": "Exact asymptotic law is ln(m_0/U) = -2 S M - ln I(M), where I(M) ~ 1/(2 M a(S)) contributes a mild +ln(M) curvature (~+0.6 over M in [1.0, 2.5]), explaining why a pure linear fit shifts slope slightly above -2S while higher-complexity Pareto entries capture the rational/log correction.",
+    "pareto_front": [
+      {
+        "complexity": 1,
+        "loss": 7.626386,
+        "score": 0.0,
+        "equation": "-9.258298"
+      },
+      {
+        "complexity": 3,
+        "loss": 0.29137015,
+        "score": 1.6323874517242094,
+        "equation": "M * -3.7532299"
+      },
+      {
+        "complexity": 4,
+        "loss": 0.14239776,
+        "score": 0.715970183483669,
+        "equation": "log(M) * -10.48742"
+      },
+      {
+        "complexity": 5,
+        "loss": 0.0020390148,
+        "score": 4.246157518491069,
+        "equation": "2.318461 - (M * 4.630713)"
+      },
+      {
+        "complexity": 6,
+        "loss": 0.0006685599,
+        "score": 1.115096032890179,
+        "equation": "(-2.756682 - log(M)) * M"
+      },
+      {
+        "complexity": 8,
+        "loss": 0.00030476289,
+        "score": 0.39279596584317417,
+        "equation": "(2.4690251 - (M * 5.0454426)) + log(M)"
+      },
+      {
+        "complexity": 9,
+        "loss": 3.0302629e-06,
+        "score": 4.610884682997693,
+        "equation": "((M * -4.9616218) + (-1.8522451 / M)) + 3.9337046"
+      },
+      {
+        "complexity": 10,
+        "loss": 7.085527e-08,
+        "score": 3.7557653145473746,
+        "equation": "(log(M - 0.48652193) - (M * 5.1569176)) + 2.981931"
+      },
+      {
+        "complexity": 12,
+        "loss": 6.470408e-08,
+        "score": 0.04540754303591906,
+        "equation": "(2.981175 - (M * 5.157779)) + (log(M - 0.484514) * 1.0027698)"
+      }
+    ]
+  },
+  "experiment_b_critical_bessel_log_running": {
+    "description": "Blind PySR symbolic regression on near-critical Schwinger-Bessel sweep (x = kappa^-1 - 8 in [1e-7, 1e-3], y = beta(kappa))",
+    "n_points": 35,
+    "exact_1loop_coeff_1_over_48pi2": 0.0021108579925487037,
+    "ols_log_coeff": 0.0021105181812107634,
+    "ols_constant_b": -0.0005984068998602278,
+    "pysr_best_equation": "((log(x) - (x * 2.517649)) * -0.002110838) + -0.0006027269",
+    "pysr_best_complexity": 10,
+    "pysr_best_loss": 1.4596707e-15,
+    "pysr_best_r2": 0.9999999999559145,
+    "pysr_log_law": {
+      "complexity": 6,
+      "loss": 7.4546006e-13,
+      "equation": "(log(x) * -0.002110516) + -0.00059837976"
+    },
+    "pysr_discovered_log_coeff": 0.0021105159999999993,
+    "pysr_log_r2": 0.9999999776153538,
+    "rel_err_log_coeff_vs_exact": 0.00016201589586392615,
+    "pareto_front": [
+      {
+        "complexity": 1,
+        "loss": 3.334048e-05,
+        "score": 0.0,
+        "equation": "0.023699837"
+      },
+      {
+        "complexity": 3,
+        "loss": 3.1496405e-05,
+        "score": 0.02844943100255287,
+        "equation": "0.023820171 - x"
+      },
+      {
+        "complexity": 4,
+        "loss": 1.9141442e-08,
+        "score": 7.405772968526769,
+        "equation": "log(x) * -0.0020613195"
+      },
+      {
+        "complexity": 6,
+        "loss": 7.4546006e-13,
+        "score": 5.076682361383267,
+        "equation": "(log(x) * -0.002110516) + -0.00059837976"
+      },
+      {
+        "complexity": 8,
+        "loss": 2.6890109e-13,
+        "score": 0.5098289705847391,
+        "equation": "((log(x) - x) * -0.0021106442) + -0.0006001121"
+      },
+      {
+        "complexity": 10,
+        "loss": 1.4596707e-15,
+        "score": 2.6080663772414163,
+        "equation": "((log(x) - (x * 2.517649)) * -0.002110838) + -0.0006027269"
+      },
+      {
+        "complexity": 12,
+        "loss": 1.3984598e-15,
+        "score": 0.021419687086282745,
+        "equation": "(((log(x) - (x * 1.5003408)) - x) * -0.0021108356) + -0.0006026979"
+      }
+    ]
+  }
+}

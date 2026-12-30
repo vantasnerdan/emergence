@@ -1,0 +1,57 @@
+{
+  "proposal": "P259",
+  "attempt": "0001",
+  "route_A": {
+    "A_kink_eom_residual": "0",
+    "A_bogomolny_residual": "0",
+    "A_kink_tension": "4*v^2/(3*w)",
+    "A_kink_stability_modes": {
+      "zero_mode_eval": 0,
+      "shape_mode_eval": "3/w^2",
+      "tachyon_free": true
+    },
+    "A_chiral_fermion_localized": true,
+    "A_flat_Z1_e4_limit_as_L_to_oo": "0 (delocalized no-go)",
+    "route_A_verdict": "REFUTED_FLAT_GAUGE_DELOCALIZATION"
+  },
+  "route_B_and_C": {
+    "B1_dielectric_gauge": {
+      "inv_e4_sq_gamma2": "4*w/(3*e5**2)",
+      "liouville_W_A": "2*(2 - 3/cosh(y/w)**2)/w**2",
+      "kk_mass_gap_sq": "3/w^2",
+      "continuum_threshold_sq": "4/w^2",
+      "finest_L15_N800": {
+        "L": 15.0,
+        "N": 800,
+        "h": 0.03745318352059925,
+        "photon_zero_m0_sq": -0.00026727335491296696,
+        "first_kk_m1_sq": 2.999481992586216,
+        "continuum_edge_m2_sq": 4.013467869167794,
+        "ortho_01": 1.3640436867050598e-14
+      },
+      "ladder_points": 9
+    },
+    "B2_callan_harvey_inflow": {
+      "inflow_total_across_wall": "FF*q**3/(16*pi**2)",
+      "anomaly_4d_cov": "-FF*q**3/(16*pi**2)",
+      "total_5d_divergence_residual": "0",
+      "single_q1_requires_bulk_inflow": true,
+      "autonomous_4d_chiral_sm_Y6_sum_q_and_q3": [
+        0,
+        0
+      ]
+    },
+    "C_dvali_shifman_strong_coupling_dual": {
+      "e5_eff_at_wall_y0": "e5",
+      "e5_eff_bulk_limit_y_to_oo": "oo (classical effective dual of bulk confinement)"
+    },
+    "B3_mutations": {
+      "mut1_gamma_to_0_inv_e4_sq": "oo (delocalized)",
+      "mut2_dropped_CS_residual_q1_FF1": "-1/(16*pi**2)",
+      "mut3_kink_antikink_net_jump": 0
+    },
+    "route_B_verdict": "ESTABLISHED_SMOOTH_WALL_CHIRAL_GAPPED_GAUGE_AND_CALLAN_HARVEY_INFLOW"
+  },
+  "elapsed_seconds": 1.5539,
+  "status": "ALL_CHECKS_AND_MUTATIONS_VERIFIED"
+}

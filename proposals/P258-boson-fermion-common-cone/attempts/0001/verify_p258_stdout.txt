@@ -1,0 +1,76 @@
+{
+  "proposal": "P258",
+  "attempt": "0001",
+  "route_A": {
+    "A_nonrel_vg_ratio_cB_over_vF": "c_s*m_f/k",
+    "A_nonrel_ir_limit": "oo",
+    "A_independent_cone_split_example": "-3/5",
+    "route_A_verdict": "REFUTED_GENERIC_SPEED_MISMATCH"
+  },
+  "route_B": {
+    "B1_chiral_kink": {
+      "Q_fplus_residual": "0",
+      "mirror_diverges": true,
+      "finest_L15_N800": {
+        "L": 15.0,
+        "N": 800,
+        "h": 0.03745318352059925,
+        "chiral_zero_eval": -0.0007724199958444726,
+        "chiral_excited_eval": 8.66850295857419,
+        "mirror_ground_eval": 8.669842314030532,
+        "susy_isospectral_diff": 0.0013393554563414511
+      },
+      "expected_mirror_gap": 8.669999999999998,
+      "ladder_points": 9
+    },
+    "B2_one_loop_composite_boson": {
+      "o5_swap_residual_b0": "0",
+      "exact_symbolic_cB_sq_over_vF_sq": "1",
+      "wall_tension_integral": "4*m0**2/(3*w)"
+    },
+    "B3_mutations": {
+      "wilson_uv_curvature_scan": [
+        {
+          "b": 0.0,
+          "c_B": 1.7,
+          "v_F": 1.7,
+          "rel_speed_split": 0.0
+        },
+        {
+          "b": 0.05,
+          "c_B": 1.7414427019622247,
+          "v_F": 1.7,
+          "rel_speed_split": 0.024378059977779278
+        },
+        {
+          "b": 0.1,
+          "c_B": 1.796462590950988,
+          "v_F": 1.7,
+          "rel_speed_split": 0.05674270055940469
+        },
+        {
+          "b": 0.2,
+          "c_B": 1.9373602580325555,
+          "v_F": 1.7,
+          "rel_speed_split": 0.1396236811956209
+        }
+      ],
+      "bare_boson_kinetic_mutation_split": -0.2682178936723647
+    },
+    "route_B_verdict": "ESTABLISHED_IR_COMMON_CONE_CONDITIONAL_ON_COMPOSITENESS_AND_UV_IR_SEPARATION"
+  },
+  "route_C": {
+    "C_4d_ode_residuals": [
+      "0",
+      "0"
+    ],
+    "C_fp_ode_residual": "0",
+    "C_4d_residual_mismatch_at_l40": 0.26379422778332806,
+    "C_4d_exact_vs_num_err": 2.3669954885008337e-13,
+    "C_fp_residual_mismatch_at_l40": 0.034741725611400875,
+    "C_mutation_g0_frozen_mismatch": 0.5,
+    "route_C_verdict": "ESTABLISHED_PERTURBATIVE_ATTRACTOR_LOG_SLOW_IN_4D_POWER_LAW_AT_INTERACTING_FP"
+  },
+  "elapsed_seconds": 26.2923,
+  "status": "ALL_CHECKS_AND_MUTATIONS_VERIFIED"
+}

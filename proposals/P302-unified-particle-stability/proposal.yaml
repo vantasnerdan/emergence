@@ -1,0 +1,65 @@
+id: P302
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
+canonical_issue: "252"
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: Decay hypotheses quantified over arbitrary charges at every mass. The orbital labels were swapped and radial evolution omitted spatial Proca dynamics.
+    withdrawn_licenses: [L1_baryon_soliton_topological_spectral_realtime_stability, L2_warped_electron_chiral_charge_stability, L3_pysr_and_lean4_unified_stability_closure]
+    evidence: proposals/P302-unified-particle-stability/attempts/0001/results.json
+question: Which perturbation sectors and decay channels have actual stability evidence?
+claims_proposed: []
+allowed_imports:
+  - P282 and P298 quartic benchmarks with fixed g_omega, instantaneous Yukawa exchange and a specified particle spectrum.
+candidates:
+  - id: A_unified_topological_spectral_dynamical_stability
+    description: Compare radial and translation-sector modes with their free floors.
+  - id: B_destabilized_mutation_controls
+    description: Swap angular assignments and admit a same-charge zero-energy reference.
+candidate_universe:
+  scope: Two static blocks, radial evolution and conditional conservation lemmas.
+  frozen_from:
+    - proposals/P290-warped-dirac-and-charge/proposal.yaml
+    - proposals/P291-self-starting-clock/proposal.yaml
+    - proposals/P298-meson-spectrum-ksrf/proposal.yaml
+    - proposals/P299-running-coupling-weak-decays/proposal.yaml
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+    - proposals/P283-flavor-alignment-and-gauged-currents/proposal.yaml
+  route_families: [A_unified_topological_spectral_dynamical_stability, B_destabilized_mutation_controls]
+  append_only_expansions: ['0002']
+license_registry:
+  - id: L4_partial_wave_floors
+    proposition: The K=0 radial block tracks the orbital-one floor. The translation block has an orbital-zero continuum channel.
+    status: earned
+    evidence: proposals/P302-unified-particle-stability/attempts/0002/results.json
+    earned_by: proposals/P302-unified-particle-stability/attempts/0002/derivation.md
+  - id: L5_conditional_decay
+    proposition: Charge and baryon exclusion require an independently justified lightest-state premise. A lighter same-charge flavor violates it.
+    status: earned
+    evidence: formal/Emergence/UnifiedParticleStability.lean
+    earned_by: proposals/P302-unified-particle-stability/attempts/0002/derivation.md
+obligation_graph:
+  nodes:
+    - id: row-04-particle-stability
+      positive_intent: Compare radial and translation-sector modes with their free floors.
+      requires: []
+      pass_licenses: [L4_partial_wave_floors]
+      status: established
+    - id: decay-exclusion
+      positive_intent: Exhibit charged parents and neutral daughters, then test the same-charge reference.
+      requires: []
+      pass_licenses: [L5_conditional_decay]
+      status: established
+route_frontier:
+  active_obligation: row-04-unrestricted-stability
+  considered: [A_unified_topological_spectral_dynamical_stability, B_destabilized_mutation_controls]
+  tried: [orbital-floor-reassignment, explicit-spectrum-witnesses, derrick-virial-convexity, k0-k1-fem-hessians, separable-canonical-verlet-pde, warped-prufer-gauss-obstruction, pysr-blind-discovery, lean4-unified-stability]
+  failure_generated: [same-charge-reference, swapped-box-floors, derrick-collapse-k4-0-gw-0, wrong-sign-k4-ghost-and-blowup, bulk-mass-sign-flip-zero-mode-loss, bare-p289-hydrogen-1s-capture-gap]
+  remaining: [other-parity-and-higher-grand-spin, coupled-proca-evolution, lightest-charged-spectrum, bound-hydrogen-capture]
+execution_state: complete
+objective_state: open

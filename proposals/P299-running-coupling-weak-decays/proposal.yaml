@@ -1,0 +1,74 @@
+id: P299
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
+canonical_issue: "252"
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: P298 rates reused the original splitting. Thresholds used massless neutrinos and norm checks sampled endpoints.
+    withdrawn_licenses: [L1_row23_all_mode_running_and_real_space_alphaV, L2_row24_endpoint_weak_residues_chirality_and_retarded_kernel, L3_row25_kinematic_reversal_scalar_response_and_spin_asymmetry]
+    evidence: proposals/P299-running-coupling-weak-decays/attempts/0001/results.json
+question: How do weak thresholds and illustrative rates depend on the chosen baryon prescription?
+claims_proposed: []
+allowed_imports:
+  - Transfer, weak boundary hypothesis and finite spectral kernel from attempt 0001.
+  - External G_mu, proton mass and illustrative V_ud. Conditional neutrino fit and projected rotor inputs.
+candidates:
+  - id: transfer
+    description: Measure residuals across the tested scales, modes and times.
+  - id: branches
+    description: Recompute weak thresholds and rates for each coupling and ordering prescription.
+candidate_universe:
+  scope: Single charged tower and conditional low-energy weak benchmarks.
+  frozen_from:
+    - proposals/P290-warped-dirac-and-charge/proposal.yaml
+    - proposals/P298-meson-spectrum-ksrf/proposal.yaml
+    - proposals/P289-baryon-isospin-ordering/proposal.yaml
+    - proposals/P297-lepton-neutrino-pmns/proposal.yaml
+  route_families: [transfer, branches]
+  append_only_expansions: ['0002']
+license_registry:
+  - id: L4_scale_and_mode_envelopes
+    proposition: The KK comparison and endpoint residues pass relative tolerances 1e-5 and 1e-9 over the samples.
+    status: earned
+    evidence: proposals/P299-running-coupling-weak-decays/attempts/0002/results.json
+    earned_by: proposals/P299-running-coupling-weak-decays/attempts/0002/derivation.md
+  - id: L5_kernel_norm
+    proposition: The finite-band kernel preserves the norm within 1e-12 over 1201 sampled times.
+    status: earned
+    evidence: proposals/P299-running-coupling-weak-decays/attempts/0002/results.json
+    earned_by: proposals/P299-running-coupling-weak-decays/attempts/0002/derivation.md
+  - id: L6_conditional_capture
+    proposition: Hydrogen capture is open in the tested rotor prescriptions. The required scalar shift depends on the branch.
+    status: earned
+    evidence: proposals/P299-running-coupling-weak-decays/attempts/0002/results.json
+    earned_by: proposals/P299-running-coupling-weak-decays/attempts/0002/derivation.md
+obligation_graph:
+  nodes:
+    - id: row-23-running-coupling
+      positive_intent: Report the transfer comparison envelope.
+      requires: []
+      pass_licenses: [L4_scale_and_mode_envelopes]
+      status: established
+    - id: row-24-weak-muon-decay
+      positive_intent: Verify the finite-kernel norm throughout the sampled interval.
+      requires: [L4_scale_and_mode_envelopes]
+      pass_licenses: [L5_kernel_norm]
+      status: established
+    - id: row-25-weak-beta-decay
+      positive_intent: Assess conditional weak kinematics with branch-specific rotor inputs.
+      requires: []
+      pass_licenses: [L6_conditional_capture]
+      status: established
+route_frontier:
+  active_obligation: wave-4d-running-coupling-weak-decays
+  considered: [transfer, branches]
+  tried: [transfer-envelope, full-time-grid-norm, weak-threshold-map, scalar-response]
+  failure_generated: [branch-drift, endpoint-only-norm, massive-neutrino-threshold]
+  remaining: [shifted-source-matching, weak-gauge-completion, physical-isospin-ordering]
+execution_state: complete
+objective_state: open

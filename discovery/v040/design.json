@@ -1,0 +1,109 @@
+{
+  "p303_bulk": {
+    "parents": 592,
+    "columns": [
+      "epsilon",
+      "lock_scale",
+      "length"
+    ],
+    "supercritical_min_abs_log": 0.025550278630402205
+  },
+  "p303_difference": {
+    "parents": 656,
+    "columns": [
+      "epsilon",
+      "lock_scale",
+      "length",
+      "radius",
+      "A_a",
+      "Z_a",
+      "binding_a",
+      "dN_a",
+      "de_a",
+      "dB_a",
+      "A_b",
+      "Z_b",
+      "binding_b",
+      "dN_b",
+      "de_b",
+      "dB_b",
+      "A_src",
+      "Z_src",
+      "binding_src",
+      "dN_src",
+      "de_src",
+      "dB_src"
+    ]
+  },
+  "p303_pair": {
+    "parents": 656,
+    "columns": [
+      "epsilon",
+      "lock_scale",
+      "length",
+      "radius",
+      "A_a",
+      "Z_a",
+      "binding_a",
+      "dN_a",
+      "de_a",
+      "dB_a",
+      "A_src",
+      "Z_src",
+      "binding_src",
+      "dN_src",
+      "de_src",
+      "dB_src"
+    ]
+  },
+  "p304_arms": {
+    "parents": 289,
+    "columns": [
+      "sigma",
+      "mass",
+      "vector"
+    ],
+    "worst_rescaling_spread_log_first_three_raw_em": [
+      0.004343116446281159,
+      0.013126816992697576,
+      0.009157029931495947,
+      2.7755575615628914e-17
+    ]
+  },
+  "p304_spectrum": {
+    "parents": 120,
+    "columns": [
+      "kappa",
+      "omega",
+      "pion",
+      "radius"
+    ],
+    "pion_margin_min": 0.17337787169136343,
+    "true_floor_gap_at_misses": [
+      -0.001613901591257072
+    ]
+  },
+  "p305": {
+    "parents": 480,
+    "columns": [
+      "field_PeV",
+      "cutoff_over_v",
+      "soft_up",
+      "soft_down",
+      "tau"
+    ],
+    "true_rotation_at_misses": [
+      3.0401407499523834e-07,
+      3.085903062365983e-07
+    ],
+    "nearest_absolute_cut_margin": 4.0140749952383575e-09
+  },
+  "p306_strip": {
+    "parents": 342,
+    "columns": [
+      "x",
+      "resolution_over_v"
+    ],
+    "nearest_absolute_cut_margin_spectral": 3.0676350321772096e-06
+  }
+}

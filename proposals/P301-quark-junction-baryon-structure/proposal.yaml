@@ -1,0 +1,54 @@
+id: P301
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
+canonical_issue: "252"
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The original control conflated singlets and quotient representations. The reduced kinetic matrix was frozen and the imposed-frequency arm changed charge.
+    withdrawn_licenses: [L1_row12_cs_triality_y_junction_and_warp_gap, L2_row13_intertwiner_signed_flavor_fixed_q_stability_pysr_lean]
+    evidence: proposals/P301-quark-junction-baryon-structure/attempts/0001/results.json
+question: What follows from triality and the fixed-charge variational calculation?
+claims_proposed: []
+allowed_imports:
+  - Minimal string completion, collective intertwiner and restricted axisymmetric static variational space.
+candidates:
+  - id: quotient_and_kinetic_metric
+    description: Triality constrains integer charge for singlets. The reduced P298 fixed-charge Hessian is positive in the sampled space. The diagonal metric omits a nonzero transverse mixed term.
+candidate_universe:
+  scope: Minimal string completion, collective intertwiner and restricted axisymmetric static variational space.
+  frozen_from:
+    - proposals/P298-meson-spectrum-ksrf/proposal.yaml
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+  route_families: [quotient_and_kinetic_metric]
+  append_only_expansions: ['0002']
+license_registry:
+  - id: L3_quotient_and_kinetic_metric
+    proposition: Triality constrains integer charge for singlets. The reduced P298 fixed-charge Hessian is positive in the sampled space. The diagonal metric omits a nonzero transverse mixed term.
+    status: earned
+    evidence: proposals/P301-quark-junction-baryon-structure/attempts/0002/results.json
+    earned_by: proposals/P301-quark-junction-baryon-structure/attempts/0002/derivation.md
+obligation_graph:
+  nodes:
+    - id: row-12-quarks
+      positive_intent: What follows from triality and the fixed-charge variational calculation?
+      requires: []
+      pass_licenses: [L3_quotient_and_kinetic_metric]
+      status: established
+    - id: row-13-baryon-bound-state
+      positive_intent: What follows from triality and the fixed-charge variational calculation?
+      requires: []
+      pass_licenses: [L3_quotient_and_kinetic_metric]
+      status: established
+route_frontier:
+  active_obligation: full-coupled-dynamics
+  considered: [quotient_and_kinetic_metric]
+  tried: [quotient_and_kinetic_metric]
+  failure_generated: [mutated-charge, frozen-diagonal-kinetic-term, imposed-frequency]
+  remaining: [full-coupled-dynamics, microscopic-string-completion]
+execution_state: complete
+objective_state: open

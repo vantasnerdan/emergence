@@ -1,0 +1,106 @@
+id: P283
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@a3d3139'
+source_baseline: 'emergence@a3d3139'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Target B+: resolving both P281 debts — upgrading truncated baryon radii
+  and conventional rotor moments to full consistent gauged currents & exact PCAC-Noether g_A,
+  and resolving the inverted (k=0, k=4) flavor ordering on T^2/Z_2 into true near-diagonal
+  mass-ordered CKM alignment).
+question: >-
+  On the NEC-exact UV-capped 6D AdS_6 soliton stereoma (P282) and magnetized T^2/Z_2 orbifold,
+  do (1) full consistent gauged isovector & axial baryon currents resolve P281's charge-radius
+  and rotor-moment truncation debt, and (2) exact Abe-Kobayashi-Ohki twisted 3-generation bundles
+  sharing a common left-handed doublet M_Q resolve P281's inverted cross-sector ordering into
+  true near-diagonal hierarchical CKM alignment?
+positive_objective: >-
+  (1) Verify Marvin's exact entry_799 toroidal wrong-radius discriminator (to 1e-11), exact
+  PCAC Ward identity vs. direct E_2+E_4+omega Noether axial current (g_A = 0.8209, matching to
+  7e-8), full consistent rho_{I=1}^{full}(r) charge radii (<r_n^2> = -0.2478 fm^2, 20.4% closer
+  to PDG -0.1161), and Marvin's exact entry_801 minimally gauged isovector magnetic moment
+  identity (to 2e-12), yielding zero-fit minimally gauged mu_p/mu_n = -1.4431 (1.15% from PDG
+  -1.4599!); and (2) classify all 16 exact 3-generation T^2/Z_2 bundles (M=4..8, twists in {0,1/2}^2)
+  and establish true near-diagonal mass-ordered alignment (diag = 0.999, 0.988, 0.989; no permutation)
+  with realistic 3-generation hierarchies in both sectors on Q=(5,0,0,+) vs M_R=6,7, while proving
+  the exact single-Higgs J_CP = 0 phase-factorization theorem.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS; deterministic BVP and 2D theta quadrature; explicit 16-bundle search-space accounting.
+  - Exposing controls: toroidal wrong-radius energy-minus-source identity, conventional vs. minimally gauged magnetic moment comparison, exact Abe-Kobayashi-Ohki parity counts (M=3 -> 2 even + 1 odd), and single-Higgs J_CP = 0 factorization test.
+allowed_imports:
+  - Adkins-Nappi 1984 gauged chiral soliton currents & PCAC Ward identity, Abe-Kobayashi-Ohki 2008 magnetized T^2/Z_2 twisted zero-mode classification.
+candidates:
+  - id: A_full_gauged_currents_and_aligned_t2z2_ckm
+    description: >-
+      Full consistent gauged baryon currents on P282 (zero-fit minimally gauged mu_p/mu_n = -1.4431
+      [1.15% vs PDG], exact PCAC-Noether g_A = 0.8209, consistent <r_n^2> = -0.2478 fm^2) and
+      true near-diagonal mass-ordered CKM alignment on Abe-Kobayashi-Ohki T^2/Z_2 bundles
+      Q=(5,0,0,+) with M_R=6,7 (diag = 0.999, 0.988, 0.989).
+  - id: B_truncated_or_wrong_weight_controls
+    description: >-
+      Exposing controls: wrong toroidal energy-density radius weight, truncated pi+E4-only charge
+      radius, untwisted inverted (k=0,k=4) ordering, and single-Higgs J_CP = 0 CP test.
+uniqueness_evidence: null
+selection_criteria:
+  - Toroidal wrong-radius discriminator int r^2(eng - src) dr == (8 pi/3) int psi^2 dr holds to < 1e-9.
+  - Direct E_2+E_4+omega Noether axial current matches PCAC Ward identity g_A = (8 pi/9) m_pi^2 int r^3 sin F dr to < 1e-6 (g_A = 0.8209).
+  - Minimally gauged isovector moment identity (8 pi/3) int g_w r^4 B^0 w0 dr == Lam_tor - (16 pi/3) int r psi w0' dr holds to < 1e-10, yielding zero-fit minimally gauged mu_p/mu_n = -1.4431 (1.15% from PDG -1.4599).
+  - All 16 exact 3-generation T^2/Z_2 bundles verified; Q=(5,0,0,+) with (6,0,1/2,-) and (7,0,1/2,-) achieves true near-diagonal mass-ordered overlap (diag > 0.985, no permutation) and verifies single-Higgs J_CP = 0 factorization at Re(tau) != 0.
+  - Machine-checked Lean 4.37.1 theorems in formal/Emergence/FlavorAlignmentAndCurrents.lean with zero sorry.
+candidate_universe:
+  scope: >-
+    Target B+ debt resolution: closes P281's truncated baryon-current and inverted-ordering
+    flavor debts transparently, while keeping single-Higgs J_CP = 0 (requiring a relative
+    Higgs phase or complex Wilson line for CP violation) explicitly documented.
+  frozen_from:
+    - proposals/P281-zero-fit-predictions/proposal.yaml
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+  route_families:
+    - A_full_gauged_currents_and_aligned_t2z2_ckm
+    - B_truncated_or_wrong_weight_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_full_gauged_baryon_currents_and_ward_gA
+    proposition: >-
+      On P282's NEC-exact r_UV=10 parameters (kappa4=0.018927, g_omega=8.6884, zero fitted baryon
+      parameters), the full consistent isovector charge density rho_{I=1}^{full}(r) yields
+      <r_n^2> = -0.2478 fm^2 (20.4% closer to PDG), direct E2+E4+omega Noether g_A = 0.8209 matches
+      exact PCAC Ward identity to 7e-8, and the exact minimally gauged isovector magnetic moment
+      identity yields mu_p/mu_n = -1.4431 (1.15% from PDG -1.4599).
+    status: earned
+    evidence: proposals/P283-flavor-alignment-and-gauged-currents/attempts/0001/results.json
+    earned_by: proposals/P283-flavor-alignment-and-gauged-currents/attempts/0001/derivation.md
+  - id: L2_aligned_t2z2_ckm_and_single_higgs_cp_theorem
+    proposition: >-
+      Classifying all 16 exact 3-generation magnetized T^2/Z_2 bundles (M=4..8, twists in {0,1/2}^2),
+      the shared untwisted doublet Q=(5,0,0,+) coupled to twisted M_R=6 and M_R=7 sectors resolves
+      P281's inverted ordering into true near-diagonal mass-ordered alignment (diag = 0.999, 0.988, 0.989)
+      with realistic 3-generation hierarchies in both sectors at a single modulus T, while verifying
+      that single-Higgs phase factorization forces J_CP = 0 even at Re(tau) != 0.
+    status: earned
+    evidence: proposals/P283-flavor-alignment-and-gauged-currents/attempts/0001/results.json
+    earned_by: proposals/P283-flavor-alignment-and-gauged-currents/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: full-gauged-baryon-currents
+      positive_intent: Verify toroidal wrong-radius discriminator, exact PCAC-Noether g_A, consistent radii, and minimally gauged mu_p/mu_n.
+      requires: []
+      pass_licenses: [L1_full_gauged_baryon_currents_and_ward_gA]
+      status: established
+    - id: aligned-t2z2-ckm-and-cp
+      positive_intent: Verify 16-bundle Abe-Kobayashi-Ohki classification, true near-diagonal mass-ordered CKM, and single-Higgs J_CP = 0 theorem.
+      requires: [L1_full_gauged_baryon_currents_and_ward_gA]
+      pass_licenses: [L2_aligned_t2z2_ckm_and_single_higgs_cp_theorem]
+      status: established
+route_frontier:
+  active_obligation: target-b-plus-currents-and-ckm
+  considered: [A_full_gauged_currents_and_aligned_t2z2_ckm, B_truncated_or_wrong_weight_controls]
+  tried: [toroidal-wrong-radius-discriminator, pcac-vs-noether-gA, minimally-gauged-muV-identity, abe-kobayashi-ohki-16-bundle-scan, single-higgs-jcp-theorem, lean4-p283]
+  failure_generated: [wrong-toroidal-energy-radius, single-higgs-zero-cp]
+  remaining: [two-higgs-or-wilson-line-cp-phase, full-1-loop-3d-casimir-determinant]
+execution_state: complete
+objective_state: complete

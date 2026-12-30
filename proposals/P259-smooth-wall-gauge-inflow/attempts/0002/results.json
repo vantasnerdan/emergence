@@ -1,0 +1,24 @@
+{
+  "proposal": "P259",
+  "attempt": "0002",
+  "purpose": "Repair Callan-Harvey Stora-Zumino descent normalization, surface flux, and scope per Marvin entry_168",
+  "descent_check": {
+    "F_wedge_F_over_eps_FF_exact": "1/4",
+    "I6_coeff": "q**3/(48*pi**3)",
+    "S_CS_two_sided_coeff": "q**3/(48*pi**2)",
+    "consistent_4d_anomaly_F_wedge_F": "F_wedge_F*q**3/(24*pi**2)",
+    "consistent_4d_anomaly_eps_FF": "eps_FF*q**3/(96*pi**2)",
+    "wall_consistent_cancellation_residual": "0",
+    "surface_end_flux_for_y_indep_Lambda": "F_wedge_F*q**3/(24*pi**2)",
+    "covariant_bulk_Hall_current_coeff_F_wedge_F": "q**3/(16*pi**2)",
+    "covariant_inflow_jump_F_wedge_F": "F_wedge_F*q**3/(8*pi**2)",
+    "covariant_inflow_jump_eps_FF": "eps_FF*q**3/(32*pi**2)",
+    "covariant_balance_residual": "0",
+    "bardeen_zumino_covariant_to_consistent_ratio": 3,
+    "mutation_no_BZ_factor3_residual_q1": "-1/(12*pi**2)",
+    "mutation_attempt1_factor2_error_residual_q1": "-1/(16*pi**2)",
+    "sm_Y6_total_end_flux": 0
+  },
+  "elapsed_seconds": 0.1794,
+  "status": "ALL_DESCENT_CHECKS_AND_MUTATIONS_VERIFIED"
+}

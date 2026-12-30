@@ -1,0 +1,49 @@
+id: P296
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
+canonical_issue: "252"
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The collision crossed the diagnostic threshold. The previous equal-mass Lean statement defined both sides identically.
+    withdrawn_licenses: [L1_hadronic_3d_annihilation_and_rebound_gpu, L2_warped_dirac_C5_positronium_and_kk_bound, L3_blind_pysr_and_lean4_antimatter_closure]
+    evidence: proposals/P296-antimatter-annihilation/attempts/0001/results.json
+question: What is checked by the discrete shell work and the warped radial transformation?
+claims_proposed: []
+allowed_imports:
+  - P290 even warp and archived P282 finite grids. Positronium selection rules are conditional on C parity.
+candidates:
+  - id: radial_symmetry_and_shell_work
+    description: The radial reflection exchanges the components and preserves the eigenvalue and boundary conditions. Archived shell work reaches 98.44 percent on the 80 grid with a diagnostic crossing.
+candidate_universe:
+  scope: P290 even warp and archived P282 finite grids. Positronium selection rules are conditional on C parity.
+  frozen_from:
+    - proposals/P290-warped-dirac-and-charge/proposal.yaml
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+  route_families: [radial_symmetry_and_shell_work]
+  append_only_expansions: ['0002']
+license_registry:
+  - id: L4_radial_symmetry_and_shell_work
+    proposition: The radial reflection exchanges the components and preserves the eigenvalue and boundary conditions. Archived shell work reaches 98.44 percent on the 80 grid with a diagnostic crossing.
+    status: earned
+    evidence: proposals/P296-antimatter-annihilation/attempts/0002/results.json
+    earned_by: proposals/P296-antimatter-annihilation/attempts/0002/derivation.md
+obligation_graph:
+  nodes:
+    - id: row-08-antimatter
+      positive_intent: What is checked by the discrete shell work and the warped radial transformation?
+      requires: []
+      pass_licenses: [L4_radial_symmetry_and_shell_work]
+      status: established
+route_frontier:
+  active_obligation: continuum-hyperbolicity-and-parent-radiation
+  considered: [radial_symmetry_and_shell_work]
+  tried: [radial_symmetry_and_shell_work]
+  failure_generated: [wrong-reflection, corrupted-charge, same-sign-rebound]
+  remaining: [continuum-hyperbolicity-and-parent-radiation]
+execution_state: complete
+objective_state: open

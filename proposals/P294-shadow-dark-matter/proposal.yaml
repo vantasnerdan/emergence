@@ -1,0 +1,51 @@
+id: P294
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f40992'
+source_baseline: 'emergence@74174bd'
+canonical_issue: "252"
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The warped electron mass varies with the separation. Negative Jordan K alone does not imply a ghost.
+    withdrawn_licenses: [L1_o3_z2_shadow_kk_spectrum_and_parity, L2_universal_lensing_bound_and_collisionless_halo, L3_pysr_symbolic_discovery_and_lean4_proofs]
+    evidence: proposals/P294-shadow-dark-matter/attempts/0001/results.json
+question: Which Jordan masses obey the unscreened scalar bound?
+claims_proposed: []
+allowed_imports:
+  - Conditional shadow spectrum, parity and weak-field mass contributions. Dimensionless halo examples have no empirical galaxy interpretation.
+candidates:
+  - id: species_response
+    description: At fixed b and U the protected quadratic NN triplet obeys the 4/3 self-force ceiling for K >= 0. Mixed tracers can fall below unity. The old negative-K control has positive canonical kinetic energy.
+candidate_universe:
+  scope: Conditional shadow spectrum, parity and weak-field mass contributions. Dimensionless halo examples have no empirical galaxy interpretation.
+  frozen_from:
+    - proposals/P290-warped-dirac-and-charge/proposal.yaml
+    - proposals/P292-two-face-induced-gravity/proposal.yaml
+    - proposals/P293-two-face-cosmology/proposal.yaml
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+  route_families: [species_response]
+  append_only_expansions: ['0002']
+license_registry:
+  - id: L4_species_response
+    proposition: At fixed b and U the protected quadratic NN triplet obeys the 4/3 self-force ceiling for K >= 0. Mixed tracers can fall below unity. The old negative-K control has positive canonical kinetic energy.
+    status: earned
+    evidence: proposals/P294-shadow-dark-matter/attempts/0002/results.json
+    earned_by: proposals/P294-shadow-dark-matter/attempts/0002/derivation.md
+obligation_graph:
+  nodes:
+    - id: row-19-dark-matter
+      positive_intent: Which Jordan masses obey the unscreened scalar bound?
+      requires: []
+      pass_licenses: [L4_species_response]
+      status: established
+route_frontier:
+  active_obligation: composite-scalar-charges
+  considered: [species_response]
+  tried: [species_response]
+  failure_generated: [negative-kinetic-coefficient, varying-electron-mass, odd-portal]
+  remaining: [composite-scalar-charges, scale-separation, relic-density]
+execution_state: complete
+objective_state: open

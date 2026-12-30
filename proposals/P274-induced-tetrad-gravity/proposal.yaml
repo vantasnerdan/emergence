@@ -1,0 +1,115 @@
+id: P274
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@e627fb68cca78b54fb0bf9f22cd6f3396c600804'
+source_baseline: 'emergence@e627fb68cca78b54fb0bf9f22cd6f3396c600804'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate Track B v0.2.0 microscopic fermion-to-tetrad
+  Hubbard-Stratonovich measure and induced Einstein-Hilbert kinetics closing
+  P270 Open Frontier 3 at one-loop saddle order).
+question: >-
+  Can a metric-free two-reservoir fermion-to-tetrad Hubbard-Stratonovich measure
+  induce both ghost-free Einstein-Hilbert kinetic terms with widened positive
+  Sakharov weights (C_R >> 1), eliminate P270's signed 12D local-Lorentz Hessian
+  algebraically without propagating ghosts, and protect beta_{1,2,3} against
+  matter-loop renormalization?
+positive_objective: >-
+  Establish the exact cofactor Hubbard-Stratonovich conversion of pregeometric
+  fermion bilinears into curved Dirac actions on E_+ and E_-, verify widened
+  two-reservoir Sakharov induced Planck masses (C_R^+ = 10/14, C_R^- = 12) in
+  P266's Cassini-safe window (chi = 6.80e-6 < 8.63e-6), prove exact first- and
+  second-order so(1,3) kinetic decoupling plus non-degenerate 6x6 algebraic
+  symmetric-tetrad saddle (det H_6 = -64 c^6 c_1^6 != 0), verify matter-loop
+  non-renormalization delta beta_{1,2,3} = 0 vs exposing double-coupling ADM
+  lapse nonlinearity (BD ghost), and formalize core theorems in Lean 4.
+claims_proposed: []
+invariants:
+  - Clean-slate #252 Track B feature branch; main and v0.1.0 (e627fb6) untouched.
+  - Explicitly scoped to one-loop Seeley-DeWitt / Hubbard-Stratonovich saddle order with decoupled two-reservoir matter coupling; non-perturbative path-integral convergence and graviton-loop UV completion above Lambda_3 remain open.
+  - Exposing double-metric coupling mutation must break ADM lapse linearity (d^2 sqrt(-det g_eff)/dN^2 != 0).
+allowed_imports:
+  - Diakonov/Akama-Terazawa composite tetrad bilinears, Hubbard-Stratonovich auxiliary frames, Lichnerowicz-Seeley-DeWitt heat-kernel coefficients, Hinterbichler-Rosen symmetric-tetrad algebraic elimination, and de Rham-Heisenberg-Ribeiro decoupled-matter non-renormalization.
+candidates:
+  - id: A_decoupled_two_reservoir_induced_tetrad
+    description: >-
+      Pregeometric decoupled two-reservoir fermion bilinears with Hubbard-Stratonovich
+      cofactor tetrads inducing both S_EH[E_+] and S_EH[E_-], algebraic symmetric-tetrad
+      elimination of non-dynamical so(1,3) angles, and exact delta beta_{1,2,3} = 0.
+  - id: B_double_coupled_matter_control
+    description: >-
+      Exposing control coupling matter to composite metric g_eff = a^2 g + b^2 f:
+      breaks ADM lapse linearity (d^2 V/dN^2 = 0.4941 != 0), reintroducing the BD ghost.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact SymPy + Lean 4.37.1 proof of first- and second-order so(1,3) invariance of g = E^T eta E, non-degenerate algebraic Hessian det H_6 = -64 c^6 c_1^6 != 0, two-reservoir Cassini window, and double-coupled ADM lapse nonlinearity.
+  - Cofactor identity d(det E)/dE_mu^a = adj(E)_a^mu verified symbolically in 4D.
+  - Widened positive Sakharov weights C_R^+ = 10 (conformal) / 14 (minimal) and C_R^- = 12 clearing P266 analytic Cassini bound at Lambda_-/Lambda_+ = 350.
+  - Exposing double-coupling mutation breaks lapse linearity cleanly (d^2 V/dN^2 = 0.4941 vs 0 for decoupled HR).
+candidate_universe:
+  scope: >-
+    One-loop Hubbard-Stratonovich / Seeley-DeWitt induced-tetrad closure of P270;
+    full non-perturbative quantum-gravity measure above Lambda_3 remains open.
+  frozen_from:
+    - proposals/P265-intrinsic-frame-closure/proposal.yaml
+    - proposals/P270-microscopic-composite-tetrad-saddle/proposal.yaml
+  route_families:
+    - A_decoupled_two_reservoir_induced_tetrad
+    - B_double_coupled_matter_control
+  append_only_expansions: []
+license_registry:
+  - id: L1_hs_cofactor_and_induced_eh
+    proposition: >-
+      Hubbard-Stratonovich cofactor tetrads convert pregeometric decoupled
+      two-reservoir fermion bilinears into exact curved Dirac actions on E_+ and E_-,
+      inducing positive Einstein-Hilbert Planck masses with widened Sakharov weights
+      C_R^+ = +10/+14 and C_R^- = +12 (Cassini-safe chi = 6.80e-6 at Lambda_-/Lambda_+ = 350).
+    status: earned
+    evidence: proposals/P274-induced-tetrad-gravity/attempts/0001/results.json
+    earned_by: proposals/P274-induced-tetrad-gravity/attempts/0001/derivation.md
+  - id: L2_algebraic_symmetric_tetrad_elimination
+    proposition: >-
+      Exact first- and second-order so(1,3) invariance of g = E^T eta E proves
+      identically zero kinetic matrix for all 6 antisymmetric relative Lorentz angles;
+      their 6x6 algebraic potential Hessian H_6 = 2 c c_1 diag(1,1,1,-1,-1,-1) has
+      nonzero determinant -64 c^6 c_1^6 != 0, selecting an isolated symmetric-tetrad
+      saddle E_+^T eta E_- = E_-^T eta E_+ without propagating ghosts.
+    status: earned
+    evidence: proposals/P274-induced-tetrad-gravity/attempts/0001/results.json
+    earned_by: proposals/P274-induced-tetrad-gravity/attempts/0001/derivation.md
+  - id: L3_radiative_stability_and_bd_control
+    proposition: >-
+      Decoupled reservoir matter shifts only W_0 = det(E_+) and W_4 = det(E_-),
+      leaving delta beta_{1,2,3} = 0 identically and preserving ADM lapse linearity
+      (d^2 V/dN^2 = 0), whereas double-metric coupling to g_eff = a^2 g + b^2 f
+      gives d^2 V/dN^2 = 0.4941 != 0, reintroducing the Boulware-Deser ghost.
+    status: earned
+    evidence: proposals/P274-induced-tetrad-gravity/attempts/0001/results.json
+    earned_by: proposals/P274-induced-tetrad-gravity/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: induced-eh-measure
+      positive_intent: Derive induced S_EH[E_+] + S_EH[E_-] with widened C_R from Hubbard-Stratonovich two-reservoir fermion bilinears.
+      requires: []
+      pass_licenses: [L1_hs_cofactor_and_induced_eh]
+      status: established
+    - id: symmetric-tetrad-saddle
+      positive_intent: Prove so(1,3) kinetic decoupling and isolated algebraic symmetric-tetrad saddle removing P270's signed Lorentz Hessian.
+      requires: [L1_hs_cofactor_and_induced_eh]
+      pass_licenses: [L2_algebraic_symmetric_tetrad_elimination]
+      status: established
+    - id: radiative-stability-bd
+      positive_intent: Verify delta beta_{1,2,3} = 0 for decoupled matter vs exposing double-coupling ADM lapse nonlinearity.
+      requires: [L2_algebraic_symmetric_tetrad_elimination]
+      pass_licenses: [L3_radiative_stability_and_bd_control]
+      status: established
+route_frontier:
+  active_obligation: nonperturbative-measure-and-v02-synthesis
+  considered: [A_decoupled_two_reservoir_induced_tetrad, B_double_coupled_matter_control]
+  tried: [hs-cofactor-dirac, seeley-dewitt-two-reservoir, so13-algebraic-hessian, adm-lapse-bd-control, lean4-induced-tetrad]
+  failure_generated: [double-metric-coupling-bd-ghost]
+  remaining: [nonperturbative-path-integral-measure-convergence, graviton-loop-uv-completion-above-Lambda3]
+execution_state: complete
+objective_state: complete

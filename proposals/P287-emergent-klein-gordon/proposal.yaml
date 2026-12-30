@@ -1,0 +1,60 @@
+id: P287
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f409928'
+source_baseline: 'emergence@74174bd'
+canonical_issue: "252"
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: Standalone replay skipped the archived PDE and holdout checks.
+    withdrawn_licenses: [L1_darboux_analytic_and_lean4_closure, L2_full_4p1d_nonlinear_wall_and_blind_symbolic_discovery]
+    evidence: proposals/P287-emergent-klein-gordon/attempts/0001/results.json
+question: Does the projected wall shape branch obey the predicted gap across withheld modes and widths?
+claims_proposed: []
+allowed_imports:
+  - The nonlinear phi^4 wall, measured Goldstone frequency and archived two-feature regression.
+candidates:
+  - id: A_nonlinear_phi4_wall_emergent_kg_and_self_coupling
+    description: Compare the projected shape branch with the Goldstone mode.
+  - id: B_linear_klein_gordon_installed_mass_control
+    description: Test linear evolution against the nonlinear sign-even transient.
+candidate_universe:
+  scope: Linear eigenfunctions and perturbative nonlinear response on a fixed wall.
+  frozen_from:
+    - proposals/P273-wall-uv-lorentz/proposal.yaml
+  route_families: [A_nonlinear_phi4_wall_emergent_kg_and_self_coupling, B_linear_klein_gordon_installed_mass_control]
+  append_only_expansions: ['0002']
+license_registry:
+  - id: L3_wall_holdouts
+    proposition: The five held-out predictions have maximum relative error 5.30e-6 or less.
+    status: earned
+    evidence: proposals/P287-emergent-klein-gordon/attempts/0002/results.json
+    earned_by: proposals/P287-emergent-klein-gordon/attempts/0002/derivation.md
+  - id: L4_wall_perturbation
+    proposition: Lean checks the eigenfunctions, transient ODE and positivity of the evaluated source residual.
+    status: earned
+    evidence: formal/Emergence/EmergentKleinGordon.lean
+    earned_by: proposals/P287-emergent-klein-gordon/attempts/0002/derivation.md
+obligation_graph:
+  nodes:
+    - id: row-30-klein-gordon
+      positive_intent: Compare the projected shape branch with the Goldstone mode.
+      requires: []
+      pass_licenses: [L3_wall_holdouts]
+      status: established
+    - id: wall-mode-identities
+      positive_intent: Verify the mode derivatives and the sign-even ODE using Lean.
+      requires: []
+      pass_licenses: [L4_wall_perturbation]
+      status: established
+route_frontier:
+  active_obligation: row-30-klein-gordon
+  considered: [A_nonlinear_phi4_wall_emergent_kg_and_self_coupling, B_linear_klein_gordon_installed_mass_control]
+  tried: [holdout-reduction-replay, sympy-darboux-and-integrals, lean4-emergent-klein-gordon, full-4p1d-nonlinear-wall-pde, linear-kg-exposing-control, pysr-blind-1d-2d-holdout, pysindy-sign-even-and-continuum-feedback]
+  failure_generated: [linear-kg-zero-discriminator, closed-1mode-cubic-ode-continuum-feedback]
+  remaining: [radiative-decay-rate-gamma-at-O-eps4-manton-merabet]
+execution_state: complete
+objective_state: open
