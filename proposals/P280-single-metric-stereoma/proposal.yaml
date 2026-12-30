@@ -1,0 +1,127 @@
+id: P280
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@2a563ea'
+source_baseline: 'emergence@2a563ea'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Target A: eliminating the two opposite supplied dielectric profiles
+  Z_gamma = sech^4 of P259 and Z_chiral = cosh^4 of P272 in favor of a single geometric
+  warped stereoma background with zero supplied dielectric profile).
+question: >-
+  Can a single geometric warped stereoma background (zero supplied dielectric function Z(y))
+  simultaneously host a massless 4D Neumann photon, an emergent Dirichlet Wilson-line pion,
+  a discrete vector/axial-vector meson tower with induced Skyrme E_4 and 5D U(2) Chern-Simons
+  omega coupling, and a clean bulk-NEC and induced-gravity closure?
+positive_objective: >-
+  Unify the photon and chiral-pion sectors on a single geometric background via two
+  explicitly benchmarked routes: (Route A1) the finite-b 5D warped stereoma slab
+  a(y) = cosh(y/w) with exact b -> oo Gegenbauer benchmark, universal all-b KSRF-II
+  positivity bound (>= 3/2), exact Dirichlet-to-Neumann Pi_{V-A}(Q^2) determinant,
+  induced two-face gravity (P274) and positive visible-face EM kinetic term Delta(1/e^2) > 0;
+  and (Route A2) the exact vacuum NEC-satisfying 6D AdS_6 soliton cigar (R_{MN} = -5 g_{MN},
+  R_{MN} k^M k^N = 0 everywhere) with a 5D antipodal diameter probe across the smooth cap,
+  delivering zero-parameter meson ratios m_{a1}/m_rho = 1.6679 and m_{rho'}/m_rho = 2.3498,
+  backed by RTX 3070 5D Maxwell+rho & 3D B=1,2 GPU runs and Lean 4.37.1 formal proofs.
+claims_proposed: []
+invariants:
+  - Single-thread BLAS in Python oracle; exact SymPy curvature/NEC/integral proofs; zero supplied dielectric Z(y).
+  - Universal all-geometry KSRF sum rule sum_V g_n^2 / m_n^2 = 1 / (3 f_pi^2) => KSRF-II >= 3/2 verified across all b and both 5D cosh and 6D AdS_6 soliton.
+  - Exposing diagnostics and controls (5D cosh bulk NEC violation -3 sech^2/w^2 < 0, single-g5 bulk-EH window conflict b~386 vs 43.6, flat a(y)=1 unwarped control) fail closed or are reported transparently.
+allowed_imports:
+  - 5D/6D warped Yang-Mills reduction, Witten 6D AdS soliton cigar, Sakai-Sugimoto Wilson-line pion & 5D U(2) Chern-Simons reduction, Sturm-Liouville & Dirichlet-to-Neumann spectral theory.
+candidates:
+  - id: A1_5d_cosh_warped_stereoma_slab
+    description: >-
+      Single phenomenological 5D warped slab ds_5^2 = cosh^2(y/w) eta_4 + dy^2 on y in [-bw, bw]
+      with two-face induced gravity (P274), positive visible-face EM kinetic term, exact finite-b
+      and b->oo Gegenbauer tower (m_{a1}/m_rho -> sqrt(3)), exact Pi_{V-A}(Q^2) determinant, and
+      exact 5D U(2) CS g_omega = (sqrt(3)/5) N_c / sqrt(kappa).
+  - id: A2_6d_ads6_soliton_nec_exact
+    description: >-
+      Exact vacuum 6D Einstein AdS_6 soliton cigar (R_{MN} = -5 g_{MN}, exact bulk NEC R_{MN}k^M k^N = 0,
+      smooth cap with no hard walls) with a 5D antipodal diameter probe across the tip yielding zero-fit
+      m_{a1}/m_rho = 1.6679, m_{rho'}/m_rho = 2.3498, e_Sk/(m_rho/f_pi) = 0.8665, and the identical
+      universal KSRF sum rule 1/(3 f_pi^2) (distinct from bulk 6D theta-independent YM whose int dr/p
+      diverges logarithmically at the cap).
+  - id: B_unwarped_or_bulk_eh_single_g5_controls
+    description: >-
+      Exposing controls: unwarped flat slab a(y)=1 (destroys warped gap), and single-g5
+      zero-boundary-kinetic EM + bulk 5D EH gravity (no joint window: b >= 386 vs b <= 43.6).
+uniqueness_evidence: null
+selection_criteria:
+  - Exact SymPy proof that 5D cosh(y/w) has R_5 = (-20 + 12 sech^2)/w^2 and bulk NEC -3 sech^2/w^2 < 0, whereas 6D AdS_6 soliton satisfies R_{MN} = -5 g_{MN} and R_{MN} k^M k^N = 0 identically.
+  - Exact finite-b Sturm-Liouville convergence on 5D cosh(y/w) to lam_n = n(n+1)[1 + (2n+1)(1-t)/2 + o(1-t)], universal KSRF sum rule sum_V g_n^2/m_n^2 = 1/(3 f_pi^2) (KSRF-II >= 3/2), and exact Dirichlet-to-Neumann Pi_{V-A}(Q^2) = -(f_pi^2/Q^2) * 2t/u(t).
+  - Exact compactified 5D diameter-probe 6D AdS_6 soliton spectrum giving m_{a1}/m_rho = 1.6679, m_{rho'}/m_rho = 2.3498, and universal KSRF sum rule 1/(3 f_pi^2).
+  - Exact generator-rescaling-invariant 5D U(2) CS coupling g_omega = (sqrt(3)/5) N_c / sqrt(kappa) and e_Sk = (sqrt(3)/2)(m_rho/f_pi) with zero inherited P272 parameters.
+  - Machine-checked Lean 4.37.1 theorems in formal/Emergence/SingleMetricStereoma.lean with zero sorry.
+candidate_universe:
+  scope: >-
+    Single-metric unification of photon, emergent pion, vector/axial meson tower, induced Skyrme E_4,
+    and 5D CS omega coupling with zero supplied dielectric Z(y). Bulk 5D cosh(y/w) is explicitly
+    flagged as phenomenological (NEC-violating in 5D Einstein gravity), resolved geometrically by
+    the NEC-exact 6D AdS_6 soliton cigar.
+  frozen_from:
+    - proposals/P272-wall-soliton-unification/proposal.yaml
+    - proposals/P274-induced-tetrad-gravity/proposal.yaml
+  route_families:
+    - A1_5d_cosh_warped_stereoma_slab
+    - A2_6d_ads6_soliton_nec_exact
+    - B_unwarped_or_bulk_eh_single_g5_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_single_metric_cosh_slab_and_exact_sum_rules
+    proposition: >-
+      On the finite-b 5D warped stereoma slab a(y)=cosh(y/w) (zero supplied Z), Neumann BCs yield
+      a massless volume-normalized 4D photon while Dirichlet BCs yield the emergent pion, Gegenbauer
+      meson tower (m_{a1}/m_rho -> sqrt(3) from above), universal KSRF-II >= 3/2, exact Pi_{V-A}(Q^2)
+      Dirichlet-to-Neumann response, and joint EM/gravity closure via two-face induced gravity (P274)
+      plus positive visible-face EM kinetic term.
+    status: earned
+    evidence: proposals/P280-single-metric-stereoma/attempts/0001/results.json
+    earned_by: proposals/P280-single-metric-stereoma/attempts/0001/derivation.md
+  - id: L2_nec_exact_6d_ads6_soliton_cigar
+    proposition: >-
+      The vacuum 6D AdS_6 soliton cigar satisfies R_{MN} = -5 g_{MN} (exact NEC R_{MN}k^M k^N = 0
+      everywhere, smooth cap without hard walls) and its 5D antipodal diameter probe yields zero-parameter
+      meson ratios m_{a1}/m_rho = 1.6679, m_{rho'}/m_rho = 2.3498, e_Sk/(m_rho/f_pi) = 0.8665, and the
+      identical universal KSRF sum rule 1/(3 f_pi^2) (KSRF-II = 1.5019 >= 3/2).
+    status: earned
+    evidence: proposals/P280-single-metric-stereoma/attempts/0001/results.json
+    earned_by: proposals/P280-single-metric-stereoma/attempts/0001/derivation.md
+  - id: L3_5d_cs_coupling_and_gpu_dynamics
+    proposition: >-
+      5D U(2) Chern-Simons reduction yields the generator-invariant coupling
+      g_omega = (sqrt(3)/5) N_c / sqrt(kappa) = 8.7194 and kappa4 = 1/e_Sk^2 = 0.018940 at
+      m_rho/f_pi = 8.3903, verified dynamically on RTX 3070 via single-metric 5D Maxwell+rho
+      wave evolution and unconstrained 3D 80^3 B=1,2 soliton relaxation.
+    status: earned
+    evidence: proposals/P280-single-metric-stereoma/attempts/0001/p280_targetA_gpu_results.json
+    earned_by: proposals/P280-single-metric-stereoma/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: single-metric-cosh-and-sum-rules
+      positive_intent: Verify finite-b 5D cosh slab spectrum, all-b KSRF bound, Pi_{V-A}(Q^2), and joint EM/induced-gravity window.
+      requires: []
+      pass_licenses: [L1_single_metric_cosh_slab_and_exact_sum_rules]
+      status: established
+    - id: nec-exact-6d-ads6-cigar
+      positive_intent: Verify exact vacuum 6D AdS_6 soliton Einstein/NEC equations and compactified zero-fit meson spectrum.
+      requires: [L1_single_metric_cosh_slab_and_exact_sum_rules]
+      pass_licenses: [L2_nec_exact_6d_ads6_soliton_cigar]
+      status: established
+    - id: cs-coupling-and-gpu-verification
+      positive_intent: Verify exact 5D U(2) CS g_omega, single-metric GPU Maxwell+rho waves, and 3D GPU B=1,2 solitons.
+      requires: [L2_nec_exact_6d_ads6_soliton_cigar]
+      pass_licenses: [L3_5d_cs_coupling_and_gpu_dynamics]
+      status: established
+route_frontier:
+  active_obligation: target-a-single-metric-stereoma
+  considered: [A1_5d_cosh_warped_stereoma_slab, A2_6d_ads6_soliton_nec_exact, B_unwarped_or_bulk_eh_single_g5_controls]
+  tried: [5d-cosh-finite-b-sl, exact-ksrf-sum-rule, dirichlet-to-neumann-pi-va, 6d-ads6-soliton-compactified-sl, rtx3070-single-metric-maxwell-rho, rtx3070-targetA-b1-b2, lean4-single-metric]
+  failure_generated: [5d-cosh-bulk-nec-violation, single-g5-bulk-eh-window-conflict, unwarped-flat-slab-control]
+  remaining: [full-6d-backreacted-fermion-localization]
+execution_state: complete
+objective_state: complete

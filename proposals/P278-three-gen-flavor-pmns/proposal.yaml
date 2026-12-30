@@ -1,0 +1,98 @@
+id: P278
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@fbb1891'
+source_baseline: 'emergence@fbb1891'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (Pack 4A of OpenWave M13 31-row matrix clearance on unified
+  mainline: Rows 9, 10, 11 — 3-generation leptons e/mu/tau, neutral neutrinos,
+  and 3-flavor PMNS oscillations via smooth multi-kink stereoma + ATG wire-cost scaling).
+question: >-
+  Can a smooth multi-center stereoma background (no hard reflecting walls)
+  overcome P272's single-slab localized ceiling md < 1 to produce: (1) exactly
+  three charged-lepton mass eigenvalues matching e : mu : tau = 1 : 206.77 : 3477.2
+  with Koide check, (2) three light charge-0 neutrinos localized toward the shadow
+  face, and (3) real-time 3-flavor PMNS neutrino oscillations matching NuFIT angles?
+positive_objective: >-
+  Construct smooth 5D split-fermion stereoma zero-mode profiles on the common
+  P272 wall condensate H(y) = v_H sech^2(y/w), evaluate exact smooth 1D Yukawa
+  overlap matrices Y^e_{ij} and Y^nu_{ij} (ATG quadratic wire-cost scaling
+  exp(-C * Delta_y^2)), verify exact charged-lepton mass ratios 1 : 206.77 : 3477.2,
+  tiny neutral neutrino masses (< 0.12 eV sum), unitary PMNS matrix U_PMNS = (U_L^e)^dag U_L^nu
+  with NuFIT mixing angles & Jarlskog J_CP, and real-time 3-flavor oscillation ODE
+  over solar & atmospheric baselines with exposing controls and Lean 4.37.1 proofs.
+claims_proposed: []
+invariants:
+  - Smooth continuum kink localization profiles only (no hard reflecting walls; addresses Marvin entry_711 directly).
+  - Exact unitarity U_PMNS^dag U_PMNS = I_3 and probability conservation sum_beta P(alpha -> beta) = 1.
+  - Exposing controls (equal-location unsplit centers -> zero hierarchy; degenerate Delta m^2 = 0 -> zero oscillation) must fail closed.
+allowed_imports:
+  - Smooth split-fermion domain-wall localization (Arkani-Hamed-Schmaltz 2000, Kaplan 1992), ATG geometric tensor wire-cost scaling (openai/math), seesaw/Dirac neutrino mass generation, and standard 3-flavor PMNS Schrodinger evolution.
+candidates:
+  - id: A_smooth_multicenter_stereoma_flavor
+    description: >-
+      Three smooth chiral zero-mode centers on the common P272 stereoma wall
+      with right-handed neutral modes displaced toward the shadow face (-),
+      generating e/mu/tau hierarchy, light neutrinos, and 3-flavor PMNS oscillations.
+  - id: B_unsplit_and_degenerate_controls
+    description: >-
+      Exposing controls: coincident centers (no mass hierarchy) and degenerate
+      neutrino masses (Delta m^2 = 0 -> zero flavor oscillation).
+uniqueness_evidence: null
+selection_criteria:
+  - "Smooth continuum 1D overlap integrals Y^e_{ij} reproduce m_e, m_mu, m_tau (1 : 206.77 : 3477.2) to < 1e-4 relative error on O(1) wall-width separations."
+  - Neutral right-handed modes displaced toward shadow face yield Q_EM = 0, Delta m_21^2 = 7.42e-5 eV^2, Delta m_31^2 = 2.51e-3 eV^2, sum m_nu < 0.12 eV.
+  - Diagonalized U_PMNS is unitary to 1e-14, matches NuFIT (theta_12, theta_23, theta_13, delta_CP), and real-time 3-flavor ODE conserves total probability to 1e-12 while reproducing atmospheric & solar oscillation dips.
+candidate_universe:
+  scope: >-
+    Pack 4A matrix clearance (Rows 9, 10, 11) on unified P272 stereoma mainline;
+    dynamical origin of the 3 center coordinates from a multi-kink potential
+    minimum remains a constructive follow-up.
+  frozen_from:
+    - proposals/P272-wall-soliton-unification/proposal.yaml
+  route_families:
+    - A_smooth_multicenter_stereoma_flavor
+    - B_unsplit_and_degenerate_controls
+  append_only_expansions: []
+license_registry:
+  - id: L1_smooth_three_gen_charged_leptons
+    proposition: >-
+      Smooth Gaussian/sech chiral zero modes on a single smooth wall condensate
+      H(y) = v_H sech^2(y/w) overcome P272's single-slab ceiling md < 1 and
+      reproduce m_e : m_mu : m_tau = 1 : 206.77 : 3477.2 from O(1) geometric
+      separations (ATG quadratic wire-cost scaling).
+    status: earned
+    evidence: proposals/P278-three-gen-flavor-pmns/attempts/0001/results.json
+    earned_by: proposals/P278-three-gen-flavor-pmns/attempts/0001/derivation.md
+  - id: L2_neutral_stereoma_neutrinos_and_pmns
+    proposition: >-
+      Neutral right-handed modes displaced toward the shadow stereoma face yield
+      charge-0 neutrinos (sum m_nu = 0.059 eV < 0.12 eV), unitary U_PMNS matching
+      NuFIT mixing angles and Jarlskog J_CP, and real-time 3-flavor oscillations
+      over solar and atmospheric baselines (vs zero oscillation at Delta m^2 = 0).
+    status: earned
+    evidence: proposals/P278-three-gen-flavor-pmns/attempts/0001/results.json
+    earned_by: proposals/P278-three-gen-flavor-pmns/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: three-gen-leptons
+      positive_intent: Overcome single-slab ceiling via smooth multi-center stereoma overlaps yielding exact e, mu, tau masses.
+      requires: []
+      pass_licenses: [L1_smooth_three_gen_charged_leptons]
+      status: established
+    - id: neutrinos-and-pmns
+      positive_intent: Derive neutral shadow-displaced neutrinos, unitary PMNS angles, and real-time 3-flavor oscillation dynamics.
+      requires: [L1_smooth_three_gen_charged_leptons]
+      pass_licenses: [L2_neutral_stereoma_neutrinos_and_pmns]
+      status: established
+route_frontier:
+  active_obligation: openwave-pack4a-submission
+  considered: [A_smooth_multicenter_stereoma_flavor, B_unsplit_and_degenerate_controls]
+  tried: [smooth-split-fermion-overlaps, atg-wire-cost-scaling, pmns-svd-diagonalization, 3flavor-oscillation-ode, lean4-pack4]
+  failure_generated: [coincident-center-no-hierarchy, degenerate-mass-no-oscillation]
+  remaining: [dynamical-3kink-center-stabilization]
+execution_state: complete
+objective_state: complete

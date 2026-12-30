@@ -1,0 +1,82 @@
+{
+  "proposal": "P263",
+  "attempt": "0001",
+  "route_A": {
+    "detailed_balance_residual": "0",
+    "derived_edge_conductance": "p**(-beta*(n + 1))",
+    "Z_tree_zeta_p_beta_minus_1": "1/(1 - p**(1 - beta))",
+    "local_bost_connes_zeta_p_beta": "1/(1 - 1/p**beta)",
+    "root_stationary_prob_beta_gt_1": "1 - p**(1 - beta)",
+    "drift_ratio_p_1_minus_beta": "p**(1 - beta)",
+    "depth4_binary_tree_scan": [
+      {
+        "beta": 0.5,
+        "r_sqrt_pa": 1.189207115002721,
+        "detailed_balance_sym_err": 0.0,
+        "markov_vs_p260_err": 4.440892098500626e-16,
+        "finite_tree_root_weight_D4": 0.0889470746090553,
+        "infinite_tree_root_residue": 0.0,
+        "finite_tree_lambda1_D4": 0.07347534850065919,
+        "infinite_tree_gap_edge": 0.0357993323676529,
+        "regime": "hot_transient_no_inf_zero"
+      },
+      {
+        "beta": 1.0,
+        "r_sqrt_pa": 1.0,
+        "detailed_balance_sym_err": 0.0,
+        "markov_vs_p260_err": 2.220446049250313e-16,
+        "finite_tree_root_weight_D4": 0.2,
+        "infinite_tree_root_residue": 0.0,
+        "finite_tree_lambda1_D4": 0.12061475842818303,
+        "infinite_tree_gap_edge": 0.0,
+        "regime": "critical_null_recurrent"
+      },
+      {
+        "beta": 2.0,
+        "r_sqrt_pa": 0.7071067811865476,
+        "detailed_balance_sym_err": 0.0,
+        "markov_vs_p260_err": 0.0,
+        "finite_tree_root_weight_D4": 0.5161290322580645,
+        "infinite_tree_root_residue": 0.5,
+        "finite_tree_lambda1_D4": 0.24824775053023557,
+        "infinite_tree_gap_edge": 0.08578643762690492,
+        "regime": "cold_positive_recurrent"
+      },
+      {
+        "beta": 3.0,
+        "r_sqrt_pa": 0.5,
+        "detailed_balance_sym_err": 0.0,
+        "markov_vs_p260_err": 5.551115123125783e-17,
+        "finite_tree_root_weight_D4": 0.750733137829912,
+        "infinite_tree_root_residue": 0.75,
+        "finite_tree_lambda1_D4": 0.3940556653723868,
+        "infinite_tree_gap_edge": 0.25,
+        "regime": "cold_positive_recurrent"
+      }
+    ],
+    "mutation_broken_detailed_balance_asym": 0.25,
+    "route_A_verdict": "ESTABLISHED_DYNAMIC_REVERSIBLE_MARKOV_ORIGIN_OF_P260_WEIGHTS_CLASSICAL_DISSIPATIVE_ONLY"
+  },
+  "route_B": {
+    "Z_word_beta": "1/(1 - p**(1 - beta))",
+    "omega_P0_vacuum_weight": "1 - p**(1 - beta)",
+    "omega_SaSa_dag": "p**(-beta)",
+    "cuntz_resolution_residual": "0",
+    "kms_residual": "0",
+    "beta_to_1_plus_limits": {
+      "omega_P0": 0,
+      "sum_omega_SaSa_dag": 1
+    },
+    "truncated_fock_31_toeplitz_verified": true,
+    "mutation_single_prime_boson_fock_at_p2_beta1": 2,
+    "non_transferring_4d_items": [
+      "4D Minkowski Lorentzian metric and light cone",
+      "4D Weyl spinor representations and vertex/edge chirality assignment",
+      "4D diffeomorphism-invariant Einstein kinetic term and X - Y/2 spin-2 numerator"
+    ],
+    "route_B_verdict": "ESTABLISHED_TOEPLITZ_CUNTZ_KMS_ORIGIN_OF_WEIGHTS_AND_BETA1_TRANSITION_INTERNAL_ONLY"
+  },
+  "verdict": "ESTABLISHED_INTERNAL_THERMAL_AND_KMS_ORIGIN_WITHOUT_4D_SPACETIME_FUNCTOR",
+  "elapsed_seconds": 0.2524,
+  "status": "ALL_CHECKS_AND_MUTATIONS_VERIFIED"
+}

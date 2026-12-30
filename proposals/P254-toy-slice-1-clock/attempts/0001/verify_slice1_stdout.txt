@@ -1,0 +1,82 @@
+{
+  "proposal": "P254",
+  "attempt": "0001",
+  "route_A": {
+    "A1_kms_residual": "0",
+    "A1_zeta_pole_residue_sandwich": [
+      1,
+      1
+    ],
+    "A1_zeta_pole_residue_numeric_eps1e_12": 1.0000000000005773,
+    "A2_heat_vg_uv_limit": "oo",
+    "A2_os_vg_uv_limit": "c0",
+    "A2_os_phase_uv_limit": "c0",
+    "A2_os_vg2_minus_c02": "-c0**2*m**2/(c0**2*k**2 + m**2)",
+    "A3_padic_vladimirov_shell_jump_ratios_alpha2": {
+      "2": 4,
+      "3": 9,
+      "5": 25
+    },
+    "A_mutation_parabolic_fails_finite_cone": true,
+    "route_A_verdict": "BLOCKED_WITH_MISSING_BRIDGE"
+  },
+  "route_B": {
+    "B_symbolic": {
+      "mu0_sq": "delta**2",
+      "mu1_sq": "delta**2 + 3/w**2",
+      "norm0_sq": "4*w/3",
+      "norm1_sq": "2*w/3",
+      "overlap_01": "0",
+      "vg0_uv": "c0",
+      "vg1_uv": "c0",
+      "mass_sq_splitting": "3*c0**2/w**2"
+    },
+    "B_numerical_finest_L15_N800": {
+      "L": 15.0,
+      "N": 800,
+      "h": 0.03745318352059925,
+      "mu0_sq_num": 0.24973272664499427,
+      "mu1_sq_num": 3.2494819925861247,
+      "err_mu0_sq": 0.00026727335500573157,
+      "err_mu1_sq": 0.0005180074138753099,
+      "eval2_continuum": 4.2634678691677035,
+      "ortho_01": 1.0022961802753214e-14
+    },
+    "B_numerical_cone_speeds_kx1e4": {
+      "vg0": 1.6999999978772715,
+      "vg1": 1.6999999723794035,
+      "abs_diff": 2.5497868039181526e-08
+    },
+    "B_mutation_two_speed_cone_split": 0.40000001899890414,
+    "B_ladder_count": 9,
+    "route_B_verdict": "ESTABLISHED_FOR_MULTI_MODE_UNIVERSALITY_FROM_SUPPLIED_BULK_CONE"
+  },
+  "route_C": {
+    "C1_acoustic_metric": {
+      "pde_vs_covariant_box_residual": "0",
+      "det_f_up": "-rho0**3/cs**2",
+      "signature_2plus1": "(-, +, +)",
+      "gordon_c_gor_001_rest_speed_match": "0"
+    },
+    "C2_derived_two_mode_channel": {
+      "hydrostatic_equilibrium_residual": "0",
+      "liouville_potential_W_eff": "2*(2 - 3/cosh(y/w)**2)/w**2",
+      "mode0_mu_sq": "0 (massless even acoustic zero mode)",
+      "mode1_mu_sq": "3/w^2 (massive odd trapped acoustic mode)",
+      "acoustic_norm0": "4*rho_star*w/3",
+      "acoustic_norm1": "2*rho_star*w/3",
+      "acoustic_overlap_01": "0",
+      "derived_common_cone_speed": "cs"
+    },
+    "C3_mutations": {
+      "gp_ir_vg_over_cs_series": "3*kx**2*xi**2/2 + 1",
+      "gp_uv_vg_limit": "oo",
+      "gp_ir_excess_at_kxi_0p01": 0.00014999375043744934,
+      "gp_uv_ratio_at_kxi_2p0": 4.024922359499621,
+      "bimetric_second_sector_split": "-3/5"
+    },
+    "route_C_verdict": "ESTABLISHED_DERIVED_IR_LORENTZIAN_CONE_SINGLE_SECTOR_ONLY"
+  },
+  "elapsed_seconds": 1.231,
+  "status": "ALL_CHECKS_AND_MUTATIONS_VERIFIED"
+}

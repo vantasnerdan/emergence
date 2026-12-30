@@ -1,0 +1,126 @@
+id: P268
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@f47b42ec8fc568de89e239f7b7ede005c9b86c98'
+source_baseline: 'emergence@f47b42ec8fc568de89e239f7b7ede005c9b86c98'
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate Frontier 3 resolved-core quantum spectrum advance
+  directly upgrading P266 Attempt 0002's exact Adkins-Nappi benchmark parameters
+  f_pi=1, m_pi=1, m_V=sqrt(3), g_omega=15 and P267's e=0.1 five-Weyl sector).
+question: >-
+  For P266/P267's Adkins-Nappi B=1 soliton, how does restored spatial toroidal
+  vector inertia change the leading rigid-rotor gap and M1 rate, what static
+  K=0..3 stability evidence survives mesh/box refinement, and what remains
+  uncomputed in the rotating spectrum, physical quadrupole and inclusive width?
+positive_objective: >-
+  Preserve exact convective-current, toroidal ODE/backreaction, virial, SU(2)
+  M1 and Kroll-Wada identities and the coupled six-ODE classical family.
+  Resolve both independent K=1 radial symmetry profiles with mass-metric
+  eigenpair/Rayleigh residuals, three meshes and two boxes in all K=0..3 channels.
+  Report leading rigid-rotor levels, M1 and resolution-cut Dalitz rates, and
+  dimensionally correct conditional mass-quadrupole scaling at P267's actual
+  reduced Planck scale without asserting a bound-clock or inclusive lifetime.
+claims_proposed: []
+invariants:
+  - Clean-slate #252 track: no edits to P254-P267 immutable attempt files or registry claims.
+  - Exact parameter continuity with P266 Attempt 0002 (f_pi=1, m_pi=1, m_V=sqrt(3), g_omega=15) and P267 (e=0.1, five Weyls {1, 5, -7, -8, 9}).
+  - Separate leading collective-coordinate rotor quantization from non-rigid centrifugal shifts, radiative loops and microscopic origin of (m_V, g_omega).
+  - State the logarithmic collinear IR divergence of exclusive massless 5-Weyl Dalitz pair emission explicitly; do not infer an inclusive KLN calculation.
+  - Static Omega=0 Hessian is distinct from finite-Omega dynamical modes; finite mesh/box evidence is not a continuum proof.
+  - Leading rigid-rotor quantization omits non-rigid O([J(J+1)]^2) shifts and quantum loops.
+  - P267 epsilon=1e-3 gives M_rel=1e9 f_pi, reduced M_Pl=2e9 f_pi and G_N=1/(8 pi M_Pl^2).
+  - Static spherical quadrupole vanishes; an isoscalar mass quadrupole cannot change exact isospin.
+  - The rotor gap exceeds P267 Lambda_IR=0.5 f_pi; Planck-normalized GW scaling is not a controlled matched-body IR transition prediction.
+allowed_imports:
+  - Standard SU(2) Skyrme/Adkins-Nappi collective-coordinate quantization, Finkelstein-Rubinstein spin-isospin locking, static Sturm-Liouville Hessian, leading M1 and cut Kroll-Wada rates, and conditional mass-quadrupole scaling with uncomputed transition coefficient.
+candidates:
+  - id: A_full_toroidal_3D_quantum_rotor_clock
+    description: >-
+      Coupled six-ODE Adkins-Nappi family with toroidal inertia, static K=0..3
+      mesh/box spectrum, leading rigid-rotor sub-pion-threshold gap and M1 rate,
+      resolution-cut 5-Weyl Dalitz rate, and conditional deformed GW scaling.
+  - id: B_spherical_restricted_P266_control
+    description: >-
+      Exposing control omitting spatial toroidal omega_i (tor_flag=0): recovers
+      P266 Attempt 0002's Lambda_pi identically, leaving Delta E(3/2 -> 1/2) =
+      1.6319 f_pi > m_pi above the strong pion emission threshold.
+uniqueness_evidence: null
+selection_criteria:
+  - Exact symbolic closure of convective baryon current, toroidal ODE, scaling virial, SU(2) M1 integral, and Dalitz integral.
+  - Converged 6-ODE coupled non-rigid BVP (|B-1| < 1e-7, virial < 1e-7, toroidal Gauss < 1e-6, Legendre dE/dJ = Omega < 1e-4).
+  - Static K=0..3 three-mesh/two-box audit; two K=1 radial symmetry modes with angular multiplicity 3 each, O(h^2) eigenvalue/Rayleigh convergence and mass-metric residuals.
+  - Resolved nonsymmetry modes above threshold and continuum box scaling are finite evidence, not proof excluding shallow bound states or all K sectors.
+  - Exposing mutations confirming P266 recovery at tor_flag=0, Derrick collapse at g_omega=0, and negative K=0 mode under wrong-sign vector coupling.
+candidate_universe:
+  scope: >-
+    Frontier 3 toroidal inertia, sampled static spectrum and leading
+    collective-coordinate radiation in P267's chiral U(1) EFT; not full UV closure.
+  frozen_from:
+    - emergence/README.md (Open Microscopic UV Frontier 3)
+    - proposals/P266-stage4-compact-emitters-clocks/attempts/0002/verify_p266_v2.py
+    - memory/marvin/proposals/P267-conserved-eft.md
+  route_families:
+    - A_full_toroidal_3D_quantum_rotor_clock
+    - B_spherical_restricted_P266_control
+  append_only_expansions: []
+license_registry:
+  - id: L1_toroidal_inertia_and_nonrigid_6ode
+    proposition: >-
+      Exact convective baryon current B = (Omega x x) B^0(r) and coupled 6-ODE
+      non-rigid BVP add positive spatial toroidal inertia Lambda_toroidal =
+      0.701638 (+76.33% over P266's Lambda_pi = 0.919195), satisfy exact virial
+      (<= 1.17e-9) and Legendre dE/dJ = Omega (2.67e-5), and pull Delta E(3/2 -> 1/2)
+      below the pion threshold (1.6319 -> 0.9255 f_pi < m_pi).
+    status: earned
+    evidence: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/results.json
+    earned_by: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/derivation.md
+  - id: L2_3d_grand_spin_stability
+    proposition: >-
+      Static Omega=0 constrained Hessian in K=0..3 reproduces two independent
+      radial K=1 symmetry profiles, each with angular multiplicity three.
+      Three meshes show O(h^2) eigenvalue/Rayleigh convergence to zero; two boxes
+      show continuum-floor scaling above m_pi^2. Eigenpair and analytic-profile
+      mass-metric residuals are reported. This is finite numerical evidence,
+      not an all-K continuum proof or a rotating dynamical stability result.
+    status: earned
+    evidence: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/results.json
+    earned_by: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/derivation.md
+  - id: L3_leading_quantum_radiation_budget
+    proposition: >-
+      Leading rigid-rotor J=3/2 to 1/2 gap is 0.925450 f_pi, with M1 width
+      5.921e-5 f_pi and Q_M1=1.563e4 at e=0.1. The resolution-cut Kroll-Wada
+      integral has the massless 5-Weyl collinear logarithm; no inclusive width
+      or bound-clock lifetime is derived. Correct GW scaling contains
+      M0^2 r_rms^4 (Omega_def/m_pi)^4 at reduced M_Pl=2e9 f_pi, with uncomputed
+      transition coefficient; the pure graviton transition is zero at exact isospin.
+    status: earned
+    evidence: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/results.json
+    earned_by: proposals/P268-resolved-core-quantum-spectrum/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: toroidal-clock
+      positive_intent: Restore spatial toroidal vector inertia at O(Omega^2) and verify full coupled 6-ODE non-rigid equilibrium.
+      requires: []
+      pass_licenses: [L1_toroidal_inertia_and_nonrigid_6ode]
+      status: established
+    - id: stability-3d
+      positive_intent: Audit static K=0..3 constrained-Hessian modes with mesh, box, eigenpair and analytic symmetry-profile checks.
+      requires: [L1_toroidal_inertia_and_nonrigid_6ode]
+      pass_licenses: [L2_3d_grand_spin_stability]
+      status: established
+    - id: quantum-radiation
+      positive_intent: Compute leading rigid-rotor M1 and cut Dalitz rates and conditional GW scaling, preserving uncomputed lifetime/rotating-spectrum scope.
+      requires: [L1_toroidal_inertia_and_nonrigid_6ode, L2_3d_grand_spin_stability]
+      pass_licenses: [L3_leading_quantum_radiation_budget]
+      status: established
+route_frontier:
+  active_obligation: rotating-spectrum-and-inclusive-radiation
+  considered: [A_full_toroidal_3D_quantum_rotor_clock, B_spherical_restricted_P266_control]
+  tried: [sympy-toroidal-closure, coupled-6ode-bvp, stretched-fv-grand-spin-K0-K3, su2-haar-m1-and-kroll-wada-dalitz]
+  failure_generated: [exclusive-massless-dalitz-collinear-log, J-5over2-above-pion-threshold, unbounded-nonrigid-threshold-shift, exact-isospin-forbids-graviton-transition, gap-above-P267-matched-IR]
+  remaining: [finite-Omega-dynamical-spectrum, all-K-continuum-stability-proof, nonrigid-quantum-level-shifts, deformed-isospin-breaking-transition-quadrupole, inclusive-collinear-safe-radiation-and-lifetime, microscopic-derivation-of-mV-and-g_omega-from-wall-fermions, full-1loop-casimir-mass-shift]
+execution_state: complete
+objective_state: complete

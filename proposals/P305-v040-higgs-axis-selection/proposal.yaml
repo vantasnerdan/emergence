@@ -1,0 +1,153 @@
+id: P305
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@a737c4e'
+source_baseline: 'emergence@a737c4e'
+selected_attempt: '0003'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The calibrated light branch retained an excessive charm mass and zero quark CP violation, an unresolved sign choice and a hard threshold failure. Its bulk Yukawa coupling to a scalar doublet is forbidden by six-dimensional Lorentz symmetry.
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0001/derivation.md
+    withdrawn_licenses: []
+  - attempt: '0002'
+    reason: Its three extra doublets near 200 GeV and its flux scale of 6 PeV are excluded by flavor data. It has the same forbidden scalar coupling as 0001.
+    evidence: proposals/P310-low-energy-limits/attempts/0001/derivation.md
+    withdrawn_licenses: []
+question: Can a common magnetic clock and a sterile link support the P297 flavor axes after coupling all four doublet sectors?
+claims_proposed: []
+allowed_imports: [P283, P289, P297, P299, P310]
+candidates:
+  - id: local
+    description: Local winding square and Gaussian projection.
+  - id: hop
+    description: Finite-range magnetic link with explicit soft breaking and thresholds.
+  - id: sterile_link
+    description: Three-site sterile sector with a dynamical real matrix order parameter.
+  - id: linked_quarks
+    description: An oriented sterile boundary and a relative quark rotation with three matched angles and a shared phase.
+  - id: gram_completion
+    description: A one-loop test of complementary charged Yukawa tensors with three heavy thresholds.
+  - id: fixed_point_link
+    description: One assumed link between the four doublets at all four fixed points, a quartic for the top doublet and a flux scale of 17 PeV.
+  - id: vector_doublets
+    description: Each doublet is the spin-aligned internal component of a massive charged six-dimensional vector with magnetic moment 2.
+candidate_universe:
+  scope: Fixed torus and explicit four-dimensional effective potential through two excited Landau levels, tested through level four.
+  frozen_from:
+    - proposals/P283-flavor-alignment-and-gauged-currents/proposal.yaml
+    - proposals/P289-baryon-isospin-ordering/proposal.yaml
+    - proposals/P297-lepton-neutrino-pmns/proposal.yaml
+    - proposals/P299-running-coupling-weak-decays/proposal.yaml
+    - proposals/P305-v040-higgs-axis-selection/attempts/0001/results.json
+    - proposals/P305-v040-higgs-axis-selection/attempts/0002/results.json
+  route_families: [local, hop, sterile_link, linked_quarks, gram_completion, fixed_point_link, vector_doublets]
+  append_only_expansions:
+    - attempt: '0002'
+      reason: Test the unprotected direction and the failed charm and mixing outputs of the original textures.
+      added: [linked_quarks, gram_completion]
+    - attempt: '0003'
+      reason: Raise the extra doublets and the gluon levels above the flavor limits of P310, and replace a Yukawa coupling that six-dimensional Lorentz symmetry forbids.
+      added: [fixed_point_link, vector_doublets]
+license_registry:
+  - id: L1_conditional_axes
+    proposition: The matched hop potential selects the specified axes to within three parts in ten million in the tested truncation.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0001/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0001/derivation.md
+  - id: L2_sterile_rank
+    proposition: A full-rank sterile link permits the conditional P297 seesaw and leaves the CP conjugate branch open.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0001/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0001/derivation.md
+  - id: L3_oriented_phase
+    proposition: A boundary source on every clock eigenspace selects the positive link and permits a basis-independent shared phase given the fitted Majorana operator.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0002/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md
+  - id: L4_matched_quarks
+    proposition: With matched quark masses and mixing angles, the chosen phase link supports opposite nonzero CP invariants in the two sectors and a stable tree-level scalar minimum.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0002/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md
+  - id: L5_spectral_test
+    proposition: The chosen positive Gram completion cancels the one-loop directional term in the infinite-cutoff limit but at a flux scale of 6 PeV fails the finite-cutoff shape test after a small mass detuning.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0002/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0002/derivation.md
+  - id: L6_single_light_higgs
+    proposition: With an assumed link of equal weight at the four fixed points, projected on the clock ground states, one light doublet remains and the other three lie at 1.5 to 2.3 TeV. Masses, mixings and axes are kept, and the spectrum meets the tested flavor, Higgs coupling and direct search limits.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0003/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0003/derivation.md
+  - id: L7_stability_window
+    proposition: One added quartic for the top doublet keeps the running potential stable up to the first excited doublet at 1.59 PeV at one and two loops, within a window 15 percent wide at one loop when the heavy doublets are matched at the lightest of their masses.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0003/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0003/derivation.md
+  - id: L8_link_forbidden
+    proposition: The declared Yukawa, Majorana, clock and quartic terms keep three relative doublet phases, so they generate no link at any order of perturbation theory. Equal weights at the four points follow from no symmetry of the model. Five of the six pairs also carry flux charge and need a charged field.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0003/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0003/derivation.md
+  - id: L9_vector_doublets
+    proposition: A scalar doublet has no bulk Yukawa coupling to two fermions of equal six-dimensional chirality. The spin-aligned internal component of a massive charged vector with an assumed magnetic moment 2 has one, with the same profiles, parities, fixed-point values and level gaps. Its partners start at 17 PeV, without ghosts or tachyons at quadratic order.
+    status: earned
+    evidence: proposals/P305-v040-higgs-axis-selection/attempts/0003/results.json
+    earned_by: proposals/P305-v040-higgs-axis-selection/attempts/0003/derivation.md
+obligation_graph:
+  nodes:
+    - id: spectrum
+      positive_intent: Compare fully minimized sign branches and check neutral and charged stability.
+      requires: []
+      pass_licenses: [L1_conditional_axes]
+      status: established
+    - id: rank
+      positive_intent: Separate neutral VEV selection from sterile flavor alignment.
+      requires: [L1_conditional_axes]
+      pass_licenses: [L2_sterile_rank]
+      status: established
+    - id: orientation
+      positive_intent: Distinguish a physical phase from a sterile basis convention.
+      requires: [L2_sterile_rank]
+      pass_licenses: [L3_oriented_phase]
+      status: established
+    - id: flavor
+      positive_intent: Solve the coupled mass and axis system including complex quark mixing and confront the residuals.
+      requires: [L1_conditional_axes, L3_oriented_phase]
+      pass_licenses: [L4_matched_quarks]
+      status: established
+    - id: threshold
+      positive_intent: Quantify sensitivity of the matched solution to a directional one-loop threshold.
+      requires: [L4_matched_quarks]
+      pass_licenses: [L5_spectral_test]
+      status: established
+    - id: heavy-doublets
+      positive_intent: Find a spectrum with one light doublet that meets the measured limits and stays stable.
+      requires: [L4_matched_quarks]
+      pass_licenses: [L6_single_light_higgs, L7_stability_window, L8_link_forbidden]
+      status: established
+    - id: covariant-yukawas
+      positive_intent: Give every bulk Yukawa coupling a six-dimensional Lorentz-invariant form without changing the tensors.
+      requires: [L4_matched_quarks]
+      pass_licenses: [L9_vector_doublets]
+      status: established
+    - id: vector-origin
+      positive_intent: Derive the charged vectors, their masses and their magnetic moment from a gauge theory, with its cutoff.
+      requires: [L9_vector_doublets]
+      pass_licenses: []
+      status: open
+    - id: link-origin
+      positive_intent: Derive the link, its size and its weights from fields of the model or a stated extension.
+      requires: [L8_link_forbidden]
+      pass_licenses: []
+      status: open
+route_frontier:
+  active_obligation: link-origin
+  considered: [local, hop, sterile_link, linked_quarks, gram_completion, fixed_point_link, vector_doublets]
+  tried: [local, hop, sterile_link, linked_quarks, gram_completion, fixed_point_link, vector_doublets]
+  failure_generated: [local-oscillator-mixing, unsuppressed-threshold, inverted-light-quarks, common-copy-rank, single-vev-rank, unlinked-CP, detuned-threshold, lepton-poles, individual-CKM, light-extra-doublets, light-gluon-levels, forbidden-scalar-yukawa]
+  remaining: [link-origin, vector-origin, heavy-threshold-matching, ultraviolet-matching, sterile-origin, flavor-parameter-origin, pole-mass-conversion]
+execution_state: complete
+objective_state: open

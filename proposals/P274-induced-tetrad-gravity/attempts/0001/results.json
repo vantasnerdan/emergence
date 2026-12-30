@@ -1,0 +1,26 @@
+{
+  "proposal": "P274",
+  "cofactor_and_lorentz": {
+    "cofactor_identity_verified": true,
+    "so13_metric_invariance_order1_and_2": true,
+    "V_linear_in_L": 0,
+    "V_quad_exact": "c * (beta1 + 2*c*beta2 + c^2*beta3) * (b1^2 + b2^2 + b3^2 - r1^2 - r2^2 - r3^2)",
+    "H6_det_exact": "-64*c**6*(beta1 + 2*beta2*c + beta3*c**2)**6",
+    "auxiliary_kinetic_matrix": "identically 0 (eliminated algebraically at L=0; zero propagating ghosts)"
+  },
+  "sakharov_and_radiative": {
+    "CR_plus_conformal": 10,
+    "CR_plus_minimal": 14,
+    "CR_minus_mirror": 12,
+    "Lambda_ratio_minus_over_plus": 350.0,
+    "induced_mixing_chi_conformal": 6.8027210884353745e-06,
+    "cassini_analytic_bound": 8.625e-06,
+    "beta_123_matter_loop_shift": [
+      0,
+      0,
+      0
+    ],
+    "decoupled_d2_vol_dN2": 0,
+    "double_coupled_d2_vol_dN2_at_n1_0p3": 0.49408108362157116
+  }
+}

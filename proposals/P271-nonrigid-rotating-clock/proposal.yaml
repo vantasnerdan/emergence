@@ -1,0 +1,75 @@
+id: P271
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@e627fb68cca78b54fb0bf9f22cd6f3396c600804'
+source_baseline: 'emergence@e627fb68cca78b54fb0bf9f22cd6f3396c600804'
+canonical_issue: '252'
+question: >-
+  Can a deformable B=1 Adkins–Nappi core actually carry both P268 spin proxies
+  below the pion frequency, survive coupled shape and Proca perturbations,
+  and send a periodic signal into the massless wall photon?
+positive_objective: >-
+  Construct a localized finite-frequency source and propagate its perturbations.
+  Compare the two fixed-charge energies on the same branch. Supply initial fields
+  for unrestricted M13.5 evolution and calculate the finite-wavelength signal
+  in a neutral, gauge-invariant extension.
+claims_proposed: []
+invariants:
+  - Keep the P268 strong parameters f_pi=m_pi=1, m_V^2=3, g_omega=15 and positive Gauss energy.
+  - Conserve the canonical charge including the convective spatial current in the closed model.
+  - Distinguish Omega, the difference of fixed-charge energies and a quantized transition frequency.
+  - State the probe coupling and observable; classical inclusive power is not a spin-resolved lifetime.
+candidates:
+  - id: spherical
+    description: P268 restricted rotating solution and leading rigid-rotor comparison.
+  - id: axial
+    description: Independent charged and longitudinal deformations with both massive vector responses.
+  - id: visible
+    description: Neutral mixed pion-vector-photon coupling on the deformable source, in weak response.
+candidate_universe:
+  scope: Conditional parent EFT and its neutral radiative extension, not the microscopic wall or the slow matched-body EFT.
+  route_families: [spherical, axial, visible]
+  append_only_expansions: []
+license_registry:
+  - id: fixed-charge
+    proposition: Legendre completion, two-shape gap sandwich and conditional common-class envelope bound.
+    status: earned
+    evidence: formal/Emergence/NonrigidClock.lean
+  - id: rotating-branch
+    proposition: Numerical axial equilibria and stability in the specified shape and coupled dynamical spaces.
+    status: earned
+    evidence: proposals/P271-nonrigid-rotating-clock/attempts/0001/results.json
+    earned_by: proposals/P271-nonrigid-rotating-clock/attempts/0001/branch.md
+  - id: neutral-signal
+    proposition: Leading emission and inclusive five-Weyl spectral correction for a prescribed, conserved source.
+    status: earned
+    evidence: proposals/P271-nonrigid-rotating-clock/attempts/0001/response.json
+    earned_by: proposals/P271-nonrigid-rotating-clock/attempts/0001/derivation.md
+obligation_graph:
+  nodes:
+    - id: shape
+      positive_intent: Reach both charges on a localized branch and compare their energies.
+      requires: []
+      pass_licenses: [fixed-charge, rotating-branch]
+      status: established
+    - id: probe
+      positive_intent: Drive a transverse photon with the same nonrigid profile and distinguish the polarization contribution.
+      requires: [shape]
+      pass_licenses: [neutral-signal]
+      status: established
+    - id: unrestricted
+      positive_intent: Test nonaxisymmetric and radiating perturbations on the full three-dimensional evolution.
+      requires: [shape]
+      pass_licenses: []
+    - id: quantum
+      positive_intent: Determine the spin-projected dressed transition poles and inclusive lifetime.
+      requires: [shape, probe, unrestricted]
+      pass_licenses: []
+route_frontier:
+  active_obligation: unrestricted
+  considered: [spherical, axial, visible]
+  remaining: [unrestricted-3D-evolution, spin-projection, quantum-matching, microscopic-portal]
+execution_state: active
+objective_state: active

@@ -1,0 +1,102 @@
+{
+  "proposal": "P280",
+  "title": "Target A Single-Metric Stereoma GPU Suite (RTX 3070 CuPy)",
+  "wall_s": 143.29383895196952,
+  "single_metric_maxwell_rho": {
+    "b_slab": 2.0,
+    "lam1_warped_discrete": 2.2144011970819384,
+    "lam2_warped_discrete": 6.980193331881344,
+    "m_a1_over_m_rho_discrete": 1.7754382496589092,
+    "lam1_flat_control": 0.6168193101737243,
+    "photon_neumann_warped": {
+      "E0": 10.752479220417486,
+      "E1": 10.752479324974008,
+      "energy_drift": 9.723945475227604e-09,
+      "vg_continuum_theory": 1.0,
+      "vg_discrete_theory": 0.992197667229329,
+      "vg_measured": 0.9901043536021487,
+      "vg_rel_err_vs_continuum": 0.009895646397851343,
+      "vg_rel_err_vs_discrete": 0.002109774792180111,
+      "mode_purity": 0.9999999999999998
+    },
+    "rho_dirichlet_warped": {
+      "E0": 16.613549063529153,
+      "E1": 16.61354908953862,
+      "energy_drift": 1.5655575145943487e-09,
+      "vg_continuum_theory": 0.8022881024845917,
+      "vg_discrete_theory": 0.7952884260510338,
+      "vg_measured": 0.79514960333009,
+      "vg_rel_err_vs_continuum": 0.008897675451492573,
+      "vg_rel_err_vs_discrete": 0.0001745564456823609,
+      "mode_purity": 0.9999999999999998
+    },
+    "rho_dirichlet_flat_control": {
+      "E0": 12.382538007132316,
+      "E1": 12.382538089507033,
+      "energy_drift": 6.652490529650413e-09,
+      "vg_continuum_theory": 0.9308046769251164,
+      "vg_discrete_theory": 0.923220068995834,
+      "vg_measured": 0.9221207643010466,
+      "vg_rel_err_vs_continuum": 0.009329468189563449,
+      "vg_rel_err_vs_discrete": 0.0011907287673924283,
+      "mode_purity": 1.0
+    }
+  },
+  "solitons_3d_targetA": {
+    "params": {
+      "N": 80,
+      "L": 4.0,
+      "m_pi": 1.5104978354978353,
+      "m_V": 8.39025974025974,
+      "kappa4": 0.018940346738642058,
+      "g_omega_5d_cs": 8.719413695297714
+    },
+    "B1_full_targetA": {
+      "E_tot": 14.540761695030177,
+      "M_cl_MeV": 1343.5663806207886,
+      "E2": 8.074152158020464,
+      "E0": 0.4507786266934779,
+      "E4": 3.178223320028025,
+      "Ew": 2.8376075902882114,
+      "B_tot": 0.9960883417472757,
+      "r_rms_units": 0.22821990673712053,
+      "r_rms_fm": 0.4873803578312295,
+      "Q_zz_body_units": 1.4767134859051344e-18,
+      "Q_zz_body_fm2": 6.7348083065564e-18,
+      "Q_d_lab_axial_fm2": -1.3469616613112803e-18,
+      "max_grad": 0.0399833441280463
+    },
+    "B2_full_targetA": {
+      "E_tot": 27.837615631005704,
+      "M_cl_MeV": 2572.195684304927,
+      "E2": 15.67648162999764,
+      "E0": 0.9471941375974345,
+      "E4": 5.965372098957775,
+      "Ew": 5.248567764452856,
+      "B_tot": 1.994017901591413,
+      "r_rms_units": 0.3199804201895671,
+      "r_rms_fm": 0.6833416677827973,
+      "Q_zz_body_units": -0.05025803432637455,
+      "Q_zz_body_fm2": -0.22921049362869314,
+      "Q_d_lab_axial_fm2": 0.045842098725738634,
+      "max_grad": 0.06454575439282556,
+      "binding_fraction": 0.042773129260477494,
+      "E_bind_MeV": 114.9370769366497
+    },
+    "B1_pion_only_shrinkage_control": {
+      "E_tot": 0.1557663909359157,
+      "M_cl_MeV": 14.392814522478613,
+      "E2": 0.10289470310294908,
+      "E0": 0.05286343696130002,
+      "E4": 8.250871666601512e-06,
+      "Ew": 0.0,
+      "B_tot": 3.872176328266042e-11,
+      "r_rms_units": 0.0,
+      "r_rms_fm": 0.0,
+      "Q_zz_body_units": 0.0,
+      "Q_zz_body_fm2": 0.0,
+      "Q_d_lab_axial_fm2": -0.0,
+      "max_grad": 1.3508639729807557
+    }
+  }
+}

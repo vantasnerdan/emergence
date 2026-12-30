@@ -1,0 +1,55 @@
+{
+  "proposal": "P261",
+  "attempt": "0001",
+  "combined_spin_induced_gravity": {
+    "N_eff_formula": "-N0*(6*xi - 1) - 4*N1 + NW",
+    "M_ind_sq_prefactor": "Lambda^2 / (96 pi^2) * N_eff",
+    "dof_vacuum_balance_formula": "N0 + 2*N1 - 2*NW",
+    "benchmarks_xi0": {
+      "minimal_5weyl_wall_N0_2_NW_5_N1_1": {
+        "N_eff": 3,
+        "dof_balance": -6
+      },
+      "sm_1gen_u1_wall_N0_2_NW_15_N1_1": {
+        "N_eff": 13
+      },
+      "full_SM_N0_4_NW_45_N1_12": {
+        "N_eff": 1
+      }
+    },
+    "mutations": {
+      "mut1_gauge_dominated_N1_2": -1,
+      "mut2_nonminimal_xi_half": -3,
+      "mut_pure_gauge_N1_1": -4
+    }
+  },
+  "anomaly_freedom_and_photon_cone": {
+    "minimal_5weyl_chiral_set": {
+      "N_W": 5,
+      "sum_q": 0,
+      "sum_q2": 220,
+      "sum_q3": 0,
+      "purely_chiral": true
+    },
+    "sm_1gen_6Y_chiral_set": {
+      "N_W": 15,
+      "sum_q": 0,
+      "sum_q2": 120,
+      "sum_q3": 0,
+      "purely_chiral": true
+    },
+    "ward_identity_residual": "0 (exact 4-vector zero)",
+    "induced_transverse_dispersion_factor": "-C_log*vf**2*(p0 - p1*vf)*(p0 + p1*vf)",
+    "induced_c_gamma_sq_over_vF_sq": "1",
+    "mutations": {
+      "mut3_bare_gauge_speed_split": -0.3131570624856853,
+      "mut4_single_q1_anomalies": {
+        "sum_q": 1,
+        "sum_q3": 1
+      }
+    }
+  },
+  "verdict": "ESTABLISHED_CONDITIONAL_SINGLE_WALL_COEXISTENCE_BENCHMARK",
+  "elapsed_seconds": 0.3954,
+  "status": "ALL_CHECKS_AND_MUTATIONS_VERIFIED"
+}

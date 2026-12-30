@@ -1,0 +1,239 @@
+id: P255
+schema_version: 2
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+question: >-
+  At exploratory discovery scope, compare a two-sided 4+1D wall with an
+  arithmetic-motivated branching tree on each shared background: is there a
+  normalizable unpaired 3+1D Weyl zero mode and healthy conserved-source
+  Einstein exchange with a positive massless pole and trace coefficient -1/2?
+  Identify supplied cone/gravity, mirrors, extra modes, and the missing
+  arithmetic-to-real dictionary without promoting a claim.
+campaign_type: discovery
+target_kind: mechanism_selection
+status: draft
+execution_authorized: false
+discovery_deliverable: memory/marvin/proposals/P255-dividing-interface.md
+discovery_state: complete
+shared_plan:
+  id: emergence-p255-20261218
+  initial_revision: e92c3946fa7ae9edee86d83768ad82c66036c3b2f7c88eda2fb5e73aaecb156c
+  template: original-physics-invention
+  template_revision: 0e9292432ffbf22ed7eabf5520a1c15404c0f20859e4b6e46fe2e7807bd861ac
+  work_item: interface
+  sole_writer: InterfaceSol
+candidate_universe:
+  scope: >-
+    Issue 252 Toy Slice 2 wall-versus-tree discovery comparison; full Stage
+    0-5 emergence remains open. Only two draft records may be written.
+  frozen_from:
+    - Issue 252 objective and explicit exploratory scope
+    - Owner assignment and Neon discovery-only permission
+    - Accepted v0.183.0 canon at the immutable checkout
+    - Named primary sources and TreeSources read-only evidence
+  route_families:
+    - A-two-sided-RS2-odd-mass-probe
+    - B-full-branching-shift-and-graph-tensor-completion
+  append_only_expansions:
+    - Weighted trees or finite-rank defects remain unexecuted alternatives
+    - Smooth dynamical walls and localized gauge sectors remain unexecuted
+obligation_graph:
+  nodes:
+    - id: wall-decision
+      positive_intent: Resolve chirality and complete conserved-source exchange on the same RS2 background
+      requires: []
+      pass_licenses: [L-wall]
+      does_not_license: [Substrate emergence, Derived Lorentz cone, SM gauge theory, Nonlinear wall stability]
+      maximum_verdict: Conditional analytic exploratory result
+      failure_scope: Specified two-sided thin brane and Dirac probe with action-derived norms
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: Two-sided RS2 with a=exp(-k abs(y)) and odd Dirac mass m sign(y)
+        symmetry_or_conservation: Supplied 4D Poincare symmetry; conserved brane sources; bulk diffeomorphism constraints
+        ensemble: Linear probe modes and linear conserved-source exchange about the same vacuum
+        variational_functional: M5^3/2 Einstein-Hilbert bulk action plus tuned tension and minimally coupled odd-mass Dirac probe
+        admissible_space: Entire y line; both chiralities; weighted fermion norm; single-brane junction and retarded regular horizons
+        representation_coverage: Even sourced and odd unsourced tensor continuum; both fermion chiralities; brane bending retained
+        observable: Fermion kernel norm and mirror; isolated positive Einstein pole with full trace coefficient and KK residues
+        numerical_representation: Exact analytic norm and factorization; no mesh or numerical execution
+        permitted_verdict: One normalizable Weyl zero profile for m>k/2 and inherited Einstein exchange at long distance
+    - id: tree-decision
+      positive_intent: Resolve zero-mode multiplicity and full tensor source response without discarding nonradial sectors
+      requires: []
+      pass_licenses: [L-tree]
+      does_not_license: [Universal arithmetic no-go, Derived spacetime, Nonlinear ghost freedom, Anomaly-free chiral gauge theory]
+      maximum_verdict: Representation-scoped analytic exploratory result
+      failure_scope: Rooted q-ary tree with counting norm, D=t(Vdagger-r), and positive graph-Laplacian Fierz-Pauli completion
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: Rooted q-ary component of Bruhat-Tits tree times externally supplied Minkowski M4
+        symmetry_or_conservation: Supplied real 4D Poincare symmetry and conserved root sources
+        ensemble: Linear L/R Weyl modes and quadratic spin-two exchange
+        variational_functional: Positive vertex Weyl and linearized Einstein kinetic terms; Hermitian D mass and edge Fierz-Pauli differences
+        admissible_space: Full l2 counting-measure vertex Hilbert space with all siblings and all depths
+        representation_coverage: Pure-isometry decomposition over every wandering vector; no radial projection
+        observable: Kernel/cokernel multiplicity; massless-pole weight; massive trace coefficient and positive spectral residues
+        numerical_representation: Exact shift decomposition and L >= (sqrt(q)-1)^2; no finite-tree numerical surrogate
+        permitted_verdict: Infinite unpaired chiral zero modes for 0<r<1; healthy supplied massive spin-two tower but no Einstein pole
+    - id: comparison
+      positive_intent: Deliver a sourced decision and explicit arithmetic dictionary with limits
+      requires: [L-wall, L-tree]
+      pass_licenses: [L-comparison]
+      does_not_license: [Claim promotion, Completion of issue 252, Campaign execution permission]
+      maximum_verdict: Concrete discovery brief
+      failure_scope: These two specified model families only
+      unlocks: [arithmetic-bridge]
+      status: established
+      license_chain:
+        object: Aligned prose and YAML discovery records comparing both observables
+        symmetry_or_conservation: Preserve accepted canon and physical source/norm meanings
+        ensemble: Discovery comparison, not a production campaign
+        variational_functional: Compare the exact actions above without identifying them with arithmetic data
+        admissible_space: Both full prototype spaces; broader alternatives retained as open
+        representation_coverage: Traceful sources, mirrors, nonradial sectors and supplied hypotheses explicit
+        observable: Which ingredient actually supplies chirality, tensor gauge structure and causal cone
+        numerical_representation: Sourced hand derivation only; record checks are not physics verification
+        permitted_verdict: Retain RS2 as conditional benchmark; tree obstruction selects missing dictionary and finite-multiplicity mechanisms
+    - id: arithmetic-bridge
+      positive_intent: Construct a real Lorentzian action and finite chiral sector from arithmetic modification data
+      requires: []
+      pass_licenses: []
+      does_not_license: [Execution under this draft, Calling a formal frame a real interface]
+      maximum_verdict: Open unexecuted research question
+      failure_scope: No universal verdict; multiple alternative constructions remain
+      unlocks: []
+      status: active
+      license_chain:
+        object: Currently missing arithmetic-to-real field/action map
+        symmetry_or_conservation: Must derive or explicitly supply real causal and tensor gauge structure
+        ensemble: Not constructed or executed
+        variational_functional: Missing rather than inferred from Frobenius or product formula
+        admissible_space: Must state real physical norms, boundary data and all chiral sectors
+        representation_coverage: No coverage claimed beyond the two explicit prototypes
+        observable: Same normalizable chiral and full conserved-source Einstein observables
+        numerical_representation: No numerical run can replace the absent construction
+        permitted_verdict: Open; requires new owner authorization for claim-bearing execution
+license_registry:
+  - id: L-wall
+    proposition: >-
+      On the specified RS2 background, k>0, M5^3>0 and m>k/2 give one
+      normalizable Weyl zero profile per supplied Dirac species and a
+      positive inherited Einstein pole k/M5^3 times (X-Y/2)/s, with
+      healthy gapless KK corrections; the Lorentz cone and bulk action
+      are supplied. No autonomous gapped chiral gauge theory follows.
+    status: earned
+    evidence: memory/marvin/proposals/P255-dividing-interface.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol exploratory derivation from RS2, Garriga-Tanaka, Bajc-Gabadadze and Kaplan imports; not accepted canon
+  - id: L-tree
+    proposition: >-
+      On Tq+ with q>=2, counting norm and 0<r<1, ker D is isomorphic
+      to the infinite-dimensional ker Vdagger while ker Ddagger=0.
+      The specified supplied graph-Laplacian Fierz-Pauli completion is
+      linearly healthy but has m^2>=mu^2(sqrt(q)-1)^2 and no Einstein pole.
+    status: earned
+    evidence: memory/marvin/proposals/P255-dividing-interface.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol full-space analytic shift and edge-inequality derivation at exploratory scope
+  - id: L-comparison
+    proposition: >-
+      A concrete conditional joined benchmark exists, but neither the
+      supplied RS2 action/cone nor a relative framed shtuka or p-adic
+      tree boundary derives the requested real emergent dynamics.
+      The scoped tree obstruction is not a universal arithmetic no-go.
+    status: earned
+    evidence: memory/marvin/proposals/P255-dividing-interface.md
+    earned_by: InterfaceSol integration of direct TreeSources evidence and displayed prototype derivations; self-review only
+source_inventory:
+  - source: Canon C-LOR-001/002, C-CHI-001/002, C-GRV-001/002, C-IGR-001..004
+    access: Local governance/claims.yaml and governance/releases/current.yaml at pinned checkout
+    extracted: Conditional scope and exclusions read; no sourced Einstein or Weyl mechanism imported from canon
+  - source: Randall-Sundrum 1999 An Alternative to Compactification
+    access: https://arxiv.org/pdf/hep-th/9906064
+    extracted: Pages 3-6, equations 3-16, action/tuning, zero mode, KK continuum and two-sided extension
+  - source: Garriga-Tanaka 2000 Gravity in the Randall-Sundrum Brane World
+    access: https://arxiv.org/html/hep-th/9911055v4
+    extracted: Equations 1-26, junction, bending, full trace response, static metric
+  - source: Bajc-Gabadadze 1999 Localization of Matter and Cosmological Constant on a Brane in Anti de Sitter Space
+    access: https://arxiv.org/html/hep-th/9912232v1
+    extracted: Section 2.3, equations 19-25 and norm; H=2k and odd mass threshold m>k/2
+  - source: Kaplan 1992 A Method for Simulating Chiral Fermions on the Lattice
+    access: https://arxiv.org/html/hep-lat/9206013v1
+    extracted: First-order continuum zero modes, finite antiwall, regulator doublers and anomaly inflow
+  - source: Weinberg-Witten 1980 Limits on Massless Particles
+    access: https://inspirehep.net/api/literature/154422
+    extracted: Publisher theorem abstract; KEK full text rejected and publisher full text 403; no proof audit claimed
+  - source: Gubser 2017 A p-adic version of AdS/CFT
+    access: https://arxiv.org/html/1705.00373v1
+    extracted: Sections 2-3, actual P1(Qp) boundary and chosen scalar action, equations 13 and 16-23
+  - source: Gubser-Jepsen-Trundy 2019 Spin in p-adic AdS/CFT
+    access: https://arxiv.org/html/1811.02538v2
+    extracted: Sections 1-3, line-graph sign characters and Grassmann fields, not real 4D Weyl chirality
+  - source: Gubser et al. 2016 Edge length dynamics on graphs
+    access: https://arxiv.org/html/1612.09580v1
+    extracted: Sections 1-3, non-unique Euclidean edge action/curvature and equation 28 boundary term
+  - source: Qu-Gao 2020 Boundary theory on the Bruhat-Tits tree
+    access: https://arxiv.org/html/1910.09397v2
+    extracted: TreeSources extraction consumed; owner read section 2 equations 3-11, chosen continuation and boundary regularity
+  - source: Le Blanc 2026 Framed shtukas over Spec Z and the Riemann hypothesis
+    access: https://hexagonmath.org/pdf/2612.03103v1
+    extracted: TreeSources evidence integrated and pages 2-3 read; relative Definition 1.2 only; no headline theorem imported
+  - source: Le Blanc 2026 Arakelov geometry and global shtukas over Spec Z
+    access: https://hexagonmath.org/pdf/2612.03516v1
+    extracted: TreeSources evidence integrated and pages 3-7 read; formal group comparisons, divisor, frame, and open absolute/infinity construction
+invariants:
+  - No registry, release, canonical code, campaign, commit, PR, push or P253 changes
+  - Discovery only; literature exposure disclosed; no blinded preregistration or production computation claimed
+  - Units c=hbar=1 and mostly-plus real metric are supplied consistently
+  - Both chiralities and all nonradial tree sectors retained with action-derived positive norms
+  - Gravity criterion includes conserved traceful sources, pole, trace coefficient, physical residues and extra modes
+  - A real Poincare cone and Einstein kinetic structure are imports rather than arithmetic-derived results
+  - No measured Newton constant or SM parameter is fitted
+allowed_imports:
+  - Named primary-source RS2, odd-mass Dirac and brane-bending results with displayed conventions
+  - Elementary Hilbert-space shift decomposition and spectral theorem for bounded self-adjoint graph Laplacian
+  - Standard positive quadratic Einstein and Fierz-Pauli polarization constraints
+  - Relative arithmetic definitions only; unverified RH/abc/tensor-bound claims excluded
+candidates:
+  - id: A
+    description: Two-sided positive thin RS2 brane, odd Dirac mass m sign(y), m>k/2, full bending and KK source response
+  - id: B
+    description: Rooted q-ary tree with full branching shift, L/R fields, and explicitly supplied graph-Laplacian Fierz-Pauli completion
+uniqueness_evidence: null
+selection_criteria:
+  - Same background and parameter regime must support both physical observables
+  - Normalizability from action and full mirror/nonradial accounting rather than imposed projection
+  - Conserved-source Einstein massless pole with correct trace and positive physical residues rather than TT-only matching
+  - Separate supplied causal cone and bulk gravity from derived phenomena
+  - Explicit arithmetic dictionary, source accessibility and representation-scoped limits
+claims_proposed: []
+comparators_blinded_until: null
+route_frontier:
+  active_obligation: arithmetic-bridge
+  considered: [A-two-sided-RS2-odd-mass-probe, B-full-branching-shift-and-graph-tensor-completion]
+  tried: [A-analytic-discovery, B-analytic-discovery]
+  failure_generated: [Weighted-or-finite-rank-tree-defect-unexecuted]
+  remaining: [Arithmetic-to-real-Lorentzian-action-map, Finite-chiral-multiplicity-mechanism, Dynamical-wall-and-gauge-extension]
+execution_state: active
+objective_state: active
+state_semantics: >-
+  Schema-v2 active state retains the open scientific frontier, not a running or
+  authorized campaign. The narrower discovery handoff is complete after record
+  validation. No terminal-success or exhaustion claim is made for issue 252.
+exhaustion_certificate:
+  historical_routes: []
+  external_routes: []
+  failure_generated_routes: []
+  equivalence_partition: []
+  adversarial_generation_artifact: null
+  adversarial_reviewer: null
+  adversarial_reviewer_role: null
+  infinite_class_coverage: []
+  route_verdicts: []
+  routes_remaining: null
+  review: null
+record_validation:
+  interpreter: /home/administrator/substrate-framework/.venv/bin/python
+  proposal_api: substrate_framework.governance.validate_proposal
+  memory_command: memory validate --base /home/administrator/substrate-p255 /home/administrator/substrate-p255/memory/marvin/proposals/P255-dividing-interface.md
+  scope: These two draft records only; schema and alignment do not validate physical claims

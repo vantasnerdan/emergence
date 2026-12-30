@@ -1,0 +1,72 @@
+id: P303
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@a737c4e'
+source_baseline: 'emergence@a737c4e'
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The free endpoint solution needed a check of static and dynamic portal backreaction and a realization of its kinetic weights.
+    evidence: proposals/P303-v040-planck-scale-separation/attempts/0001/derivation.md
+    withdrawn_licenses: []
+question: Can a second finite probe separate gravity from matter while keeping every endpoint stable and screening composition-dependent forces?
+claims_proposed: []
+allowed_imports: [P282, P290, P292, P293, P294, P305, P306]
+candidates:
+  - id: locked_quartet
+    description: Shared metric, lifted high strip, four transport and endpoint constraints, discrete shadow swap.
+  - id: paired_portal
+    description: Four-dimensional projected chiral partners at fixed Higgs background and the finite band test for a fluctuating Higgs.
+candidate_universe:
+  scope: Leading free determinants, a calibrated probe action and the leading dynamical portal response in a finite Euclidean band.
+  frozen_from:
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+    - proposals/P290-warped-dirac-and-charge/proposal.yaml
+    - proposals/P292-two-face-induced-gravity/proposal.yaml
+    - proposals/P293-two-face-cosmology/proposal.yaml
+    - proposals/P294-shadow-dark-matter/proposal.yaml
+    - proposals/P305-v040-higgs-axis-selection/attempts/0001/results.json
+    - proposals/P306-v040-weak-completion-dm-relic/attempts/0001/results.json
+  route_families: [locked_quartet, paired_portal]
+  append_only_expansions:
+    - attempt: '0002'
+      reason: The unpaired P306 portal shifts the vacuum on the locked branch.
+      added: [paired_portal]
+license_registry:
+  - id: L1_conditional_separation
+    proposition: A calibrated transport length and a separately matched shadow length admit a locally stable screened example in the stated effective theory.
+    status: earned
+    evidence: proposals/P303-v040-planck-scale-separation/attempts/0001/results.json
+    earned_by: proposals/P303-v040-planck-scale-separation/attempts/0001/derivation.md
+  - id: L2_static_pairing
+    proposition: The projected pairs restore the static determinant and curvature weight on all constant backgrounds in the positive mass domain.
+    status: earned
+    evidence: proposals/P303-v040-planck-scale-separation/attempts/0002/results.json
+    earned_by: proposals/P303-v040-planck-scale-separation/attempts/0002/derivation.md
+  - id: L3_dynamic_obstruction
+    proposition: The paired Gaussian cancellation fails for a varying mass, with a positive leading radial Higgs contribution in the stated Wilsonian band.
+    status: earned
+    evidence: proposals/P303-v040-planck-scale-separation/attempts/0002/results.json
+    earned_by: proposals/P303-v040-planck-scale-separation/attempts/0002/derivation.md
+obligation_graph:
+  nodes:
+    - id: coupled-lengths
+      positive_intent: Solve the four lengths, including the effect of swap pressure.
+      requires: []
+      pass_licenses: [L1_conditional_separation]
+      status: established
+    - id: portal-response
+      positive_intent: Determine whether the paired portal preserves the pressure and energy when the Higgs fluctuates.
+      requires: [L1_conditional_separation]
+      pass_licenses: [L2_static_pairing, L3_dynamic_obstruction]
+      status: established
+route_frontier:
+  active_obligation: radiative-stability
+  considered: [locked_quartet, paired_portal]
+  tried: [locked_quartet, paired_portal]
+  failure_generated: [unlocked-S, no-strip, light-Y, common-rescaling, charge-detuning, frozen-fermion, dynamical-Higgs]
+  remaining: [microscopic-charge-matching, radiative-stability, nuclear-response]
+execution_state: complete
+objective_state: open

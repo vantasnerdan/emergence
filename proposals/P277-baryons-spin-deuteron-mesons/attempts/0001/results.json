@@ -1,0 +1,48 @@
+{
+  "proposal": "P277",
+  "pack": "Pack 2 (Rows 1, 7, 13, 14, 15, 16, 18)",
+  "row_7_wzw_spin_half": {
+    "B_integrated": 0.999999999794373,
+    "rot_2pi_Nc3_B1_real": -1.0,
+    "rot_4pi_Nc3_B1_real": 1.0,
+    "exchange_2soliton_Nc3_B1_real": -1.0,
+    "control_Nc2_even_color_real": 1.0,
+    "control_B0_polar_real": 1.0,
+    "control_B2_deuteron_bosonic_real": 1.0
+  },
+  "rows_13_14_15_baryons": {
+    "B_tot": 1.00000066044886,
+    "Q_p": 1.00000033022443,
+    "Q_n": 3.302244302136619e-07,
+    "r_p_rms_fm": 0.7110530781608146,
+    "r2_p_fm2": 0.5055964799619697,
+    "r2_n_fm2": -0.2944741950756489,
+    "r2_n_pdg_fm2": -0.1161,
+    "neutron_sign_flip_radius_fm": 0.5268442959166204,
+    "neutron_positive_core_charge": 0.187935015737272,
+    "neutron_negative_shell_charge": -0.18793468551284184,
+    "E_em_p_MeV": 1.1888224198656467,
+    "E_em_n_MeV": 0.04860664206911505,
+    "delta_M_em_p_minus_n_MeV": 1.1402157777965316,
+    "m_n_minus_m_p_MeV": 1.29333,
+    "mutation_em_only_m_n_minus_m_p_MeV": -1.1402157777965316,
+    "M_cl_MeV": 1267.509716577304,
+    "E_rot_Jhalf_MeV": 115.64262590528318,
+    "casimir_shift_MeV": -444.88025448258725,
+    "casimir_frac_of_Mcl": -0.3509876481924819,
+    "M_p_MeV": 938.272088,
+    "M_n_MeV": 939.565418
+  },
+  "row_18_su3_mesons": {
+    "gmo_identity_residual": 0,
+    "m_pi_MeV": 138.04,
+    "m_K_MeV": 495.64,
+    "m_eta8_gmo_pred_MeV": 566.7395041815948,
+    "m_eta_pdg_MeV": 547.862,
+    "eta_gmo_rel_err": 0.034456677377870476,
+    "implied_ms_over_mhat": 24.784148337939083,
+    "vector_m_rho_slab_MeV": 777.08,
+    "vector_m_phi_equal_spacing_pred_MeV": 1006.2599999999999,
+    "vector_phi_rel_err": 0.012948031310694053
+  }
+}

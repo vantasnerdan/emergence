@@ -1,0 +1,152 @@
+{
+  "proposal": "P275",
+  "pack": "Pack 3 (Rows 19, 26, 27, 28)",
+  "rows_26_27_gravity_optics": {
+    "chi_visible_g": 6.802721088435375e-06,
+    "gamma_eff": 0.9999954648937425,
+    "gamma_minus_1": -4.535106257530508e-06,
+    "cassini_2sigma_bound": 2.3e-05,
+    "gem_gravitomagnetic_factor": 4,
+    "solar_limb_optics": {
+      "delta_theta_num": 8.000032126087575e-06,
+      "delta_theta_gr_4GM_over_b": 8e-06,
+      "rel_diff_from_gr": 4.0157609469301906e-06,
+      "gamma_eff_analytic": 0.9999954648937425,
+      "shapiro_excess_num": 6.879917097277664e-05,
+      "shapiro_1pn_exact": 6.879910170237026e-05,
+      "shapiro_rel_err": 1.0068504482298975e-06,
+      "gravitational_redshift": 1.9800005968129142e-07,
+      "redshift_1pn_rel_err": 3.014206638644461e-07
+    },
+    "mutation_vdvz_optics": {
+      "delta_theta_num": 6.0000395905035475e-06,
+      "delta_theta_gr_4GM_over_b": 8e-06,
+      "rel_diff_from_gr": -0.24999505118705653,
+      "gamma_eff_analytic": 0.5000003749997187,
+      "shapiro_excess_num": 5.159945522951445e-05,
+      "shapiro_1pn_exact": 5.15994501751502e-05,
+      "shapiro_rel_err": 9.795383926543842e-08,
+      "gravitational_redshift": 1.9800005968129142e-07,
+      "redshift_1pn_rel_err": 3.0142116371563685e-07
+    }
+  },
+  "row_19_shadow_dark_matter": {
+    "topological_charge_shadow": "B_- = 1 in pi_3(SU(2)_-) -> absolutely stable",
+    "visible_U1_EM_charge": 0,
+    "dimless_M_over_fpi": 13.717624576138018,
+    "dimless_r_rms_times_fpi": 0.2151556001176899,
+    "bullet_cluster_min_fpi_GeV": 0.021001327023024315,
+    "benchmark_1GeV": {
+      "f_pi_shadow_GeV": 1.0,
+      "M_DM_GeV": 13.717624576138018,
+      "r_rms_shadow_fm": 0.04245600488737363,
+      "sigma_over_m_cm2_per_g": 9.26275576240588e-06,
+      "clears_bullet_cluster_1_cm2_g": true
+    },
+    "scale_scan": [
+      {
+        "f_pi_shadow_GeV": 0.2,
+        "M_DM_GeV": 2.7435249152276038,
+        "r_rms_shadow_fm": 0.21228002443686814,
+        "sigma_over_m_cm2_per_g": 0.0011578444703007347,
+        "clears_bullet_cluster_1_cm2_g": true
+      },
+      {
+        "f_pi_shadow_GeV": 0.5,
+        "M_DM_GeV": 6.858812288069009,
+        "r_rms_shadow_fm": 0.08491200977474726,
+        "sigma_over_m_cm2_per_g": 7.410204609924704e-05,
+        "clears_bullet_cluster_1_cm2_g": true
+      },
+      {
+        "f_pi_shadow_GeV": 1.0,
+        "M_DM_GeV": 13.717624576138018,
+        "r_rms_shadow_fm": 0.04245600488737363,
+        "sigma_over_m_cm2_per_g": 9.26275576240588e-06,
+        "clears_bullet_cluster_1_cm2_g": true
+      },
+      {
+        "f_pi_shadow_GeV": 2.0,
+        "M_DM_GeV": 27.435249152276036,
+        "r_rms_shadow_fm": 0.021228002443686816,
+        "sigma_over_m_cm2_per_g": 1.157844470300735e-06,
+        "clears_bullet_cluster_1_cm2_g": true
+      },
+      {
+        "f_pi_shadow_GeV": 5.0,
+        "M_DM_GeV": 68.5881228806901,
+        "r_rms_shadow_fm": 0.008491200977474725,
+        "sigma_over_m_cm2_per_g": 7.4102046099247e-08,
+        "clears_bullet_cluster_1_cm2_g": true
+      }
+    ],
+    "mutation_light_10MeV_sigma_over_m": 9.262755762405876
+  },
+  "row_28_self_accelerating_cosmology": {
+    "bare_beta0_beta4": [
+      0,
+      0
+    ],
+    "active_interaction_coupling": "minimal beta_1 > 0 only (zero bare Lambda!)",
+    "chi_alpha2": 6.802721088435374e-06,
+    "c_today": 13.535417710445202,
+    "c_de_sitter": 14.878152983881654,
+    "H_de_sitter_over_H0": 0.86772870478276,
+    "higuchi_ratio_mFP2_over_2HdS2": 332.53915431767985,
+    "c_GW_over_c": 1.0,
+    "w_eff_today": -1.0854816824966078,
+    "q0_deceleration_parameter": -0.6153324287652645,
+    "expansion_history": [
+      {
+        "z": 0.0,
+        "c_z": 13.535417710445202,
+        "H_over_H0": 1.0,
+        "Omega_m_z": 0.315,
+        "Omega_DE_z": 0.6850000000000002,
+        "w_eff": -1.0854816824966078
+      },
+      {
+        "z": 0.5,
+        "c_z": 11.469440982573929,
+        "H_over_H0": 1.282017984969292,
+        "Omega_m_z": 0.6468388486037224,
+        "Omega_DE_z": 0.35316115139627785,
+        "w_eff": -1.1929041938036216
+      },
+      {
+        "z": 1.0,
+        "c_z": 9.389939110490577,
+        "H_over_H0": 1.730666272708332,
+        "Omega_m_z": 0.8413445393898726,
+        "Omega_DE_z": 0.15865546061018926,
+        "w_eff": -1.2663616053987983
+      },
+      {
+        "z": 2.0,
+        "c_z": 6.547079512089343,
+        "H_over_H0": 2.9725972477011524,
+        "Omega_m_z": 0.9625031849008071,
+        "Omega_DE_z": 0.037496815099193025,
+        "w_eff": -1.3168738087613026
+      },
+      {
+        "z": 5.0,
+        "c_z": 3.312790405251538,
+        "H_over_H0": 8.258792502185706,
+        "Omega_m_z": 0.9975420119982957,
+        "Omega_DE_z": 0.0024579880017041623,
+        "w_eff": -1.33224178855612
+      },
+      {
+        "z": 10.0,
+        "c_z": 1.8083279618833388,
+        "H_over_H0": 20.478196107212455,
+        "Omega_m_z": 0.9997817708751334,
+        "Omega_DE_z": 0.00021822912486633498,
+        "w_eff": -1.3332363496660575
+      }
+    ],
+    "mutation_large_alpha2_100_higuchi_ratio": 0.5866025403784438,
+    "falsifier": "Minimal beta_1-only branch predicts phantom w_eff(0) = -1.085 (general beta_{1,2,3} shifts w(z)); falsified if late-time dark energy violates Higuchi bound or if c_GW != c."
+  }
+}

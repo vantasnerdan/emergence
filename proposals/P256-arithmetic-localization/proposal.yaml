@@ -1,0 +1,269 @@
+id: P256
+schema_version: 2
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+question: >-
+  On a supplied finite-energy continuum map model, does a Fermat-quotient
+  jet or prime-valuation/product constraint add genuine spatial stabilization
+  or a quantitative sector-capacity bound beyond ordinary degree selection?
+  Compare the same baseline, exact broken-invariant witnesses, and
+  charge-preserving deformations at exploratory discovery scope.
+campaign_type: discovery
+target_kind: mechanism_selection
+status: draft
+execution_authorized: false
+discovery_state: complete
+discovery_deliverable: memory/marvin/proposals/P256-arithmetic-localization.md
+shared_plan:
+  id: emergence-p256-20261218
+  initial_revision: f2f0fbfc603a2875acfde6e58495fdb01077cbe39b081efd67e180b775e17177
+  template: original-physics-invention
+  template_revision: 0e9292432ffbf22ed7eabf5520a1c15404c0f20859e4b6e46fe2e7807bd861ac
+  work_item: localization
+  sole_writer: InterfaceSol
+candidate_universe:
+  scope: >-
+    Issue 252 Toy Slice 3 discovery only: exact arithmetic constraint on
+    localized continuum maps versus baseline and broken-invariant controls.
+    Only the two P256 draft records may be added; no claim execution.
+  frozen_from:
+    - Issue 252 objective and explicit exploratory boundary
+    - Neon allocation relayed by Main after the P255 handoff
+    - Pinned canon C-BPS-001 and C-SKY-002 with their actual scope
+    - Declared continuum class and ordinary Fermat quotient/product formula
+  route_families:
+    - Baseline-sextic-plus-potential-continuum
+    - A-Fermat-quotient-jet-on-total-degree
+    - B-prime-valuation-profile-on-total-degree
+    - C-spatial-arithmetic-coupling-missing
+  append_only_expansions:
+    - Local integral spatial objects and a new physical energy remain unexecuted
+    - Positive conventional quadratic-quartic derivatives are a different supplied balance, not arithmetic emergence
+obligation_graph:
+  nodes:
+    - id: continuum
+      positive_intent: Define one nonempty finite-energy continuum class and exact energy-degree relation with correct noncompact hypotheses
+      requires: []
+      pass_licenses: [L-continuum]
+      does_not_license: [Physical baryon identification, Attainment in every degree, Emergent substrate action, Nonlinear dynamical stability]
+      maximum_verdict: Conditional analytic exploratory construction
+      failure_scope: Supplied Euclidean S3-target sextic-plus-potential model
+      unlocks: [arithmetic, spatial]
+      status: established
+      license_chain:
+        object: Smooth maps R3 to unit S3 extending smoothly over one-point compactification and approaching north-pole vacuum
+        symmetry_or_conservation: Signed normalized degree B and oriented target pullback theorem
+        ensemble: Static energy; no real-time dynamics assumed
+        variational_functional: E = integral[(lambda*pi^2*B0)^2 + mu^2*(1-U4)^6] d3x with positive lambda and mu
+        admissible_space: Finite B0 squared and potential integrals; smooth compactification; compact departures and stereographic degree-one map included
+        representation_coverage: Full three-dimensional maps, both degree signs; degree pairing on compactification but energy on Euclidean R3
+        observable: Exact K times absolute degree bound and an actual degree-one localized saturator
+        numerical_representation: Exact symbolic Gram, density, integrals and square residual; no discretization or fitted model
+        permitted_verdict: W=7/4, K=7*pi^2*lambda*mu/2; explicit B=1 field saturates at R^3=lambda/(2*mu)
+    - id: arithmetic
+      positive_intent: Compute changed energy floor and finite signed-label count from explicitly defined prime constraints
+      requires: [L-continuum]
+      pass_licenses: [L-arithmetic]
+      does_not_license: [New local force, Finite configuration count, Quantum information capacity, ATG tensor bound]
+      maximum_verdict: Exact exploratory arithmetic and conditional energy result
+      failure_scope: Constraints depending only on total integer degree
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: J3(B) = (B mod3, ((B-B^3)/3) mod3) and full nonzero-rational prime valuation profile
+        symmetry_or_conservation: Degree invariant under smooth admissible deformations; jet is not additive over constituents
+        ensemble: Selection of homotopy sectors at a fixed energy budget
+        variational_functional: Same continuum energy; no extra local term
+        admissible_space: J3=(1,1) selects all signed B=4 mod9; full valuation profile selects absolute degree separately from sign
+        representation_coverage: All signed integers by exact congruence proof; nonzero rational controls only for product formula
+        observable: E>=4K; exact B=1,E=K witness after deletion/target mutation; upper count of degree labels only
+        numerical_representation: Exact integer residues, polynomial period and Fraction valuation products; finite enumeration corroborates algebra
+        permitted_verdict: Sector-selection effect is real but exactly equivalent to ordinary charge restriction
+    - id: spatial
+      positive_intent: Resolve whether arithmetic selection bounds centered spatial extent or replaces the derivative stabilizer
+      requires: [L-continuum]
+      pass_licenses: [L-spatial]
+      does_not_license: [Universal arithmetic no-go, Dynamical instability, Failure of decay of each finite-size field]
+      maximum_verdict: Exact counterfamily at exploratory scope
+      failure_scope: Charge-only arithmetic constraints and additions G(B) in the specified static model
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: Smooth compact degree-four maps and their determinant-one anisotropic pullbacks
+        symmetry_or_conservation: Base volume preservation keeps B, all jets, valuations and static energy exactly fixed
+        ensemble: Fixed degree and fixed energy with centered energy covariance
+        variational_functional: Same full sextic-plus-potential energy; derivative deletion controls separately labelled
+        admissible_space: Compact maps remain smooth at infinity under every finite anisotropic linear deformation
+        representation_coverage: Nonradial full-field shear/dilation families; no radial confinement mask
+        observable: Covariance grows without bound at fixed energy; sextic deletion allows collapse, potential deletion allows dispersion
+        numerical_representation: Exact determinant/covariance/limits and analytic compact-field construction; no sampled Hessian or PDE run
+        permitted_verdict: No energy coercivity in centered spatial size and no additional local restoring force from charge-only arithmetic
+    - id: comparison
+      positive_intent: Deliver aligned discovery records with source, actual controls and explicit localization limits
+      requires: [L-arithmetic, L-spatial]
+      pass_licenses: [L-comparison]
+      does_not_license: [Accepted scientific claim, Completion of issue 252, New campaign authorization]
+      maximum_verdict: Concrete discovery brief
+      failure_scope: Declared continuum and charge-only arithmetic families
+      unlocks: [local-bridge]
+      status: established
+      license_chain:
+        object: One integrated baseline/jet/product/shape comparison on shared continuum fields
+        symmetry_or_conservation: Preserve canon and distinguish label selection from local dynamics
+        ensemble: Exposed exploratory derivation with executed exact checks
+        variational_functional: Same stated E throughout comparisons unless a control explicitly deletes a term
+        admissible_space: Nonempty selected class and explicit mutated exact field; no empty-set success
+        representation_coverage: Signed degree, compactification, nonradial deformations, all selected arithmetic data retained
+        observable: Which ingredient changes sector floor versus which ingredient actually controls size
+        numerical_representation: Exact symbolic and integer checks with preserved commands/output in prose
+        permitted_verdict: Bank conditional sector bound and scoped no-local-stabilizer result; retain positive spatial-coupling frontier
+    - id: local-bridge
+      positive_intent: Construct spatially sensitive integral arithmetic data and a physical continuum energy that distinguishes fixed-degree shears
+      requires: []
+      pass_licenses: []
+      does_not_license: [Execution under this draft, Applying integer p-derivation pointwise to dimensional real density without a map]
+      maximum_verdict: Open unexecuted construction
+      failure_scope: Not exhausted by the charge-only no-go
+      unlocks: []
+      status: active
+      license_chain:
+        object: Missing local arithmetic-to-continuum field dictionary and action
+        symmetry_or_conservation: Must specify integral variables, transformations, boundary data and real physical units
+        ensemble: Not constructed or executed
+        variational_functional: Missing; cannot be inferred from product formula or a label count
+        admissible_space: Must retain nontrivial continuum fields and a controlled regulator/continuum limit
+        representation_coverage: No general arithmetic field theory coverage claimed
+        observable: A nonzero restoring cost or coercive bound for formerly flat shape deformations
+        numerical_representation: No precision ladder can supply the absent physical coupling
+        permitted_verdict: Open question requiring new owner authorization
+license_registry:
+  - id: L-continuum
+    proposition: >-
+      Under the displayed compactification and finite-energy hypotheses,
+      Euclidean R3 energy obeys E>=K|B| with W=7/4 and
+      K=7*pi^2*lambda*mu/2; the explicit stereographic degree-one map
+      saturates at R^3=lambda/(2*mu). Smooth compact degree-four maps exist
+      without assuming their BPS attainment.
+    status: earned
+    evidence: memory/marvin/proposals/P256-arithmetic-localization.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol exact exploratory derivation and symbolic check, extending only the licensed degree pairing from C-BPS-001
+  - id: L-arithmetic
+    proposition: >-
+      J3=(1,1) is exactly B=4 mod9, hence E>=4K and a finite upper
+      count of signed degree labels at fixed E*/K. Jet deletion or target
+      (1,0) admits the actual B=1,E=K field. A fixed prime valuation
+      profile similarly selects |B| and the product formula alone adds no
+      restriction to a nonzero rational charge.
+    status: earned
+    evidence: memory/marvin/proposals/P256-arithmetic-localization.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol all-integer congruence derivation with exact executed jet and valuation mutation controls
+  - id: L-spatial
+    proposition: >-
+      Smooth compact selected B=4 fields have a determinant-one shape
+      family with fixed energy and all arithmetic data but unbounded
+      centered extent. Any constraint or added energy depending only
+      on B leaves this degeneracy. Deleting the sextic term allows
+      isotropic collapse while all labels remain true; deleting the
+      potential allows dispersion. No dynamical instability is claimed.
+    status: earned
+    evidence: memory/marvin/proposals/P256-arithmetic-localization.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol analytic full-field deformation and exact determinant/covariance/scaling controls at discovery scope
+  - id: L-comparison
+    proposition: >-
+      This toy gives a genuine sector-selection/energy-label-count effect
+      but no new spatial stabilizer, tensor capacity theorem or physical
+      matter origin; a genuinely spatial arithmetic coupling remains open.
+    status: earned
+    evidence: memory/marvin/proposals/P256-arithmetic-localization.md
+    earned_by: InterfaceSol integrated self-review; not independent scientific acceptance or promotion
+source_inventory:
+  - source: Canon C-BPS-001 and C-SKY-002
+    access: Local pinned governance/claims.yaml and governance/releases/current.yaml
+    extracted: Closed-manifold normalized degree bound and its explicit limits; declared Skyrme scaling is not stability
+  - source: Canonical bps_energy.py
+    access: Local src/substrate_framework/bps_energy.py
+    extracted: Exact bound/decomposition APIs read and reused; compactification and degree hypotheses remain caller-owned
+  - source: Adam-Sanchez-Guillen-Wereszczynski 2010 A BPS Skyrme model and baryons at large Nc
+    access: https://arxiv.org/html/1007.1567v2
+    extracted: Sections 2.1-2.4, static volume-preserving symmetry, energy and BPS bound; no nuclear phenomenology imported
+  - source: Buium-Ralph-Simanca 2008 Arithmetic differential operators on Zp
+    access: https://arxiv.org/pdf/0808.0688
+    extracted: Pages 1-2, Fermat quotient definition and distinction from more general Frobenius lifts
+  - source: Gubser 2017 A p-adic version of AdS/CFT
+    access: https://arxiv.org/html/1705.00373v1
+    extracted: Equation 13 ordinary nonzero-rational product formula, already read in P255; no new dynamics imported
+  - source: Main's discovery seed received before derivation
+    access: Direct owner instruction in this session
+    extracted: Jet target, stereographic witness and shear idea explicitly exposed; no blinded predictive claim
+invariants:
+  - Only two P256 draft records added; no registry, release, canonical code, claim status, campaign, PR, commit or push
+  - P255 handed off first; P253 and live sessions untouched; no heavy compute
+  - Supplied Euclidean 3D geometry and S3 target; no P254/P255 cone, wall or gravity import
+  - Integer signed global degree is dimensionless; density B0 has inverse-volume units and is not silently a p-adic integer
+  - Euclidean energy integrated on R3; only top-form degree pairing uses smooth one-point compactification
+  - Both selected and mutated field classes are meaningful; an empty-class mutant is identified as vacuous
+  - Localization means a spatial-size/coercivity question distinct from sector energy floor and finite label count
+  - Exact exploratory checks are not preregistered production evidence or independent scientific review
+allowed_imports:
+  - C-BPS-001 normalized degree pairing and square algebra with explicit noncompact extension derived in prose
+  - C-SKY-002 scope warning for scaling versus stationarity, Hessian and dynamics
+  - Standard smooth oriented degree theorem and compact degree-map constructions
+  - Ordinary Fermat quotient on integers and nonzero-rational product formula only
+  - Existing SymPy, exact integers and fractions.Fraction in the installed interpreter
+candidates:
+  - id: A
+    description: Prime p=3 first Fermat-quotient jet on total degree of the supplied sextic-plus-potential continuum field
+  - id: B
+    description: Full prime valuation profile/product formula on the same total degree and unchanged continuum energy
+  - id: C
+    description: Spatially sensitive integral arithmetic fields with a physical action, retained as missing unexecuted bridge
+uniqueness_evidence: null
+selection_criteria:
+  - Same continuum class and action for baseline and arithmetic constraints
+  - Explicit nonempty admissibility and correct compactification/units
+  - Exact changed bound with a real continuum counterexample under broken-invariant mutations
+  - Full nonradial spatial deformation rather than radial-only localization evidence
+  - Separate finite signed-degree labels from configuration or information capacity
+  - Distinguish inherited derivative stabilization from a genuinely new local arithmetic coupling
+claims_proposed: []
+comparators_blinded_until: null
+exposure: Main's seed and primary-source baseline were known before exact discovery checks; no preregistration or blinded prediction claimed
+route_frontier:
+  active_obligation: local-bridge
+  considered: [Baseline-sextic-plus-potential-continuum, A-Fermat-quotient-jet-on-total-degree, B-prime-valuation-profile-on-total-degree, C-spatial-arithmetic-coupling-missing]
+  tried: [Exact-field-and-jet-discovery, Exact-valuation-mutation, Full-space-shear-and-term-deletion]
+  failure_generated: [Spatially-sensitive-integral-field-data-unexecuted]
+  remaining: [Local-arithmetic-to-continuum-action-map, Coercive-shape-penalty, Real-time-dynamics-and-physical-species-dictionary]
+execution_state: active
+objective_state: active
+state_semantics: >-
+  Schema-v2 active state preserves the missing scientific local-bridge,
+  not a running or authorized campaign. The narrower discovery handoff
+  can be complete without completing issue 252 or claiming exhaustion.
+exhaustion_certificate:
+  historical_routes: []
+  external_routes: []
+  failure_generated_routes: []
+  equivalence_partition: []
+  adversarial_generation_artifact: null
+  adversarial_reviewer: null
+  adversarial_reviewer_role: null
+  infinite_class_coverage: []
+  route_verdicts: []
+  routes_remaining: null
+  review: null
+exploratory_evidence:
+  - method: Exact SymPy and integer check using canonical bound/decomposition APIs
+    runtime_seconds: 5.52
+    exit_status: 0
+    result: W=7/4; exact B=1,E=K stereographic witness; J3=(1,1) iff B=4 mod9; mutation admits E=K; determinant-one size grows; term deletions expose collapse/dispersion
+    scope: Exact toy derivation corroboration, no production campaign or PDE solve
+  - method: Exact Fraction and factorint valuation check
+    exit_status: 0
+    result: Products equal one for 1,4,-5,13,4/9; missing 2-adic factor at 4 gives four and is rejected; all-zero profile permits B=1
+    scope: Arithmetic product/constraint semantics only; 4/9 is not a topological degree
+record_validation:
+  interpreter: /home/administrator/substrate-framework/.venv/bin/python
+  proposal_api: substrate_framework.governance.validate_proposal
+  memory_command: memory validate --base /home/administrator/substrate-p255 /home/administrator/substrate-p255/memory/marvin/proposals/P256-arithmetic-localization.md
+  scope: These two draft records only; record checks are not scientific validation

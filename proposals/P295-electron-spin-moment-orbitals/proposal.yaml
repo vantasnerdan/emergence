@@ -1,0 +1,87 @@
+id: P295
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@5f409928'
+source_baseline: 'emergence@74174bd'
+canonical_issue: "252"
+selected_attempt: '0002'
+superseded_attempts:
+  - attempt: '0001'
+    reason: The physical-mass baseline used the original hadronic electron profile.
+    withdrawn_licenses: [L1_warped_p290_rest_g2_and_chiral_currents, L2_finite_width_belinfante_spin_and_moment, L3_all_kk_flux_primitive_hydrogen_contact_shift, L4_lean4_and_pysr_symbolic_discovery]
+    evidence: proposals/P295-electron-spin-moment-orbitals/attempts/0001/results.json
+question: How does matching the electron change the symmetric contact shift at fixed photon measure?
+claims_proposed: []
+allowed_imports:
+  - Minimal Dirac coupling, P282 photon extension, fixed fine structure constant and physical proton mass.
+candidates:
+  - id: A_p290_warped_dirac_belinfante_and_all_kk_flux_primitive
+    description: Recompute each profile and its contact coefficient using the flux primitive and FEM tower.
+  - id: B_dropped_belinfante_asymmetric_source_or_no_face_controls
+    description: Compare with the mismatched baseline and test asymmetric profiles.
+candidate_universe:
+  scope: Tree-level spin observables, even sources and leading vector exchange.
+  frozen_from:
+    - proposals/P282-nec-clean-unified-stereoma/proposal.yaml
+    - proposals/P290-warped-dirac-and-charge/proposal.yaml
+  route_families: [A_p290_warped_dirac_belinfante_and_all_kk_flux_primitive, B_dropped_belinfante_asymmetric_source_or_no_face_controls]
+  append_only_expansions: ['0002']
+license_registry:
+  - id: L5_minimal_vertex
+    proposition: The minimally coupled tree-level vertex gives g=2. The absolute moment depends on mass.
+    status: earned
+    evidence: proposals/P295-electron-spin-moment-orbitals/attempts/0001/results.json
+    earned_by: proposals/P295-electron-spin-moment-orbitals/attempts/0002/derivation.md
+  - id: L6_packet_spin
+    proposition: The tested radial Dirac packets give Jz=1/2 including the Belinfante spin curl.
+    status: earned
+    evidence: proposals/P295-electron-spin-moment-orbitals/attempts/0001/results.json
+    earned_by: proposals/P295-electron-spin-moment-orbitals/attempts/0002/derivation.md
+  - id: L7_matched_contact
+    proposition: The matched symmetric shift is -0.647 MHz. The respective hadronic and matched turns are -154.85 and -57.33 MHz per eta squared.
+    status: earned
+    evidence: proposals/P295-electron-spin-moment-orbitals/attempts/0002/results.json
+    earned_by: proposals/P295-electron-spin-moment-orbitals/attempts/0002/derivation.md
+obligation_graph:
+  nodes:
+    - id: row-05-magnetic-moment-g2
+      positive_intent: Verify tree-level form factors and distinguish the absolute moment.
+      requires: []
+      pass_licenses: [L5_minimal_vertex]
+      status: established
+    - id: row-06-angular-momentum-spin
+      positive_intent: Check the Belinfante spin curl on the sampled packets.
+      requires: []
+      pass_licenses: [L6_packet_spin]
+      status: established
+    - id: row-31-orbital-quantization
+      positive_intent: Recompute both electron profiles and check the contact term against the FEM tower.
+      requires: []
+      pass_licenses: [L7_matched_contact]
+      status: established
+route_frontier:
+  active_obligation: wave-4b-electron-spin-moment-orbitals
+  considered:
+    - A_p290_warped_dirac_belinfante_and_all_kk_flux_primitive
+    - B_dropped_belinfante_asymmetric_source_or_no_face_controls
+  tried:
+    - matched-profile-baseline
+    - p290-warped-dirac-chiral-currents-and-breit-larmor
+    - sympy-5d-hilbert-spin-connection-cancellation
+    - 3d-fft-gaussian-and-thin-shell-belinfante-sweep
+    - all-kk-1d-flux-primitive-vs-w-weighted-fem
+    - even-chebyshev-spectral-hydrogen-radial-solver
+    - lean4-electron-spin-moment-orbitals
+    - pysr-2-7-3-symbolic-discovery
+  failure_generated:
+    - dropped-belinfante-improvement-collapses-Jz-to-Lz
+    - zero-face-term-bulk-alpha-0p844-invalidates-nr-hydrogen
+    - single-face-eta1-produces-minus-57p33-MHz-2S-2P-shift
+  remaining:
+    - full-regulator-independent-5d-qed-loop-and-axial-spin-dependent-kk-exchange
+    - microscopic-derivation-of-why-matter-carries-dirac-representation
+    - independent-matching-of-symmetric-baseline-Cep0-and-absolute-photon-normalization
+execution_state: complete
+objective_state: open

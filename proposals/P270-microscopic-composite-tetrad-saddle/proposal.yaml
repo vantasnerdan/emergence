@@ -1,0 +1,111 @@
+id: P270
+schema_version: 2
+status: active
+campaign_type: discovery
+target_kind: mechanism_selection
+base_release: 'emergence@f47b42ec8fc568de89e239f7b7ede005c9b86c98'
+source_baseline: emergence@HEAD
+canonical_issue: "252"
+comparators_blinded_until: >-
+  Not applicable (clean-slate Frontier 1 reference-free two-frame composite
+  tetrad saddle audit directly addressing P262's null spin-2 quotient target
+  and P265's microscopic-origin open frontier without claiming a non-perturbative
+  quantum-gravity proof).
+question: >-
+  Given a reference-free polynomial wedge interaction for two candidate
+  composite tetrads and supplied Einstein-Hilbert (EH) kinetic terms, does
+  the proportional flat saddle reproduce P262/P265's linear exchange and
+  impose the symmetric-vielbein condition at first order?
+positive_objective: >-
+  Derive the determinant identity and the quadratic symmetric and antisymmetric
+  blocks. Check the diagonal gauge kernel, projected exchange, signed
+  local-Lorentz spectrum, fixed-reference and tadpole mutations and linear
+  trace-detuning pole. Compare a positive detuning scenario with P267's
+  matched scales without inferring a microscopic or radiative completion.
+claims_proposed: []
+invariants:
+  - "Clean-slate #252 track: no edits to P254-P267 immutable attempt files or registry claims."
+  - No fixed spacetime reference metric in the candidate EFT; the internal Lorentz metric and the choice of flat saddle are explicit.
+  - Treat positive second-order EH terms as inputs, not as a derivation from chi_pm or from free-field heat-kernel counts.
+  - Distinguish antisymmetric tetrad components from Palatini torsion and the linear scalar pole from a nonlinear constraint analysis.
+  - Keep the composite measure, nonlinear branch, radiative matching and UV completion above Lambda_3 open.
+allowed_imports:
+  - Akama-Diakonov-Wetterich composite tetrad ansatz, Hinterbichler-Rosen wedge interactions, supplied EH terms and P261/P267 heat-kernel reference counts.
+  - Deser-van Nieuwenhuizen symmetric-vielbein condition with Deffayet-Mourad-Zahariade branch qualifications.
+candidates:
+  - id: A_reference_free_two_reservoir_composite_tetrad_saddle
+    description: >-
+      Two candidate composite tetrads coupled by a degree-four polynomial
+      4-form with positive second-order EH weights. Test the 20D symmetric
+      and 12D local-Lorentz sectors at a tuned proportional flat point.
+  - id: B_fixed_reference_eta_control
+    description: >-
+      Add a fixed-eta FP term (eps = 1e-3) to each metric and compare
+      the diagonal nullity and low-momentum exchange with the unbroken case.
+uniqueness_evidence: null
+selection_criteria:
+  - Determinant coefficient identity with numerical wedge error < 1e-12 and symbolic linear pole formula for c_trace = 1 - dc.
+  - Tadpoles < 1e-9; mixed and symmetric block errors < 1e-7; four diagonal diffeomorphism modes and projected r_u = -1/2 and -1/3 within 1e-7.
+  - Signed Hessian of V and Lorentz block within 1e-8 of the analytic relative rotation (-2.496), diagonal (0), relative boost (+2.496) split with multiplicities 3, 6, 3.
+  - Fixed-eta term lifts the four null directions; c_trace = 0.75 gives negative scalar residue; beta_0 + 0.1 gives a nonzero flat tadpole.
+  - P267 m_FP/M_Pl = 7.5e-10 and a one-sided positive detuning estimate, not a loop calculation.
+candidate_universe:
+  scope: >-
+    Frontier 1 conditional flat-saddle test of the proposed two-frame
+    composite tetrad EFT, not a derivation of microscopic origin.
+  frozen_from:
+    - emergence/README.md (Open Microscopic UV Frontier 1)
+    - memory/marvin/proposals/P265-intrinsic-frame-closure.md
+    - memory/neon/proposals/emergence-252-round3-synthesis.md
+  route_families:
+    - A_reference_free_two_reservoir_composite_tetrad_saddle
+    - B_fixed_reference_eta_control
+  append_only_expansions: []
+license_registry:
+  - id: L1_reference_free_4form_and_flat_exchange
+    proposition: >-
+      The reference-free wedge potential is polynomial. With supplied positive
+      EH weights, the chosen flat point has the FP relative block, four diagonal
+      diffeomorphism null directions at the tested spacelike momentum and
+      projected r_u = -1/2 (Einstein) and -1/3 (FP) to numerical tolerance.
+    status: earned
+    evidence: proposals/P270-microscopic-composite-tetrad-saddle/attempts/0001/results.json
+    earned_by: proposals/P270-microscopic-composite-tetrad-saddle/attempts/0001/derivation.md
+  - id: L2_flat_lorentz_block_and_mutations
+    proposition: >-
+      The Hessian of V has three negative relative rotations, six diagonal
+      gauge zeros and three positive relative boosts. The relative equations
+      enforce the linear symmetric-vielbein condition. The fixed-reference
+      control loses all four diffeomorphism zeros, c_trace = 0.75 exposes
+      a negative-residue scalar, and shifting beta_0 spoils flat stationarity.
+    status: earned
+    evidence: proposals/P270-microscopic-composite-tetrad-saddle/attempts/0001/results.json
+    earned_by: proposals/P270-microscopic-composite-tetrad-saddle/attempts/0001/derivation.md
+  - id: L3_nonperturbative_measure_and_uv_completion
+    proposition: >-
+      Derivation of the composite measure and saddle, local Lorentz symmetry
+      and EH kinetic terms from chi_pm; nonlinear branch control, radiative
+      matching and UV completion above Lambda_3.
+    status: unearned
+    evidence: null
+    earned_by: null
+obligation_graph:
+  nodes:
+    - id: composite-tetrad-saddle
+      positive_intent: Test flat linear exchange and the algebraic relative Lorentz equations given the second-order two-tetrad EFT.
+      requires: []
+      pass_licenses: [L1_reference_free_4form_and_flat_exchange, L2_flat_lorentz_block_and_mutations]
+      status: established
+    - id: nonperturbative-measure-uv
+      positive_intent: Derive the microscopic measure, symmetry and kinetic terms; establish nonlinear branch and radiative control and UV completion above Lambda_3.
+      requires: [L1_reference_free_4form_and_flat_exchange, L2_flat_lorentz_block_and_mutations]
+      pass_licenses: []
+      status: active
+route_frontier:
+  active_obligation: nonperturbative-measure-uv
+  considered: [A_reference_free_two_reservoir_composite_tetrad_saddle, B_fixed_reference_eta_control]
+  tried: [4form-polynomial-equivalence, flat-20d-12d-tetrad-hessian, signed-lorentz-block, fixed-reference-trace-and-tadpole-mutations, positive-detuning-scenario]
+  failure_generated: [fixed-eta-eps-1e-3-lifts-diff-kernel, c_t-0.75-negative-scalar-residue, beta0-shift-breaks-flat-stationarity]
+  remaining: [composite-measure-and-saddle, local-lorentz-and-eh-origin, nonlinear-symmetric-vielbein-branch, radiative-matching-and-uv-completion]
+execution_state: active
+objective_state: active

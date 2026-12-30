@@ -1,0 +1,46 @@
+==============================================================================
+PART 1: EXACT SYMBOLIC STAGE-4 ANALYTICS (CLOCKS, PPN gamma/beta, c_GW=c_gamma)
+==============================================================================
+  [1.1] Fixed-J isorot kinetic = Om**2*sin(F)**2*sin(th)**2/2, sph avg = 2/3, virial: -E2 + Egw - 3*Empi + 3*Emw + 3*Lam_I*Om**2/2 = 0
+  [1.2] Bimetric PPN: Psi_FP source = 2*rho/3 (p cancels!), gamma_slip(0, b=a) = 5/7, massive lim (chi->oo) = 1/2, gamma(inf) = 1
+        Phi+Psi = 2*Ginf*M*(-chi - exp(mFP*r))*exp(-mFP*r)/r; orbital clock shift = Ginf*M*(-9*a*exp(mFP*r) - 4*b*mFP*r - 12*b)*exp(-mFP*r)/(6*a*r)
+  [1.3] Full nonlinear vacuum G_mu_nu = 0 to O(mu^2/R^2) uniquely fixes: {alp2_s: 3/2, bet_s: 1, gam_s: 1} (exact PPN gamma=1, beta=1!)
+  [1.4] Proportional f=c^2 g: (c_GW - c_gamma)/c_gamma = 0; disformal split = (c0 - cs)/cs
+
+==============================================================================
+PART 2.1: FIXED-J ISOSPINNING ROUTE B2 WALL CLOCK (m_V=sqrt(3), g_w=15, m_pi=1.0)
+==============================================================================
+  [Clock Om=0.00] B=0.999999988 (err=1.19e-08), Lambda=0.919195, J=0.000000, E=26.751675, r_rms=0.40582, virial=1.17e-09
+  [Clock Om=0.20] B=0.999999988 (err=1.19e-08), Lambda=0.926535, J=0.185307, E=26.770280, r_rms=0.40634, virial=1.18e-09
+  [Clock Om=0.40] B=0.999999988 (err=1.19e-08), Lambda=0.949748, J=0.379899, E=26.828899, r_rms=0.40795, virial=1.21e-09
+  [Clock Om=0.55] B=0.999999988 (err=1.18e-08), Lambda=0.979956, J=0.538976, E=26.904649, r_rms=0.40996, virial=1.25e-09
+  [Clock Om=0.70] B=0.999999988 (err=1.18e-08), Lambda=1.025094, J=0.717566, E=27.016575, r_rms=0.41279, virial=1.30e-09
+  [Clock Om=0.75] B=0.999999988 (err=1.17e-08), Lambda=1.044560, J=0.783420, E=27.064335, r_rms=0.41394, virial=1.32e-09
+  [Legendre Check at Om=0.40] dE/dJ = 0.40001706 vs Omega = 0.40000000 (rel err = 4.27e-05)
+
+==============================================================================
+PART 2.2: EXTENDED-SOLITON WEAK-FIELD BIMETRIC POTENTIALS & PPN gamma(r)
+==============================================================================
+  [Regime (a): m_FP=0.2, b/a=1.0] M=26.751675, vonLaue=2.14e-10, FF_Phi=1.00264, FF_Psi=1.00251
+    r=  2.0: -r*Phi_E/M=0.9998647, -r*Psi_E/M=0.9996058, gamma_num=0.7635228 (pt=0.7640250), |Phi-Phi_pt|/Phi=1.01e-03
+    r=  4.0: -r*Phi_E/M=1.0000010, -r*Psi_E/M=0.9999976, gamma_num=0.8123405 (pt=0.8126748), |Phi-Phi_pt|/Phi=9.88e-04
+    r=  8.0: -r*Phi_E/M=1.0000000, -r*Psi_E/M=1.0000000, gamma_num=0.8937170 (pt=0.8939504), |Phi-Phi_pt|/Phi=5.59e-04
+    r= 15.0: -r*Phi_E/M=1.0000000, -r*Psi_E/M=1.0000000, gamma_num=0.9687940 (pt=0.9688748), |Phi-Phi_pt|/Phi=1.64e-04
+    r= 25.0: -r*Phi_E/M=1.0000000, -r*Psi_E/M=1.0000000, gamma_num=0.9955358 (pt=0.9955480), |Phi-Phi_pt|/Phi=2.35e-05
+    r= 40.0: -r*Phi_E/M=1.0000000, -r*Psi_E/M=1.0000000, gamma_num=0.9997758 (pt=0.9997765), |Phi-Phi_pt|/Phi=1.18e-06
+    r= 55.0: -r*Phi_E/M=1.0000000, -r*Psi_E/M=1.0000000, gamma_num=0.9999888 (pt=0.9999889), |Phi-Phi_pt|/Phi=5.93e-08
+
+  [Regime (b): Extended m_FP=1.5 ~ 1/R_*, b/a=1.0] FF_Phi=1.16684, FF_Psi=1.16122 (O(1) finite-size shift!)
+
+==============================================================================
+PART 2.3: STAGE-4 -> STAGE-5 PRECISION PPN & LORENTZ-INVARIANCE BUDGET
+==============================================================================
+  [LOS Deflection vs Slip (b/a=1)] mFP*b=0.05: gamma_LOS=0.71160, slip=0.72043; mFP*b=12: gamma_LOS=0.9998420 (slip=0.9999959); mFP*b=15: gamma_LOS=0.9999900
+  [Visible EM Dipole Emitter] w=0.15, P_Larmor=3.357e-08, tau_rad=1.489e+06, Q=2.234e+05 >> 1
+  [Cassini |gamma-1|<2.3e-5] At b/a=1 requires m_FP*r > 10.275 (confirmed at r=55, m_FP*r=11: |gamma-1|=1.12e-05); or b/a < 3.45e-05 at all r
+  [GW170817 |c_GW/c_gamma-1|<1e-15] Proportional f=c^2 g gives exact 0; disformal requires |c0/cs - 1| < 1e-15
+
+==============================================================================
+ALL P266 STAGE-4 ANALYTIC + NUMERICAL + EXPOSING CHECKS PASSED in 2.657 s
+Wrote /home/dan/substrate-framework-p254/proposals/P266-stage4-compact-emitters-clocks/attempts/0001/results.json
+==============================================================================

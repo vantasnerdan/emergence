@@ -1,0 +1,291 @@
+id: P262
+schema_version: 2
+base_release: v0.183.0
+source_baseline: substrate-framework@14e0b08f6099698b6d117840e65f86cbe70d4efb
+question: >-
+  Can a constrained composite spin-two mediator on a finite dividing wall
+  localize healthy flat-four-dimensional Einstein exchange with a positive
+  1/s pole and -1/2 trace, without bulk Einstein-Hilbert gravity or a freely
+  varied independent four-dimensional metric, and without a detuned scalar
+  ghost? Alternatively, which exact spectral/constraint class is obstructed?
+campaign_type: discovery
+target_kind: mechanism_selection
+status: draft
+execution_authorized: false
+discovery_state: complete
+discovery_deliverable: memory/marvin/proposals/P262-composite-wall-mediator.md
+scientific_authority:
+  issue: https://github.com/vantasnerdan/substrate-framework/issues/252
+  steering: Dan Round-3 permission and clean-slate entry_93, relayed by Main with explicit P262 scope
+  heuristic: Stage-2 stereoma as a finite solid wall separating two active reservoirs; not physical authority
+  prior_canon_role: P257 and other prior models optional comparisons only
+  base_release_role: Storage provenance only
+shared_plan:
+  id: emergence-p262-20261218
+  initial_revision: 56610189cdac5856667d9531e786c0b402cf682275db9e353bf74d56dfa6ebeb
+  template: original-physics-invention
+  template_revision: 0e9292432ffbf22ed7eabf5520a1c15404c0f20859e4b6e46fe2e7807bd861ac
+  work_item: composite
+  sole_writer: InterfaceSol
+candidate_universe:
+  scope: >-
+    Exact bounded obstruction for positive physical spectral wall exchange,
+    with an actual finite-thickness two-reservoir profile model and an
+    explicit unconstructed genuine-null-quotient exception. No claim-bearing
+    execution or complete microscopic composite theory is asserted.
+  frozen_from:
+    - Issue 252 clean-slate target and Main P262 exchange/constraint allocation
+    - Main positive spectral-matrix seed and disclosed ConstraintRoute/DetuningSources evidence
+    - Actual full conserved traceful source profiles and positive physical-state norms
+    - Exact finite-film local quadratic form and its common/relative response
+  route_families:
+    - PV-and-multi-field-detuning-comparison
+    - Positive-matrix-massive-spectrum-with-arbitrary-wall-profiles
+    - Finite-solid-wall-between-two-active-reservoirs
+    - Reference-free-diagonal-composite-null-quotient
+  append_only_expansions:
+    - Exact constraint quotient, not an Einstein-looking numerator, is the constructive exception
+    - Self-consistent curved saddle and nonlinear screening are outside the exact flat linear pole criterion
+    - No regulator scan or stronger unapproved campaign follows this discovery
+obligation_graph:
+  nodes:
+    - id: spectral
+      positive_intent: Decide full source trace and pole response with arbitrary reservoir profiles and positive physical measures
+      requires: []
+      pass_licenses: [L-spectral]
+      does_not_license: [Universal composite-gravity no-go, Exact full detuned PV spectrum, Einstein projector positivity inferred from background Hessian]
+      maximum_verdict: Exact matrix spectral obstruction under explicit hypotheses
+      failure_scope: Stable flat-worldvolume linear exchange of ordinary positive massive spin-two/scalar representations
+      unlocks: [wall, comparison]
+      status: established
+      license_chain:
+        object: Matrix measures of physical composite exchange operators smeared across a finite wall
+        symmetry_or_conservation: Four-dimensional Lorentz covariance and independently conserved symmetric traceful external stresses
+        ensemble: Exact linear connected response in a stable flat-worldvolume vacuum with regular fixed source profiles
+        variational_functional: Physical spectral response F2 times X-Y/3 plus F0 times Y, analytic contacts separated
+        admissible_space: Positive locally finite measures with finite Stieltjes response or infrared measure plus analytic UV subtractions
+        representation_coverage: All finite reservoir combinations, cross signs, arbitrary profiles, massive poles, continua and zero accumulation; genuine null quotient separated
+        observable: Trace ratio at least -1/3 for massive spectral part; Einstein massive residue requires negative scalar; nonzero 1/s residue requires an atom
+        numerical_representation: State-sum positivity and dominated-convergence proof, exact conserved-source witnesses only corroborate the physical contractions
+        permitted_verdict: Positive massive mixing, accumulation and regular smearing cannot create the requested Einstein null sector; genuine null gauge representation remains an exception
+    - id: wall
+      positive_intent: Work an exact local finite-film localization model with both active reservoirs and relative modes retained
+      requires: [L-spectral]
+      pass_licenses: [L-wall]
+      does_not_license: [Microscopic composite origin, Profile atom equals Einstein helicities, Independent metric dynamics, Stable detuning for both signs]
+      maximum_verdict: Exact positive collective-profile construction and tuning boundary
+      failure_scope: Declared local quadratic film/interface form, not the full Li-Vaman microscopic theory
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: Core width d with stiffness gamma and kinetic weight Z, two positive bulk reservoirs of mass m, local face potential lambda
+        symmetry_or_conservation: Supplied real Lorentz worldvolume, positive kinetic norms, both continuous endpoint sources and all smooth profile overlaps retained
+        ensemble: Exact internal collective-channel response around stationary zero-field Gaussian background
+        variational_functional: Reservoir gradient plus s+m^2, core gamma gradient plus Zs, and local lambda face norms
+        admissible_space: Continuous finite-energy core/exterior profiles with physical norm Z in core and one outside
+        representation_coverage: Exact Dirichlet-to-Neumann matrix, common/relative modes, normalizable tails, gapless-bulk control, attraction detuning and odd bound state
+        observable: Critical lambda=-m gives one normalized atom Rplus=2m/(1+mZd); generic nonnegative coupling has no atom; relative subthreshold pole remains physical
+        numerical_representation: Exact ODE solution and square completion; at m=Z=d=1,gamma=1/16 an odd mass-square lies strictly between 0 and 1/4 by analytic endpoint signs
+        permitted_verdict: Localization of a positive profile atom is possible at critical attraction, but its Einstein gauge quotient is unearned and a retained massive Einstein numerator has a negative scalar
+    - id: constraints
+      positive_intent: Test healthy elimination and define the real composite-response and null-quotient escape obligations
+      requires: []
+      pass_licenses: [L-constraints]
+      does_not_license: [Declaring a negative physical mode a constraint, Freely varying composite frames, Ward transversality alone proves a null state]
+      maximum_verdict: Exact positive reduction identity and conditional healthy source target
+      failure_scope: Positive physical reductions and explicitly represented first-class gauge exception
+      unlocks: [comparison]
+      status: established
+      license_chain:
+        object: Physical constrained Hessian with full source map and microscopic composite correlator
+        symmetry_or_conservation: Correct gauge quotient, source Ward identities and independent relative conserved sources
+        ensemble: Exact Gaussian elimination and the actual microscopic generating functional rather than background metric variation
+        variational_functional: Source-complete Schur identity and restrictions K->Udagger K U; full connected composite operator response at quantum level
+        admissible_space: Invertible eliminated Euclidean blocks, positive physical reduced metrics; gauge blocks require real constraint analysis
+        representation_coverage: Noncommuting two-channel pencil, shifted source and direct source term, holonomic/pullback rank limits, composite-loop caveat and common-null/relative-FP target
+        observable: Healthy restrictions preserve spectral positivity; omission of source contact changes exchange; genuine null quotient can evade massive-only theorem
+        numerical_representation: Exact 2x2 rational Schur witness and analytic common-relative diagonalization, not a postulated inverse metric Hessian
+        permitted_verdict: Healthy elimination does not reverse the obstruction; an actual reference-free composite quotient would be a distinct construction requiring microscopic derivation
+    - id: comparison
+      positive_intent: Integrate the exact class, worked wall and primary PV scope into a decision-ready discovery handoff
+      requires: [L-spectral, L-wall, L-constraints]
+      pass_licenses: [L-handoff]
+      does_not_license: [Full issue 252 closure, Exact ghost for all nonzero PV detunings, Positive-metric PV UV completion, Claim promotion]
+      maximum_verdict: Verified bounded discovery brief
+      failure_scope: Explicit spectral class and actual collective-wall countermodel
+      unlocks: [microscopic-quotient]
+      status: established
+      license_chain:
+        object: Full wall conserved-source exchange, actual normalized profile modes and primary constrained-composite comparison
+        symmetry_or_conservation: Clean slate, supplied Lorentz cone stated, total physical stress hypothesis distinguished from matter source
+        ensemble: Exposed exploratory proof and bounded exact consumers, not a new claim campaign
+        variational_functional: Positive spectral and film forms kept separate from selected approximate PV bubble amplitude
+        admissible_space: Full traceful sources, both reservoirs, stable true saddle, no ignored ghost or specially chosen common-only source
+        representation_coverage: Matrix positivity, atom limit, exact profile tuning, relative pole, Schur terms, genuine null exception, PV approximations and sign inconsistencies
+        observable: Which purported repair is impossible in the class and which new microscopic constraint is actually needed
+        numerical_representation: Analytic proofs plus scoped exact source/wall witnesses and record validation; no full-suite or heavy computation
+        permitted_verdict: Exact broader obstruction and constructive localization ingredient delivered; microscopic ghost-free composite Einstein wall remains unconstructed
+    - id: microscopic-quotient
+      positive_intent: Derive a reference-free composite common null state and healthy relative channel on the actual finite wall saddle
+      requires: []
+      pass_licenses: []
+      does_not_license: [Execution under this draft, Assumed Einstein/FP metric Hessian as physical result]
+      maximum_verdict: Open constructive escape
+      failure_scope: Other constrained composite theories not exhausted
+      unlocks: []
+      status: active
+      license_chain:
+        object: Microscopic chi fields, composite frames, functional measure and nonmetric constraints coupled to both reservoirs
+        symmetry_or_conservation: Exact diagonal null gauge quotient with actual Ward identities and relative Hamiltonian constraint
+        ensemble: Not supplied or executed
+        variational_functional: Must derive full connected composite response; only microscopic fields and declared nonmetric constraints may be varied
+        admissible_space: True self-consistent wall/background saddle, full physical source access and positive reduced Hilbert metric
+        representation_coverage: Common null atom, independent relative massive channels, quantum composite contractions, no hidden reference tensor or dropped Jacobian
+        observable: Positive 1/s Einstein residue and healthy extra spectrum without imported five-dimensional EH or independently varied four-dimensional metric
+        numerical_representation: Missing physical construction, not a precision-limited matrix calculation
+        permitted_verdict: Open; no positive composite Einstein solution or new execution permission claimed
+license_registry:
+  - id: L-spectral
+    proposition: >-
+      Positive physical massive spin-two/scalar matrix spectral exchange
+      has G+F/3 positive semidefinite, so an exact Einstein-looking
+      nonzero massive residue needs scalar residue -R2/6. Arbitrary fixed
+      profiles and reservoir signs preserve this cone. For finite physical
+      Stieltjes response, lim sF(s) equals the zero atom; accumulation alone
+      cannot fake it. A genuine null helicity-two quotient is a separate
+      allowed representation, not covered by this massive-only obstruction.
+    status: earned
+    evidence: memory/marvin/proposals/P262-composite-wall-mediator.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol exact state-sum, matrix-positivity and dominated-convergence proofs with full physical source witnesses
+  - id: L-wall
+    proposition: >-
+      The local finite-film/two-reservoir profile form at lambda=-m is
+      nonnegative by square completion and has one normalizable constant
+      core/exponential-tail mode, root response residue 2m/(1+mZd).
+      It does not supply the null gauge helicities. The stated concrete
+      film has an independent relative bound pole below mass-square 1/4;
+      an Einstein numerator on that massive channel requires a ghost.
+      Detuning attraction moves the profile pole or makes it tachyonic.
+    status: earned
+    evidence: memory/marvin/proposals/P262-composite-wall-mediator.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol exact finite-width ODE, physical normalization, spectral and endpoint-sign derivations; not a microscopic composite-gravity claim
+  - id: L-constraints
+    proposition: >-
+      Exact healthy Schur elimination includes both shifted sources and
+      the direct source contraction, and physical restrictions preserve
+      spectral positivity. The true composite response is a connected
+      microscopic correlator, not a freely inverted metric Hessian. An
+      actual common-null/relative-FP quotient can evade the theorem but
+      its microscopic measure, constraint and wall saddle must be derived.
+    status: earned
+    evidence: memory/marvin/proposals/P262-composite-wall-mediator.md#analytic-construction-and-numerical-remainder
+    earned_by: InterfaceSol exact positive-reduction and noncommuting Schur-source proof; ConstraintRoute target consumed as unconstructed exception
+  - id: L-handoff
+    proposition: >-
+      The bounded spectral obstruction, exact two-reservoir profile
+      construction and constrained-composite source limits are integrated.
+      The published PV detuned ghost is an explicitly approximate leading
+      inference, not an exact all-detuning theorem. Source sign and saddle
+      issues, physical total-stress WW hypothesis and genuine null escape
+      are explicit. No microscopic positive composite Einstein wall is earned.
+    status: earned
+    evidence: memory/marvin/proposals/P262-composite-wall-mediator.md
+    earned_by: InterfaceSol owner integration/self-review using DetuningSources primary evidence and ConstraintRoute ideas; not independent claim acceptance
+source_inventory:
+  - source: Li-Vaman A model of composite gravity with Pauli-Villars regulators
+    access: https://arxiv.org/html/2512.06132v1
+    extracted: Exact leading-N q=0 tune, approximate low-transfer detuned residue, three/four PV comparison, signed weights, excluded regulator sources and printed clock/kernel sign inconsistencies
+  - source: Li-Vaman PDF equation reference
+    access: https://arxiv.org/pdf/2512.06132v1
+    extracted: Sections II A-C and Appendix A; PDF 2.44-2.45 correspond to HTML 53-54; no exact full arbitrary-source detuned spectrum supplied
+  - source: Carone Composite Gravitons from Metric-Independent Quantum Field Theories
+    access: https://arxiv.org/html/1911.13166v1
+    extracted: Sections II-IV, equations 20-21 approximate detuned interpretation, unsettled exact-massless quantum unitarity and constraint/integration distinction
+  - source: Batz-Erlich-Mrini Background-Independent Composite Gravity
+    access: https://arxiv.org/pdf/2011.06541v1
+    extracted: Actual composite map without separate metric integration, self-consistent tadpole-selected curved vacuum and leading curved Einstein Green function, not a finite-wall positivity completion
+  - source: CEV Emergent Gravity from Vanishing Energy-Momentum Tensor
+    access: https://arxiv.org/html/1610.08521v2
+    extracted: Total T=0 constraint versus nonzero matter external source; selected bubble resummation and absence of covariant physical-stress hypothesis must be established
+  - source: Weinberg-Witten Limits on Massless Particles
+    access: https://inspirehep.net/api/literature/154422
+    extracted: Physical Lorentz-covariant conserved energy-momentum hypothesis for massless spin greater than one; no automatic wall exemption
+  - source: de Rham Massive Gravity 2014
+    access: https://pmc.ncbi.nlm.nih.gov/articles/PMC5256007/
+    extracted: Introductory massive/massless polarization, vDVZ, genuine nonlinear relative constraint and bigravity distinctions only; no EH construction imported
+  - source: DetuningSources and ConstraintRoute direct evidence
+    access: Direct peer recommendations consumed by InterfaceSol
+    extracted: Exposed primary approximation/sign/saddle limitations and genuine reference-free composite null-quotient escape; no peer acceptance vote or execution permission
+invariants:
+  - Clean slate; prior P257 optional comparison, not a gate
+  - No imported five-dimensional EH or independently varied four-dimensional metric earns a positive result
+  - Real flat worldvolume Lorentz cone supplied; active reservoir does not automatically derive or evade it
+  - Arbitrary fixed smeared traceful conserved sources and independent relative channels retained
+  - Physical positive state metric distinguished from gauge-dependent projectors and signed regulator determinants
+  - Pole residue, zero atom, continuum accumulation and finite-theory mass limit are distinct
+  - Exact physical null gauge representation is not a delta atom in the massive FP projector
+  - Schur source shift and direct source term retained; constraints must be physically derived
+  - Composite connected response includes quantum contractions; zero linear Jacobian alone is not a quantum no-go
+  - Finite-film model is a collective profile construction, not a microscopic composite graviton
+  - PV full-detuned ghost/equal-mass inference not promoted beyond leading approximation; true vacuum changes respected
+  - Only two P262 records; no Fleet, registry, release, P253, commit, PR, campaign or heavy-compute action
+allowed_imports:
+  - Positive physical four-dimensional spin-two/scalar representation theory and explicit state-sum spectral hypotheses
+  - Spectral theorem, dominated convergence, exact Schur algebra and positive restriction/congruence
+  - Supplied real worldvolume and local finite-film quadratic profile action with physical kinetic norm
+  - Primary PV/CEV/background-independent results only at their published approximation and source scope
+  - Installed exact SymPy scientific witnesses; no full software test suite
+candidates:
+  - id: spectral-class
+    description: Positive massive matrix spectral exchange with arbitrary profiles, constraints and accumulation; exact obstruction with genuine null exception
+  - id: finite-wall
+    description: Actual finite-thickness two-reservoir local form, normalized critical atom, independent relative pole, gapless-bulk and attraction-detuning controls
+  - id: composite-quotient
+    description: Reference-free microscopic common null gauge state and healthy relative FP channel; conditional target derived, microscopic realization open
+uniqueness_evidence: null
+selection_criteria:
+  - Actual healthy pole, trace, residue and physical helicity interpretation rather than TT amplitude
+  - Full reservoir/profile source access and positive matrix measure
+  - Exact claimed obstruction separated from approximate primary-model inference
+  - Finite-thickness active-reservoir model with honest normal-mode and relative-state accounting
+  - Genuine composite correlator and gauge constraint derived before declaring positive Einstein dynamics
+claims_proposed: []
+comparators_blinded_until: null
+exposure: Main mathematical seed and primary sources read; fresh planner/source recommendations consumed; exploratory not blinded
+route_frontier:
+  active_obligation: microscopic-quotient
+  considered: [PV-and-multi-field-detuning-comparison, Positive-matrix-massive-spectrum-with-arbitrary-wall-profiles, Finite-solid-wall-between-two-active-reservoirs, Reference-free-diagonal-composite-null-quotient]
+  tried: [Matrix-spectral-cone-and-atom-proof, Full-Schur-source-contraction, Exact-finite-film-DN-profile-and-relative-state-analysis, Primary-PV-scope-audit]
+  failure_generated: [Null-quotient-and-relative-constraint-required, Correct-self-consistent-detuned-saddle-required]
+  remaining: [Microscopic-reference-free-composite-quotient, Physical-positive-regulator-completion, Nonlinear-relative-constraint-and-saddle-analysis]
+execution_state: active
+objective_state: active
+state_semantics: >-
+  Active schema state preserves the unconstructed scientific quotient
+  frontier, not a running campaign or execution authority. The bounded
+  obstruction/discovery plan can close with the microscopic mechanism open.
+exhaustion_certificate:
+  historical_routes: []
+  external_routes: []
+  failure_generated_routes: []
+  equivalence_partition: []
+  adversarial_generation_artifact: null
+  adversarial_reviewer: null
+  adversarial_reviewer_role: null
+  infinite_class_coverage: []
+  route_verdicts: []
+  routes_remaining: null
+  review: null
+exploratory_evidence:
+  scientific_core: Exact analytic matrix spectral proof and finite-width two-reservoir ODE/source model
+  oracle: Noncommuting rational Schur source contraction, conserved massive/null residues, finite-film limits, relative-state bracket and signed PV moments
+  runtime_seconds: 1.83
+  exit_status: 0
+  result: Source-complete Schur 33/62 with omitted-term error 4/9; massive residue FP=0 versus Einstein=-3/2; null residue positive; film common atom residue one, relative response eight and bound pole between zero and 1/4; gapless bulk has no atom; signed PV moments and tune derivatives exact
+  correction: Initial oracle stopped at its first noncommutation assertion because M equalled adjugate Z; corrected M22 from 2 to 3 and recomputed the affected witness and source values
+  scope: No microscopic composite quotient or exact full PV spectrum inferred from finite identities
+record_validation:
+  interpreter: /home/administrator/substrate-framework/.venv/bin/python
+  proposal_api: substrate_framework.governance.validate_proposal
+  memory_command: memory validate --base /home/administrator/substrate-p255 /home/administrator/substrate-p255/memory/marvin/proposals/P262-composite-wall-mediator.md
+  scope: Only these two records; schema/frontmatter validation is not acceptance of a physical emergence claim
