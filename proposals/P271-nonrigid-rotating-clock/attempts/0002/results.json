@@ -1,0 +1,2641 @@
+{
+  "attempt": "P271-nonrigid-rotating-clock/attempts/0002",
+  "status": "PASS",
+  "inputs": {
+    "units": "f_pi = m_pi = 1 (chosen point); Heaviside-Lorentz; signature +---",
+    "m_pi": 1.0,
+    "f_pi": 1.0,
+    "m_V": 1.7320508075688772,
+    "g_omega": 15.0,
+    "e4": 0.1,
+    "weyl_charges": [
+      1,
+      5,
+      -7,
+      -8,
+      9
+    ],
+    "sum_q2": 220,
+    "beta": 0.0092877751672143,
+    "eta": "symbol; every width is reported per eta^2 and Q as Q * eta^2",
+    "subtraction_scale": "mu = omega",
+    "lambda_definition": "lambda = f_pi^2/m_pi^2 at fixed m_V/m_pi = sqrt(3), g m_pi/f_pi = 15",
+    "lambda_values": [
+      1,
+      2,
+      4
+    ],
+    "s_values": [
+      0.1875,
+      0.375,
+      0.75,
+      1.5,
+      2.5,
+      3.75
+    ],
+    "shell_radii": [
+      1.25,
+      1.5,
+      2.0,
+      2.5
+    ],
+    "spherical_solver": {
+      "R_max": 16.0,
+      "tol": 1e-08,
+      "r_min": 0.001
+    },
+    "tail_fit_radius": 5.0,
+    "sibling_sha256": {
+      "P268/0001/verify_p268.py": "0e375c91b8b680036f5245ade7daddfc66b46584fbf2ce48a6d5a4ca3e68e0a2",
+      "P271/0001/verify_p271.py": "7a8e3c4dd070de3e62b3f988e9cf5ecfbd46ce94c3f907e51d974e9b45b7209c",
+      "P271/0001/response.json": "fb6c720b11fe1994911c429dd2f67c301433ace97922146b8d9b2626c8820a2a",
+      "P271/0002/p271_lower.npz": "9952c0e5b775fb2fd13aab413c1aabca1bbc3675375669e5615c5d6dc9f765d7"
+    }
+  },
+  "benchmarks": {
+    "static_M": {
+      "pass": true,
+      "value": 26.75167515220882,
+      "target": 26.751675,
+      "tolerance": 1e-06
+    },
+    "static_Lambda0": {
+      "pass": true,
+      "value": 1.6208330179947652,
+      "target": 1.620833,
+      "tolerance": 1e-06
+    },
+    "rigid_gap_3_over_2Lambda0": {
+      "pass": true,
+      "value": 0.925450051514711,
+      "target": 0.92545,
+      "tolerance": 1e-06
+    },
+    "P271_0001_E_ax_s=0.75": {
+      "pass": true,
+      "value": 26.977430765483735,
+      "target": 26.9774307655,
+      "tolerance": 1e-08
+    },
+    "P271_0001_E_ax_s=3.75": {
+      "pass": true,
+      "value": 27.7782216635511,
+      "target": 27.7782216636,
+      "tolerance": 1e-08
+    },
+    "classical_axial_gap": {
+      "pass": true,
+      "value": 0.8007908980673655,
+      "target": 0.8007909,
+      "tolerance": 1e-07
+    },
+    "spherical_only_gap": {
+      "pass": true,
+      "value": 0.835930475352928,
+      "target": 0.8359305,
+      "tolerance": 1e-07
+    },
+    "static_projected_gap_G": {
+      "pass": true,
+      "value": 0.8064656051633143,
+      "target": 0.8064656,
+      "tolerance": 2e-06
+    },
+    "dipole_d_static": {
+      "pass": true,
+      "value": 1.5137086572195309,
+      "target": 1.5137087,
+      "tolerance": 1e-07
+    },
+    "Gamma_incl_over_eta2_lambda=1": {
+      "pass": true,
+      "value": 0.03816609257532512,
+      "target": 0.038166,
+      "tolerance": "1e-4 relative"
+    },
+    "Q_eta2_lambda=1": {
+      "pass": true,
+      "value": 21.13046059825711,
+      "target": 21.131,
+      "tolerance": "1e-4 relative"
+    },
+    "Gamma_incl_over_eta2_lambda=2": {
+      "pass": true,
+      "value": 0.013881086628757679,
+      "target": 0.01388081,
+      "tolerance": "1e-4 relative",
+      "note": "independent review: Gamma at omega = 0.44684353"
+    },
+    "Q_eta2_lambda=2": {
+      "pass": true,
+      "value": 32.191035378618544,
+      "target": 32.191459288038665,
+      "tolerance": "1e-4 relative",
+      "note": "independent review: Gamma at omega = 0.44684353"
+    },
+    "Gamma_incl_over_eta2_lambda=4": {
+      "pass": true,
+      "value": 0.0038340757721223905,
+      "target": 0.00383377,
+      "tolerance": "1e-4 relative",
+      "note": "independent review: Gamma at omega = 0.22932869"
+    },
+    "Q_eta2_lambda=4": {
+      "pass": true,
+      "value": 59.814867096605504,
+      "target": 59.81806159472269,
+      "tolerance": "1e-4 relative",
+      "note": "independent review: Gamma at omega = 0.22932869"
+    }
+  },
+  "exact_weights": {
+    "T_contraction": {
+      "1/2": {
+        "T:T": "0",
+        "classical_2s^2/3": "3/8",
+        "quantum_over_classical": "0"
+      },
+      "3/2": {
+        "T:T": "15/2",
+        "classical_2s^2/3": "75/8",
+        "quantum_over_classical": "4/5"
+      },
+      "5/2": {
+        "T:T": "140/3",
+        "classical_2s^2/3": "1225/24",
+        "quantum_over_classical": "32/35"
+      }
+    },
+    "clifford_(e:T)^2=(3/2)(e:e)": true,
+    "|<1/2|D_00|3/2>|^2": "2/9",
+    "transition_weight_by_I_n": {
+      "3/2": "0",
+      "1/2": "1/3",
+      "-1/2": "1/3",
+      "-3/2": "0"
+    },
+    "bright_weight_by_initial_J_z": {
+      "3/2": "1/3",
+      "1/2": "1/3",
+      "-1/2": "1/3",
+      "-3/2": "1/3"
+    },
+    "recoupling_(I,l,K)": {
+      "I=1/2,l=1,K=0": [
+        "1/3",
+        "2/3"
+      ],
+      "I=1/2,l=1,K=2": [
+        "0",
+        "0"
+      ],
+      "I=3/2,l=1,K=0": [
+        "1/6",
+        "1/3",
+        "1/2"
+      ],
+      "I=3/2,l=1,K=2": [
+        "5/12",
+        "8/15",
+        "1/20"
+      ],
+      "I=3/2,l=3,K=2": [
+        "0",
+        "1/5",
+        "4/5"
+      ]
+    }
+  },
+  "levels_lambda1": {
+    "axial_discretization": {
+      "intervals": 34,
+      "degree": 4,
+      "radius": 14.0,
+      "angular_quadrature": 22,
+      "vector_l": 8
+    },
+    "table": [
+      {
+        "s": 0.1875,
+        "Omega_sph": 0.26487725781589966,
+        "Lambda_sph": 1.6347673841941543,
+        "E_sph": 26.80926890964388,
+        "Omega_ax": 0.26386882693860264,
+        "Lambda_ax": 1.6410150965006198,
+        "E_ax": 26.809157083079562,
+        "E_ax_V_plus_s_over_2Lambda": 26.80915707605803,
+        "J_ax_minus_sqrt_s": 2.6609937087140878e-08,
+        "Q": 0.00011182656431785176,
+        "Q_over_s2": 0.0031808444961522278,
+        "Q_static_offset_removed": 0.00010993882803589372,
+        "Q_static_offset_removed_over_s2": 0.0031271488863543104,
+        "sph_tail_mass": 0.9763332895044702,
+        "ax_charged_tail_mass": 0.9645585737372541
+      },
+      {
+        "s": 0.375,
+        "Omega_sph": 0.3714008738844436,
+        "Lambda_sph": 1.6488179720501233,
+        "E_sph": 26.866371812347253,
+        "Omega_ax": 0.368607036070887,
+        "Lambda_ax": 1.6613151674720914,
+        "E_ax": 26.865936257588583,
+        "E_ax_V_plus_s_over_2Lambda": 26.865936248680935,
+        "J_ax_minus_sqrt_s": 2.41657024391273e-08,
+        "Q": 0.00043555475867051996,
+        "Q_over_s2": 0.003097278283879253,
+        "Q_static_offset_removed": 0.0004336670223885619,
+        "Q_static_offset_removed_over_s2": 0.0030838543814297736,
+        "sph_tail_mass": 0.9529118150447682,
+        "ax_charged_tail_mass": 0.9295853123619348
+      },
+      {
+        "s": 0.75,
+        "Omega_sph": 0.5163303098258749,
+        "Lambda_sph": 1.6772701259325293,
+        "E_sph": 26.97912227593519,
+        "Omega_ax": 0.5087228110891098,
+        "Lambda_ax": 1.7023522072987958,
+        "E_ax": 26.977430765483735,
+        "E_ax_V_plus_s_over_2Lambda": 26.97743076722542,
+        "J_ax_minus_sqrt_s": -3.4236442569834935e-09,
+        "Q": 0.0016915104514545476,
+        "Q_over_s2": 0.0030071296914747515,
+        "Q_static_offset_removed": 0.0016896227151725896,
+        "Q_static_offset_removed_over_s2": 0.0030037737158623815,
+        "sph_tail_mass": 0.906790314297308,
+        "ax_charged_tail_mass": 0.8609303697033773
+      },
+      {
+        "s": 1.5,
+        "Omega_sph": 0.7056623609593504,
+        "Lambda_sph": 1.7355961422209396,
+        "E_sph": 27.198920814317816,
+        "Omega_ax": 0.6854578387693248,
+        "Lambda_ax": 1.7867544667033204,
+        "E_ax": 27.192463777336172,
+        "E_ax_V_plus_s_over_2Lambda": 27.192463788463684,
+        "J_ax_minus_sqrt_s": -1.6233693500566915e-08,
+        "Q": 0.006457036981643682,
+        "Q_over_s2": 0.002869794214063859,
+        "Q_static_offset_removed": 0.006455149245361724,
+        "Q_static_offset_removed_over_s2": 0.002868955220160766,
+        "sph_tail_mass": 0.8173292410142012,
+        "ax_charged_tail_mass": 0.7281123205039772
+      },
+      {
+        "s": 2.5,
+        "Omega_sph": 0.8704861704754397,
+        "Lambda_sph": 1.816385927441671,
+        "E_sph": 27.480548734102,
+        "Omega_ax": 0.8295305922830959,
+        "Lambda_ax": 1.9060646430813006,
+        "E_ax": 27.463464999823714,
+        "E_ax_V_plus_s_over_2Lambda": 27.463464915028343,
+        "J_ax_minus_sqrt_s": 1.022209092926829e-07,
+        "Q": 0.017083734278287466,
+        "Q_over_s2": 0.0027333974845259947,
+        "Q_static_offset_removed": 0.017081846542005508,
+        "Q_static_offset_removed_over_s2": 0.0027330954467208813,
+        "sph_tail_mass": 0.7034457226211575,
+        "ax_charged_tail_mass": 0.5584612757089394
+      },
+      {
+        "s": 3.75,
+        "Omega_sph": 1.0072947162779076,
+        "Lambda_sph": 1.922467815830549,
+        "E_sph": 27.815052751288118,
+        "Omega_ax": 0.9350471987560687,
+        "Lambda_ax": 2.0710095741626207,
+        "E_ax": 27.7782216635511,
+        "E_ax_V_plus_s_over_2Lambda": 27.778221637543652,
+        "J_ax_minus_sqrt_s": 2.7814048619845266e-08,
+        "Q": 0.03683108773701704,
+        "Q_over_s2": 0.002619099572410101,
+        "Q_static_offset_removed": 0.036829200000735085,
+        "Q_static_offset_removed_over_s2": 0.002618965333385606,
+        "sph_tail_mass": 0.5688335166863322,
+        "ax_charged_tail_mass": 0.3545232518445426
+      }
+    ],
+    "static_mass_offset_sph_minus_ax": 1.8877362819580412e-06,
+    "spherical_only_gap": 0.835930475352928,
+    "classical_axial_gap": 0.8007908980673655,
+    "Q_15_4": 0.03683108773701704,
+    "Q_3_4": 0.0016915104514545476,
+    "quantum_weight_on_Q": 0.8,
+    "static_projected_gap_G": 0.8064656051633143,
+    "G_uses": "the full Q(15/4), not only its part of second order in the quadrupole coupling",
+    "Q_over_s2_drift_first_to_last": -0.16250699005289593,
+    "Q_over_s2_at_s=0.1875": 0.0031271488863543104,
+    "Q2_15_4_finite_s_proxy": 0.04397553121435749,
+    "second_order_only_gap_G2_finite_s_proxy": 0.800750050381442,
+    "second_order_treatment_spread_finite_s_proxy": 0.005715554781872356,
+    "second_order_note": "finite-s proxies (offset left in G here); the s -> 0 extrapolation is scaling_family.second_order_only_extrapolated",
+    "family_states": [
+      {
+        "s": 0.046875,
+        "Omega_sph": 0.13329162424989932,
+        "Lambda_sph": 1.6243057443744306,
+        "E_sph": 26.76611984602017,
+        "Omega_ax": 0.13316355814065936,
+        "Lambda_ax": 1.6258678724087021,
+        "E_ax": 26.766111016084466,
+        "E_ax_V_plus_s_over_2Lambda": 26.766111016083077,
+        "J_ax_minus_sqrt_s": 1.0416695284121147e-11,
+        "Q": 8.829935705279013e-06,
+        "Q_over_s2": 0.004018601849869204,
+        "Q_static_offset_removed": 6.942199423320972e-06,
+        "Q_static_offset_removed_over_s2": 0.003159472093102522,
+        "sph_tail_mass": 0.994060139999864,
+        "ax_charged_tail_mass": 0.9910940756473723
+      },
+      {
+        "s": 0.09375,
+        "Omega_sph": 0.18809983172950442,
+        "Lambda_sph": 1.6277857084327754,
+        "E_sph": 26.780533658319957,
+        "Omega_ax": 0.1877394958614144,
+        "Lambda_ax": 1.6309101998683606,
+        "E_ax": 26.780504097772187,
+        "E_ax_V_plus_s_over_2Lambda": 26.780504090099157,
+        "J_ax_minus_sqrt_s": 4.087062738244995e-08,
+        "Q": 2.9560547769591494e-05,
+        "Q_over_s2": 0.0033633334351179656,
+        "Q_static_offset_removed": 2.7672811487633453e-05,
+        "Q_static_offset_removed_over_s2": 0.003148550995926295,
+        "sph_tail_mass": 0.9881357711378641,
+        "ax_charged_tail_mass": 0.9822188563114139
+      },
+      {
+        "s": 0.234375,
+        "Omega_sph": 0.2955087868845115,
+        "Lambda_sph": 1.6382691133483207,
+        "E_sph": 26.823590484045358,
+        "Omega_ax": 0.29410684429402645,
+        "Lambda_ax": 1.6460782722975167,
+        "E_ax": 26.823417402761287,
+        "E_ax_V_plus_s_over_2Lambda": 26.823417412216685,
+        "J_ax_minus_sqrt_s": -3.2149541306925045e-08,
+        "Q": 0.00017308128407123036,
+        "Q_over_s2": 0.00315084862024782,
+        "Q_static_offset_removed": 0.00017119354778927232,
+        "Q_static_offset_removed_over_s2": 0.003116483429977153,
+        "sph_tail_mass": 0.9704550674379673,
+        "ax_charged_tail_mass": 0.9557725483290516
+      },
+      {
+        "s": 0.9375,
+        "Omega_sph": 0.5723599580810216,
+        "Lambda_sph": 1.6916729112185318,
+        "E_sph": 27.034778379264516,
+        "Omega_ax": 0.5619106992440269,
+        "Lambda_ax": 1.7231311686390158,
+        "E_ax": 27.032168748727443,
+        "E_ax_V_plus_s_over_2Lambda": 27.03216874686905,
+        "J_ax_minus_sqrt_s": 3.307272455899124e-09,
+        "Q": 0.00260963053707286,
+        "Q_over_s2": 0.0029691796332917877,
+        "Q_static_offset_removed": 0.002607742800790902,
+        "Q_static_offset_removed_over_s2": 0.002967031808899871,
+        "sph_tail_mass": 0.8840829819217543,
+        "ax_charged_tail_mass": 0.8271979001877898
+      }
+    ]
+  },
+  "exterior_model": {
+    "tail_amplitude_C": 0.31020012218397497,
+    "tail_amplitude_plateau_rel": 7.659286798133991e-07,
+    "model": "u = sqrt(lambda) C (1+r) e^{-r}/r^2 outside r_s; rotor inertia lambda Lambda_0; K = 0, l = 1 weights (2/3 | 1/6, 1/2); shift = self-consistent recoupled gap - static-limit gap",
+    "level_formula": {
+      "levels": "E_I = I(I+1)/(2 Lambda_c) - (3 Lambda_t/4) sum_R w_R delta_R^2 Phi(D_R), Phi(D) = <w/(w + D)>_u, Lambda_c = lambda Lambda_0 - Lambda_t",
+      "numerators": "bare splittings delta_R = [R(R+1) - I(I+1)]/(2 Lambda_c)",
+      "denominators": "D = +gap for 1/2 -> 3/2 and -gap for 3/2 -> 1/2, gap being the solved gap itself (iterated to self-consistency); D = the bare 5/(2 Lambda_c) for 3/2 -> 5/2 in the headline number gap_recoupled; gap_recoupled_5/2_denominator_scaled uses 5 gap/3",
+      "elastic_channel": "R = I has delta = 0 and drops out",
+      "vacuum": "a common vacuum subtraction: level-independent terms are dropped",
+      "shift": "gap_recoupled - gap_static_limit; the static limit is Phi = 1",
+      "leading_term": "(15/4) Lambda_t <1/w>_u / Lambda_c^3: Phi = 1 - D <1/w>_u + O(D^2) with bare D, third moments sum_R w_R delta_R^3 = (1 + 5 s/3)/Lambda_c^3 (9/4 and 29/4), difference 5, times 3 Lambda_t/4. Over the full shift it tends, as lambda grows, to 1/(1 + (9/16) Lambda_t/Lambda_c): the iterated denominators hold the solved gap, which tends to the static-limit gap [3/(2 Lambda_c)](1 - Lambda_t/Lambda_c)"
+    },
+    "rows": [
+      {
+        "r_s": 1.25,
+        "profile_tail_inertia": 0.08579842226575225,
+        "by_lambda": {
+          "1": {
+            "Lambda_t": 0.08602202891324497,
+            "Lambda_t_over_Lambda_c": 0.056047311053410744,
+            "gap_static_limit": 0.9225429342718094,
+            "gap_recoupled": 0.9334174917654078,
+            "shift": 0.010874557493598336,
+            "gap_recoupled_5/2_denominator_scaled": 0.9326629883202452,
+            "leading_term": 0.03180962212942637,
+            "leading_over_shift": 2.9251417492759724
+          },
+          "2": {
+            "Lambda_t": 0.17204405782648996,
+            "Lambda_t_over_Lambda_c": 0.05604731105341075,
+            "gap_static_limit": 0.4612714671359047,
+            "gap_recoupled": 0.46627588785794555,
+            "shift": 0.0050044207220408254,
+            "gap_recoupled_5/2_denominator_scaled": 0.46597244933580007,
+            "leading_term": 0.007952405532356594,
+            "leading_over_shift": 1.589076133693565
+          },
+          "4": {
+            "Lambda_t": 0.34408811565297986,
+            "Lambda_t_over_Lambda_c": 0.056047311053410744,
+            "gap_static_limit": 0.23063573356795236,
+            "gap_recoupled": 0.23221834381522458,
+            "shift": 0.0015826102472722148,
+            "gap_recoupled_5/2_denominator_scaled": 0.23210965028211866,
+            "leading_term": 0.001988101383089148,
+            "leading_over_shift": 1.2562166752779702
+          }
+        },
+        "inverse_omega_average": 0.3565186561931819,
+        "leading_over_shift_large_lambda": {
+          "lambda=16": 1.0385404602441506,
+          "lambda=64": 0.9865920352106047,
+          "extrapolated_in_1_over_lambda": 0.969275893532756,
+          "closed_form_limit": 0.9694369373640028,
+          "Lambda_t_over_Lambda_c": 0.056047311053410744
+        }
+      },
+      {
+        "r_s": 1.5,
+        "profile_tail_inertia": 0.04677965163944692,
+        "by_lambda": {
+          "1": {
+            "Lambda_t": 0.04682371610589588,
+            "Lambda_t_over_Lambda_c": 0.02974805552273782,
+            "gap_static_limit": 0.92463107744623,
+            "gap_recoupled": 0.9300012247231259,
+            "shift": 0.005370147276895887,
+            "gap_recoupled_5/2_denominator_scaled": 0.9297910539632159,
+            "leading_term": 0.016603687852494557,
+            "leading_over_shift": 3.0918496265324045
+          },
+          "2": {
+            "Lambda_t": 0.09364743221179177,
+            "Lambda_t_over_Lambda_c": 0.029748055522737824,
+            "gap_static_limit": 0.462315538723115,
+            "gap_recoupled": 0.464880166958016,
+            "shift": 0.0025646282349010008,
+            "gap_recoupled_5/2_denominator_scaled": 0.4647967613750647,
+            "leading_term": 0.00415092196312364,
+            "leading_over_shift": 1.6185277486363918
+          },
+          "4": {
+            "Lambda_t": 0.1872948644235835,
+            "Lambda_t_over_Lambda_c": 0.02974805552273782,
+            "gap_static_limit": 0.2311577693615575,
+            "gap_recoupled": 0.23197121652591698,
+            "shift": 0.0008134471643594932,
+            "gap_recoupled_5/2_denominator_scaled": 0.23194128122798555,
+            "leading_term": 0.0010377304907809098,
+            "leading_over_shift": 1.275719599561229
+          }
+        },
+        "inverse_omega_average": 0.36874768128157015,
+        "leading_over_shift_large_lambda": {
+          "lambda=16": 1.053742233940059,
+          "lambda=64": 1.0009586611229235,
+          "extrapolated_in_1_over_lambda": 0.983364136850545,
+          "closed_form_limit": 0.9835421132164854,
+          "Lambda_t_over_Lambda_c": 0.02974805552273782
+        }
+      },
+      {
+        "r_s": 2.0,
+        "profile_tail_inertia": 0.01476235233676139,
+        "by_lambda": {
+          "1": {
+            "Lambda_t": 0.014764699298234773,
+            "Lambda_t_over_Lambda_c": 0.009193070510361391,
+            "gap_static_limit": 0.9253718393752092,
+            "gap_recoupled": 0.9269077411161177,
+            "shift": 0.001535901740908563,
+            "gap_recoupled_5/2_denominator_scaled": 0.9268876617164175,
+            "leading_term": 0.005144130077457224,
+            "leading_over_shift": 3.349257273720006
+          },
+          "2": {
+            "Lambda_t": 0.029529398596469553,
+            "Lambda_t_over_Lambda_c": 0.009193070510361393,
+            "gap_static_limit": 0.4626859196876046,
+            "gap_recoupled": 0.4634637120320492,
+            "shift": 0.0007777923444446389,
+            "gap_recoupled_5/2_denominator_scaled": 0.46345584976988025,
+            "leading_term": 0.0012860325193643064,
+            "leading_over_shift": 1.6534394154812135
+          },
+          "4": {
+            "Lambda_t": 0.05905879719293909,
+            "Lambda_t_over_Lambda_c": 0.009193070510361391,
+            "gap_static_limit": 0.2313429598438023,
+            "gap_recoupled": 0.23159108536080436,
+            "shift": 0.000248125517002068,
+            "gap_recoupled_5/2_denominator_scaled": 0.23158824968624334,
+            "leading_term": 0.0003215081298410765,
+            "leading_over_shift": 1.2957479493670816
+          }
+        },
+        "inverse_omega_average": 0.3849001794597505,
+        "leading_over_shift_large_lambda": {
+          "lambda=16": 1.0669046487481684,
+          "lambda=64": 1.0127181239583538,
+          "extrapolated_in_1_over_lambda": 0.9946559490284157,
+          "closed_form_limit": 0.9948555005700467,
+          "Lambda_t_over_Lambda_c": 0.009193070510361391
+        }
+      },
+      {
+        "r_s": 2.5,
+        "profile_tail_inertia": 0.004888305268020116,
+        "by_lambda": {
+          "1": {
+            "Lambda_t": 0.004888466394209096,
+            "Lambda_t_over_Lambda_c": 0.003025144884685048,
+            "gap_static_limit": 0.9254415822571085,
+            "gap_recoupled": 0.9259258720046908,
+            "shift": 0.0004842897475823005,
+            "gap_recoupled_5/2_denominator_scaled": 0.9259236807415017,
+            "leading_term": 0.0017153484122423516,
+            "leading_over_shift": 3.541987871529005
+          },
+          "2": {
+            "Lambda_t": 0.009776932788418196,
+            "Lambda_t_over_Lambda_c": 0.003025144884685049,
+            "gap_static_limit": 0.46272079112855424,
+            "gap_recoupled": 0.4629770689336582,
+            "shift": 0.0002562778051039549,
+            "gap_recoupled_5/2_denominator_scaled": 0.46297621670049194,
+            "leading_term": 0.00042883710306058795,
+            "leading_over_shift": 1.6733290769625453
+          },
+          "4": {
+            "Lambda_t": 0.019553865576836384,
+            "Lambda_t_over_Lambda_c": 0.003025144884685048,
+            "gap_static_limit": 0.23136039556427712,
+            "gap_recoupled": 0.2314425209478805,
+            "shift": 8.21253836033875e-05,
+            "gap_recoupled_5/2_denominator_scaled": 0.23144221230158857,
+            "leading_term": 0.00010720927576514697,
+            "leading_over_shift": 1.3054340943221459
+          }
+        },
+        "inverse_omega_average": 0.3948460584419677,
+        "leading_over_shift_large_lambda": {
+          "lambda=16": 1.0717072863196517,
+          "lambda=64": 1.0164933761292474,
+          "extrapolated_in_1_over_lambda": 0.9980887393991127,
+          "closed_form_limit": 0.9983012466757623,
+          "Lambda_t_over_Lambda_c": 0.003025144884685048
+        }
+      }
+    ],
+    "classical_limit": [
+      {
+        "r_s": 1.25,
+        "Omega": 0.5087228110891098,
+        "kappa": 0.8609303697033773,
+        "dynamic_tail_inertia_quadrature": 0.09054511383472892,
+        "dynamic_tail_inertia_green_identity": 0.090545113834729,
+        "gain_over_rigid_tail": 0.0045230849214840385
+      },
+      {
+        "r_s": 1.25,
+        "Omega": 0.7,
+        "kappa": 0.714142842854285,
+        "dynamic_tail_inertia_quadrature": 0.0957031517871337,
+        "dynamic_tail_inertia_green_identity": 0.09570315178713376,
+        "gain_over_rigid_tail": 0.009681122873888795
+      },
+      {
+        "r_s": 1.25,
+        "Omega": 0.9350471987560687,
+        "kappa": 0.3545232518445426,
+        "dynamic_tail_inertia_quadrature": 0.10953462136968913,
+        "dynamic_tail_inertia_green_identity": 0.10953462136968918,
+        "gain_over_rigid_tail": 0.023512592456444215
+      },
+      {
+        "r_s": 1.5,
+        "Omega": 0.5087228110891098,
+        "kappa": 0.8609303697033773,
+        "dynamic_tail_inertia_quadrature": 0.04945028077793565,
+        "dynamic_tail_inertia_green_identity": 0.049450280777935576,
+        "gain_over_rigid_tail": 0.0026265646720396996
+      },
+      {
+        "r_s": 1.5,
+        "Omega": 0.7,
+        "kappa": 0.714142842854285,
+        "dynamic_tail_inertia_quadrature": 0.05247792847813005,
+        "dynamic_tail_inertia_green_identity": 0.05247792847812998,
+        "gain_over_rigid_tail": 0.005654212372234103
+      },
+      {
+        "r_s": 1.5,
+        "Omega": 0.9350471987560687,
+        "kappa": 0.3545232518445426,
+        "dynamic_tail_inertia_quadrature": 0.0608129725227841,
+        "dynamic_tail_inertia_green_identity": 0.06081297252278409,
+        "gain_over_rigid_tail": 0.01398925641688821
+      },
+      {
+        "r_s": 2.0,
+        "Omega": 0.5087228110891098,
+        "kappa": 0.8609303697033773,
+        "dynamic_tail_inertia_quadrature": 0.015665394225446883,
+        "dynamic_tail_inertia_green_identity": 0.015665394225446865,
+        "gain_over_rigid_tail": 0.0009006949272120923
+      },
+      {
+        "r_s": 2.0,
+        "Omega": 0.7,
+        "kappa": 0.714142842854285,
+        "dynamic_tail_inertia_quadrature": 0.016719931155110158,
+        "dynamic_tail_inertia_green_identity": 0.016719931155110147,
+        "gain_over_rigid_tail": 0.0019552318568753745
+      },
+      {
+        "r_s": 2.0,
+        "Omega": 0.9350471987560687,
+        "kappa": 0.3545232518445426,
+        "dynamic_tail_inertia_quadrature": 0.01974216034096176,
+        "dynamic_tail_inertia_green_identity": 0.01974216034096176,
+        "gain_over_rigid_tail": 0.004977461042726988
+      },
+      {
+        "r_s": 2.5,
+        "Omega": 0.5087228110891098,
+        "kappa": 0.8609303697033773,
+        "dynamic_tail_inertia_quadrature": 0.005202281141658441,
+        "dynamic_tail_inertia_green_identity": 0.005202281141658443,
+        "gain_over_rigid_tail": 0.00031381474744934714
+      },
+      {
+        "r_s": 2.5,
+        "Omega": 0.7,
+        "kappa": 0.714142842854285,
+        "dynamic_tail_inertia_quadrature": 0.005573605918886205,
+        "dynamic_tail_inertia_green_identity": 0.0055736059188862,
+        "gain_over_rigid_tail": 0.0006851395246771043
+      },
+      {
+        "r_s": 2.5,
+        "Omega": 0.9350471987560687,
+        "kappa": 0.3545232518445426,
+        "dynamic_tail_inertia_quadrature": 0.006669115472138286,
+        "dynamic_tail_inertia_green_identity": 0.006669115472138285,
+        "gain_over_rigid_tail": 0.0017806490779291887
+      }
+    ],
+    "Phi": [
+      {
+        "r_s": 1.25,
+        "delta": 0.3,
+        "Phi(delta)": 0.9069324994270903,
+        "Phi(-delta)_spectral": 1.1269806719738247,
+        "2S(sqrt(1-delta^2))": 2.0339131714009144
+      },
+      {
+        "r_s": 1.25,
+        "delta": 0.8,
+        "Phi(delta)": 0.7942362254452626,
+        "Phi(-delta)_spectral": 1.529939598730562,
+        "2S(sqrt(1-delta^2))": 2.3241758241758244
+      },
+      {
+        "r_s": 1.25,
+        "delta": 0.9,
+        "Phi(delta)": 0.7759647692147242,
+        "Phi(-delta)_spectral": 1.6967747853462714,
+        "2S(sqrt(1-delta^2))": 2.4727395545609956
+      },
+      {
+        "r_s": 1.5,
+        "delta": 0.3,
+        "Phi(delta)": 0.9040745673652488,
+        "Phi(-delta)_spectral": 1.1319893842860138,
+        "2S(sqrt(1-delta^2))": 2.036063951651263
+      },
+      {
+        "r_s": 1.5,
+        "delta": 0.8,
+        "Phi(delta)": 0.788777489056337,
+        "Phi(-delta)_spectral": 1.560846571094039,
+        "2S(sqrt(1-delta^2))": 2.3496240601503757
+      },
+      {
+        "r_s": 1.5,
+        "delta": 0.9,
+        "Phi(delta)": 0.7701695153359029,
+        "Phi(-delta)_spectral": 1.744076456967713,
+        "2S(sqrt(1-delta^2))": 2.514245972303616
+      },
+      {
+        "r_s": 2.0,
+        "delta": 0.3,
+        "Phi(delta)": 0.9003376141450676,
+        "Phi(-delta)_spectral": 1.138702288171558,
+        "2S(sqrt(1-delta^2))": 2.0390399023166257
+      },
+      {
+        "r_s": 2.0,
+        "delta": 0.8,
+        "Phi(delta)": 0.7817224985064861,
+        "Phi(-delta)_spectral": 1.6046411378571503,
+        "2S(sqrt(1-delta^2))": 2.3863636363636367
+      },
+      {
+        "r_s": 2.0,
+        "delta": 0.9,
+        "Phi(delta)": 0.7626933615384591,
+        "Phi(-delta)_spectral": 1.8131473724682814,
+        "2S(sqrt(1-delta^2))": 2.5758407340067406
+      },
+      {
+        "r_s": 2.5,
+        "delta": 0.3,
+        "Phi(delta)": 0.8980594391288056,
+        "Phi(-delta)_spectral": 1.14289662186661,
+        "2S(sqrt(1-delta^2))": 2.0409560609954154
+      },
+      {
+        "r_s": 2.5,
+        "delta": 0.8,
+        "Phi(delta)": 0.7774702849255195,
+        "Phi(-delta)_spectral": 1.633640826185592,
+        "2S(sqrt(1-delta^2))": 2.411111111111111
+      },
+      {
+        "r_s": 2.5,
+        "delta": 0.9,
+        "Phi(delta)": 0.758195345506484,
+        "Phi(-delta)_spectral": 1.8604240731076285,
+        "2S(sqrt(1-delta^2))": 2.6186194186141125
+      }
+    ],
+    "helper_amplitude_replay": {
+      "C_typed_in_helper": 0.332,
+      "C_from_static_solution": 0.31020012218397497,
+      "ratio_squared": 1.1454924691198607,
+      "rows": {
+        "r_s=1.25,lambda=1": {
+          "shift_with_C=0.33200": 0.01278612064510698,
+          "quoted": 0.012786
+        },
+        "r_s=1.5,lambda=1": {
+          "shift_with_C=0.33200": 0.006235934441353952,
+          "quoted": 0.006236
+        },
+        "r_s=2.0,lambda=1": {
+          "shift_with_C=0.33200": 0.001766682661306862,
+          "quoted": 0.001767
+        },
+        "r_s=1.5,lambda=4": {
+          "shift_with_C=0.33200": 0.0009454156765668909,
+          "quoted": 0.000945
+        }
+      },
+      "note": "shell_model.py used a typed amplitude 0.33200; the static solution gives the value above. The rows of this section use the solution's amplitude; these rows only show the formulas agree."
+    }
+  },
+  "scaling_family": {
+    "law": "E_lambda(s)/m_pi = lambda E_1(s/lambda^2) at fixed spin, so G(lambda) = lambda [E_sph(x) - (4/5) Q(x) - E_sph(y)], x = 15/(4 lambda^2), y = 3/(4 lambda^2); both solvers are run at those s (levels_lambda1)",
+    "rigid": 0.925450051514711,
+    "static_mass_offset_sph_minus_ax": 1.8877362819580412e-06,
+    "offset_treatment": "G uses Q with the static mass offset between the two solvers removed (Q -> 0 as s -> 0); G_offset_not_removed uses Q as computed; the difference is (4/5) lambda offset",
+    "total_tree_correction": "G(lambda) lambda / rigid - 1",
+    "c1": "not computed (one-loop inertia shift)",
+    "critical_c1_definition": "c1 = (1 - G(lambda)) lambda^2 / rigid: the size of an added term rigid c1/lambda^2 that brings the gap to m_pi. Sensitivity at this truncation, not a bound. The gap must also stay positive: c1 > -G(lambda) lambda^2 / rigid",
+    "by_lambda": {
+      "1": {
+        "s_upper": 3.75,
+        "s_lower": 0.75,
+        "G": 0.8064671153523406,
+        "G_offset_not_removed": 0.8064656051633143,
+        "offset_effect_on_G": 1.5101890262769757e-06,
+        "gap_rigid": 0.925450051514711,
+        "total_tree_correction": -0.12856764767328888,
+        "total_tree_correction_times_lambda2": -0.12856764767328888,
+        "critical_c1_sensitivity_at_this_truncation": 0.20912299300313233,
+        "c1_at_which_the_gap_vanishes": -0.8714323523267111,
+        "recoil_1_over_Lambda_m_pi": 0.6169667010098073,
+        "superseded_interpolation": {
+          "gap": 0.8064656051633143,
+          "relative_difference_to_G": -1.8725983955691916e-06,
+          "relative_difference_to_G_offset_not_removed": 0.0
+        }
+      },
+      "2": {
+        "s_upper": 0.9375,
+        "s_lower": 0.1875,
+        "G": 0.44684655076000723,
+        "G_offset_not_removed": 0.4468435303819547,
+        "offset_effect_on_G": 3.0203780525539514e-06,
+        "gap_rigid": 0.4627250257573555,
+        "total_tree_correction": -0.0343151420681419,
+        "total_tree_correction_times_lambda2": -0.1372605682725676,
+        "critical_c1_sensitivity_at_this_truncation": 2.3908516654556577,
+        "c1_at_which_the_gap_vanishes": -1.9313697158637162,
+        "recoil_1_over_Lambda_m_pi": 0.30848335050490366,
+        "superseded_interpolation": {
+          "gap": 0.4478519699634309,
+          "relative_difference_to_G": 0.002250032369531807,
+          "relative_difference_to_G_offset_not_removed": 0.0022568069422739256
+        }
+      },
+      "4": {
+        "s_upper": 0.234375,
+        "s_lower": 0.046875,
+        "G": 0.2293347327478159,
+        "G_offset_not_removed": 0.229328691991725,
+        "offset_effect_on_G": 6.040756090897048e-06,
+        "gap_rigid": 0.23136251287867776,
+        "total_tree_correction": -0.008764514638225696,
+        "total_tree_correction_times_lambda2": -0.14023223421161113,
+        "critical_c1_sensitivity_at_this_truncation": 13.323943583830397,
+        "c1_at_which_the_gap_vanishes": -3.964941941447097,
+        "recoil_1_over_Lambda_m_pi": 0.15424167525245183,
+        "superseded_interpolation": {
+          "gap": 0.22950338090443717,
+          "relative_difference_to_G": 0.0007353799165115138,
+          "relative_difference_to_G_offset_not_removed": 0.0007617403264936762
+        }
+      }
+    },
+    "c2_static": {
+      "definition": "coefficient of 1/lambda^2 in G lambda/rigid: (13.5 A - 11.25 B)/rigid with E_sph = M + s/(2 Lambda_0) + A s^2 + ..., Q = B s^2 + ... (Q with the static mass offset removed)",
+      "finite_s": [
+        {
+          "s": 0.046875,
+          "A": -0.00703749396018812,
+          "B": 0.003159472093102522,
+          "c2": -0.14106674833100677
+        },
+        {
+          "s": 0.09375,
+          "A": -0.007032376740561119,
+          "B": 0.003148550995926295,
+          "c2": -0.1408593413425011
+        },
+        {
+          "s": 0.1875,
+          "A": -0.007022102317747741,
+          "B": 0.0031271488863543104,
+          "c2": -0.14044929388500266
+        },
+        {
+          "s": 0.375,
+          "A": -0.007001573695316942,
+          "B": 0.0030838543814297736,
+          "c2": -0.13962353394045887
+        }
+      ],
+      "extrapolation": "linear in s to s = 0 from s = 0.09375 and 0.1875: 2 c2(0.09375) - c2(0.1875)",
+      "value": -0.14126938879999956,
+      "uncertainty": 1.8797415115234806e-05,
+      "alternatives": {
+        "linear_in_s_from_s=0.046875_and_0.09375": -0.14127415531951243,
+        "quadratic_in_s_from_s=0.09375_0.1875_0.375": -0.14126750045681727,
+        "linear_with_axial_energies_moved_to_exact_spin": -0.1412881862151148
+      },
+      "uncertainty_definition": "largest |alternative - value|"
+    },
+    "second_order_only_extrapolated": {
+      "B_static": 0.0031699531054982795,
+      "B_alternatives": {
+        "linear_in_s_from_s=0.046875_and_0.09375": 0.0031703931902787494,
+        "linear_in_s_from_s=0.1875_and_0.375": 0.003170443391278847
+      },
+      "gap": 0.8002685029160723,
+      "spread_to_G_lambda=1": 0.0061986124362682915,
+      "meaning": "higher orders of Q in s at lambda = 1; not an error estimate for the Hamiltonian that was not diagonalized"
+    },
+    "rigid_levels_lambda=4": {
+      "levels": {
+        "J=1/2": {
+          "excitation_over_m_pi": 0.0,
+          "spacing_to_next_lower_level_over_m_pi": null
+        },
+        "J=3/2": {
+          "excitation_over_m_pi": 0.23136251287867776,
+          "spacing_to_next_lower_level_over_m_pi": 0.23136251287867776
+        },
+        "J=5/2": {
+          "excitation_over_m_pi": 0.6169667010098073,
+          "spacing_to_next_lower_level_over_m_pi": 0.3856041881311296
+        },
+        "J=7/2": {
+          "excitation_over_m_pi": 1.1568125643933889,
+          "spacing_to_next_lower_level_over_m_pi": 0.5398458633835814
+        }
+      },
+      "first_adjacent_spacing_above_m_pi": "J=13/2",
+      "note": "a single pion changes I by at most one, so it is the adjacent spacing J/(lambda Lambda_0) that is compared with m_pi; the excitation above the ground state is not a threshold statement"
+    },
+    "image_pair": {
+      "reference": [
+        1.0,
+        1.7320508075688772,
+        15.0
+      ],
+      "image": [
+        0.5,
+        0.8660254037844386,
+        30.0
+      ],
+      "image_R_max": 32.0,
+      "M_image": 53.50335053834604,
+      "Lambda_image": 12.966664295332883,
+      "Lambda_m_pi_ratio": 4.000000046696593,
+      "M_over_m_pi_ratio": 4.000000017488879
+    }
+  },
+  "width": {
+    "d_static": 1.5137086572195309,
+    "R_P": -0.06065964302357384,
+    "R_P_over_d": -0.04007352586263003,
+    "magnetic_radius": {
+      "r2_w": 0.5247078386673366,
+      "r2_M": 0.31482470320040196,
+      "r_M_rms": 0.5610924194822114,
+      "r2_M_finite_difference": 0.31482321205977826,
+      "k_finite_difference": 0.01
+    },
+    "dipole_on_rotating_spherical_profiles": {
+      "0.75": {
+        "Omega": 0.5163303098258749,
+        "d": 1.53593341870739,
+        "d_over_static": 1.014682324357372
+      },
+      "3.75": {
+        "Omega": 1.0072947162779076,
+        "d": 1.6161233831632467,
+        "d_over_static": 1.0676581490468828
+      }
+    },
+    "E2": {
+      "spin_factor": "3/4",
+      "beta2": 0.01565618265121792,
+      "beta2_over_d": 0.010342929979654155,
+      "formula": "Gamma_E2/Gamma_M1 = (3/4) omega^2 beta2^2/(Lambda^2 d^2) [G_E2(omega)/G_eff(omega)]^2",
+      "ratio_full_lambda1_over_lambda4_rigid": 329.77995784050955,
+      "form_factor_ratio_squared_rigid": {
+        "1": 1.3122873679861424,
+        "2": 1.0754643686569814,
+        "4": 1.0186961281829163
+      }
+    },
+    "table_label": "inclusive M1 at zero recoil",
+    "formulas": {
+      "Gamma0_over_eta2": "omega^3 lambda d^2/(9 pi)",
+      "G": "int r^2 sin F a' [j0(kr) + j2(kr)] dr / int r^2 sin F a' dr",
+      "G_P": "the same normalized form factor with a' replaced by psi': int r^2 sin F psi' [j0 + j2](kr) dr / int r^2 sin F psi' dr",
+      "eps_q": "(3/4) omega R_P/(lambda Lambda_0 d), fixed at the transition energy omega (not re-evaluated at the virtual photon momentum)",
+      "G_eff": "G_eff(k) = G(k) + eps_q G_P(k)",
+      "Gamma_M1": "Gamma0 G_eff(omega)^2",
+      "inclusive_factor": "1 + beta [ln(omega^2/mu^2) + int_0^1 (K(x) - 1)/x dx], K(x) = (1-x)^{3/2} [G_eff(omega sqrt(1-x))/G_eff(omega)]^2",
+      "Q_eta2": "omega eta^2 / Gamma_incl",
+      "omega": "static_projected rows: the direct G(lambda) of scaling_family (offset removed); rigid rows: 3/(2 lambda Lambda_0)",
+      "E2": "estimated separately as the ratio E2_over_M1 to the M1 photon rate; not added to Gamma_incl, and its longitudinal conversion channel is absent"
+    },
+    "kernel_with_G_in_place_of_G_eff_lambda=1": {
+      "Gamma_incl_over_eta2": 0.038166103935714644,
+      "code_G_eff": 0.038165889488060586
+    },
+    "at_omega_with_offset_not_removed": {
+      "1": {
+        "omega": 0.8064656051633143,
+        "Gamma_incl_over_eta2": 0.038165889488060586,
+        "quoted": 0.038165889
+      },
+      "2": {
+        "omega": 0.4468435303819547,
+        "Gamma_incl_over_eta2": 0.013880809780090705,
+        "quoted": 0.01388081
+      },
+      "4": {
+        "omega": 0.229328691991725,
+        "Gamma_incl_over_eta2": 0.0038337741278326454,
+        "quoted": 0.00383377
+      }
+    },
+    "superseded_interpolated_omega": {
+      "2": {
+        "omega": 0.4478519699634309,
+        "Gamma_incl_over_eta2": 0.013973443450738553,
+        "Q_eta2": 32.050222376629726
+      },
+      "4": {
+        "omega": 0.22950338090443717,
+        "Gamma_incl_over_eta2": 0.0038425035423717453,
+        "Q_eta2": 59.72756521202284
+      }
+    },
+    "form_factor_table": [
+      {
+        "k": 0.1,
+        "G": 0.9994755405364067,
+        "G_P": 0.9986944686179223
+      },
+      {
+        "k": 0.2,
+        "G": 0.9979051354933867,
+        "G_P": 0.9947902257232731
+      },
+      {
+        "k": 0.2293347327478159,
+        "G": 0.9972471825163006,
+        "G_P": 0.9931566667118805
+      },
+      {
+        "k": 0.23136251287867776,
+        "G": 0.9971984099034624,
+        "G_P": 0.9930356262773703
+      },
+      {
+        "k": 0.4,
+        "G": 0.9916676913846034,
+        "G_P": 0.9793560197151195
+      },
+      {
+        "k": 0.44684655076000723,
+        "G": 0.9896209725462802,
+        "G_P": 0.9743167852235266
+      },
+      {
+        "k": 0.4627250257573555,
+        "G": 0.9888777377609411,
+        "G_P": 0.9724899376187405
+      },
+      {
+        "k": 0.6,
+        "G": 0.9814258081856883,
+        "G_P": 0.9542633584817104
+      },
+      {
+        "k": 0.8,
+        "G": 0.9673992140299484,
+        "G_P": 0.920394871337618
+      },
+      {
+        "k": 0.8064671153523406,
+        "G": 0.9668855771247766,
+        "G_P": 0.9191654076567526
+      },
+      {
+        "k": 0.925450051514711,
+        "G": 0.9567955764619859,
+        "G_P": 0.8951657840351572
+      },
+      {
+        "k": 1.0,
+        "G": 0.9498751401612687,
+        "G_P": 0.8788712266102583
+      }
+    ],
+    "rows": [
+      {
+        "lambda": 1,
+        "omega_kind": "static_projected",
+        "omega": 0.8064671153523406,
+        "d": 1.5137086572195309,
+        "Gamma0_over_eta2": 0.04250619174897347,
+        "G_omega": 0.9668855771247766,
+        "Gamma_M1_over_eta2_G2_only": 0.03973766653444728,
+        "eps_q": -0.014954338500156822,
+        "G_P_omega": 0.9191654076567526,
+        "polarization_factor": 0.9717695537272971,
+        "Gamma_M1_over_eta2": 0.038615854474343986,
+        "K_integral": -1.254022472024649,
+        "inclusive_factor": 0.9883529212252008,
+        "Gamma_incl_over_eta2": 0.03816609257532512,
+        "Q_eta2": 21.13046059825711,
+        "Gamma_incl_over_eta2_without_polarization": 0.03927505948186652,
+        "E2_over_M1_leading": 1.9863016745474855e-05,
+        "E2_over_M1": 2.4615218612860034e-05
+      },
+      {
+        "lambda": 1,
+        "omega_kind": "rigid",
+        "omega": 0.925450051514711,
+        "d": 1.5137086572195309,
+        "Gamma0_over_eta2": 0.0642319577416078,
+        "G_omega": 0.9567955764619859,
+        "Gamma_M1_over_eta2_G2_only": 0.058801645126840454,
+        "eps_q": -0.01716064185616814,
+        "G_P_omega": 0.8951657840351572,
+        "polarization_factor": 0.9681472150210686,
+        "Gamma_M1_over_eta2": 0.056928648968207776,
+        "K_integral": -1.2459188968508217,
+        "inclusive_factor": 0.9884281854094659,
+        "Gamma_incl_over_eta2": 0.05626988119745807,
+        "Q_eta2": 16.446632404770693,
+        "Gamma_incl_over_eta2_without_polarization": 0.058121693301568786,
+        "E2_over_M1_leading": 2.6156392768241313e-05,
+        "E2_over_M1": 3.432470382184716e-05
+      },
+      {
+        "lambda": 2,
+        "omega_kind": "static_projected",
+        "omega": 0.44684655076000723,
+        "d": 2.140707312521427,
+        "Gamma0_over_eta2": 0.014460970256148604,
+        "G_omega": 0.9896209725462802,
+        "Gamma_M1_over_eta2_G2_only": 0.014162346438166098,
+        "eps_q": -0.004142942998223307,
+        "G_P_omega": 0.9743167852235266,
+        "polarization_factor": 0.9918588899203428,
+        "Gamma_M1_over_eta2": 0.014047049216826745,
+        "K_integral": -1.2720770016968257,
+        "inclusive_factor": 0.9881852348128558,
+        "Gamma_incl_over_eta2": 0.013881086628757679,
+        "Q_eta2": 32.191035378618544,
+        "Gamma_incl_over_eta2_without_polarization": 0.013995028405023377,
+        "E2_over_M1_leading": 1.5245045006841786e-06,
+        "E2_over_M1": 1.6321625332021056e-06
+      },
+      {
+        "lambda": 2,
+        "omega_kind": "rigid",
+        "omega": 0.4627250257573555,
+        "d": 2.140707312521427,
+        "Gamma0_over_eta2": 0.016057989435401945,
+        "G_omega": 0.9888777377609411,
+        "Gamma_M1_over_eta2_G2_only": 0.015702773545380536,
+        "eps_q": -0.004290160464042035,
+        "G_P_omega": 0.9724899376187405,
+        "polarization_factor": 0.9915796736726342,
+        "Gamma_M1_over_eta2": 0.015570551067883702,
+        "K_integral": -1.271481557467604,
+        "inclusive_factor": 0.9881907651649814,
+        "Gamma_incl_over_eta2": 0.015386674773812415,
+        "Q_eta2": 30.073101079961567,
+        "Gamma_incl_over_eta2_without_polarization": 0.015517344128805883,
+        "E2_over_M1_leading": 1.634774548015082e-06,
+        "E2_over_M1": 1.7581417771775423e-06
+      },
+      {
+        "lambda": 4,
+        "omega_kind": "static_projected",
+        "omega": 0.2293347327478159,
+        "d": 3.0274173144390617,
+        "Gamma0_over_eta2": 0.003909864434965383,
+        "G_omega": 0.9972471825163006,
+        "Gamma_M1_over_eta2_G2_only": 0.0038883677775831617,
+        "eps_q": -0.0010631398224636504,
+        "G_P_omega": 0.9931566667118805,
+        "polarization_factor": 0.9978835629575383,
+        "Gamma_M1_over_eta2": 0.003880138291983971,
+        "K_integral": -1.2781705127000418,
+        "inclusive_factor": 0.9881286396526789,
+        "Gamma_incl_over_eta2": 0.0038340757721223905,
+        "Q_eta2": 59.814867096605504,
+        "Gamma_incl_over_eta2_without_polarization": 0.0038422076886282996,
+        "E2_over_M1_leading": 1.003902571947554e-07,
+        "E2_over_M1": 1.0223621115174943e-07
+      },
+      {
+        "lambda": 4,
+        "omega_kind": "rigid",
+        "omega": 0.23136251287867776,
+        "d": 3.0274173144390617,
+        "Gamma0_over_eta2": 0.004014497358850487,
+        "G_omega": 0.9971984099034624,
+        "Gamma_M1_over_eta2_G2_only": 0.003992034916180922,
+        "eps_q": -0.0010725401160105088,
+        "G_P_omega": 0.9930356262773703,
+        "polarization_factor": 0.9978650151181293,
+        "Gamma_M1_over_eta2": 0.003983511981986976,
+        "K_integral": -1.278131479376183,
+        "inclusive_factor": 0.988129002185415,
+        "Gamma_incl_over_eta2": 0.003936223719954435,
+        "Q_eta2": 58.77778534431371,
+        "Gamma_incl_over_eta2_without_polarization": 0.003944645611332027,
+        "E2_over_M1_leading": 1.0217340925094263e-07,
+        "E2_over_M1": 1.0408365640718382e-07
+      }
+    ],
+    "scale_check": [
+      {
+        "lambda": 1,
+        "omega": 0.8064671153523406,
+        "factor_mu=omega": 0.9883529212252008,
+        "factor_mu=4omega": 0.9626017405418837
+      },
+      {
+        "lambda": 1,
+        "omega": 0.925450051514711,
+        "factor_mu=omega": 0.9884281854094659,
+        "factor_mu=4omega": 0.9626770047261488
+      },
+      {
+        "lambda": 2,
+        "omega": 0.44684655076000723,
+        "factor_mu=omega": 0.9881852348128558,
+        "factor_mu=4omega": 0.9624340541295388
+      },
+      {
+        "lambda": 2,
+        "omega": 0.4627250257573555,
+        "factor_mu=omega": 0.9881907651649814,
+        "factor_mu=4omega": 0.9624395844816643
+      },
+      {
+        "lambda": 4,
+        "omega": 0.2293347327478159,
+        "factor_mu=omega": 0.9881286396526789,
+        "factor_mu=4omega": 0.9623774589693619
+      },
+      {
+        "lambda": 4,
+        "omega": 0.23136251287867776,
+        "factor_mu=omega": 0.988129002185415,
+        "factor_mu=4omega": 0.9623778215020979
+      }
+    ],
+    "cut_check": [
+      {
+        "lambda": 1,
+        "omega": 0.8064671153523406,
+        "xmin": 0.01,
+        "integral_minus_full": 0.014335686696280048,
+        "real_emission_only_minus_full": 4.619505872684371
+      },
+      {
+        "lambda": 1,
+        "omega": 0.8064671153523406,
+        "xmin": 0.0001,
+        "integral_minus_full": 0.00014349592629336883,
+        "real_emission_only_minus_full": 9.210483867902475
+      },
+      {
+        "lambda": 1,
+        "omega": 0.8064671153523406,
+        "xmin": 1e-06,
+        "integral_minus_full": 1.434973141423157e-06,
+        "real_emission_only_minus_full": 13.815511992937415
+      },
+      {
+        "lambda": 4,
+        "omega": 0.2293347327478159,
+        "xmin": 0.01,
+        "integral_minus_full": 0.014926655519216236,
+        "real_emission_only_minus_full": 4.620096841507307
+      },
+      {
+        "lambda": 4,
+        "omega": 0.2293347327478159,
+        "xmin": 0.0001,
+        "integral_minus_full": 0.00014944832376673212,
+        "real_emission_only_minus_full": 9.210489820299948
+      },
+      {
+        "lambda": 4,
+        "omega": 0.2293347327478159,
+        "xmin": 1e-06,
+        "integral_minus_full": 1.4945013926404016e-06,
+        "real_emission_only_minus_full": 13.815512052465666
+      }
+    ],
+    "wrong_sign_Gamma_ratio": 0.887955805436911,
+    "classical_limit": {
+      "Omega": 0.9350471987560687,
+      "target_amplitude_ratio": -0.020722231809929048,
+      "static_profile_value": -0.01751840759650004,
+      "ratio": 0.8453919325478303
+    }
+  },
+  "controls": {
+    "inputs_match_P271_module": {
+      "pass": true,
+      "note": "P271/0001 hard-codes g = 15, m_V^2 = 3"
+    },
+    "B_TT_I=1/2": {
+      "pass": true,
+      "note": "T:T scalar, quantum value, classical 2 s^2/3 and their ratio"
+    },
+    "B_TT_I=3/2": {
+      "pass": true,
+      "note": "T:T scalar, quantum value, classical 2 s^2/3 and their ratio"
+    },
+    "B_TT_I=5/2": {
+      "pass": true,
+      "note": "T:T scalar, quantum value, classical 2 s^2/3 and their ratio"
+    },
+    "B_T_vanishes_I=1/2": {
+      "pass": true
+    },
+    "B_clifford_I=3/2": {
+      "pass": true,
+      "note": "(e:T)^2 = (3/2)(e:e), five free components"
+    },
+    "B_D00_squared": {
+      "pass": true,
+      "value": "2/9",
+      "target": "2/9"
+    },
+    "B_transition_I_n=3/2": {
+      "pass": true,
+      "value": "0",
+      "target": "0",
+      "note": "summed over the spherical component b and final spin, initial J_z = 1/2"
+    },
+    "B_transition_I_n=1/2": {
+      "pass": true,
+      "value": "1/3",
+      "target": "1/3",
+      "note": "summed over the spherical component b and final spin, initial J_z = 1/2"
+    },
+    "B_transition_I_n=-1/2": {
+      "pass": true,
+      "value": "1/3",
+      "target": "1/3",
+      "note": "summed over the spherical component b and final spin, initial J_z = 1/2"
+    },
+    "B_transition_I_n=-3/2": {
+      "pass": true,
+      "value": "0",
+      "target": "0",
+      "note": "summed over the spherical component b and final spin, initial J_z = 1/2"
+    },
+    "B_bright_J_z=3/2": {
+      "pass": true,
+      "value": "1/3",
+      "target": "1/3"
+    },
+    "B_bright_J_z=1/2": {
+      "pass": true,
+      "value": "1/3",
+      "target": "1/3"
+    },
+    "B_bright_J_z=-1/2": {
+      "pass": true,
+      "value": "1/3",
+      "target": "1/3"
+    },
+    "B_bright_J_z=-3/2": {
+      "pass": true,
+      "value": "1/3",
+      "target": "1/3"
+    },
+    "B_recoupling_I=1/2,l=1,K=0": {
+      "pass": true,
+      "value": [
+        "1/3",
+        "2/3"
+      ],
+      "target": [
+        "1/3",
+        "2/3"
+      ]
+    },
+    "B_recoupling_I=1/2,l=1,K=2": {
+      "pass": true,
+      "value": [
+        "0",
+        "0"
+      ],
+      "target": [
+        "0",
+        "0"
+      ]
+    },
+    "B_recoupling_I=3/2,l=1,K=0": {
+      "pass": true,
+      "value": [
+        "1/6",
+        "1/3",
+        "1/2"
+      ],
+      "target": [
+        "1/6",
+        "1/3",
+        "1/2"
+      ]
+    },
+    "B_recoupling_I=3/2,l=1,K=2": {
+      "pass": true,
+      "value": [
+        "5/12",
+        "8/15",
+        "1/20"
+      ],
+      "target": [
+        "5/12",
+        "8/15",
+        "1/20"
+      ]
+    },
+    "B_recoupling_I=3/2,l=3,K=2": {
+      "pass": true,
+      "value": [
+        "0",
+        "1/5",
+        "4/5"
+      ],
+      "target": [
+        "0",
+        "1/5",
+        "4/5"
+      ]
+    },
+    "A_spherical_copy_bitwise_static": {
+      "pass": true,
+      "tolerance": 0.0,
+      "note": "copy without the Omega < m_pi assert against P268/0001 at Omega = 0: every output and the mesh solution"
+    },
+    "C_spherical_state_s=0.1875": {
+      "pass": true,
+      "value": {
+        "B_err": 1.1839324631779391e-08,
+        "gauss_w0_rel": 1.5500038419467436e-08,
+        "gauss_tor_rel": 3.0757664645601685e-08,
+        "virial_rel": 1.129368659098999e-09
+      },
+      "tolerance": {
+        "B_err": 1e-07,
+        "gauss": 1e-06,
+        "virial_rel": 1e-07,
+        "J": 1e-10
+      },
+      "note": "baryon number, two Gauss laws, finite-Omega virial identity, spin constraint"
+    },
+    "C_spherical_state_s=0.375": {
+      "pass": true,
+      "value": {
+        "B_err": 1.1763552132393329e-08,
+        "gauss_w0_rel": 1.5398147192081933e-08,
+        "gauss_tor_rel": 3.057530201459693e-08,
+        "virial_rel": 1.0928160036967106e-09
+      },
+      "tolerance": {
+        "B_err": 1e-07,
+        "gauss": 1e-06,
+        "virial_rel": 1e-07,
+        "J": 1e-10
+      },
+      "note": "baryon number, two Gauss laws, finite-Omega virial identity, spin constraint"
+    },
+    "C_spherical_state_s=0.75": {
+      "pass": true,
+      "value": {
+        "B_err": 1.1619440853927188e-08,
+        "gauss_w0_rel": 1.520493683630427e-08,
+        "gauss_tor_rel": 3.022536389748986e-08,
+        "virial_rel": 1.025882977791201e-09
+      },
+      "tolerance": {
+        "B_err": 1e-07,
+        "gauss": 1e-06,
+        "virial_rel": 1e-07,
+        "J": 1e-10
+      },
+      "note": "baryon number, two Gauss laws, finite-Omega virial identity, spin constraint"
+    },
+    "C_spherical_state_s=1.5": {
+      "pass": true,
+      "value": {
+        "B_err": 1.1358878171385811e-08,
+        "gauss_w0_rel": 1.4858310835058189e-08,
+        "gauss_tor_rel": 2.958217032770471e-08,
+        "virial_rel": 9.135308579808455e-10
+      },
+      "tolerance": {
+        "B_err": 1e-07,
+        "gauss": 1e-06,
+        "virial_rel": 1e-07,
+        "J": 1e-10
+      },
+      "note": "baryon number, two Gauss laws, finite-Omega virial identity, spin constraint"
+    },
+    "C_spherical_state_s=2.5": {
+      "pass": true,
+      "value": {
+        "B_err": 1.1062783800142029e-08,
+        "gauss_w0_rel": 1.4468624111531554e-08,
+        "gauss_tor_rel": 2.8833556501755633e-08,
+        "virial_rel": 8.079019177927852e-10
+      },
+      "tolerance": {
+        "B_err": 1e-07,
+        "gauss": 1e-06,
+        "virial_rel": 1e-07,
+        "J": 1e-10
+      },
+      "note": "baryon number, two Gauss laws, finite-Omega virial identity, spin constraint"
+    },
+    "C_spherical_state_s=3.75": {
+      "pass": true,
+      "value": {
+        "B_err": 1.0763839708438638e-08,
+        "gauss_w0_rel": 1.408145495176845e-08,
+        "gauss_tor_rel": 2.80552618217134e-08,
+        "virial_rel": 9.5318447401292e-10
+      },
+      "tolerance": {
+        "B_err": 1e-07,
+        "gauss": 1e-06,
+        "virial_rel": 1e-07,
+        "J": 1e-10
+      },
+      "note": "baryon number, two Gauss laws, finite-Omega virial identity, spin constraint"
+    },
+    "C_spherical_state_s=0.046875": {
+      "pass": true,
+      "value": {
+        "B_err": 1.189782139476847e-08,
+        "gauss_w0_rel": 1.5578904957869018e-08,
+        "gauss_tor_rel": 3.0897849249447575e-08,
+        "virial_rel": 1.1585275467760042e-09
+      },
+      "tolerance": {
+        "B_err": 1e-07,
+        "gauss": 1e-06,
+        "virial_rel": 1e-07,
+        "J": 1e-10
+      },
+      "note": "baryon number, two Gauss laws, finite-Omega virial identity, spin constraint"
+    },
+    "C_spherical_state_s=0.09375": {
+      "pass": true,
+      "value": {
+        "B_err": 1.187816212055992e-08,
+        "gauss_w0_rel": 1.5552362177170363e-08,
+        "gauss_tor_rel": 3.085079088107873e-08,
+        "virial_rel": 1.1487719133101702e-09
+      },
+      "tolerance": {
+        "B_err": 1e-07,
+        "gauss": 1e-06,
+        "virial_rel": 1e-07,
+        "J": 1e-10
+      },
+      "note": "baryon number, two Gauss laws, finite-Omega virial identity, spin constraint"
+    },
+    "C_spherical_state_s=0.234375": {
+      "pass": true,
+      "value": {
+        "B_err": 1.182014730538583e-08,
+        "gauss_w0_rel": 1.5474219171634895e-08,
+        "gauss_tor_rel": 3.071158278546142e-08,
+        "virial_rel": 1.1200513482450634e-09
+      },
+      "tolerance": {
+        "B_err": 1e-07,
+        "gauss": 1e-06,
+        "virial_rel": 1e-07,
+        "J": 1e-10
+      },
+      "note": "baryon number, two Gauss laws, finite-Omega virial identity, spin constraint"
+    },
+    "C_spherical_state_s=0.9375": {
+      "pass": true,
+      "value": {
+        "B_err": 1.1550942757843075e-08,
+        "gauss_w0_rel": 1.511350213717403e-08,
+        "gauss_tor_rel": 3.005764750029253e-08,
+        "virial_rel": 9.95319477354065e-10
+      },
+      "tolerance": {
+        "B_err": 1e-07,
+        "gauss": 1e-06,
+        "virial_rel": 1e-07,
+        "J": 1e-10
+      },
+      "note": "baryon number, two Gauss laws, finite-Omega virial identity, spin constraint"
+    },
+    "A_spherical_copy_bitwise_s=0.75": {
+      "pass": true,
+      "value": 0.5163303098258749,
+      "tolerance": 0.0,
+      "note": "same comparison on the rotating s = 3/4 state (Omega < m_pi)"
+    },
+    "C_upper_spherical_state_above_P268_guard": {
+      "pass": true,
+      "value": 1.0072947162779076,
+      "note": "Omega_sph(15/4) > m_pi: the state the P268 assert excludes; tail mass sqrt(1 - 2 Omega^2/3) = 0.568834 is real"
+    },
+    "A_lower_profile_npz_sha256": {
+      "pass": true,
+      "value": "9952c0e5b775fb2fd13aab413c1aabca1bbc3675375669e5615c5d6dc9f765d7",
+      "target": "9952c0e5b775fb2fd13aab413c1aabca1bbc3675375669e5615c5d6dc9f765d7",
+      "note": "p271_lower.npz, the s = 3/4 axial profile the 3D evolution starts from"
+    },
+    "A_lower_profile_npz_Omega_vs_axial_s=0.75": {
+      "pass": true,
+      "value": 0.5087228110891098,
+      "target": 0.5087228110891098,
+      "tolerance": 1e-09,
+      "note": "this run's axial s = 3/4 state against the scalar stored in p271_lower.npz"
+    },
+    "A_lower_profile_npz_J_vs_axial_s=0.75": {
+      "pass": true,
+      "value": 0.8660254003607943,
+      "target": 0.8660254003607943,
+      "tolerance": 1e-09,
+      "note": "this run's axial s = 3/4 state against the scalar stored in p271_lower.npz"
+    },
+    "A_lower_profile_npz_E_vs_axial_s=0.75": {
+      "pass": true,
+      "value": 26.977430765483735,
+      "target": 26.977430765483735,
+      "tolerance": 1e-09,
+      "note": "this run's axial s = 3/4 state against the scalar stored in p271_lower.npz"
+    },
+    "A_axial_family_baryon_number": {
+      "pass": true,
+      "value": 2.228217610422689e-12,
+      "target": 0.0,
+      "tolerance": 0.0002
+    },
+    "A_axial_static_mass_vs_spherical": {
+      "pass": true,
+      "value": 26.751673264472537,
+      "target": 26.75167515220882,
+      "tolerance": 3e-06,
+      "note": "two discretizations of the same static soliton; the offset enters Q(s) and is tabulated"
+    },
+    "A_axial_static_inertia_vs_spherical": {
+      "pass": true,
+      "value": 1.6208323667939921,
+      "target": 1.6208330179947652,
+      "tolerance": 2e-06
+    },
+    "C_family_states_Q_positive_and_spin_consistent": {
+      "pass": true,
+      "value": 9.455398242153024e-09,
+      "target": 0.0,
+      "tolerance": 2e-07,
+      "note": "the same two controls as for the main table, on s = [0.046875, 0.09375, 0.234375, 0.9375]"
+    },
+    "C_Q_positive": {
+      "pass": true,
+      "note": "the axial state lies below the spherical one at every s"
+    },
+    "C_axial_energy_spin_consistency": {
+      "pass": true,
+      "value": 8.479537072503263e-08,
+      "target": 0.0,
+      "tolerance": 2e-07,
+      "note": "E at the root against V + s/(2 Lambda); bounds the error from the 1e-7 root tolerance in Omega"
+    },
+    "C_mutation_classical_weight_1_for_4_5": {
+      "pass": true,
+      "value": 0.7990993876159109,
+      "target": 0.8064656,
+      "note": "weight 1 in place of 4/5 on Q(15/4) must miss the benchmark by > 1e-3"
+    },
+    "C_gap_identity": {
+      "pass": true,
+      "value": 0.005674707095948861,
+      "target": 0.005674707095948861,
+      "tolerance": 1e-12,
+      "note": "G minus the classical axial gap equals Q(15/4)/5 - Q(3/4)"
+    },
+    "C_Q_over_s2_at_s=0.1875": {
+      "pass": true,
+      "value": 0.0031271488863543104,
+      "target": 0.003127,
+      "tolerance": 1e-06
+    },
+    "C_second_order_only_gap_G2_finite_s_proxy": {
+      "pass": true,
+      "value": 0.800750050381442,
+      "target": 0.8008,
+      "tolerance": "[0.7995, 0.8020]",
+      "note": "Q_2(15/4) = (15/4)^2 [Q/s^2 at s = 0.1875] in place of Q(15/4); a finite-s proxy"
+    },
+    "D_tail_amplitude_plateau": {
+      "pass": true,
+      "value": 7.659286798133991e-07,
+      "target": 0.0,
+      "tolerance": 5e-06,
+      "note": "F r^2 e^r/(1+r) of the static solution is constant on 4 <= r <= 8"
+    },
+    "D_third_moments": {
+      "pass": true,
+      "value": [
+        2.25,
+        7.25
+      ],
+      "target": [
+        2.25,
+        7.25
+      ],
+      "tolerance": 1e-14,
+      "note": "sum_R w_R [R(R+1) - I(I+1)]^3/8 = 1 + 5 s/3 for I = 1/2 and 3/2 with the section B weights"
+    },
+    "D_Phi_to_1_r_s=1.25": {
+      "pass": true,
+      "value": {
+        "0.01": 0.9964528676883314,
+        "-0.01": 1.0035834585344396,
+        "0.0001": 0.9999643499505111,
+        "-0.0001": 1.0000356536819677,
+        "1e-06": 0.9999996434815253,
+        "-1e-06": 1.000000356518838
+      },
+      "target": 1.0,
+      "tolerance": "|Phi(delta) - 1 + delta <1/w>| <= 1.1 delta^2 + 1e-13",
+      "note": "Phi -> 1 linearly with slope -<1/w> = -0.356518656193; the remainder is at most delta^2/(1 - |delta|) because w >= m_pi"
+    },
+    "D_tail_inertia_profile_vs_model_r_s=1.25": {
+      "pass": true,
+      "value": 0.9974005885432181,
+      "target": 1.0,
+      "tolerance": 0.02,
+      "note": "(8 pi/3) int r^2 sin^2 F of the static solution beyond r_s over the model's Lambda_t; fixes the amplitude C (sin F < F near the shell)"
+    },
+    "D_static_limit_r_s=1.25_lambda=1": {
+      "pass": true,
+      "value": 0.9968586989236821,
+      "target": 0.9968586989236822,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=1.25_lambda=1": {
+      "pass": true,
+      "value": 0.010874557493598336,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=1.25_lambda=1": {
+      "pass": true,
+      "value": 0.9999999999999973,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_static_limit_r_s=1.25_lambda=2": {
+      "pass": true,
+      "value": 0.9968586989236821,
+      "target": 0.9968586989236822,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=1.25_lambda=2": {
+      "pass": true,
+      "value": 0.0050044207220408254,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=1.25_lambda=2": {
+      "pass": true,
+      "value": 0.9999999999999937,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_static_limit_r_s=1.25_lambda=4": {
+      "pass": true,
+      "value": 0.9968586989236821,
+      "target": 0.9968586989236822,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=1.25_lambda=4": {
+      "pass": true,
+      "value": 0.0015826102472722148,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=1.25_lambda=4": {
+      "pass": true,
+      "value": 0.9999999999999939,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_leading_term_ratio_tends_to_1_r_s=1.25": {
+      "pass": true,
+      "value": [
+        2.9251417492759724,
+        1.589076133693565,
+        1.2562166752779702
+      ],
+      "target": 1.0,
+      "note": "leading term over the full shift at lambda = [1, 2, 4]: closer to 1 at each larger lambda"
+    },
+    "D_leading_term_ratio_large_lambda_limit_r_s=1.25": {
+      "pass": true,
+      "value": 0.969275893532756,
+      "target": 0.9694369373640028,
+      "tolerance": 0.002,
+      "note": "leading/full at lambda = 16 and 64 extrapolated in 1/lambda, against 1/(1 + (9/16) Lambda_t/Lambda_c): the limit differs from 1 at first order in the tail share, i.e. beyond the order of the leading term"
+    },
+    "D_Phi_to_1_r_s=1.5": {
+      "pass": true,
+      "value": {
+        "0.01": 0.9963316916169714,
+        "-0.01": 1.0037068813973988,
+        "0.0001": 0.9999631271603252,
+        "-0.0001": 1.000036876696818,
+        "1e-06": 0.9999996312525116,
+        "-1e-06": 1.0000003687478745
+      },
+      "target": 1.0,
+      "tolerance": "|Phi(delta) - 1 + delta <1/w>| <= 1.1 delta^2 + 1e-13",
+      "note": "Phi -> 1 linearly with slope -<1/w> = -0.368747681282; the remainder is at most delta^2/(1 - |delta|) because w >= m_pi"
+    },
+    "D_tail_inertia_profile_vs_model_r_s=1.5": {
+      "pass": true,
+      "value": 0.9990589284637447,
+      "target": 1.0,
+      "tolerance": 0.02,
+      "note": "(8 pi/3) int r^2 sin^2 F of the static solution beyond r_s over the model's Lambda_t; fixes the amplitude C (sin F < F near the shell)"
+    },
+    "D_static_limit_r_s=1.5_lambda=1": {
+      "pass": true,
+      "value": 0.9991150531926163,
+      "target": 0.9991150531926161,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=1.5_lambda=1": {
+      "pass": true,
+      "value": 0.005370147276895887,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=1.5_lambda=1": {
+      "pass": true,
+      "value": 0.9999999999999998,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_static_limit_r_s=1.5_lambda=2": {
+      "pass": true,
+      "value": 0.9991150531926163,
+      "target": 0.9991150531926161,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=1.5_lambda=2": {
+      "pass": true,
+      "value": 0.0025646282349010008,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=1.5_lambda=2": {
+      "pass": true,
+      "value": 1.0000000000000062,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_static_limit_r_s=1.5_lambda=4": {
+      "pass": true,
+      "value": 0.9991150531926163,
+      "target": 0.9991150531926161,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=1.5_lambda=4": {
+      "pass": true,
+      "value": 0.0008134471643594932,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=1.5_lambda=4": {
+      "pass": true,
+      "value": 0.9999999999999931,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_leading_term_ratio_tends_to_1_r_s=1.5": {
+      "pass": true,
+      "value": [
+        3.0918496265324045,
+        1.6185277486363918,
+        1.275719599561229
+      ],
+      "target": 1.0,
+      "note": "leading term over the full shift at lambda = [1, 2, 4]: closer to 1 at each larger lambda"
+    },
+    "D_leading_term_ratio_large_lambda_limit_r_s=1.5": {
+      "pass": true,
+      "value": 0.983364136850545,
+      "target": 0.9835421132164854,
+      "tolerance": 0.002,
+      "note": "leading/full at lambda = 16 and 64 extrapolated in 1/lambda, against 1/(1 + (9/16) Lambda_t/Lambda_c): the limit differs from 1 at first order in the tail share, i.e. beyond the order of the leading term"
+    },
+    "D_Phi_to_1_r_s=2.0": {
+      "pass": true,
+      "value": {
+        "0.01": 0.9961717012066038,
+        "-0.01": 1.0038699672657185,
+        "0.0001": 0.9999615120652561,
+        "-0.0001": 1.0000384921014105,
+        "1e-06": 0.9999996151000291,
+        "-1e-06": 1.0000003849003876
+      },
+      "target": 1.0,
+      "tolerance": "|Phi(delta) - 1 + delta <1/w>| <= 1.1 delta^2 + 1e-13",
+      "note": "Phi -> 1 linearly with slope -<1/w> = -0.384900179460; the remainder is at most delta^2/(1 - |delta|) because w >= m_pi"
+    },
+    "D_tail_inertia_profile_vs_model_r_s=2.0": {
+      "pass": true,
+      "value": 0.999841042379125,
+      "target": 1.0,
+      "tolerance": 0.02,
+      "note": "(8 pi/3) int r^2 sin^2 F of the static solution beyond r_s over the model's Lambda_t; fixes the amplitude C (sin F < F near the shell)"
+    },
+    "D_static_limit_r_s=2.0_lambda=1": {
+      "pass": true,
+      "value": 0.9999154874545916,
+      "target": 0.9999154874545916,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=2.0_lambda=1": {
+      "pass": true,
+      "value": 0.001535901740908563,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=2.0_lambda=1": {
+      "pass": true,
+      "value": 0.9999999999999907,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_static_limit_r_s=2.0_lambda=2": {
+      "pass": true,
+      "value": 0.9999154874545916,
+      "target": 0.9999154874545916,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=2.0_lambda=2": {
+      "pass": true,
+      "value": 0.0007777923444446389,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=2.0_lambda=2": {
+      "pass": true,
+      "value": 1.000000000000012,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_static_limit_r_s=2.0_lambda=4": {
+      "pass": true,
+      "value": 0.9999154874545916,
+      "target": 0.9999154874545916,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=2.0_lambda=4": {
+      "pass": true,
+      "value": 0.000248125517002068,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=2.0_lambda=4": {
+      "pass": true,
+      "value": 0.999999999999926,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_leading_term_ratio_tends_to_1_r_s=2.0": {
+      "pass": true,
+      "value": [
+        3.349257273720006,
+        1.6534394154812135,
+        1.2957479493670816
+      ],
+      "target": 1.0,
+      "note": "leading term over the full shift at lambda = [1, 2, 4]: closer to 1 at each larger lambda"
+    },
+    "D_leading_term_ratio_large_lambda_limit_r_s=2.0": {
+      "pass": true,
+      "value": 0.9946559490284157,
+      "target": 0.9948555005700467,
+      "tolerance": 0.002,
+      "note": "leading/full at lambda = 16 and 64 extrapolated in 1/lambda, against 1/(1 + (9/16) Lambda_t/Lambda_c): the limit differs from 1 at first order in the tail share, i.e. beyond the order of the leading term"
+    },
+    "D_Phi_to_1_r_s=2.5": {
+      "pass": true,
+      "value": {
+        "0.01": 0.9960732258274319,
+        "-0.01": 1.0039704269221126,
+        "0.0001": 0.9999605175765556,
+        "-0.0001": 1.0000394867885238,
+        "1e-06": 0.99999960515416,
+        "-1e-06": 1.0000003948462766
+      },
+      "target": 1.0,
+      "tolerance": "|Phi(delta) - 1 + delta <1/w>| <= 1.1 delta^2 + 1e-13",
+      "note": "Phi -> 1 linearly with slope -<1/w> = -0.394846058442; the remainder is at most delta^2/(1 - |delta|) because w >= m_pi"
+    },
+    "D_tail_inertia_profile_vs_model_r_s=2.5": {
+      "pass": true,
+      "value": 0.9999670395220124,
+      "target": 1.0,
+      "tolerance": 0.02,
+      "note": "(8 pi/3) int r^2 sin^2 F of the static solution beyond r_s over the model's Lambda_t; fixes the amplitude C (sin F < F near the shell)"
+    },
+    "D_static_limit_r_s=2.5_lambda=1": {
+      "pass": true,
+      "value": 0.9999908484984266,
+      "target": 0.9999908484984267,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=2.5_lambda=1": {
+      "pass": true,
+      "value": 0.0004842897475823005,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=2.5_lambda=1": {
+      "pass": true,
+      "value": 0.999999999999906,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_static_limit_r_s=2.5_lambda=2": {
+      "pass": true,
+      "value": 0.9999908484984266,
+      "target": 0.9999908484984267,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=2.5_lambda=2": {
+      "pass": true,
+      "value": 0.0002562778051039549,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=2.5_lambda=2": {
+      "pass": true,
+      "value": 0.9999999999998411,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_static_limit_r_s=2.5_lambda=4": {
+      "pass": true,
+      "value": 0.9999908484984266,
+      "target": 0.9999908484984267,
+      "tolerance": 1e-12,
+      "note": "static-limit gap over the rigid gap 3/(2 lambda Lambda_0) is 1 - (Lambda_t/Lambda_c)^2: s/(2 Lambda_0) plus a constant holds to first order in Lambda_t"
+    },
+    "D_shift_positive_r_s=2.5_lambda=4": {
+      "pass": true,
+      "value": 8.21253836033875e-05,
+      "note": "recoupling raises the gap"
+    },
+    "D_leading_term_identity_r_s=2.5_lambda=4": {
+      "pass": true,
+      "value": 0.9999999999998412,
+      "target": 1.0,
+      "tolerance": 1e-09,
+      "note": "the level formula with Phi -> 1 - D <1/w> and bare denominators gives (15/4) Lambda_t <1/w>/Lambda_c^3"
+    },
+    "D_leading_term_ratio_tends_to_1_r_s=2.5": {
+      "pass": true,
+      "value": [
+        3.541987871529005,
+        1.6733290769625453,
+        1.3054340943221459
+      ],
+      "target": 1.0,
+      "note": "leading term over the full shift at lambda = [1, 2, 4]: closer to 1 at each larger lambda"
+    },
+    "D_leading_term_ratio_large_lambda_limit_r_s=2.5": {
+      "pass": true,
+      "value": 0.9980887393991127,
+      "target": 0.9983012466757623,
+      "tolerance": 0.002,
+      "note": "leading/full at lambda = 16 and 64 extrapolated in 1/lambda, against 1/(1 + (9/16) Lambda_t/Lambda_c): the limit differs from 1 at first order in the tail share, i.e. beyond the order of the leading term"
+    },
+    "D_nu2_closed_form_vs_quadrature": {
+      "pass": true,
+      "value": 1.1102230246251565e-16,
+      "target": 0.0,
+      "tolerance": 1e-11,
+      "note": "int r^2 u^2 = C^2 e^{-2 r_s}(2 + r_s)/(2 r_s)"
+    },
+    "D_classical_limit_green_identity": {
+      "pass": true,
+      "value": 1.5543122344752192e-15,
+      "target": 0.0,
+      "tolerance": 1e-10,
+      "note": "relative; Lambda_t <w^2/(w^2-Omega^2)> by quadrature against r_s^2 c_s^2 (L_1 - L_kappa)/Omega^2 with L_m = -D_m'/D_m at r_s, i.e. r_s^2 c_s^2 (L_kappa - L_1) = -Omega^2 c_s int r^2 u D_kappa / D_kappa(r_s); all r_s, Omega = Omega_ax(3/4), 0.7, Omega_ax(15/4), and k = 1.5, 3"
+    },
+    "D_Phi_reflection_and_spectral_route": {
+      "pass": true,
+      "value": 4.440892098500626e-16,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "Phi(d) + Phi(-d) = 2 S(sqrt(1-d^2)) with Phi(-d) from the spectral density (not from the identity), Phi(d) by both routes, and unit norm of the density"
+    },
+    "D_helper_amplitude_replay_r_s=1.25_lambda=1": {
+      "pass": true,
+      "value": 0.01278612064510698,
+      "target": 0.012786,
+      "tolerance": 1e-06,
+      "note": "formulas reproduce shell_model.py when given its typed C = 0.33200, Lambda_0 = 1.620833"
+    },
+    "D_helper_amplitude_replay_r_s=1.5_lambda=1": {
+      "pass": true,
+      "value": 0.006235934441353952,
+      "target": 0.006236,
+      "tolerance": 1e-06,
+      "note": "formulas reproduce shell_model.py when given its typed C = 0.33200, Lambda_0 = 1.620833"
+    },
+    "D_helper_amplitude_replay_r_s=2.0_lambda=1": {
+      "pass": true,
+      "value": 0.001766682661306862,
+      "target": 0.001767,
+      "tolerance": 1e-06,
+      "note": "formulas reproduce shell_model.py when given its typed C = 0.33200, Lambda_0 = 1.620833"
+    },
+    "D_helper_amplitude_replay_r_s=1.5_lambda=4": {
+      "pass": true,
+      "value": 0.0009454156765668909,
+      "target": 0.000945,
+      "tolerance": 1e-06,
+      "note": "formulas reproduce shell_model.py when given its typed C = 0.33200, Lambda_0 = 1.620833"
+    },
+    "E_c2": {
+      "pass": true,
+      "value": -0.12856927951611374,
+      "target": -0.1285,
+      "tolerance": 0.0002,
+      "note": "G/rigid - 1 at lambda = 1: the total tree-level correction there (every order in 1/lambda^2), not the coefficient of 1/lambda^2"
+    },
+    "E_direct_gap_lambda=1_is_the_benchmark_G": {
+      "pass": true,
+      "value": 0.8064656051633143,
+      "target": 0.8064656051633143,
+      "tolerance": 1e-14,
+      "note": "static mass offset not removed, as in the benchmark static_projected_gap_G"
+    },
+    "E_static_offset_effect_lambda=1": {
+      "pass": true,
+      "value": 1.5101890262769757e-06,
+      "target": 1.510189025566433e-06,
+      "tolerance": 1e-13,
+      "note": "G with the offset removed minus G with it left in: (4/5) lambda (M_sph - M_ax)"
+    },
+    "E_gap_between_0_and_m_pi_lambda=1": {
+      "pass": true,
+      "value": 0.8064671153523406
+    },
+    "E_static_offset_effect_lambda=2": {
+      "pass": true,
+      "value": 3.0203780525539514e-06,
+      "target": 3.020378051132866e-06,
+      "tolerance": 1e-13,
+      "note": "G with the offset removed minus G with it left in: (4/5) lambda (M_sph - M_ax)"
+    },
+    "E_gap_between_0_and_m_pi_lambda=2": {
+      "pass": true,
+      "value": 0.44684655076000723
+    },
+    "E_static_offset_effect_lambda=4": {
+      "pass": true,
+      "value": 6.040756090897048e-06,
+      "target": 6.040756102265732e-06,
+      "tolerance": 1e-13,
+      "note": "G with the offset removed minus G with it left in: (4/5) lambda (M_sph - M_ax)"
+    },
+    "E_gap_between_0_and_m_pi_lambda=4": {
+      "pass": true,
+      "value": 0.2293347327478159
+    },
+    "E_direct_gap_reviewer_lambda=2": {
+      "pass": true,
+      "value": 0.4468435303819547,
+      "target": 0.44684353,
+      "tolerance": 1e-08,
+      "note": "independent review's direct value; reproduced with the static mass offset left in Q"
+    },
+    "E_direct_gap_reviewer_lambda=4": {
+      "pass": true,
+      "value": 0.229328691991725,
+      "target": 0.22932869,
+      "tolerance": 1e-08,
+      "note": "independent review's direct value; reproduced with the static mass offset left in Q"
+    },
+    "E_superseded_interpolation_lambda=2": {
+      "pass": true,
+      "value": 0.4478519699634309,
+      "target": 0.44785197,
+      "tolerance": 1e-08,
+      "note": "(rigid/lambda)(1 + c2/lambda^2) with c2 = G(1)/rigid - 1: the earlier table entry. It lumps every order of the lambda = 1 correction into the 1/lambda^2 term; kept only to show the difference"
+    },
+    "E_superseded_interpolation_error_lambda=2": {
+      "pass": true,
+      "value": 0.002250032369531807,
+      "tolerance": "(0.002, 0.0025)",
+      "note": "relative excess of the interpolated gap over the direct one (0.2 % at lambda = 2, 0.08 % at 4)"
+    },
+    "E_superseded_interpolation_lambda=4": {
+      "pass": true,
+      "value": 0.22950338090443717,
+      "target": 0.22950338,
+      "tolerance": 1e-08,
+      "note": "(rigid/lambda)(1 + c2/lambda^2) with c2 = G(1)/rigid - 1: the earlier table entry. It lumps every order of the lambda = 1 correction into the 1/lambda^2 term; kept only to show the difference"
+    },
+    "E_superseded_interpolation_error_lambda=4": {
+      "pass": true,
+      "value": 0.0007353799165115138,
+      "tolerance": "(0.0006, 0.0009)",
+      "note": "relative excess of the interpolated gap over the direct one (0.2 % at lambda = 2, 0.08 % at 4)"
+    },
+    "E_critical_c1_lambda=2": {
+      "pass": true,
+      "value": 2.3908516654556577,
+      "target": 2.39,
+      "tolerance": 0.005
+    },
+    "E_critical_c1_lambda=1": {
+      "pass": true,
+      "value": 0.20912299300313233,
+      "target": 0.209,
+      "tolerance": 0.001
+    },
+    "E_critical_c1_lambda=4": {
+      "pass": true,
+      "value": 13.323943583830397,
+      "target": 13.3,
+      "tolerance": 0.05
+    },
+    "E_c2_static_reviewer_s=0.1875": {
+      "pass": true,
+      "value": -0.14044929388500266,
+      "target": -0.14045,
+      "tolerance": 5e-05,
+      "note": "(13.5 A(s) - 11.25 B(s))/rigid at finite s, offset removed; independent review's value"
+    },
+    "E_c2_static_reviewer_s=0.09375": {
+      "pass": true,
+      "value": -0.1408593413425011,
+      "target": -0.14086,
+      "tolerance": 5e-05
+    },
+    "E_c2_static_extrapolation_uncertainty": {
+      "pass": true,
+      "value": 1.8797415115234806e-05,
+      "target": 0.0,
+      "tolerance": 0.0001,
+      "note": "largest difference between the stated extrapolation and the three alternatives"
+    },
+    "E_tree_correction_times_lambda2_tends_to_c2_static": {
+      "pass": true,
+      "value": [
+        0.012701741126710686,
+        0.0040088205274319555,
+        0.0010371545883884337
+      ],
+      "target": 0.0,
+      "tolerance": 0.002,
+      "note": "|lambda^2 [G lambda/rigid - 1] - c2_static| at lambda = [1, 2, 4]"
+    },
+    "E_B_static_extrapolated": {
+      "pass": true,
+      "value": 0.0031699531054982795,
+      "target": 0.0031699531,
+      "tolerance": 1e-09,
+      "note": "lim Q/s^2, linear in s from s = 0.09375 and 0.1875; independent review's value"
+    },
+    "E_B_static_extrapolation_uncertainty": {
+      "pass": true,
+      "value": {
+        "linear_in_s_from_s=0.046875_and_0.09375": 4.400847804699598e-07,
+        "linear_in_s_from_s=0.1875_and_0.375": 4.902857805677389e-07
+      },
+      "target": 0.0,
+      "tolerance": 1e-06
+    },
+    "E_second_order_only_gap_extrapolated": {
+      "pass": true,
+      "value": 0.8002685029160723,
+      "target": 0.8002685,
+      "tolerance": 1e-06,
+      "note": "E_sph(15/4) - (4/5)(15/4)^2 B - E_sph(3/4); independent review's value 0.80026850"
+    },
+    "E_second_order_spread_extrapolated": {
+      "pass": true,
+      "value": 0.0061986124362682915,
+      "target": 0.0061986,
+      "tolerance": 1e-06,
+      "note": "G(1) with the offset removed minus the second-order-only gap; size of the higher orders in Q alone, not an error estimate for the undiagonalized rotation-shape Hamiltonian"
+    },
+    "E_J=5/2_lambda=4": {
+      "pass": true,
+      "value": 0.6169667010098073,
+      "target": 0.617,
+      "tolerance": 0.001
+    },
+    "E_J=7/2_lambda=4": {
+      "pass": true,
+      "value": 1.1568125643933889,
+      "target": 1.157,
+      "tolerance": 0.001
+    },
+    "E_adjacent_spacing_J=3/2_lambda=4": {
+      "pass": true,
+      "value": 0.23136251287867776,
+      "target": 0.231,
+      "tolerance": 0.001
+    },
+    "E_adjacent_spacing_J=5/2_lambda=4": {
+      "pass": true,
+      "value": 0.3856041881311296,
+      "target": 0.386,
+      "tolerance": 0.001
+    },
+    "E_adjacent_spacing_J=7/2_lambda=4": {
+      "pass": true,
+      "value": 0.5398458633835814,
+      "target": 0.54,
+      "tolerance": 0.001
+    },
+    "E_adjacent_spacings_below_m_pi_lambda=4": {
+      "pass": true,
+      "note": "J = 3/2, 5/2, 7/2 at rigid order: no single-pion channel between neighbouring levels"
+    },
+    "E_scaling_law_Lambda_m_pi_ratio": {
+      "pass": true,
+      "value": 4.000000046696593,
+      "target": 4.0,
+      "tolerance": 1e-06,
+      "note": "static solver at (m_pi, m_V, g) = (1, sqrt3, 15) against (0.5, sqrt3/2, 30)"
+    },
+    "E_scaling_law_M_over_m_pi_ratio": {
+      "pass": true,
+      "value": 4.000000017488879,
+      "target": 4.0,
+      "tolerance": 1e-06
+    },
+    "E_image_state": {
+      "pass": true,
+      "value": {
+        "B_err": 1.4898264844021014e-09,
+        "virial_rel": 1.5509330495992643e-10
+      }
+    },
+    "F_polarization_integral_R_P": {
+      "pass": true,
+      "value": -0.06065964302357384,
+      "target": -0.0606596,
+      "tolerance": 1e-07
+    },
+    "F_dipole_outside_mesh": {
+      "pass": true,
+      "value": {
+        "beyond_R_rel": 8.053213122966879e-20,
+        "below_r_min_rel": 2.5263864455188532e-14
+      },
+      "target": 0.0,
+      "tolerance": 1e-10
+    },
+    "F_G_at_zero": {
+      "pass": true,
+      "value": 1.0,
+      "target": 1.0,
+      "tolerance": 1e-12
+    },
+    "F_point_dipole_integral": {
+      "pass": true,
+      "value": -1.280372305546776,
+      "target": -1.280372305546776,
+      "tolerance": 1e-08
+    },
+    "F_point_dipole_integral_exact": {
+      "pass": true,
+      "value": "-8/3 + log(4)",
+      "target": "2 ln 2 - 8/3"
+    },
+    "F_E2_spin_factor": {
+      "pass": true,
+      "value": "3/4",
+      "target": "3/4"
+    },
+    "F_E2_moment_beta2": {
+      "pass": true,
+      "value": 0.01565618265121792,
+      "target": 0.0156562,
+      "tolerance": 1e-07
+    },
+    "F_G_E2_at_small_k": {
+      "pass": true,
+      "value": 1.0000001015937308,
+      "target": 1.0,
+      "tolerance": 1e-05
+    },
+    "F_reviewer_Gamma_incl_lambda=1_offset_not_removed": {
+      "pass": true,
+      "value": 0.038165889488060586,
+      "target": 0.038165889,
+      "tolerance": "1e-07 relative",
+      "note": "the width routine at the review's omega (offset left in Q)"
+    },
+    "F_reviewer_Gamma_incl_lambda=2_offset_not_removed": {
+      "pass": true,
+      "value": 0.013880809780090705,
+      "target": 0.01388081,
+      "tolerance": "1e-06 relative",
+      "note": "the width routine at the review's omega (offset left in Q)"
+    },
+    "F_reviewer_Gamma_incl_lambda=4_offset_not_removed": {
+      "pass": true,
+      "value": 0.0038337741278326454,
+      "target": 0.00383377,
+      "tolerance": "2e-06 relative",
+      "note": "the width routine at the review's omega (offset left in Q)"
+    },
+    "F_kernel_with_G_in_place_of_G_eff_lambda=1": {
+      "pass": true,
+      "value": 0.038166103935714644,
+      "target": 0.038166104,
+      "tolerance": 2e-09,
+      "note": "conversion kernel K built from G instead of G_eff (as the formula in the text is printed), prefactor unchanged; the code uses G_eff in both and gives 0.038165889"
+    },
+    "F_kernel_choice_matters_little": {
+      "pass": true,
+      "value": 5.618830241749251e-06,
+      "tolerance": "(1e-6, 1e-5)"
+    },
+    "F_superseded_interpolated_omega_lambda=2": {
+      "pass": true,
+      "value": [
+        0.013973443450738553,
+        32.050222376629726
+      ],
+      "target": [
+        0.01397,
+        32.05
+      ],
+      "tolerance": "0.0005 relative",
+      "note": "earlier table entry at the interpolated omega; superseded by the direct row"
+    },
+    "F_superseded_interpolated_omega_lambda=4": {
+      "pass": true,
+      "value": [
+        0.0038425035423717453,
+        59.72756521202284
+      ],
+      "target": [
+        0.0038426,
+        59.727
+      ],
+      "tolerance": "0.0001 relative",
+      "note": "earlier table entry at the interpolated omega; superseded by the direct row"
+    },
+    "F_magnetic_radius_moment": {
+      "pass": true,
+      "value": 0.31482470320040196,
+      "target": 0.314825,
+      "tolerance": 1e-05,
+      "note": "(3/5) <r^2>_w"
+    },
+    "F_magnetic_radius_finite_difference": {
+      "pass": true,
+      "value": 0.31482321205977826,
+      "target": 0.314825,
+      "tolerance": 1e-05,
+      "note": "6 [1 - G(k)]/k^2 at k = 0.01; the next term is -6 k^2 <r^4>_w/280"
+    },
+    "F_magnetic_radius_two_routes": {
+      "pass": true,
+      "value": 0.31482321205977826,
+      "target": 0.31482470320040196,
+      "tolerance": 1e-05
+    },
+    "F_dipole_rotating_profile_s=0.75": {
+      "pass": true,
+      "value": 1.53593341870739,
+      "target": 1.5359334,
+      "tolerance": 1e-06
+    },
+    "F_dipole_rotating_profile_s=3.75": {
+      "pass": true,
+      "value": 1.6161233831632467,
+      "target": 1.6161234,
+      "tolerance": 1e-06
+    },
+    "F_dipole_rotating_spread": {
+      "pass": true,
+      "value": 1.0676581490468828,
+      "target": 1.07,
+      "tolerance": "(1.06, 1.07)",
+      "note": "up to 7% above the static d"
+    },
+    "F_dipole_scaling_sqrt_lambda": {
+      "pass": true,
+      "value": 1.999999999959148,
+      "target": 2.0,
+      "tolerance": 1e-06,
+      "note": "d in units of 1/m_pi on the lambda = 4 image solution over the reference: sqrt(lambda)"
+    },
+    "F_E2_over_M1_lambda=1_rigid": {
+      "pass": true,
+      "value": 3.432470382184716e-05,
+      "target": 3.4e-05,
+      "tolerance": 5e-07
+    },
+    "F_E2_over_M1_lambda=4_rigid": {
+      "pass": true,
+      "value": 1.0408365640718382e-07,
+      "target": 1e-07,
+      "tolerance": 5e-09
+    },
+    "F_E2_lambda^-4_at_rigid_omega": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "(3/4) omega^2 beta2^2/(Lambda^2 d^2) at rigid omega; the form-factor ratio [G_E2/G_eff]^2 is not part of the law"
+    },
+    "F_eps_q_classical_form_at_rigid_omega": {
+      "pass": true,
+      "value": -0.01716064185616814,
+      "target": -0.017160641856168144,
+      "tolerance": 1e-15,
+      "note": "with omega = 3/(2 Lambda), (3/4) omega R_P/(Lambda d) is the classical omega^2 R_P/(2 d)"
+    },
+    "F_scale_mu_times_4": {
+      "pass": true,
+      "value": 1.0408340855860843e-17,
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "factor(mu = 4 omega) - factor(mu = omega) = -beta ln 16"
+    },
+    "F_cut_independence": {
+      "pass": true,
+      "value": 1.4945013926404016,
+      "target": 0.0,
+      "tolerance": 2.0,
+      "note": "|I(xmin) - I(0)| / xmin for xmin = 1e-2, 1e-4, 1e-6: the subtracted integral has no logarithm of the cut"
+    },
+    "F_real_emission_alone_depends_on_cut": {
+      "pass": true,
+      "value": 4.60502812503494,
+      "target": 4.605170185988092,
+      "note": "without the virtual term the same integral grows by ln 100 between cuts 1e-4 and 1e-6"
+    },
+    "F_wrong_sign_j0_minus_j2": {
+      "pass": true,
+      "value": 0.887955805436911,
+      "target": 0.888,
+      "tolerance": "differs from 1 by more than 0.05; within 1e-3 of 0.888",
+      "note": "form factor j0 - j2 in place of j0 + j2 at lambda = 1, rigid omega, no polarization term"
+    },
+    "F_eta_zero": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 0.0
+    },
+    "F_classical_Omega_matches_axial_upper_state": {
+      "pass": true,
+      "value": 0.9350471987560687,
+      "target": 0.9350471987560687,
+      "tolerance": 1e-08
+    },
+    "F_classical_target_amplitude_ratio": {
+      "pass": true,
+      "value": -0.020722231809929048,
+      "target": -0.020722,
+      "tolerance": 1e-06
+    },
+    "F_classical_static_profile_value": {
+      "pass": true,
+      "value": -0.01751840759650004,
+      "target": -0.017518,
+      "tolerance": 1e-06
+    },
+    "F_classical_limit_polarization": {
+      "pass": true,
+      "value": 0.8453919325478303,
+      "target": 1.0,
+      "tolerance": "same sign and ratio within [0.7, 1.3]",
+      "note": "Omega^2 R_P/(2 d) on the static profile against sqrt(photon/no_polarization) - 1 of P271/0001 response.json"
+    }
+  },
+  "not_computed": [
+    "one-loop inertia coefficient c1, including the operator hbar h (omega^mu d_mu u).(omega^nu d_nu u)",
+    "full rotation-shape-Proca Hamiltonian",
+    "recoil of the emitter in the width (the table is the inclusive M1 width at zero recoil)",
+    "longitudinal conversion channel of the E2 part (E2 is estimated separately as a ratio to the M1 photon rate)",
+    "exterior model beyond the stated level formula: dressed numerators, a self-consistent 5/2 level, orders beyond the second in the tail coupling",
+    "orders of the family beyond tree level: G(lambda) is the tree-level gap at each lambda"
+  ],
+  "computed_elsewhere": {
+    "unrestricted 3D evolution": "evolution.json, checked by verify_p271_evolution.py"
+  },
+  "timing": {
+    "B_exact_weights": 0.0652526537887752,
+    "A_C_spherical": 12.984416340012103,
+    "A_C_axial": 10.918649521656334,
+    "D_exterior": 0.1110340291634202,
+    "E_scaling": 0.06443914119154215,
+    "F_width": 11.102029895875603,
+    "seconds": 35.2855892800726
+  }
+}

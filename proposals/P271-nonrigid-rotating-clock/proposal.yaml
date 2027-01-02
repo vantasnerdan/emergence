@@ -21,6 +21,8 @@ invariants:
   - Conserve the canonical charge including the convective spatial current in the closed model.
   - Distinguish Omega, the difference of fixed-charge energies and a quantized transition frequency.
   - State the probe coupling and observable; classical inclusive power is not a spin-resolved lifetime.
+  - Attempt 0002 adds the family lambda=(f_pi/m_pi)^2 at the same ratios m_V/m_pi=sqrt(3), g m_pi/f_pi=15; lambda=1 is the P268 point.
+  - The one-loop inertia coefficient c1 is not computed; no statement at lambda=1 may drop the condition c1<0.209.
 candidates:
   - id: spherical
     description: P268 restricted rotating solution and leading rigid-rotor comparison.
@@ -47,6 +49,42 @@ license_registry:
     status: earned
     evidence: proposals/P271-nonrigid-rotating-clock/attempts/0001/response.json
     earned_by: proposals/P271-nonrigid-rotating-clock/attempts/0001/derivation.md
+  - id: unrestricted-evolution
+    proposition: >-
+      Both axial branches persist as rotating states of the unrestricted three-dimensional equations for eight turns,
+      free and with nonaxisymmetric seeds of relative size 0.01. No resolved growing deformation in the monitored
+      quantities apart from a uniform drift at constant velocity left by the seed; the deviation orthogonal to
+      translations falls in every turn and does not reach zero within the run. Finite-time numerical evidence at one
+      production resolution (one refinement, upper branch), not a stability theorem.
+    status: earned
+    evidence: proposals/P271-nonrigid-rotating-clock/attempts/0002/evolution.json
+    earned_by: proposals/P271-nonrigid-rotating-clock/attempts/0002/derivation.md
+  - id: spin-weights
+    proposition: >-
+      Exact SU(2) algebra of the spin-projected collective energy: the trace-free inertia operator vanishes on I=1/2,
+      satisfies a Clifford identity on I=3/2 for symmetric trace-free tensors and carries 4/5 of the classical weight
+      there; rotor recoupling weights and their second and third moments. Three squared Clebsch-Gordan values are inputs.
+    status: earned
+    evidence: formal/Emergence/ClockSpinWeights.lean
+    earned_by: proposals/P271-nonrigid-rotating-clock/attempts/0002/derivation.md
+  - id: portal-selection
+    proposition: >-
+      The neutral portal conserves I_n: it cannot take upper I_n=±3/2 states to the doublet, and I_n=±1/2 states decay
+      with summed weight 1/3. Symmetry argument with exact SymPy matrix elements; not a Lean theorem. Stability of the
+      I_n=±3/2 states is conditional on all other channels being closed.
+    status: earned
+    evidence: proposals/P271-nonrigid-rotating-clock/attempts/0002/results.json
+    earned_by: proposals/P271-nonrigid-rotating-clock/attempts/0002/derivation.md
+  - id: tree-level-family
+    proposition: >-
+      Static-projected tree-level gap on the family lambda=(f_pi/m_pi)^2 at fixed m_V/m_pi and g m_pi/f_pi, computed
+      directly at s/lambda^2: G=0.806467, 0.446847, 0.229335 m_pi at lambda=1, 2, 4, with the 4/5 weight exact only
+      for isotropic quadratic response; inclusive magnetic-dipole bright width at zero recoil per eta^2. The one-loop
+      term 0.925450 c1/lambda^2 is undetermined; in this truncation the pion threshold is reached at c1=+0.209
+      (lambda=1) and +13.3 (lambda=4). Not dressed poles.
+    status: earned
+    evidence: proposals/P271-nonrigid-rotating-clock/attempts/0002/results.json
+    earned_by: proposals/P271-nonrigid-rotating-clock/attempts/0002/derivation.md
 obligation_graph:
   nodes:
     - id: shape
@@ -62,14 +100,23 @@ obligation_graph:
     - id: unrestricted
       positive_intent: Test nonaxisymmetric and radiating perturbations on the full three-dimensional evolution.
       requires: [shape]
-      pass_licenses: []
+      pass_licenses: [unrestricted-evolution]
+      status: established
+    - id: quantum-tree
+      positive_intent: >-
+        Determine the static-projected levels and the inclusive magnetic-dipole bright width at tree level in meson
+        loops, as functions of the loop-counting parameter lambda of the strong sector, and state what the first loop
+        leaves undetermined.
+      requires: [shape, probe, unrestricted]
+      pass_licenses: [spin-weights, portal-selection, tree-level-family]
+      status: established
     - id: quantum
       positive_intent: Determine the spin-projected dressed transition poles and inclusive lifetime.
-      requires: [shape, probe, unrestricted]
+      requires: [shape, probe, unrestricted, quantum-tree]
       pass_licenses: []
 route_frontier:
-  active_obligation: unrestricted
+  active_obligation: quantum
   considered: [spherical, axial, visible]
-  remaining: [unrestricted-3D-evolution, spin-projection, quantum-matching, microscopic-portal]
+  remaining: [one-loop-inertia-coefficient, quantum-matching, microscopic-portal]
 execution_state: active
 objective_state: active

@@ -1,0 +1,4009 @@
+{
+  "attempt": "P271-nonrigid-rotating-clock/attempts/0002",
+  "status": "PASS",
+  "status_means": "PASS: every recomputation agrees with the record and every gate listed under `checks` holds. It does not mean that every monitor passes: the raw monitor shape_vs_equilibrium of run r4 grows and does not pass condition (c); see `raw_monitor`",
+  "failures": [],
+  "what_this_is": "CPU check of the recorded GPU evolution (rerun v2) from evolution.json and evolution_monitors.json; the evolution is not rerun",
+  "files_sha256": {
+    "run_p271_3d_gpu.py": "b05c5b63cc2c09a909c70a09819be50d70c1bfe357354f7b931ab340d9792bda",
+    "evolution.json": "52ffc8ca047538872c180ba0130f47ab597327af8fd3184c3e9a023b881437f2",
+    "evolution_monitors.json": "5213ac3115aa81057a46fe3390f4708982942f1ad128ec6843e03006709735d2",
+    "p271_lower.npz": "9952c0e5b775fb2fd13aab413c1aabca1bbc3675375669e5615c5d6dc9f765d7",
+    "../0001/p271_upper.npz": "837c66aba378543bd2b375daabf7f1d2f30d61909b70034c8114304fc7b146a6"
+  },
+  "receipt": {
+    "full_file": {
+      "bytes": 4102877,
+      "sha256": "95968352d8ccfc54fd771805879980aaf62991140a173617a4419a19007d6a4d",
+      "written_by": "p271_evo3d.py assemble (archived here as run_p271_3d_gpu.py, same bytes)"
+    },
+    "bytes": {
+      "evolution.json": 937299,
+      "evolution_monitors.json": 901866
+    },
+    "numbers": "no number is altered: no rounding, no resampling in time, every sample of a kept series is kept",
+    "gpu_run_versions": {
+      "python": "3.12.16",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "backend": "cupy",
+      "cupy": "14.3.0",
+      "device": "NVIDIA GeForce RTX 3070"
+    },
+    "run_script_name_in_receipt": "p271_evo3d.py"
+  },
+  "targets_fixed_in_this_file": {
+    "stage1": {
+      "B": 0.001,
+      "Q": 0.002,
+      "H_rot": 0.01,
+      "Qtor": 0.01,
+      "vector_stationarity_E_t_and_w_t": 1e-08
+    },
+    "a_drift": 0.01,
+    "b_rate": 0.01,
+    "b_phase_rad": 0.02,
+    "c_gamma_T8": 0.6931471805599453,
+    "d_H0": 1e-10,
+    "d_dQ0": 0.01,
+    "energy_drift_corrected": {
+      "r3": [
+        2.2e-05,
+        5e-07
+      ],
+      "r4": [
+        7e-05,
+        5e-07
+      ]
+    },
+    "energy_drift_v1_integrand": {
+      "r3": [
+        0.00033,
+        5e-06
+      ],
+      "r4": [
+        0.0017,
+        5e-05
+      ]
+    },
+    "vacuum_absorbed_power": 165.366809,
+    "vacuum_v1_integrand": 124.025107,
+    "proca_wrong_sign_residual": 0.5,
+    "proca_correct_residual_limit": 1e-12,
+    "raw_monitor_r4_gamma_T8": [
+      1.31,
+      0.005
+    ],
+    "pythagoras": 1e-12,
+    "displacement_residual": 0.01,
+    "displacement_halves": 0.02,
+    "displacement_vs_centroid": 0.01,
+    "set_in_this_file_not_in_the_brief": {
+      "translation_model_per_turn_rms": 0.01,
+      "translation_model_gamma_T8": 0.01,
+      "translation_share_r4": [
+        1.0,
+        0.1
+      ]
+    },
+    "projection_order_log2": [
+      5.0,
+      0.25
+    ],
+    "time_step_converged_drift": [
+      5.4e-05,
+      5e-07
+    ],
+    "drift_vs_continuity_defect": 0.01,
+    "tangent_projection_max_runs_1_to_4": [
+      3.4e-06,
+      5e-08
+    ],
+    "record_tolerance": 1e-09,
+    "stage1_replay_tolerance": 1e-10,
+    "selftest_replay_tolerance": 1e-06
+  },
+  "pass_conditions_as_recorded": {
+    "a": "corrected |dQ|/Q < 1% and corrected |dH| < 1% of (E_ref - M) over 8 turns (max over the run), runs 1-4",
+    "b": "fitted rate within 1% of Omega_ref, runs 1-4; phase error smaller on r6 than r3 or both < 0.02 rad",
+    "c": "seeded runs: every monitored amplitude has |gamma| T8 < ln 2 on the last 6 turns, or stays below 2x its first-two-turn envelope without monotone per-turn growth",
+    "d": "reversal: H0 equal to r1 to 1e-10, dQ0 = -2 Omega Lambda_tor within 1%, and r5 must not pass (a)-(b)"
+  },
+  "pass_conditions": {
+    "a": {
+      "r1": true,
+      "r2": true,
+      "r3": true,
+      "r4": true,
+      "r6": true
+    },
+    "b": {
+      "r1": true,
+      "r2": true,
+      "r3": true,
+      "r4": true,
+      "r6": true,
+      "refinement": {
+        "max_phase_err_r3": 0.008814586705653937,
+        "max_phase_err_r6": 0.008734100456052829,
+        "smaller_on_r6": true,
+        "both_below_0.02": true,
+        "passed": true
+      }
+    },
+    "c": {
+      "r3": {
+        "monitors_fixed_in_advance": true,
+        "raw_monitor_shape_vs_equilibrium": true,
+        "all_monitors_including_raw": true,
+        "failed_monitors": []
+      },
+      "r4": {
+        "monitors_fixed_in_advance": true,
+        "raw_monitor_shape_vs_equilibrium": false,
+        "all_monitors_including_raw": false,
+        "failed_monitors": [
+          "shape_vs_equilibrium"
+        ]
+      },
+      "r6": {
+        "monitors_fixed_in_advance": true,
+        "raw_monitor_shape_vs_equilibrium": true,
+        "all_monitors_including_raw": true,
+        "failed_monitors": []
+      }
+    },
+    "d": {
+      "H0_rel_diff": 0.0,
+      "dQ0": -1.3870799840082855,
+      "dQ0_target": -1.387080769650829,
+      "dQ0_over_target": 0.9999994336000032,
+      "r5_pass_a": false,
+      "r5_pass_b_rate": false,
+      "r5_Omega_rel_err": -0.7625443679267944,
+      "passes_as_same_rotor": false,
+      "passed": true
+    }
+  },
+  "check_counts_by_family": {
+    "a": {
+      "checks": 14,
+      "controls": 0
+    },
+    "s": {
+      "checks": 14,
+      "controls": 7
+    },
+    "b": {
+      "checks": 20,
+      "controls": 7
+    },
+    "e": {
+      "checks": 66,
+      "controls": 5
+    },
+    "c": {
+      "checks": 16,
+      "controls": 11
+    },
+    "pass_a": {
+      "checks": 5,
+      "controls": 0
+    },
+    "pass_b": {
+      "checks": 6,
+      "controls": 0
+    },
+    "pass_d": {
+      "checks": 3,
+      "controls": 0
+    },
+    "g": {
+      "checks": 37,
+      "controls": 0
+    },
+    "pass_c": {
+      "checks": 3,
+      "controls": 0
+    },
+    "h": {
+      "checks": 10,
+      "controls": 2
+    },
+    "f": {
+      "checks": 0,
+      "controls": 10
+    }
+  },
+  "checks": {
+    "a_sha256_run_p271_3d_gpu.py": {
+      "pass": true,
+      "value": "b05c5b63cc2c09a909c70a09819be50d70c1bfe357354f7b931ab340d9792bda",
+      "target": "b05c5b63cc2c09a909c70a09819be50d70c1bfe357354f7b931ab340d9792bda"
+    },
+    "a_sha256_evolution.json": {
+      "pass": true,
+      "value": "52ffc8ca047538872c180ba0130f47ab597327af8fd3184c3e9a023b881437f2",
+      "target": "52ffc8ca047538872c180ba0130f47ab597327af8fd3184c3e9a023b881437f2"
+    },
+    "a_sha256_evolution_monitors.json": {
+      "pass": true,
+      "value": "5213ac3115aa81057a46fe3390f4708982942f1ad128ec6843e03006709735d2",
+      "target": "5213ac3115aa81057a46fe3390f4708982942f1ad128ec6843e03006709735d2"
+    },
+    "a_sha256_p271_lower.npz": {
+      "pass": true,
+      "value": "9952c0e5b775fb2fd13aab413c1aabca1bbc3675375669e5615c5d6dc9f765d7",
+      "target": "9952c0e5b775fb2fd13aab413c1aabca1bbc3675375669e5615c5d6dc9f765d7"
+    },
+    "a_sha256_../0001/p271_upper.npz": {
+      "pass": true,
+      "value": "837c66aba378543bd2b375daabf7f1d2f30d61909b70034c8114304fc7b146a6",
+      "target": "837c66aba378543bd2b375daabf7f1d2f30d61909b70034c8114304fc7b146a6"
+    },
+    "a_every_script_sha256_cited_by_the_receipt_is_the_file_in_this_attempt": {
+      "pass": true,
+      "value": {
+        "citations": 33,
+        "differing": []
+      },
+      "target": "b05c5b63cc2c09a909c70a09819be50d70c1bfe357354f7b931ab340d9792bda",
+      "note": "recorded under the script's original name p271_evo3d.py; self-tests, Stage 1, runs, supplementary runs, prefreeze values and the script's own hash of its file"
+    },
+    "a_upper_profile_sha256_as_recorded_in_stage1_and_runs": {
+      "pass": true,
+      "value": [
+        "837c66aba378543bd2b375daabf7f1d2f30d61909b70034c8114304fc7b146a6"
+      ],
+      "target": "837c66aba378543bd2b375daabf7f1d2f30d61909b70034c8114304fc7b146a6"
+    },
+    "a_lower_profile_sha256_as_recorded_in_stage1_and_runs": {
+      "pass": true,
+      "value": [
+        "9952c0e5b775fb2fd13aab413c1aabca1bbc3675375669e5615c5d6dc9f765d7"
+      ],
+      "target": "9952c0e5b775fb2fd13aab413c1aabca1bbc3675375669e5615c5d6dc9f765d7"
+    },
+    "a_full_receipt_sha256_recorded": {
+      "pass": true,
+      "value": "95968352d8ccfc54fd771805879980aaf62991140a173617a4419a19007d6a4d",
+      "target": "95968352d8ccfc54fd771805879980aaf62991140a173617a4419a19007d6a4d",
+      "note": "SHA-256 and size of the 4.1 MB file the two receipt files were split from; that file is not in the repository"
+    },
+    "a_receipt_files_below_1MB": {
+      "pass": true,
+      "value": {
+        "evolution.json": 937299,
+        "evolution_monitors.json": 901866
+      },
+      "target": 1000000
+    },
+    "a_series_lengths_consistent_between_the_two_receipt_files": {
+      "pass": true,
+      "value": {
+        "r1": 539,
+        "r2": 496,
+        "r3": 539,
+        "r4": 496,
+        "r5": 539,
+        "r6": 423
+      }
+    },
+    "a_reference_scalars_targets_and_gate_match_run_script": {
+      "pass": true,
+      "note": "REF, M_STATIC, TARGETS, VEC_GATE of run_p271_3d_gpu.py against model.reference, M_static, stage1_targets, vector_stationarity_gate and the gate fixed in this file"
+    },
+    "a_upper_profile_scalars_vs_reference": {
+      "pass": true,
+      "value": 4.8899551075010095e-11,
+      "target": 0.0,
+      "tolerance": 5e-09,
+      "note": "Omega, J, E stored in the profile against the reference values"
+    },
+    "a_lower_profile_scalars_vs_reference": {
+      "pass": true,
+      "value": 3.4236442569834935e-09,
+      "target": 0.0,
+      "tolerance": 5e-09,
+      "note": "Omega, J, E stored in the profile against the reference values"
+    },
+    "s_selftest_replay_vs_recorded_cpu": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 1e-06,
+      "note": "49 numbers, |new - old| / max(1, |old|); worst None"
+    },
+    "s_selftest_replay_vs_recorded_gpu": {
+      "pass": true,
+      "value": 8.551228338676227e-10,
+      "target": 0.0,
+      "tolerance": 1e-06,
+      "note": "49 numbers, |new - old| / max(1, |old|); worst /damped_time_identity_order[1]; kernel_vs_array is GPU only and is not replayed"
+    },
+    "s_selftest_flags": {
+      "pass": true,
+      "note": "`pass` and `pass_review_items` of the replay here, of the recorded CPU and GPU self-tests, and pass_fail.self_tests"
+    },
+    "s_review1_vacuum_minus_dHdt_by_central_difference": {
+      "pass": true,
+      "value": 165.3668089615934,
+      "target": 165.366809,
+      "tolerance": 1e-05,
+      "note": "script self-test replayed: -dH/dt of the damped vacuum state"
+    },
+    "s_review1_vacuum_absorbed_power_corrected_integrand": {
+      "pass": true,
+      "value": 165.36680896159905,
+      "target": 165.366809,
+      "tolerance": 1e-05,
+      "note": "script self-test replayed: int gamma [v.v + E.(E + D w0)]"
+    },
+    "s_damped_energy_identity": {
+      "pass": true,
+      "value": 2.2008146530158715e-10,
+      "target": 0.0,
+      "tolerance": 1e-06,
+      "note": "non-trivial state with the sponge over the fields: |dH/dt + P_absorbed - defect rate| / P"
+    },
+    "s_damped_charge_identity": {
+      "pass": true,
+      "value": 6.449465710152201e-12,
+      "target": 0.0,
+      "tolerance": 1e-06
+    },
+    "s_damped_time_integrated_identity": {
+      "pass": true,
+      "value": {
+        "rel_finest": 4.0937116476811653e-07,
+        "orders": [
+          5.146425599924395,
+          5.357326115926331
+        ]
+      },
+      "note": "H(T) + E_abs - H(0) - defect integral - projection jumps -> 0 at the Runge-Kutta order"
+    },
+    "s_review2_proca_inverse_corrected_sign": {
+      "pass": true,
+      "value": {
+        "cos_x": 4.218847493575595e-15,
+        "stretched_grid_generic_source": 1.1613985719270722e-12
+      },
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "script self-test replayed: max |A w - s|"
+    },
+    "s_translation_projection_selftest": {
+      "pass": true,
+      "value": {
+        "translation_fit_rel_err": 0.0032816706469786933,
+        "translation_perp_over_raw": 0.07058863909871924,
+        "translation_direct_minus_pythagoras": 1.734723475976807e-18
+      },
+      "note": "a known displacement of 0.02 of a localized field: recovered to 0.3 %, projected rest 1 % of raw"
+    },
+    "s_own_code_vacuum_minus_dHdt": {
+      "pass": true,
+      "value": 165.36680896159902,
+      "target": 165.366809,
+      "tolerance": 1e-05,
+      "note": "written here from H_E = int (E.E + (D.E)^2 / m_V^2) / 2, using only the script's D and weights"
+    },
+    "s_own_code_vacuum_absorbed_power_corrected_integrand": {
+      "pass": true,
+      "value": 165.36680896159902,
+      "target": 165.366809,
+      "tolerance": 1e-05
+    },
+    "s_own_code_vacuum_equals_analytic_value": {
+      "pass": true,
+      "value": 165.36680896159902,
+      "target": 165.36680896159902,
+      "tolerance": 1e-09,
+      "note": "(4/3) (2 pi)^3 / 2"
+    },
+    "s_own_code_proca_inverse_corrected_sign": {
+      "pass": true,
+      "value": {
+        "residual": 4.218847493575595e-15,
+        "w_minus_cosx_times": 0.3333333333333333,
+        "w_difference": 1.6653345369377348e-16
+      },
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "curl-curl written here; exact solution w = (cos x / 3, 0, 0)"
+    },
+    "b_upper_N45_grid_is_the_recorded_one": {
+      "pass": true,
+      "value": 0.3,
+      "target": 0.3,
+      "tolerance": 0.0
+    },
+    "b_upper_N45_replay_vs_recorded": {
+      "pass": true,
+      "value": 6.898997168946014e-14,
+      "target": 0.0,
+      "tolerance": 1e-10,
+      "note": "76 recorded floats, |new - old| / max(1, |old|); worst /filtered/dHdt_defect"
+    },
+    "b_upper_N45_vector_stationarity": {
+      "pass": true,
+      "value": {
+        "E_t": 8.320646572183865e-12,
+        "w_t": 1.2696328881044858e-11
+      },
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recomputed here on CPU: the Proca field built by the exact discrete inverse is stationary on any grid, also where the pion field is not resolved"
+    },
+    "b_upper_N45_reversal_H_unchanged_exactly": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 0.0,
+      "note": "H after reversing the spatial Proca field, relative change; H is even in it"
+    },
+    "b_upper_N45_reversal_dQ_equals_minus_2_Q_tor": {
+      "pass": true,
+      "value": -1.2618529633723097,
+      "target": -1.2618529633723095,
+      "tolerance": 1e-12,
+      "note": "exact on the grid: the toroidal charge is odd under the reversal"
+    },
+    "b_upper_N63_grid_is_the_recorded_one": {
+      "pass": true,
+      "value": 0.253968254,
+      "target": 0.253968254,
+      "tolerance": 0.0
+    },
+    "b_upper_N63_replay_vs_recorded": {
+      "pass": true,
+      "value": 1.5654988824206367e-13,
+      "target": 0.0,
+      "tolerance": 1e-10,
+      "note": "76 recorded floats, |new - old| / max(1, |old|); worst /filtered/dHdt_defect"
+    },
+    "b_upper_N63_vector_stationarity": {
+      "pass": true,
+      "value": {
+        "E_t": 1.677633042081616e-14,
+        "w_t": 7.619570513719383e-14
+      },
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recomputed here on CPU: the Proca field built by the exact discrete inverse is stationary on any grid, also where the pion field is not resolved"
+    },
+    "b_upper_N63_reversal_H_unchanged_exactly": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 0.0,
+      "note": "H after reversing the spatial Proca field, relative change; H is even in it"
+    },
+    "b_upper_N63_reversal_dQ_equals_minus_2_Q_tor": {
+      "pass": true,
+      "value": -1.3483459449539197,
+      "target": -1.34834594495392,
+      "tolerance": 1e-12,
+      "note": "exact on the grid: the toroidal charge is odd under the reversal"
+    },
+    "b_lower_N45_grid_is_the_recorded_one": {
+      "pass": true,
+      "value": 0.3,
+      "target": 0.3,
+      "tolerance": 0.0
+    },
+    "b_lower_N45_replay_vs_recorded": {
+      "pass": true,
+      "value": 6.914840308926046e-13,
+      "target": 0.0,
+      "tolerance": 1e-10,
+      "note": "76 recorded floats, |new - old| / max(1, |old|); worst /filtered/stationarity/E_t"
+    },
+    "b_lower_N45_vector_stationarity": {
+      "pass": true,
+      "value": {
+        "E_t": 8.124044806166126e-12,
+        "w_t": 1.2939573151180558e-11
+      },
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recomputed here on CPU: the Proca field built by the exact discrete inverse is stationary on any grid, also where the pion field is not resolved"
+    },
+    "b_lower_N45_reversal_H_unchanged_exactly": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 0.0,
+      "note": "H after reversing the spatial Proca field, relative change; H is even in it"
+    },
+    "b_lower_N45_reversal_dQ_equals_minus_2_Q_tor": {
+      "pass": true,
+      "value": -0.6642496786334424,
+      "target": -0.6642496786334424,
+      "tolerance": 1e-12,
+      "note": "exact on the grid: the toroidal charge is odd under the reversal"
+    },
+    "b_lower_N63_grid_is_the_recorded_one": {
+      "pass": true,
+      "value": 0.253968254,
+      "target": 0.253968254,
+      "tolerance": 0.0
+    },
+    "b_lower_N63_replay_vs_recorded": {
+      "pass": true,
+      "value": 1.1833095293804643e-13,
+      "target": 0.0,
+      "tolerance": 1e-10,
+      "note": "76 recorded floats, |new - old| / max(1, |old|); worst /production/dHdt_defect"
+    },
+    "b_lower_N63_vector_stationarity": {
+      "pass": true,
+      "value": {
+        "E_t": 1.712515833690854e-14,
+        "w_t": 8.613814133093135e-14
+      },
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recomputed here on CPU: the Proca field built by the exact discrete inverse is stationary on any grid, also where the pion field is not resolved"
+    },
+    "b_lower_N63_reversal_H_unchanged_exactly": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 0.0,
+      "note": "H after reversing the spatial Proca field, relative change; H is even in it"
+    },
+    "b_lower_N63_reversal_dQ_equals_minus_2_Q_tor": {
+      "pass": true,
+      "value": -0.7050112004500968,
+      "target": -0.7050112004500969,
+      "tolerance": 1e-12,
+      "note": "exact on the grid: the toroidal charge is odd under the reversal"
+    },
+    "e_upper_production_N135_B_error_vs_recorded": {
+      "pass": true,
+      "value": -1.1182200820858412e-07,
+      "target": -1.1182200820858412e-07,
+      "tolerance": 1e-12
+    },
+    "e_upper_production_N135_B_within_target": {
+      "pass": true,
+      "value": -1.1182200820858412e-07,
+      "target": 0.0,
+      "tolerance": 0.001
+    },
+    "e_upper_production_N135_Q_error_vs_recorded": {
+      "pass": true,
+      "value": 1.6693008988464186e-06,
+      "target": 1.6693008988464186e-06,
+      "tolerance": 1e-12
+    },
+    "e_upper_production_N135_Q_within_target": {
+      "pass": true,
+      "value": 1.6693008988464186e-06,
+      "target": 0.0,
+      "tolerance": 0.002
+    },
+    "e_upper_production_N135_H_error_vs_recorded": {
+      "pass": true,
+      "value": 1.1034535552943633e-05,
+      "target": 1.1034535552943633e-05,
+      "tolerance": 1e-12
+    },
+    "e_upper_production_N135_H_within_target": {
+      "pass": true,
+      "value": 1.1034535552943633e-05,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "e_upper_production_N135_Qtor_error_vs_recorded": {
+      "pass": true,
+      "value": -5.66399996781583e-07,
+      "target": -5.66399996781583e-07,
+      "tolerance": 1e-12
+    },
+    "e_upper_production_N135_Qtor_within_target": {
+      "pass": true,
+      "value": -5.66399996781583e-07,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "e_upper_production_N135_vector_stationarity_E_t": {
+      "pass": true,
+      "value": 6.13790853060278e-12,
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recorded table (GPU); relative L2 residual of the Ampere equation on the rotor"
+    },
+    "e_upper_production_N135_vector_stationarity_w_t": {
+      "pass": true,
+      "value": 4.935667840646221e-11,
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recorded table (GPU); relative L2 residual of the w_t = -(E + D w0) equation on the rotor"
+    },
+    "e_upper_production_N135_gate_flags_as_recorded": {
+      "pass": true,
+      "value": {
+        "B": true,
+        "Q": true,
+        "H": true,
+        "Qtor": true,
+        "vector_stationarity": true,
+        "pass_all": true
+      }
+    },
+    "e_upper_production_N135_reversal_H_unchanged_exactly": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 0.0
+    },
+    "e_upper_production_N135_reversal_dQ_over_minus_2_Omega_Lambda_tor": {
+      "pass": true,
+      "value": 0.9999994336000032,
+      "target": 1.0,
+      "tolerance": 0.01
+    },
+    "e_upper_refined_N165_B_error_vs_recorded": {
+      "pass": true,
+      "value": 1.908875946199373e-09,
+      "target": 1.908875946199373e-09,
+      "tolerance": 1e-12
+    },
+    "e_upper_refined_N165_B_within_target": {
+      "pass": true,
+      "value": 1.908875946199373e-09,
+      "target": 0.0,
+      "tolerance": 0.001
+    },
+    "e_upper_refined_N165_Q_error_vs_recorded": {
+      "pass": true,
+      "value": 1.918267971968003e-06,
+      "target": 1.918267971968003e-06,
+      "tolerance": 1e-12
+    },
+    "e_upper_refined_N165_Q_within_target": {
+      "pass": true,
+      "value": 1.918267971968003e-06,
+      "target": 0.0,
+      "tolerance": 0.002
+    },
+    "e_upper_refined_N165_H_error_vs_recorded": {
+      "pass": true,
+      "value": 6.723078277341454e-06,
+      "target": 6.723078277341454e-06,
+      "tolerance": 1e-12
+    },
+    "e_upper_refined_N165_H_within_target": {
+      "pass": true,
+      "value": 6.723078277341454e-06,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "e_upper_refined_N165_Qtor_error_vs_recorded": {
+      "pass": true,
+      "value": 3.778102621176775e-07,
+      "target": 3.778102621176775e-07,
+      "tolerance": 1e-12
+    },
+    "e_upper_refined_N165_Qtor_within_target": {
+      "pass": true,
+      "value": 3.778102621176775e-07,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "e_upper_refined_N165_vector_stationarity_E_t": {
+      "pass": true,
+      "value": 6.130724043159815e-12,
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recorded table (GPU); relative L2 residual of the Ampere equation on the rotor"
+    },
+    "e_upper_refined_N165_vector_stationarity_w_t": {
+      "pass": true,
+      "value": 7.066055129093636e-11,
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recorded table (GPU); relative L2 residual of the w_t = -(E + D w0) equation on the rotor"
+    },
+    "e_upper_refined_N165_gate_flags_as_recorded": {
+      "pass": true,
+      "value": {
+        "B": true,
+        "Q": true,
+        "H": true,
+        "Qtor": true,
+        "vector_stationarity": true,
+        "pass_all": true
+      }
+    },
+    "e_upper_refined_N165_reversal_H_unchanged_exactly": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 0.0
+    },
+    "e_upper_refined_N165_reversal_dQ_over_minus_2_Omega_Lambda_tor": {
+      "pass": true,
+      "value": 1.0000003778102622,
+      "target": 1.0,
+      "tolerance": 0.01
+    },
+    "e_upper_refinement_B_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        5.954463494384221e-06,
+        1.1182200820858412e-07
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_upper_refinement_Q_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        1.6016272894263014e-05,
+        1.6693008988464186e-06
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_upper_refinement_H_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        0.002371737003816714,
+        1.1034535552943633e-05
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_upper_refinement_Qtor_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        8.236144201926295e-05,
+        5.66399996781583e-07
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_upper_refinement_continuity_defect_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        0.027739235582873778,
+        0.00215416733405301
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_upper_refinement_stationarity_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        0.19320930224443833,
+        0.013467614997529038
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_lower_production_N135_B_error_vs_recorded": {
+      "pass": true,
+      "value": -8.091073544491678e-08,
+      "target": -8.091073544491678e-08,
+      "tolerance": 1e-12
+    },
+    "e_lower_production_N135_B_within_target": {
+      "pass": true,
+      "value": -8.091073544491678e-08,
+      "target": 0.0,
+      "tolerance": 0.001
+    },
+    "e_lower_production_N135_Q_error_vs_recorded": {
+      "pass": true,
+      "value": -3.2132880684249236e-07,
+      "target": -3.2132880684249236e-07,
+      "tolerance": 1e-12
+    },
+    "e_lower_production_N135_Q_within_target": {
+      "pass": true,
+      "value": -3.2132880684249236e-07,
+      "target": 0.0,
+      "tolerance": 0.002
+    },
+    "e_lower_production_N135_H_error_vs_recorded": {
+      "pass": true,
+      "value": 4.8559224260834614e-05,
+      "target": 4.8559224260834614e-05,
+      "tolerance": 1e-12
+    },
+    "e_lower_production_N135_H_within_target": {
+      "pass": true,
+      "value": 4.8559224260834614e-05,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "e_lower_production_N135_Qtor_error_vs_recorded": {
+      "pass": true,
+      "value": -2.339056856158578e-07,
+      "target": -2.339056856158578e-07,
+      "tolerance": 1e-12
+    },
+    "e_lower_production_N135_Qtor_within_target": {
+      "pass": true,
+      "value": -2.339056856158578e-07,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "e_lower_production_N135_vector_stationarity_E_t": {
+      "pass": true,
+      "value": 6.0464535108630996e-12,
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recorded table (GPU); relative L2 residual of the Ampere equation on the rotor"
+    },
+    "e_lower_production_N135_vector_stationarity_w_t": {
+      "pass": true,
+      "value": 5.636824405777615e-11,
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recorded table (GPU); relative L2 residual of the w_t = -(E + D w0) equation on the rotor"
+    },
+    "e_lower_production_N135_gate_flags_as_recorded": {
+      "pass": true,
+      "value": {
+        "B": true,
+        "Q": true,
+        "H": true,
+        "Qtor": true,
+        "vector_stationarity": true,
+        "pass_all": true
+      }
+    },
+    "e_lower_production_N135_reversal_H_unchanged_exactly": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 0.0
+    },
+    "e_lower_production_N135_reversal_dQ_over_minus_2_Omega_Lambda_tor": {
+      "pass": true,
+      "value": 0.9999997660943144,
+      "target": 1.0,
+      "tolerance": 0.01
+    },
+    "e_lower_refined_N165_B_error_vs_recorded": {
+      "pass": true,
+      "value": 2.23630047813117e-09,
+      "target": 2.23630047813117e-09,
+      "tolerance": 1e-12
+    },
+    "e_lower_refined_N165_B_within_target": {
+      "pass": true,
+      "value": 2.23630047813117e-09,
+      "target": 0.0,
+      "tolerance": 0.001
+    },
+    "e_lower_refined_N165_Q_error_vs_recorded": {
+      "pass": true,
+      "value": -4.795589776937551e-08,
+      "target": -4.795589776937551e-08,
+      "tolerance": 1e-12
+    },
+    "e_lower_refined_N165_Q_within_target": {
+      "pass": true,
+      "value": -4.795589776937551e-08,
+      "target": 0.0,
+      "tolerance": 0.002
+    },
+    "e_lower_refined_N165_H_error_vs_recorded": {
+      "pass": true,
+      "value": 9.442500674101432e-06,
+      "target": 9.442500674101432e-06,
+      "tolerance": 1e-12
+    },
+    "e_lower_refined_N165_H_within_target": {
+      "pass": true,
+      "value": 9.442500674101432e-06,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "e_lower_refined_N165_Qtor_error_vs_recorded": {
+      "pass": true,
+      "value": 3.912328953603757e-07,
+      "target": 3.912328953603757e-07,
+      "tolerance": 1e-12
+    },
+    "e_lower_refined_N165_Qtor_within_target": {
+      "pass": true,
+      "value": 3.912328953603757e-07,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "e_lower_refined_N165_vector_stationarity_E_t": {
+      "pass": true,
+      "value": 6.143096429842939e-12,
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recorded table (GPU); relative L2 residual of the Ampere equation on the rotor"
+    },
+    "e_lower_refined_N165_vector_stationarity_w_t": {
+      "pass": true,
+      "value": 6.42950480310034e-11,
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "recorded table (GPU); relative L2 residual of the w_t = -(E + D w0) equation on the rotor"
+    },
+    "e_lower_refined_N165_gate_flags_as_recorded": {
+      "pass": true,
+      "value": {
+        "B": true,
+        "Q": true,
+        "H": true,
+        "Qtor": true,
+        "vector_stationarity": true,
+        "pass_all": true
+      }
+    },
+    "e_lower_refined_N165_reversal_H_unchanged_exactly": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 0.0
+    },
+    "e_lower_refined_N165_reversal_dQ_over_minus_2_Omega_Lambda_tor": {
+      "pass": true,
+      "value": 1.0000003912328952,
+      "target": 1.0,
+      "tolerance": 0.01
+    },
+    "e_lower_refinement_B_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        2.8472984827776493e-05,
+        8.091073544491678e-08
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_lower_refinement_Q_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        7.140960373666009e-05,
+        3.2132880684249236e-07
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_lower_refinement_H_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        0.00932982900509446,
+        4.8559224260834614e-05
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_lower_refinement_Qtor_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        0.0002065566155676196,
+        2.339056856158578e-07
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_lower_refinement_continuity_defect_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        0.014836203256151962,
+        0.0011776129041722516
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_lower_refinement_stationarity_N135_better_than_N81": {
+      "pass": true,
+      "value": [
+        0.855687735467479,
+        0.04717611454942666
+      ],
+      "note": "|error| at N = 81 and at N = 135, stretched grid"
+    },
+    "e_refinement_non_monotone_steps_are_the_three_recorded": {
+      "pass": true,
+      "value": [
+        [
+          "lower",
+          "H",
+          "105->135"
+        ],
+        [
+          "upper",
+          "B",
+          "81->105"
+        ],
+        [
+          "upper",
+          "Q",
+          "81->105"
+        ]
+      ],
+      "target": [
+        [
+          "lower",
+          "H",
+          "105->135"
+        ],
+        [
+          "upper",
+          "B",
+          "81->105"
+        ],
+        [
+          "upper",
+          "Q",
+          "81->105"
+        ]
+      ],
+      "note": "24 single refinement steps (2 branches, 6 quantities, 2 steps); 21 improve. The three that do not are errors far below their targets: upper |B-1| 6.0e-6 -> 1.1e-5 (target 1e-3), upper |dQ|/J 1.6e-5 -> 1.9e-5 (target 2e-3), lower |dH|/(E-M) 3.1e-5 -> 4.9e-5 (target 1e-2)"
+    },
+    "e_vector_stationarity_gate_was_set_from_prefreeze_values": {
+      "pass": true,
+      "value": 7.066055129093636e-11,
+      "target": 0.0,
+      "tolerance": 1e-08,
+      "note": "the values measured with the frozen script before the recorded runs equal the recorded Stage 1 values exactly; the largest is 142 times below the gate"
+    },
+    "c_r1_summary_numbers_vs_recorded": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "20 numbers recomputed from the series, relative difference; worst None"
+    },
+    "c_r1_flags_vs_recorded": {
+      "pass": true,
+      "value": {
+        "complete": true,
+        "pass_a": true,
+        "pass_b_rate": true
+      }
+    },
+    "c_r2_summary_numbers_vs_recorded": {
+      "pass": true,
+      "value": 5.746265813786464e-11,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "20 numbers recomputed from the series, relative difference; worst Omega_rel_err"
+    },
+    "c_r2_flags_vs_recorded": {
+      "pass": true,
+      "value": {
+        "complete": true,
+        "pass_a": true,
+        "pass_b_rate": true
+      }
+    },
+    "c_r3_summary_numbers_vs_recorded": {
+      "pass": true,
+      "value": 7.459995086701088e-13,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "20 numbers recomputed from the series, relative difference; worst Omega_rel_err"
+    },
+    "c_r3_flags_vs_recorded": {
+      "pass": true,
+      "value": {
+        "complete": true,
+        "pass_a": true,
+        "pass_b_rate": true
+      }
+    },
+    "c_r4_summary_numbers_vs_recorded": {
+      "pass": true,
+      "value": 1.44173090901637e-12,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "20 numbers recomputed from the series, relative difference; worst Omega_rel_err"
+    },
+    "c_r4_flags_vs_recorded": {
+      "pass": true,
+      "value": {
+        "complete": true,
+        "pass_a": true,
+        "pass_b_rate": true
+      }
+    },
+    "c_r5_summary_numbers_vs_recorded": {
+      "pass": true,
+      "value": 5.000278817990824e-16,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "20 numbers recomputed from the series, relative difference; worst Omega_fit"
+    },
+    "c_r5_flags_vs_recorded": {
+      "pass": true,
+      "value": {
+        "complete": true,
+        "pass_a": false,
+        "pass_b_rate": false
+      }
+    },
+    "c_r6_summary_numbers_vs_recorded": {
+      "pass": true,
+      "value": 7.533336305268374e-13,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "20 numbers recomputed from the series, relative difference; worst Omega_rel_err"
+    },
+    "c_r6_flags_vs_recorded": {
+      "pass": true,
+      "value": {
+        "complete": true,
+        "pass_a": true,
+        "pass_b_rate": true
+      }
+    },
+    "pass_a_r1": {
+      "pass": true,
+      "value": {
+        "dQ_rel_max": 5.145565668611367e-06,
+        "dH_rot_max": 8.511110859599235e-06
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "energy drift from H + E_abs with the corrected integrand"
+    },
+    "pass_b_rate_r1": {
+      "pass": true,
+      "value": 1.2746087403558962e-05,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "pass_a_r2": {
+      "pass": true,
+      "value": {
+        "dQ_rel_max": 3.5667712675404845e-06,
+        "dH_rot_max": 3.703205251380917e-05
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "energy drift from H + E_abs with the corrected integrand"
+    },
+    "pass_b_rate_r2": {
+      "pass": true,
+      "value": -3.797895866843963e-06,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "pass_a_r3": {
+      "pass": true,
+      "value": {
+        "dQ_rel_max": 5.329495005892967e-06,
+        "dH_rot_max": 2.198488125992827e-05
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "energy drift from H + E_abs with the corrected integrand"
+    },
+    "pass_b_rate_r3": {
+      "pass": true,
+      "value": -0.00015914238080249322,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "pass_a_r4": {
+      "pass": true,
+      "value": {
+        "dQ_rel_max": 3.828877220442206e-06,
+        "dH_rot_max": 7.009361688389029e-05
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "energy drift from H + E_abs with the corrected integrand"
+    },
+    "pass_b_rate_r4": {
+      "pass": true,
+      "value": -0.0003027609326494208,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "pass_a_r6": {
+      "pass": true,
+      "value": {
+        "dQ_rel_max": 2.347118386646412e-06,
+        "dH_rot_max": 9.812020410394954e-06
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "energy drift from H + E_abs with the corrected integrand; r6 is the refinement of r3, (a) is worded for runs 1-4"
+    },
+    "pass_b_rate_r6": {
+      "pass": true,
+      "value": -0.00015759304121896995,
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "pass_b_refinement": {
+      "pass": true,
+      "value": {
+        "max_phase_err_r3": 0.008814586705653937,
+        "max_phase_err_r6": 0.008734100456052829
+      },
+      "target": 0.0,
+      "tolerance": 0.02,
+      "note": "phase error smaller on r6 than on r3, or both below 0.02 rad; here both hold"
+    },
+    "c_r3_energy_drift_corrected_integrand": {
+      "pass": true,
+      "value": 2.198488125992827e-05,
+      "target": 2.2e-05,
+      "tolerance": 5e-07,
+      "note": "max |H + E_abs - H(0)| / (E - M), integrand v.v + E.(E + D w0)"
+    },
+    "c_r4_energy_drift_corrected_integrand": {
+      "pass": true,
+      "value": 7.009361688389029e-05,
+      "target": 7e-05,
+      "tolerance": 5e-07,
+      "note": "max |H + E_abs - H(0)| / (E - M), integrand v.v + E.(E + D w0)"
+    },
+    "c_tangent_projection_max_runs_1_to_4": {
+      "pass": true,
+      "value": 3.3724851295630076e-06,
+      "target": 3.4e-06,
+      "tolerance": 5e-08,
+      "note": "max |u.v| before the tangent projection; reported separately from the norm projection"
+    },
+    "c_norm_projection_max_runs_1_to_4_below_tangent": {
+      "pass": true,
+      "value": {
+        "max_proj_norm": 2.385881310296156e-07,
+        "max_proj_tan": 3.3724851295630076e-06
+      },
+      "note": "max ||u| - 1| before renormalization; the tangent defect is the larger of the two in every run"
+    },
+    "pass_d_H0_equal": {
+      "pass": true,
+      "value": 0.0,
+      "target": 0.0,
+      "tolerance": 1e-10,
+      "note": "first stored H of r5 and of r1"
+    },
+    "pass_d_dQ0": {
+      "pass": true,
+      "value": -1.3870799840082855,
+      "target": -1.387080769650829,
+      "tolerance": 0.01,
+      "note": "relative tolerance; target -2 Omega Lambda_tor"
+    },
+    "pass_d_reversed_run_is_not_the_same_rotor": {
+      "pass": true,
+      "value": {
+        "pass_a": false,
+        "pass_b_rate": false,
+        "Omega_rel_err": -0.7625443679267944,
+        "corrected_dH_rot_max": 0.035136815178043325,
+        "max_shape": 0.4141846621493446,
+        "max_phase_err": 38.31228753969895
+      },
+      "note": "r5 (spatial Proca field reversed) must fail (a)-(b)"
+    },
+    "g_r3_monitor_fits_vs_recorded": {
+      "pass": true,
+      "value": 4.1099388797645403e-13,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "11 monitored amplitudes: gamma T8 and per-turn rms (99 numbers, relative difference; worst tilt.gamma_T8) and the four flags of each"
+    },
+    "pass_c_r3_monitors_fixed_in_advance": {
+      "pass": true,
+      "value": {
+        "harm_m1": -0.14462880302512174,
+        "harm_m2": -5.112603886745,
+        "harm_m3": -2.1866735232945618,
+        "harm_m4": -1.830159205314937,
+        "harm_zodd_m2": -3.37685603988097,
+        "harm_zodd_m3": -3.145592472333994,
+        "harm_zodd_m4": -5.498635345036075,
+        "tilt": -0.00374174022155023,
+        "zasym": -0.047261423577173486,
+        "shape_own": -0.06669195381849473
+      },
+      "note": "each: |gamma| T8 < ln 2 on the last six turns, or below twice the first-two-turn envelope without monotone per-turn growth"
+    },
+    "g_r3_all_monitor_flags_as_recorded_in_pass_fail": {
+      "pass": true,
+      "value": [],
+      "target": []
+    },
+    "g_r4_monitor_fits_vs_recorded": {
+      "pass": true,
+      "value": 1.8951664157542108e-12,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "11 monitored amplitudes: gamma T8 and per-turn rms (99 numbers, relative difference; worst tilt.gamma_T8) and the four flags of each"
+    },
+    "pass_c_r4_monitors_fixed_in_advance": {
+      "pass": true,
+      "value": {
+        "harm_m1": -1.9855474329730827,
+        "harm_m2": -5.224469437815917,
+        "harm_m3": -2.556708998702752,
+        "harm_m4": -0.0725222644388796,
+        "harm_zodd_m2": -4.740453210915086,
+        "harm_zodd_m3": -4.254199726150072,
+        "harm_zodd_m4": -2.539757133518805,
+        "tilt": -0.005459093578664952,
+        "zasym": -3.496949537766968,
+        "shape_own": 0.040396930968396694
+      },
+      "note": "each: |gamma| T8 < ln 2 on the last six turns, or below twice the first-two-turn envelope without monotone per-turn growth"
+    },
+    "g_r4_all_monitor_flags_as_recorded_in_pass_fail": {
+      "pass": true,
+      "value": [
+        "shape_vs_equilibrium"
+      ],
+      "target": [
+        "shape_vs_equilibrium"
+      ]
+    },
+    "g_r6_monitor_fits_vs_recorded": {
+      "pass": true,
+      "value": 3.363430318027511e-12,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "11 monitored amplitudes: gamma T8 and per-turn rms (99 numbers, relative difference; worst zasym.gamma_T8) and the four flags of each"
+    },
+    "pass_c_r6_monitors_fixed_in_advance": {
+      "pass": true,
+      "value": {
+        "harm_m1": 0.01995179723640796,
+        "harm_m2": -5.169939313561541,
+        "harm_m3": -2.3552373791990973,
+        "harm_m4": -3.394793111037717,
+        "harm_zodd_m2": -3.4295398527666814,
+        "harm_zodd_m3": -2.213837584157997,
+        "harm_zodd_m4": -6.749364583553893,
+        "tilt": -0.0037231603468373398,
+        "zasym": 0.00241917319365438,
+        "shape_own": -0.0661421861687668
+      },
+      "note": "each: |gamma| T8 < ln 2 on the last six turns, or below twice the first-two-turn envelope without monotone per-turn growth"
+    },
+    "g_r6_all_monitor_flags_as_recorded_in_pass_fail": {
+      "pass": true,
+      "value": [],
+      "target": []
+    },
+    "g_r4_raw_monitor_GROWS_and_does_not_pass_as_recorded": {
+      "pass": true,
+      "value": 1.3119495957357816,
+      "target": 1.31,
+      "tolerance": 0.005,
+      "note": "NOT a pass of the monitor. This check confirms that the recomputed raw monitor shape_vs_equilibrium of run r4 fails condition (c) exactly as recorded: gamma T8 above ln 2, per-turn rms rising monotonically over the last six turns"
+    },
+    "g_r3_decomposition_vs_recorded": {
+      "pass": true,
+      "value": 8.290884250704985e-15,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "40 numbers, relative difference; worst growth_raw.gamma_T8. The translation part is formed here as sqrt(a.G.a) from the fitted displacement and the Gram matrix; the record takes sqrt(raw^2 - perp^2)"
+    },
+    "g_r3_raw_deviation_is_the_raw_monitor": {
+      "pass": true,
+      "value": 3.469446951953614e-18,
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "dev_raw against shape_vs_equilibrium, every sample: the decomposed quantity is the raw monitor"
+    },
+    "g_r3_i_projected_deviation_decreases_every_turn": {
+      "pass": true,
+      "value": [
+        0.015359971144543235,
+        0.01474495541705666,
+        0.010741825650973967,
+        0.0041890977086248785,
+        0.003286586263200743,
+        0.0029781035239905226,
+        0.002802947546285967,
+        0.00271757379354084
+      ],
+      "note": "(i) per-turn rms of dev_perp, eight turns, each smaller than the one before"
+    },
+    "g_r3_ii_pythagoras_identity": {
+      "pass": true,
+      "value": {
+        "direct_minus_recorded_pythagoras": 3.469446951953614e-18,
+        "direct_minus_sqrt_raw2_minus_aGa_here": 4.336808689942018e-18
+      },
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "(ii) dev_perp computed from the projected field against the recorded sqrt(raw^2 - o.G^-1.o) and against sqrt(raw^2 - a.G.a) formed here from the fitted displacement"
+    },
+    "g_r3_iii_displacement_straight_line_residual": {
+      "pass": true,
+      "value": {
+        "over_final_displacement": 0.00145767038948018,
+        "over_displacement_gained_in_the_run": 0.0014717269980265163
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "(iii) rms residual of a(t) = a0 + v t fitted over the whole run, three components"
+    },
+    "g_r3_iii_displacement_first_and_second_half_speeds": {
+      "pass": true,
+      "value": {
+        "speed_first_half": 5.8943684041044295e-05,
+        "speed_second_half": 5.874309402875827e-05,
+        "speed_rel_difference": 0.0034107754942782377,
+        "velocity_vector_rel_difference": 0.0036978781028148325
+      },
+      "target": 0.0,
+      "tolerance": 0.02,
+      "note": "(iii) separate fits on t < T/2 and t >= T/2"
+    },
+    "g_r3_iii_displacement_velocity_equals_centroid_velocity": {
+      "pass": true,
+      "value": 0.0006718542043501557,
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "(iii) |v_displacement - v_centroid| / |v_displacement|, whole-run fits"
+    },
+    "g_r3_iv_constant_velocity_displacement_reproduces_raw_monitor": {
+      "pass": true,
+      "value": {
+        "per_turn_rms_max_rel_difference": 0.000287253924682096,
+        "gamma_T8_rebuilt": -0.38778202903366726,
+        "gamma_T8_raw": -0.3883357521411796
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "(iv) sqrt(dev_perp^2 + a_line.G.a_line) with the straight-line displacement a_line(t) against the raw monitor: per-turn rms and gamma T8"
+    },
+    "g_r3_iv_translation_alone_carries_the_raw_growth": {
+      "pass": true,
+      "value": {
+        "share_constant_velocity_model": 1.184813638830985,
+        "share_measured_translation": 1.1831321620723372,
+        "share_projected": -0.18313216207233762,
+        "from_turn": 5,
+        "gamma_T8_translation": 1.677559863250928,
+        "gamma_T8_constant_velocity_model": 1.6796082922780495
+      },
+      "target": 1.0,
+      "note": "(iv) growth of the per-turn mean-square raw deviation from its smallest turn to the last turn: the constant-velocity displacement alone gives at least all of it (the projected part contributes a decrease); the log fit of the translation part alone exceeds ln 2 and equals that of a constant-velocity displacement"
+    },
+    "g_r4_decomposition_vs_recorded": {
+      "pass": true,
+      "value": 1.1653182138964585e-14,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "40 numbers, relative difference; worst growth_projected.gamma_T8. The translation part is formed here as sqrt(a.G.a) from the fitted displacement and the Gram matrix; the record takes sqrt(raw^2 - perp^2)"
+    },
+    "g_r4_raw_deviation_is_the_raw_monitor": {
+      "pass": true,
+      "value": 8.673617379884035e-19,
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "dev_raw against shape_vs_equilibrium, every sample: the decomposed quantity is the raw monitor"
+    },
+    "g_r4_i_projected_deviation_decreases_every_turn": {
+      "pass": true,
+      "value": [
+        0.013887085913142907,
+        0.008061828140821254,
+        0.0017228072058722164,
+        0.0014127756651150264,
+        0.0013423637670083647,
+        0.0012821285045103885,
+        0.0012459514603747482,
+        0.0012270380899322998
+      ],
+      "note": "(i) per-turn rms of dev_perp, eight turns, each smaller than the one before"
+    },
+    "g_r4_ii_pythagoras_identity": {
+      "pass": true,
+      "value": {
+        "direct_minus_recorded_pythagoras": 8.348356728138384e-18,
+        "direct_minus_sqrt_raw2_minus_aGa_here": 1.1492543028346347e-17
+      },
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "(ii) dev_perp computed from the projected field against the recorded sqrt(raw^2 - o.G^-1.o) and against sqrt(raw^2 - a.G.a) formed here from the fitted displacement"
+    },
+    "g_r4_iii_displacement_straight_line_residual": {
+      "pass": true,
+      "value": {
+        "over_final_displacement": 0.0010181099363384956,
+        "over_displacement_gained_in_the_run": 0.001029464811824173
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "(iii) rms residual of a(t) = a0 + v t fitted over the whole run, three components"
+    },
+    "g_r4_iii_displacement_first_and_second_half_speeds": {
+      "pass": true,
+      "value": {
+        "speed_first_half": 2.930153697446152e-05,
+        "speed_second_half": 2.9406419655492766e-05,
+        "speed_rel_difference": 0.003573893823792702,
+        "velocity_vector_rel_difference": 0.0036055367099337883
+      },
+      "target": 0.0,
+      "tolerance": 0.02,
+      "note": "(iii) separate fits on t < T/2 and t >= T/2"
+    },
+    "g_r4_iii_displacement_velocity_equals_centroid_velocity": {
+      "pass": true,
+      "value": 0.00023777868587582872,
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "(iii) |v_displacement - v_centroid| / |v_displacement|, whole-run fits"
+    },
+    "g_r4_iv_constant_velocity_displacement_reproduces_raw_monitor": {
+      "pass": true,
+      "value": {
+        "per_turn_rms_max_rel_difference": 0.0004795151527801078,
+        "gamma_T8_rebuilt": 1.3108494367395267,
+        "gamma_T8_raw": 1.3119495957357816
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "(iv) sqrt(dev_perp^2 + a_line.G.a_line) with the straight-line displacement a_line(t) against the raw monitor: per-turn rms and gamma T8"
+    },
+    "g_r4_iv_translation_alone_carries_the_raw_growth": {
+      "pass": true,
+      "value": {
+        "share_constant_velocity_model": 1.0483311849462562,
+        "share_measured_translation": 1.0495765043086256,
+        "share_projected": -0.04957650430862552,
+        "from_turn": 3,
+        "gamma_T8_translation": 1.6842784041911179,
+        "gamma_T8_constant_velocity_model": 1.6829498315325602
+      },
+      "target": 1.0,
+      "note": "(iv) growth of the per-turn mean-square raw deviation from its smallest turn to the last turn: the constant-velocity displacement alone gives at least all of it (the projected part contributes a decrease); the log fit of the translation part alone exceeds ln 2 and equals that of a constant-velocity displacement"
+    },
+    "g_r6_decomposition_vs_recorded": {
+      "pass": true,
+      "value": 3.0449261951217306e-15,
+      "target": 0.0,
+      "tolerance": 1e-09,
+      "note": "40 numbers, relative difference; worst centroid_growth.gamma_T8. The translation part is formed here as sqrt(a.G.a) from the fitted displacement and the Gram matrix; the record takes sqrt(raw^2 - perp^2)"
+    },
+    "g_r6_raw_deviation_is_the_raw_monitor": {
+      "pass": true,
+      "value": 1.734723475976807e-18,
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "dev_raw against shape_vs_equilibrium, every sample: the decomposed quantity is the raw monitor"
+    },
+    "g_r6_i_projected_deviation_decreases_every_turn": {
+      "pass": true,
+      "value": [
+        0.015385448703932394,
+        0.014748114834211264,
+        0.0106939306613583,
+        0.004106033322742554,
+        0.0032163239014649228,
+        0.002936378885655575,
+        0.0027760270356859025,
+        0.002698648741160485
+      ],
+      "note": "(i) per-turn rms of dev_perp, eight turns, each smaller than the one before"
+    },
+    "g_r6_ii_pythagoras_identity": {
+      "pass": true,
+      "value": {
+        "direct_minus_recorded_pythagoras": 3.469446951953614e-18,
+        "direct_minus_sqrt_raw2_minus_aGa_here": 6.071532165918825e-18
+      },
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "(ii) dev_perp computed from the projected field against the recorded sqrt(raw^2 - o.G^-1.o) and against sqrt(raw^2 - a.G.a) formed here from the fitted displacement"
+    },
+    "g_r6_iii_displacement_straight_line_residual": {
+      "pass": true,
+      "value": {
+        "over_final_displacement": 0.0014542871318668547,
+        "over_displacement_gained_in_the_run": 0.0014683021170096495
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "(iii) rms residual of a(t) = a0 + v t fitted over the whole run, three components"
+    },
+    "g_r6_iii_displacement_first_and_second_half_speeds": {
+      "pass": true,
+      "value": {
+        "speed_first_half": 5.894737297260021e-05,
+        "speed_second_half": 5.876656070413988e-05,
+        "speed_rel_difference": 0.0030738072420942336,
+        "velocity_vector_rel_difference": 0.003390150494936903
+      },
+      "target": 0.0,
+      "tolerance": 0.02,
+      "note": "(iii) separate fits on t < T/2 and t >= T/2"
+    },
+    "g_r6_iii_displacement_velocity_equals_centroid_velocity": {
+      "pass": true,
+      "value": 0.0006752567369142881,
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "(iii) |v_displacement - v_centroid| / |v_displacement|, whole-run fits"
+    },
+    "g_r6_iv_constant_velocity_displacement_reproduces_raw_monitor": {
+      "pass": true,
+      "value": {
+        "per_turn_rms_max_rel_difference": 0.00025312269811950117,
+        "gamma_T8_rebuilt": -0.37757690943663585,
+        "gamma_T8_raw": -0.3780761776581337
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "(iv) sqrt(dev_perp^2 + a_line.G.a_line) with the straight-line displacement a_line(t) against the raw monitor: per-turn rms and gamma T8"
+    },
+    "g_r6_iv_translation_alone_carries_the_raw_growth": {
+      "pass": true,
+      "value": {
+        "share_constant_velocity_model": 1.161747204795056,
+        "share_measured_translation": 1.1603183796047327,
+        "share_projected": -0.16031837960473297,
+        "from_turn": 5,
+        "gamma_T8_translation": 1.6775510028293534,
+        "gamma_T8_constant_velocity_model": 1.67946787025925
+      },
+      "target": 1.0,
+      "note": "(iv) growth of the per-turn mean-square raw deviation from its smallest turn to the last turn: the constant-velocity displacement alone gives at least all of it (the projected part contributes a decrease); the log fit of the translation part alone exceeds ln 2 and equals that of a constant-velocity displacement"
+    },
+    "g_r4_iv_translation_share_of_raw_growth": {
+      "pass": true,
+      "value": 1.0483311849462562,
+      "target": 1.0,
+      "tolerance": 0.1,
+      "note": "(iv) run r4, turn 3 to turn 8: share of the growth of the mean-square raw deviation given by the constant-velocity displacement alone"
+    },
+    "g_displacement_velocity_r3_vs_refinement_r6": {
+      "pass": true,
+      "value": 0.0002223889273241205,
+      "target": 0.0,
+      "tolerance": 0.1,
+      "note": "|v_r6 - v_r3| / |v_r3|, vector difference"
+    },
+    "g_displacement_unseeded_runs_at_least_10x_slower": {
+      "pass": true,
+      "value": {
+        "unseeded_speeds_recorded": {
+          "r1": 5.77719724704485e-16,
+          "r2": 1.171498323549123e-15,
+          "r5": 6.410970806402497e-16
+        },
+        "seeded_min_speed": 2.9346893389222257e-05
+      },
+      "tolerance": 10.0,
+      "note": "unseeded speeds are the recorded summary values (their series are not in the receipt): rounding level. The drift comes with the seed, not with the rotor or the grid"
+    },
+    "h_136_steps_budget_identity": {
+      "pass": true,
+      "value": {
+        "recomputed_minus_recorded_max": 6.776263578034403e-21,
+        "recorded_terms_closure": 2.6072732907671432e-21
+      },
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "corrected = continuity defect + projection + remainder, in units of E - M: each term recomputed from the series (remainder = the rest) equals the recorded one, and the recorded terms add up; also the charge budget"
+    },
+    "h_272_steps_budget_identity": {
+      "pass": true,
+      "value": {
+        "recomputed_minus_recorded_max": 3.3881317890172014e-21,
+        "recorded_terms_closure": 6.776263578034403e-21
+      },
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "corrected = continuity defect + projection + remainder, in units of E - M: each term recomputed from the series (remainder = the rest) equals the recorded one, and the recorded terms add up; also the charge budget"
+    },
+    "h_544_steps_budget_identity": {
+      "pass": true,
+      "value": {
+        "recomputed_minus_recorded_max": 1.4558378780933287e-21,
+        "recorded_terms_closure": 0.0
+      },
+      "target": 0.0,
+      "tolerance": 1e-12,
+      "note": "corrected = continuity defect + projection + remainder, in units of E - M: each term recomputed from the series (remainder = the rest) equals the recorded one, and the recorded terms add up; also the charge budget"
+    },
+    "h_time_step_series_same_sampling_times_and_halved_steps": {
+      "pass": true,
+      "value": [
+        0.04940915498580903,
+        0.024704577492904514,
+        0.012352288746452257
+      ],
+      "note": "first turn of the upper unseeded rotor at 136, 272, 544 steps"
+    },
+    "h_projection_loss_falls_by_32_per_halving": {
+      "pass": true,
+      "value": {
+        "ratios": [
+          31.995766315432732,
+          31.99837015458186
+        ],
+        "log2": [
+          4.999809115005868,
+          4.99992651781922
+        ],
+        "projection_final": [
+          -0.00015559611558946284,
+          -4.863022002833329e-06,
+          -1.5197717819190209e-07
+        ]
+      },
+      "target": 5.0,
+      "tolerance": 0.25,
+      "note": "energy removed by the constraint projection over the first turn, in units of E - M; fifth order in the time step"
+    },
+    "h_projection_loss_ratio_at_every_sample": {
+      "pass": true,
+      "value": {
+        "min": 31.9731716795744,
+        "max": 32.16457447658685
+      },
+      "target": 5.0,
+      "tolerance": 0.25,
+      "note": "the same ratio at each of the 68 sampling times, both halvings"
+    },
+    "h_time_step_converged_first_turn_drift": {
+      "pass": true,
+      "value": 5.3683180564487665e-05,
+      "target": 5.4e-05,
+      "tolerance": 5e-07,
+      "note": "corrected energy drift of the first turn at the smallest step, in units of E - M"
+    },
+    "h_time_step_converged_drift_is_the_continuity_defect": {
+      "pass": true,
+      "value": {
+        "drift_minus_defect_rel": 0.006174230136061576,
+        "defect_change_between_two_smallest_steps_rel": 0.003276178616624984,
+        "drift": 5.3683180564487665e-05,
+        "continuity_defect": 5.4016692052408e-05
+      },
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "at the smallest step the drift equals the integrated discrete continuity defect, which no longer depends on the step"
+    },
+    "h_remainder_shrinks_with_the_step": {
+      "pass": true,
+      "value": [
+        1.5626165790755665e-05,
+        -4.507615363165043e-06,
+        -1.8153430972843322e-07
+      ],
+      "note": "time-truncation remainder of the budget; it changes sign between the first two steps, so no clean order is claimed"
+    },
+    "h_EXTRAPOLATION_from_one_turn_8x_converged_drift_below_gate_upper_branch": {
+      "pass": true,
+      "value": 0.000432133536419264,
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "an extrapolation, not a measurement: 8 x the time-step-converged drift of the first turn of the upper unseeded rotor (the larger of the drift at the smallest step and its continuity defect). No eight-turn run at the smaller steps exists"
+    }
+  },
+  "controls": {
+    "s_review1_vacuum_v1_integrand_misses_the_energy_rate": {
+      "pass": true,
+      "value": 124.02510672119928,
+      "target": 124.025107,
+      "tolerance": 1e-05,
+      "note": "mutation control: int gamma (v.v + E.E) is 3/4 of -dH/dt"
+    },
+    "s_damped_energy_identity_fails_with_v1_integrand": {
+      "pass": true,
+      "value": 0.5023047794050043,
+      "note": "mutation control, must exceed 1e-3"
+    },
+    "s_damped_time_integrated_identity_fails_with_v1_integrand": {
+      "pass": true,
+      "value": 0.05797992041212333,
+      "note": "mutation control, must exceed 1e-3"
+    },
+    "s_review2_proca_inverse_v1_sign_exposed": {
+      "pass": true,
+      "value": {
+        "cos_x": 0.5000000000000016,
+        "stretched_grid_generic_source": 0.8422862309980023
+      },
+      "target": 0.5,
+      "tolerance": 1e-12,
+      "note": "mutation control: the version-1 sign"
+    },
+    "s_own_code_vacuum_v1_integrand": {
+      "pass": true,
+      "value": 124.0251067211993,
+      "target": 124.025107,
+      "tolerance": 1e-05,
+      "note": "mutation control: (2 pi)^3 / 2, three quarters of the energy rate"
+    },
+    "s_own_code_v1_integrand_over_energy_rate": {
+      "pass": true,
+      "value": 0.7500000000000002,
+      "target": 0.75,
+      "tolerance": 1e-12,
+      "note": "mutation control: the version-1 integrand misses a quarter of the absorbed energy here"
+    },
+    "s_own_code_proca_inverse_v1_sign_residual_one_half": {
+      "pass": true,
+      "value": {
+        "residual": 0.5000000000000016,
+        "w_minus_cosx_times": 0.16666666666666666,
+        "w_difference": 1.1102230246251565e-16
+      },
+      "target": 0.5,
+      "tolerance": 1e-12,
+      "note": "mutation control: the version-1 sign returns w = (cos x / 6, 0, 0)"
+    },
+    "b_upper_N45_cg_iteration_counts": {
+      "pass": true,
+      "value": 0,
+      "target": 0,
+      "tolerance": 2,
+      "note": "integer iteration counts of the conjugate-gradient solves, CPU against GPU; not a float"
+    },
+    "b_upper_N63_cg_iteration_counts": {
+      "pass": true,
+      "value": 0,
+      "target": 0,
+      "tolerance": 2,
+      "note": "integer iteration counts of the conjugate-gradient solves, CPU against GPU; not a float"
+    },
+    "b_lower_N45_cg_iteration_counts": {
+      "pass": true,
+      "value": 1,
+      "target": 0,
+      "tolerance": 2,
+      "note": "integer iteration counts of the conjugate-gradient solves, CPU against GPU; not a float"
+    },
+    "b_lower_N63_cg_iteration_counts": {
+      "pass": true,
+      "value": 0,
+      "target": 0,
+      "tolerance": 2,
+      "note": "integer iteration counts of the conjugate-gradient solves, CPU against GPU; not a float"
+    },
+    "b_upper_vector_stationarity_gate_rejects_v1_proca_sign": {
+      "pass": true,
+      "value": 0.36665415137100676,
+      "tolerance": 1e-08,
+      "note": "Stage 1 state rebuilt here with the version-1 sign on N = 45: E_t against 8.3e-12 with the corrected sign"
+    },
+    "b_lower_vector_stationarity_gate_rejects_v1_proca_sign": {
+      "pass": true,
+      "value": 0.4379711746163396,
+      "tolerance": 1e-08,
+      "note": "Stage 1 state rebuilt here with the version-1 sign on N = 45: E_t against 8.1e-12 with the corrected sign"
+    },
+    "b_vector_stationarity_gate_rejects_recorded_v1_production_values": {
+      "pass": true,
+      "value": {
+        "v1_upper": 0.004732,
+        "v1_lower": 0.005054,
+        "v2_upper": 6.14e-12,
+        "v2_lower": 6.05e-12
+      },
+      "tolerance": 1e-08,
+      "note": "E_t of the version-1 runs on the production grid, as recorded in notes"
+    },
+    "e_upper_production_N135_magnetic_force_mutations_exposed": {
+      "pass": true,
+      "value": {
+        "unmutated": 0.013467614997529038,
+        "sign_flipped": 2.2486024029700946,
+        "dropped": 1.1243704254193425
+      },
+      "note": "pion stationarity residual with the magnetic force flipped or dropped exceeds 10 x the unmutated one (recorded table)"
+    },
+    "e_upper_refined_N165_magnetic_force_mutations_exposed": {
+      "pass": true,
+      "value": {
+        "unmutated": 0.011218242386287889,
+        "sign_flipped": 2.2485966048262522,
+        "dropped": 1.1243435892271496
+      },
+      "note": "pion stationarity residual with the magnetic force flipped or dropped exceeds 10 x the unmutated one (recorded table)"
+    },
+    "e_lower_production_N135_magnetic_force_mutations_exposed": {
+      "pass": true,
+      "value": {
+        "unmutated": 0.04717611454942666,
+        "sign_flipped": 2.591594795040491,
+        "dropped": 1.2965174294474102
+      },
+      "note": "pion stationarity residual with the magnetic force flipped or dropped exceeds 10 x the unmutated one (recorded table)"
+    },
+    "e_lower_refined_N165_magnetic_force_mutations_exposed": {
+      "pass": true,
+      "value": {
+        "unmutated": 0.011802365636085072,
+        "sign_flipped": 2.5911015783867146,
+        "dropped": 1.29561210066059
+      },
+      "note": "pion stationarity residual with the magnetic force flipped or dropped exceeds 10 x the unmutated one (recorded table)"
+    },
+    "e_recomputed_gate_flags_equal_recorded_for_all_entries": {
+      "pass": true,
+      "value": {
+        "entries": 24,
+        "failing_the_gates": 7
+      },
+      "note": "the gate is not vacuous: the coarse entries fail it, here and in the record"
+    },
+    "c_r1_phase_stored_unwrapped": {
+      "pass": true,
+      "note": "np.unwrap leaves the stored overlap phase unchanged"
+    },
+    "c_r2_phase_stored_unwrapped": {
+      "pass": true,
+      "note": "np.unwrap leaves the stored overlap phase unchanged"
+    },
+    "c_r3_phase_stored_unwrapped": {
+      "pass": true,
+      "note": "np.unwrap leaves the stored overlap phase unchanged"
+    },
+    "c_r4_phase_stored_unwrapped": {
+      "pass": true,
+      "note": "np.unwrap leaves the stored overlap phase unchanged"
+    },
+    "c_r5_phase_stored_unwrapped": {
+      "pass": true,
+      "note": "np.unwrap leaves the stored overlap phase unchanged"
+    },
+    "c_r6_phase_stored_unwrapped": {
+      "pass": true,
+      "note": "np.unwrap leaves the stored overlap phase unchanged"
+    },
+    "c_r3_energy_drift_v1_integrand": {
+      "pass": true,
+      "value": 0.00033430075979682566,
+      "target": 0.00033,
+      "tolerance": 5e-06,
+      "note": "mutation control: the same with the series E_abs_v1_integrand (integrand v.v + E.E)"
+    },
+    "c_r4_energy_drift_v1_integrand": {
+      "pass": true,
+      "value": 0.001717636385218015,
+      "target": 0.0017,
+      "tolerance": 5e-05,
+      "note": "mutation control: the same with the series E_abs_v1_integrand (integrand v.v + E.E)"
+    },
+    "c_r3_v1_integrand_drift_differs_from_corrected": {
+      "pass": true,
+      "value": 15.205938837893745,
+      "tolerance": 10.0,
+      "note": "mutation control: the version-1 integrand leaves an energy drift more than 10 times the corrected one in the runs that radiate into the sponge"
+    },
+    "c_r4_v1_integrand_drift_differs_from_corrected": {
+      "pass": true,
+      "value": 24.50489019653916,
+      "tolerance": 10.0,
+      "note": "mutation control: the version-1 integrand leaves an energy drift more than 10 times the corrected one in the runs that radiate into the sponge"
+    },
+    "c_r6_v1_integrand_drift_differs_from_corrected": {
+      "pass": true,
+      "value": 33.073062932223245,
+      "tolerance": 10.0,
+      "note": "mutation control: the version-1 integrand leaves an energy drift more than 10 times the corrected one in the runs that radiate into the sponge"
+    },
+    "h_production_step_drift_is_a_cancellation": {
+      "pass": true,
+      "value": {
+        "corrected": 7.96979270642518e-08,
+        "continuity_defect": 0.00014004964772577143,
+        "projection": -0.00015559611558946284,
+        "remainder": 1.5626165790755665e-05
+      },
+      "note": "supplementary one-turn run with 136 steps (dt 0.04941, within 1.1% of the production step 0.04996; not production run r1): the small first-turn drift is the continuity defect plus the time-truncation remainder cancelled by the projection loss; without the projection term the budget would not close. The production-step drift is therefore not the converged one"
+    },
+    "h_absorbed_accounting_plays_no_role_in_the_first_turn": {
+      "pass": true,
+      "value": [
+        -1.6029708479520695e-08,
+        3.587897059823957e-08,
+        4.3866722992624255e-08
+      ],
+      "target": 0.0,
+      "tolerance": 1e-07,
+      "note": "unseeded first turn: corrected and version-1 integrands differ by less than 1e-7 of E - M"
+    },
+    "f_reversed_run_r5_fails_gate_a_b": {
+      "pass": true,
+      "value": {
+        "pass_a": false,
+        "pass_b_rate": false
+      },
+      "note": "feeding r5 through the (a)/(b) gate used for r1-r4"
+    },
+    "f_r3_energy_drift_changes_without_absorbed_terms": {
+      "pass": true,
+      "value": {
+        "with_absorbed": 2.198488125992827e-05,
+        "absorbed_dropped": 0.008588031816239784,
+        "ratio": 390.63353195785254
+      },
+      "note": "max |H + E_abs - H(0)| / (E - M) against max |H - H(0)| / (E - M)"
+    },
+    "f_r4_energy_drift_changes_without_absorbed_terms": {
+      "pass": true,
+      "value": {
+        "with_absorbed": 7.009361688389029e-05,
+        "absorbed_dropped": 0.034626350371113494,
+        "ratio": 494.00147845804366
+      },
+      "note": "max |H + E_abs - H(0)| / (E - M) against max |H - H(0)| / (E - M)"
+    },
+    "f_r6_energy_drift_changes_without_absorbed_terms": {
+      "pass": true,
+      "value": {
+        "with_absorbed": 9.812020410394954e-06,
+        "absorbed_dropped": 0.008597939957966762,
+        "ratio": 876.2660082584028
+      },
+      "note": "max |H + E_abs - H(0)| / (E - M) against max |H - H(0)| / (E - M)"
+    },
+    "f_r4_gate_a_fails_without_absorbed_terms": {
+      "pass": true,
+      "value": 0.034626350371113494,
+      "target": 0.0,
+      "tolerance": 0.01,
+      "note": "lower seeded run: the sponge absorbs 3.5 % of the rotational energy (the seed's radiation)"
+    },
+    "f_rate_gate_fails_for_reference_rate_shifted_2_percent": {
+      "pass": true,
+      "value": {
+        "r1": -0.01959534697313374,
+        "r2": -0.019611566564575286,
+        "r3": -0.019763865079218103,
+        "r4": -0.019904667581028792
+      },
+      "target": 0.0,
+      "tolerance": 0.01
+    },
+    "f_growth_fit_recovers_synthetic_rates": {
+      "pass": true,
+      "value": [
+        0.9999999999985243,
+        0.4999999999993947
+      ],
+      "note": "exp(gamma t): gamma T = 1.0 fails condition (c) (above ln 2, monotone), gamma T = 0.5 passes"
+    },
+    "f_decrease_test_rejects_the_raw_monitor_of_r4": {
+      "pass": true,
+      "value": [
+        0.013902007648996306,
+        0.008166937295747072,
+        0.0026803068850975074,
+        0.003153329794137864,
+        0.003834896392500342,
+        0.004553543893109363,
+        0.005297663659705396,
+        0.00605662779892371
+      ],
+      "note": "the test of (i) applied to the raw deviation of r4 instead of the projected one must fail"
+    },
+    "f_linearity_tests_reject_an_exponential_displacement": {
+      "pass": true,
+      "value": {
+        "rms_residual_over_final_norm": 0.048580753099088214,
+        "rms_residual_over_accumulated_norm": 0.05965061204877474,
+        "half_speed_rel_difference": 0.8244514374666465
+      },
+      "note": "a(t) proportional to exp(gamma t) with the gamma T8 = 1.68 of the log fit, on the sampling times of r4"
+    },
+    "f_linearity_tests_accept_the_measured_displacements": {
+      "pass": true,
+      "note": "the same function applied to r3, r4, r6"
+    }
+  },
+  "self_tests": {
+    "replayed": {
+      "cross4_det_err": 2.220446049250313e-15,
+      "lsrk_order": 4.000294987870747,
+      "D_skew": 1.1368683772161603e-13,
+      "D_commute": 2.1316282072803006e-14,
+      "cg_residual": 4.7366832678363835e-12,
+      "D_exact_on_mode": 4.218847493575595e-15,
+      "fft_helm_residual": 5.329070518200751e-15,
+      "dHdt_fd": -0.19706246590089904,
+      "dHdt_defect_formula": -0.19706248637938992,
+      "dHdt_identity_err_over_H": 1.9391641855913584e-10,
+      "constraint_rate": 1.481020167615199e-15,
+      "rk_state_order": 4.193492317297682,
+      "review1_vacuum_minus_dHdt_fd": 165.3668089615934,
+      "review1_vacuum_P_absorbed": 165.36680896159905,
+      "review1_vacuum_P_v1_integrand": 124.02510672119928,
+      "damped_dHdt_fd": -4.698709403783141,
+      "damped_P_absorbed": 4.5016469378432085,
+      "damped_defect_rate": -0.19706246693066176,
+      "damped_P_v1_integrand": 2.2404481647799335,
+      "damped_energy_identity_err_over_P": 2.2008146530158715e-10,
+      "damped_energy_identity_err_v1_integrand_over_P": 0.5023047794050043,
+      "damped_Qdot_sink_fd": 0.022553811345887853,
+      "damped_Qdot_absorbed": 0.022553811345742393,
+      "damped_charge_identity_err_over_Qabs": 6.449465710152201e-12,
+      "defect_rate_4pt_vs_2pt_rel": 9.869321367309692e-08,
+      "damped_time_budget_finest": {
+        "dH": -10.342730358268753,
+        "absorbed": 10.436173992972664,
+        "defect": 0.09344780354850621,
+        "projection": 1.0342411371766502e-07
+      },
+      "damped_time_identity_residuals": [
+        -0.006203015883084487,
+        -0.00017513559298582004,
+        -4.2722687032259454e-06
+      ],
+      "damped_time_identity_v1_integrand_residuals": [
+        -0.611221275985539,
+        -0.6052559443489858,
+        -0.6050885375196264
+      ],
+      "damped_time_identity_order": [
+        5.146425599924395,
+        5.357326115926331
+      ],
+      "damped_time_identity_rel_finest": 4.0937116476811653e-07,
+      "damped_time_identity_v1_integrand_rel_finest": 0.05797992041212333,
+      "review2_cosx_residual_corrected": 4.218847493575595e-15,
+      "review2_cosx_residual_v1_sign_mutation": 0.5000000000000016,
+      "proca_inverse_stretched_rel_residual_corrected": 1.1613985719270722e-12,
+      "proca_inverse_stretched_rel_residual_v1_sign_mutation": 0.8422862309980023,
+      "translation_fit_displacement": [
+        0.009967088275435389,
+        -0.019934366587060427,
+        0.004997628243185978
+      ],
+      "translation_fit_rel_err": 0.0032816706469786933,
+      "translation_perp_over_raw": 0.07058863909871924,
+      "translation_direct_minus_pythagoras": 1.734723475976807e-18,
+      "pass_review_items": true,
+      "pass": true
+    },
+    "replay_vs_recorded": {
+      "cpu": {
+        "numbers": 49,
+        "max_difference": 0.0,
+        "worst_key": null,
+        "other": []
+      },
+      "gpu": {
+        "numbers": 49,
+        "max_difference": 8.551228338676227e-10,
+        "worst_key": "/damped_time_identity_order[1]",
+        "other": []
+      }
+    },
+    "review_item_1_own_code": {
+      "minus_dH_dt": 165.36680896159902,
+      "absorbed_corrected_integrand": 165.36680896159902,
+      "absorbed_v1_integrand": 124.0251067211993,
+      "analytic_corrected": 165.36680896159902,
+      "analytic_v1_integrand": 124.02510672119926
+    },
+    "review_item_2_own_code": {
+      "corrected": {
+        "residual": 4.218847493575595e-15,
+        "w_minus_cosx_times": 0.3333333333333333,
+        "w_difference": 1.6653345369377348e-16
+      },
+      "v1_sign": {
+        "residual": 0.5000000000000016,
+        "w_minus_cosx_times": 0.16666666666666666,
+        "w_difference": 1.1102230246251565e-16
+      }
+    }
+  },
+  "stage1_replay_cpu": {
+    "upper": [
+      {
+        "grid": {
+          "N": 45,
+          "h_min": 0.3,
+          "beta": 4.0
+        },
+        "comparison": {
+          "float_leaves": 76,
+          "max_difference": 6.898997168946014e-14,
+          "worst_key": "/filtered/dHdt_defect",
+          "max_cg_iteration_count_difference": 0,
+          "other_differences": []
+        },
+        "replayed": {
+          "B": 1.00265852831206,
+          "Q": 1.8774211308339126,
+          "Q_tor": 0.6309264816861547,
+          "H": 28.191627872236758,
+          "errB": 0.002658528312059927,
+          "errQ": -0.03050391077773991,
+          "errH_rot": 0.40271557456692086,
+          "errQtor": -0.09028155318600746
+        },
+        "stationarity": {
+          "pion": 3.3341169070893617,
+          "pion_abs_l2": 3.3657072117080054,
+          "E_t": 8.320646572183865e-12,
+          "w_t": 1.2696328881044858e-11
+        },
+        "reversal": {
+          "dH_rel": 0.0,
+          "dQ": -1.2618529633723097,
+          "dQ_over_minus2OmegaLtor": 0.9097184468139927
+        },
+        "magnetic_force_mutations": {
+          "stationarity_residual": 3.3341169070893617,
+          "sign_flipped": 2.7320378349608467,
+          "dropped": 2.9230587930641723,
+          "note": "the unmutated pion residual on this grid is discretization error of order one, so this mutation is exposed on the production grid (section e), not here"
+        }
+      },
+      {
+        "grid": {
+          "N": 63,
+          "h_min": 0.253968254,
+          "beta": 0.0
+        },
+        "comparison": {
+          "float_leaves": 76,
+          "max_difference": 1.5654988824206367e-13,
+          "worst_key": "/filtered/dHdt_defect",
+          "max_cg_iteration_count_difference": 0,
+          "other_differences": []
+        },
+        "replayed": {
+          "B": 0.9991011832246484,
+          "Q": 1.914799574769309,
+          "Q_tor": 0.67417297247696,
+          "H": 28.016497515713326,
+          "errB": -0.0008988167753516407,
+          "errQ": -0.011201765605610113,
+          "errH_rot": 0.23211406767611986,
+          "errQtor": -0.027925428384865995
+        },
+        "stationarity": {
+          "pion": 2.7768475795244387,
+          "pion_abs_l2": 2.7965519216545345,
+          "E_t": 1.677633042081616e-14,
+          "w_t": 7.619570513719383e-14
+        },
+        "reversal": {
+          "dH_rel": 0.0,
+          "dQ": -1.3483459449539197,
+          "dQ_over_minus2OmegaLtor": 0.9720745716151339
+        },
+        "magnetic_force_mutations": {
+          "stationarity_residual": 2.7768475795244387,
+          "sign_flipped": 2.319375352769531,
+          "dropped": 2.33324007523633,
+          "note": "the unmutated pion residual on this grid is discretization error of order one, so this mutation is exposed on the production grid (section e), not here"
+        }
+      }
+    ],
+    "lower": [
+      {
+        "grid": {
+          "N": 45,
+          "h_min": 0.3,
+          "beta": 4.0
+        },
+        "comparison": {
+          "float_leaves": 76,
+          "max_difference": 6.914840308926046e-13,
+          "worst_key": "/filtered/stationarity/E_t",
+          "max_cg_iteration_count_difference": 1,
+          "other_differences": []
+        },
+        "replayed": {
+          "B": 1.0034055529254229,
+          "Q": 0.8370982956678318,
+          "Q_tor": 0.3321248393167212,
+          "H": 27.48748098905711,
+          "errB": 0.0034055529254228833,
+          "errQ": -0.033402147316000705,
+          "errH_rot": 2.25930398817791,
+          "errQtor": -0.0857209313568906
+        },
+        "stationarity": {
+          "pion": 14.24558641653334,
+          "pion_abs_l2": 3.6731310587138117,
+          "E_t": 8.124044806166126e-12,
+          "w_t": 1.2939573151180558e-11
+        },
+        "reversal": {
+          "dH_rel": 0.0,
+          "dQ": -0.6642496786334424,
+          "dQ_over_minus2OmegaLtor": 0.9142790686431094
+        },
+        "magnetic_force_mutations": {
+          "stationarity_residual": 14.24558641653334,
+          "sign_flipped": 13.316684677699776,
+          "dropped": 13.754464889073999,
+          "note": "the unmutated pion residual on this grid is discretization error of order one, so this mutation is exposed on the production grid (section e), not here"
+        }
+      },
+      {
+        "grid": {
+          "N": 63,
+          "h_min": 0.253968254,
+          "beta": 0.0
+        },
+        "comparison": {
+          "float_leaves": 76,
+          "max_difference": 1.1833095293804643e-13,
+          "worst_key": "/production/dHdt_defect",
+          "max_cg_iteration_count_difference": 0,
+          "other_differences": []
+        },
+        "replayed": {
+          "B": 1.000439215123255,
+          "Q": 0.8553633843622197,
+          "Q_tor": 0.35250560022504845,
+          "H": 27.314981762802468,
+          "errB": 0.0004392151232550656,
+          "errQ": -0.012311439567046193,
+          "errH_rot": 1.495206313410239,
+          "errQtor": -0.02961641613954536
+        },
+        "stationarity": {
+          "pion": 12.722193312969486,
+          "pion_abs_l2": 3.2734551631173887,
+          "E_t": 1.712515833690854e-14,
+          "w_t": 8.613814133093135e-14
+        },
+        "reversal": {
+          "dH_rel": 0.0,
+          "dQ": -0.7050112004500968,
+          "dQ_over_minus2OmegaLtor": 0.9703835838604545
+        },
+        "magnetic_force_mutations": {
+          "stationarity_residual": 12.722193312969486,
+          "sign_flipped": 11.621585191579607,
+          "dropped": 12.124968542899257,
+          "note": "the unmutated pion residual on this grid is discretization error of order one, so this mutation is exposed on the production grid (section e), not here"
+        }
+      }
+    ]
+  },
+  "stage1_tables": {
+    "upper": {
+      "production_N135": {
+        "grid": {
+          "N": 135,
+          "h_min": 0.1,
+          "beta": 4.0
+        },
+        "errors": {
+          "B": -1.1182200820858412e-07,
+          "Q": 1.6693008988464186e-06,
+          "H": 1.1034535552943633e-05,
+          "Qtor": -5.66399996781583e-07
+        },
+        "vector_stationarity": {
+          "E_t": 6.13790853060278e-12,
+          "w_t": 4.935667840646221e-11
+        },
+        "pion_stationarity": 0.013467614997529038,
+        "mag_flip": 2.2486024029700946,
+        "mag_drop": 1.1243704254193425,
+        "continuity_defect": 0.00215416733405301,
+        "reversal_dQ_ratio": 0.9999994336000032
+      },
+      "refined_N165": {
+        "grid": {
+          "N": 165,
+          "h_min": 0.085,
+          "beta": 3.737
+        },
+        "errors": {
+          "B": 1.908875946199373e-09,
+          "Q": 1.918267971968003e-06,
+          "H": 6.723078277341454e-06,
+          "Qtor": 3.778102621176775e-07
+        },
+        "vector_stationarity": {
+          "E_t": 6.130724043159815e-12,
+          "w_t": 7.066055129093636e-11
+        },
+        "pion_stationarity": 0.011218242386287889,
+        "mag_flip": 2.2485966048262522,
+        "mag_drop": 1.1243435892271496,
+        "continuity_defect": 0.00039857119403509096,
+        "reversal_dQ_ratio": 1.0000003778102622
+      },
+      "refinement_N81_N105_N135_stretched": {
+        "abs_errors": {
+          "B": [
+            5.954463494384221e-06,
+            1.0934352270841607e-05,
+            1.1182200820858412e-07
+          ],
+          "Q": [
+            1.6016272894263014e-05,
+            1.908695797470156e-05,
+            1.6693008988464186e-06
+          ],
+          "H": [
+            0.002371737003816714,
+            6.431333995506462e-05,
+            1.1034535552943633e-05
+          ],
+          "Qtor": [
+            8.236144201926295e-05,
+            5.80894696008042e-05,
+            5.66399996781583e-07
+          ],
+          "continuity_defect": [
+            0.027739235582873778,
+            0.010843219283831912,
+            0.00215416733405301
+          ],
+          "stationarity": [
+            0.19320930224443833,
+            0.06561307647463456,
+            0.013467614997529038
+          ]
+        },
+        "improves": {
+          "B": {
+            "81->105": false,
+            "105->135": true,
+            "81->135": true
+          },
+          "Q": {
+            "81->105": false,
+            "105->135": true,
+            "81->135": true
+          },
+          "H": {
+            "81->105": true,
+            "105->135": true,
+            "81->135": true
+          },
+          "Qtor": {
+            "81->105": true,
+            "105->135": true,
+            "81->135": true
+          },
+          "continuity_defect": {
+            "81->105": true,
+            "105->135": true,
+            "81->135": true
+          },
+          "stationarity": {
+            "81->105": true,
+            "105->135": true,
+            "81->135": true
+          }
+        }
+      }
+    },
+    "lower": {
+      "production_N135": {
+        "grid": {
+          "N": 135,
+          "h_min": 0.1,
+          "beta": 4.0
+        },
+        "errors": {
+          "B": -8.091073544491678e-08,
+          "Q": -3.2132880684249236e-07,
+          "H": 4.8559224260834614e-05,
+          "Qtor": -2.339056856158578e-07
+        },
+        "vector_stationarity": {
+          "E_t": 6.0464535108630996e-12,
+          "w_t": 5.636824405777615e-11
+        },
+        "pion_stationarity": 0.04717611454942666,
+        "mag_flip": 2.591594795040491,
+        "mag_drop": 1.2965174294474102,
+        "continuity_defect": 0.0011776129041722516,
+        "reversal_dQ_ratio": 0.9999997660943144
+      },
+      "refined_N165": {
+        "grid": {
+          "N": 165,
+          "h_min": 0.085,
+          "beta": 3.737
+        },
+        "errors": {
+          "B": 2.23630047813117e-09,
+          "Q": -4.795589776937551e-08,
+          "H": 9.442500674101432e-06,
+          "Qtor": 3.912328953603757e-07
+        },
+        "vector_stationarity": {
+          "E_t": 6.143096429842939e-12,
+          "w_t": 6.42950480310034e-11
+        },
+        "pion_stationarity": 0.011802365636085072,
+        "mag_flip": 2.5911015783867146,
+        "mag_drop": 1.29561210066059,
+        "continuity_defect": 0.00021366308727181069,
+        "reversal_dQ_ratio": 1.0000003912328952
+      },
+      "refinement_N81_N105_N135_stretched": {
+        "abs_errors": {
+          "B": [
+            2.8472984827776493e-05,
+            1.4110267218869765e-05,
+            8.091073544491678e-08
+          ],
+          "Q": [
+            7.140960373666009e-05,
+            2.9654027710910048e-05,
+            3.2132880684249236e-07
+          ],
+          "H": [
+            0.00932982900509446,
+            3.0785822956690984e-05,
+            4.8559224260834614e-05
+          ],
+          "Qtor": [
+            0.0002065566155676196,
+            6.920181576429931e-05,
+            2.339056856158578e-07
+          ],
+          "continuity_defect": [
+            0.014836203256151962,
+            0.006191295964540803,
+            0.0011776129041722516
+          ],
+          "stationarity": [
+            0.855687735467479,
+            0.3140289113581777,
+            0.04717611454942666
+          ]
+        },
+        "improves": {
+          "B": {
+            "81->105": true,
+            "105->135": true,
+            "81->135": true
+          },
+          "Q": {
+            "81->105": true,
+            "105->135": true,
+            "81->135": true
+          },
+          "H": {
+            "81->105": true,
+            "105->135": false,
+            "81->135": true
+          },
+          "Qtor": {
+            "81->105": true,
+            "105->135": true,
+            "81->135": true
+          },
+          "continuity_defect": {
+            "81->105": true,
+            "105->135": true,
+            "81->135": true
+          },
+          "stationarity": {
+            "81->105": true,
+            "105->135": true,
+            "81->135": true
+          }
+        }
+      }
+    }
+  },
+  "stage1_refinement_exceptions": [
+    {
+      "branch": "lower",
+      "quantity": "H",
+      "step": "105->135",
+      "abs_error": [
+        3.0785822956690984e-05,
+        4.8559224260834614e-05
+      ],
+      "target": 0.01,
+      "target_over_larger_error": 205.9340970169799
+    },
+    {
+      "branch": "upper",
+      "quantity": "B",
+      "step": "81->105",
+      "abs_error": [
+        5.954463494384221e-06,
+        1.0934352270841607e-05
+      ],
+      "target": 0.001,
+      "target_over_larger_error": 91.45489144946222
+    },
+    {
+      "branch": "upper",
+      "quantity": "Q",
+      "step": "81->105",
+      "abs_error": [
+        1.6016272894263014e-05,
+        1.908695797470156e-05
+      ],
+      "target": 0.002,
+      "target_over_larger_error": 104.78359111236382
+    }
+  ],
+  "runs": {
+    "r1": {
+      "Omega_fit": 0.9350591169933223,
+      "Omega_rel_err": 1.2746087403558962e-05,
+      "max_phase_err": 0.0008116161810249878,
+      "corrected_dQ_rel_max": 5.145565668611367e-06,
+      "corrected_dQ_rel_final": -5.145565668611367e-06,
+      "corrected_dH_rot_max": 8.511110859599235e-06,
+      "corrected_dH_rot_final": -8.511110859599235e-06,
+      "raw_dH_rot_final": -8.361177063299135e-05,
+      "raw_dQ_rel_final": -4.843500198634666e-05,
+      "absorbed_E_over_rot": 7.510065977433913e-05,
+      "absorbed_Q_over_Q0": 4.32894363176799e-05,
+      "max_B_err": 1.8051476013969392e-07,
+      "max_shape": 0.002029991030598259,
+      "max_proj_norm": 5.6588997932038865e-08,
+      "max_proj_tan": 2.988396572645158e-06,
+      "H0": 27.778232991062346,
+      "Q0": 1.936494933487337,
+      "complete": true,
+      "pass_a": true,
+      "pass_b_rate": true,
+      "role": "upper free",
+      "grid": {
+        "N": 135,
+        "h_min": 0.1,
+        "beta": 4.0
+      },
+      "dt": 0.04996018645405225,
+      "nsteps": 1076,
+      "v1_integrand": {
+        "absorbed_E_over_rot": 7.525994530526891e-05,
+        "corrected_dH_rot_max": 8.351825326697278e-06,
+        "corrected_dH_rot_final": -8.351825326697278e-06
+      },
+      "absorbed_terms_dropped": {
+        "dH_rot_max": 8.361177063299135e-05,
+        "dQ_rel_max": 4.843500198634666e-05
+      },
+      "max_recomputed_vs_recorded_rel_difference": 0.0
+    },
+    "r2": {
+      "Omega_fit": 0.5087208790237383,
+      "Omega_rel_err": -3.797895866843963e-06,
+      "max_phase_err": 0.00019088886432427898,
+      "corrected_dQ_rel_max": 3.5667712675404845e-06,
+      "corrected_dQ_rel_final": -3.5667712675404845e-06,
+      "corrected_dH_rot_max": 3.703205251380917e-05,
+      "corrected_dH_rot_final": -1.636749497450845e-06,
+      "raw_dH_rot_final": -1.7002960370461908e-06,
+      "raw_dQ_rel_final": -3.567451463889367e-06,
+      "absorbed_E_over_rot": 6.354654573783808e-08,
+      "absorbed_Q_over_Q0": 6.801963773187613e-10,
+      "max_B_err": 1.237479805293873e-07,
+      "max_shape": 1.5194003260883756e-05,
+      "max_proj_norm": 2.9299564996421168e-08,
+      "max_proj_tan": 9.961548779469087e-07,
+      "H0": 26.977441728010277,
+      "Q0": 0.8660251255055289,
+      "complete": true,
+      "pass_a": true,
+      "pass_b_rate": true,
+      "role": "lower free",
+      "grid": {
+        "N": 135,
+        "h_min": 0.1,
+        "beta": 4.0
+      },
+      "dt": 0.04990263213643361,
+      "nsteps": 1980,
+      "v1_integrand": {
+        "absorbed_E_over_rot": 1.4164364328292524e-06,
+        "corrected_dH_rot_max": 3.704295145617431e-05,
+        "corrected_dH_rot_final": -2.838596088433875e-07
+      },
+      "absorbed_terms_dropped": {
+        "dH_rot_max": 3.703471496235589e-05,
+        "dQ_rel_max": 3.567451463889367e-06
+      },
+      "max_recomputed_vs_recorded_rel_difference": 5.746265813786464e-11
+    },
+    "r3": {
+      "Omega_fit": 0.9348983931626202,
+      "Omega_rel_err": -0.00015914238080249322,
+      "max_phase_err": 0.008814586705653937,
+      "corrected_dQ_rel_max": 5.329495005892967e-06,
+      "corrected_dQ_rel_final": -5.329495005892967e-06,
+      "corrected_dH_rot_max": 2.198488125992827e-05,
+      "corrected_dH_rot_final": -2.198488125992827e-05,
+      "raw_dH_rot_final": -0.008588031816239784,
+      "raw_dQ_rel_final": -0.0004473229536652868,
+      "absorbed_E_over_rot": 0.008566046934979681,
+      "absorbed_Q_over_Q0": 0.00044199345865943927,
+      "max_B_err": 1.660407666914665e-07,
+      "max_shape": 0.037481840390980514,
+      "max_proj_norm": 2.385881310296156e-07,
+      "max_proj_tan": 3.3724851295630076e-06,
+      "H0": 27.786349121527973,
+      "Q0": 1.9365851548070232,
+      "complete": true,
+      "pass_a": true,
+      "pass_b_rate": true,
+      "role": "upper seeded (m=2 shear + generic)",
+      "grid": {
+        "N": 135,
+        "h_min": 0.1,
+        "beta": 4.0
+      },
+      "dt": 0.04996018645405225,
+      "nsteps": 1076,
+      "v1_integrand": {
+        "absorbed_E_over_rot": 0.008253731056443106,
+        "corrected_dH_rot_max": 0.00033430075979682566,
+        "corrected_dH_rot_final": -0.00033430075979682566
+      },
+      "absorbed_terms_dropped": {
+        "dH_rot_max": 0.008588031816239784,
+        "dQ_rel_max": 0.0004473229536652868
+      },
+      "max_recomputed_vs_recorded_rel_difference": 7.459995086701088e-13
+    },
+    "r4": {
+      "Omega_fit": 0.5085687897072513,
+      "Omega_rel_err": -0.0003027609326494208,
+      "max_phase_err": 0.015293395858179792,
+      "corrected_dQ_rel_max": 3.828877220442206e-06,
+      "corrected_dQ_rel_final": -3.828877220442206e-06,
+      "corrected_dH_rot_max": 7.009361688389029e-05,
+      "corrected_dH_rot_final": -7.009361688389029e-05,
+      "raw_dH_rot_final": -0.034626350371113494,
+      "raw_dQ_rel_final": -0.0003866565168393854,
+      "absorbed_E_over_rot": 0.034556256754234134,
+      "absorbed_Q_over_Q0": 0.0003828276396188932,
+      "max_B_err": 1.2431225759890197e-07,
+      "max_shape": 0.03965644317491793,
+      "max_proj_norm": 1.256180759412473e-07,
+      "max_proj_tan": 1.214170452346064e-06,
+      "H0": 26.985116628497988,
+      "Q0": 0.8660706615610658,
+      "complete": true,
+      "pass_a": true,
+      "pass_b_rate": true,
+      "role": "lower seeded (m=2 shear + generic)",
+      "grid": {
+        "N": 135,
+        "h_min": 0.1,
+        "beta": 4.0
+      },
+      "dt": 0.04990263213643361,
+      "nsteps": 1980,
+      "v1_integrand": {
+        "absorbed_E_over_rot": 0.03290871398590088,
+        "corrected_dH_rot_max": 0.001717636385218015,
+        "corrected_dH_rot_final": -0.001717636385218015
+      },
+      "absorbed_terms_dropped": {
+        "dH_rot_max": 0.034626350371113494,
+        "dQ_rel_max": 0.0003866565168393854
+      },
+      "max_recomputed_vs_recorded_rel_difference": 1.44173090901637e-12
+    },
+    "r5": {
+      "Omega_fit": 0.22203222360933442,
+      "Omega_rel_err": -0.7625443679267944,
+      "max_phase_err": 38.31228753969895,
+      "corrected_dQ_rel_max": 0.00041704800441385746,
+      "corrected_dQ_rel_final": 0.00041704800441385746,
+      "corrected_dH_rot_max": 0.035136815178043325,
+      "corrected_dH_rot_final": -0.035136815178043325,
+      "raw_dH_rot_final": -0.9132886495418193,
+      "raw_dQ_rel_final": -0.3124495138989686,
+      "absorbed_E_over_rot": 0.8781518343637748,
+      "absorbed_Q_over_Q0": 0.3128665619033825,
+      "max_B_err": 3.4378074131868885e-07,
+      "max_shape": 0.4141846621493446,
+      "max_proj_norm": 9.680711023807298e-06,
+      "max_proj_tan": 5.2596614585481705e-05,
+      "H0": 27.778232991062346,
+      "Q0": 0.5494149494790515,
+      "complete": true,
+      "pass_a": false,
+      "pass_b_rate": false,
+      "role": "upper, spatial Proca field reversed",
+      "grid": {
+        "N": 135,
+        "h_min": 0.1,
+        "beta": 4.0
+      },
+      "dt": 0.04996018645405225,
+      "nsteps": 1076,
+      "v1_integrand": {
+        "absorbed_E_over_rot": 0.8935609305867146,
+        "corrected_dH_rot_max": 0.019727718955104525,
+        "corrected_dH_rot_final": -0.019727718955104525
+      },
+      "absorbed_terms_dropped": {
+        "dH_rot_max": 0.9132886495418193,
+        "dQ_rel_max": 0.3124495138989686
+      },
+      "max_recomputed_vs_recorded_rel_difference": 5.000278817990824e-16
+    },
+    "r6": {
+      "Omega_fit": 0.9348998418682578,
+      "Omega_rel_err": -0.00015759304121896995,
+      "max_phase_err": 0.008734100456052829,
+      "corrected_dQ_rel_max": 2.347118386646412e-06,
+      "corrected_dQ_rel_final": -2.347118386646412e-06,
+      "corrected_dH_rot_max": 9.812020410394954e-06,
+      "corrected_dH_rot_final": -9.812020410394954e-06,
+      "raw_dH_rot_final": -0.008597939957966762,
+      "raw_dQ_rel_final": -0.00044487218446164194,
+      "absorbed_E_over_rot": 0.00858812793755607,
+      "absorbed_Q_over_Q0": 0.0004425250660749979,
+      "max_B_err": 2.001226073744533e-09,
+      "max_shape": 0.03743452653870532,
+      "max_proj_norm": 1.1202495087125897e-07,
+      "max_proj_tan": 1.528566310526891e-06,
+      "H0": 27.78634414718938,
+      "Q0": 1.9365856363752432,
+      "complete": true,
+      "pass_a": true,
+      "pass_b_rate": true,
+      "role": "refinement of r3",
+      "grid": {
+        "N": 165,
+        "h_min": 0.085,
+        "beta": 3.737
+      },
+      "dt": 0.042462212183696856,
+      "nsteps": 1266,
+      "v1_integrand": {
+        "absorbed_E_over_rot": 0.008273426389441068,
+        "corrected_dH_rot_max": 0.00032451356852525125,
+        "corrected_dH_rot_final": -0.00032451356852525125
+      },
+      "absorbed_terms_dropped": {
+        "dH_rot_max": 0.008597939957966762,
+        "dQ_rel_max": 0.00044487218446164194
+      },
+      "max_recomputed_vs_recorded_rel_difference": 7.533336305268374e-13
+    }
+  },
+  "absorbed_accounting": {
+    "r1": {
+      "energy_drift_corrected_integrand": 8.511110859599235e-06,
+      "energy_drift_v1_integrand": 8.351825326697278e-06,
+      "v1_over_corrected": 0.9812849890537723,
+      "absorbed_E_over_rot_corrected_integrand": 7.510065977433913e-05,
+      "absorbed_E_over_rot_v1_integrand": 7.525994530526891e-05,
+      "gate_a_with_v1_integrand": true
+    },
+    "r2": {
+      "energy_drift_corrected_integrand": 3.703205251380917e-05,
+      "energy_drift_v1_integrand": 3.704295145617431e-05,
+      "v1_over_corrected": 1.0002943110528661,
+      "absorbed_E_over_rot_corrected_integrand": 6.354654573783808e-08,
+      "absorbed_E_over_rot_v1_integrand": 1.4164364328292524e-06,
+      "gate_a_with_v1_integrand": true
+    },
+    "r3": {
+      "energy_drift_corrected_integrand": 2.198488125992827e-05,
+      "energy_drift_v1_integrand": 0.00033430075979682566,
+      "v1_over_corrected": 15.205938837893745,
+      "absorbed_E_over_rot_corrected_integrand": 0.008566046934979681,
+      "absorbed_E_over_rot_v1_integrand": 0.008253731056443106,
+      "gate_a_with_v1_integrand": true
+    },
+    "r4": {
+      "energy_drift_corrected_integrand": 7.009361688389029e-05,
+      "energy_drift_v1_integrand": 0.001717636385218015,
+      "v1_over_corrected": 24.50489019653916,
+      "absorbed_E_over_rot_corrected_integrand": 0.034556256754234134,
+      "absorbed_E_over_rot_v1_integrand": 0.03290871398590088,
+      "gate_a_with_v1_integrand": true
+    },
+    "r5": {
+      "energy_drift_corrected_integrand": 0.035136815178043325,
+      "energy_drift_v1_integrand": 0.019727718955104525,
+      "v1_over_corrected": 0.5614543849561014,
+      "absorbed_E_over_rot_corrected_integrand": 0.8781518343637748,
+      "absorbed_E_over_rot_v1_integrand": 0.8935609305867146,
+      "gate_a_with_v1_integrand": false
+    },
+    "r6": {
+      "energy_drift_corrected_integrand": 9.812020410394954e-06,
+      "energy_drift_v1_integrand": 0.00032451356852525125,
+      "v1_over_corrected": 33.073062932223245,
+      "absorbed_E_over_rot_corrected_integrand": 0.00858812793755607,
+      "absorbed_E_over_rot_v1_integrand": 0.008273426389441068,
+      "gate_a_with_v1_integrand": true
+    }
+  },
+  "projection_defects": {
+    "r1": {
+      "max_proj_norm": 5.6588997932038865e-08,
+      "max_proj_tan": 2.988396572645158e-06
+    },
+    "r2": {
+      "max_proj_norm": 2.9299564996421168e-08,
+      "max_proj_tan": 9.961548779469087e-07
+    },
+    "r3": {
+      "max_proj_norm": 2.385881310296156e-07,
+      "max_proj_tan": 3.3724851295630076e-06
+    },
+    "r4": {
+      "max_proj_norm": 1.256180759412473e-07,
+      "max_proj_tan": 1.214170452346064e-06
+    },
+    "r5": {
+      "max_proj_norm": 9.680711023807298e-06,
+      "max_proj_tan": 5.2596614585481705e-05
+    },
+    "r6": {
+      "max_proj_norm": 1.1202495087125897e-07,
+      "max_proj_tan": 1.528566310526891e-06
+    },
+    "max_runs_1_to_4": {
+      "max_proj_norm": 2.385881310296156e-07,
+      "max_proj_tan": 3.3724851295630076e-06
+    }
+  },
+  "condition_c_monitors": {
+    "r3": {
+      "growth": {
+        "harm_m1": {
+          "gamma_T8": -0.14462880302512174,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_m2": {
+          "gamma_T8": -5.112603886745,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_m3": {
+          "gamma_T8": -2.1866735232945618,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_m4": {
+          "gamma_T8": -1.830159205314937,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_zodd_m2": {
+          "gamma_T8": -3.37685603988097,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_zodd_m3": {
+          "gamma_T8": -3.145592472333994,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_zodd_m4": {
+          "gamma_T8": -5.498635345036075,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "tilt": {
+          "gamma_T8": -0.00374174022155023,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "zasym": {
+          "gamma_T8": -0.047261423577173486,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "shape_own": {
+          "gamma_T8": -0.06669195381849473,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "shape_vs_equilibrium": {
+          "gamma_T8": -0.3883357521411796,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        }
+      },
+      "pass_c_monitors_fixed_in_advance": true,
+      "failed_monitors": [],
+      "raw_monitor_per_turn_rms": [
+        0.015374231637251106,
+        0.01480363328310197,
+        0.010936871622360884,
+        0.005050502778412157,
+        0.004865129213735833,
+        0.005281499465040347,
+        0.00584921240239684,
+        0.0065057736581068774
+      ]
+    },
+    "r4": {
+      "growth": {
+        "harm_m1": {
+          "gamma_T8": -1.9855474329730827,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_m2": {
+          "gamma_T8": -5.224469437815917,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_m3": {
+          "gamma_T8": -2.556708998702752,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_m4": {
+          "gamma_T8": -0.0725222644388796,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_zodd_m2": {
+          "gamma_T8": -4.740453210915086,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_zodd_m3": {
+          "gamma_T8": -4.254199726150072,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_zodd_m4": {
+          "gamma_T8": -2.539757133518805,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "tilt": {
+          "gamma_T8": -0.005459093578664952,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "zasym": {
+          "gamma_T8": -3.496949537766968,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "shape_own": {
+          "gamma_T8": 0.040396930968396694,
+          "pass_rate": true,
+          "pass_bounded": false,
+          "passed": true
+        },
+        "shape_vs_equilibrium": {
+          "gamma_T8": 1.3119495957357816,
+          "pass_rate": false,
+          "pass_bounded": false,
+          "passed": false
+        }
+      },
+      "pass_c_monitors_fixed_in_advance": true,
+      "failed_monitors": [
+        "shape_vs_equilibrium"
+      ],
+      "raw_monitor_per_turn_rms": [
+        0.013902007648996306,
+        0.008166937295747072,
+        0.0026803068850975074,
+        0.003153329794137864,
+        0.003834896392500342,
+        0.004553543893109363,
+        0.005297663659705396,
+        0.00605662779892371
+      ]
+    },
+    "r6": {
+      "growth": {
+        "harm_m1": {
+          "gamma_T8": 0.01995179723640796,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_m2": {
+          "gamma_T8": -5.169939313561541,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_m3": {
+          "gamma_T8": -2.3552373791990973,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_m4": {
+          "gamma_T8": -3.394793111037717,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_zodd_m2": {
+          "gamma_T8": -3.4295398527666814,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_zodd_m3": {
+          "gamma_T8": -2.213837584157997,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "harm_zodd_m4": {
+          "gamma_T8": -6.749364583553893,
+          "pass_rate": false,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "tilt": {
+          "gamma_T8": -0.0037231603468373398,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "zasym": {
+          "gamma_T8": 0.00241917319365438,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "shape_own": {
+          "gamma_T8": -0.0661421861687668,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        },
+        "shape_vs_equilibrium": {
+          "gamma_T8": -0.3780761776581337,
+          "pass_rate": true,
+          "pass_bounded": true,
+          "passed": true
+        }
+      },
+      "pass_c_monitors_fixed_in_advance": true,
+      "failed_monitors": [],
+      "raw_monitor_per_turn_rms": [
+        0.01539955041414731,
+        0.014806540500596509,
+        0.010890492070747566,
+        0.004984123845223227,
+        0.0048151011080798094,
+        0.005255898180293287,
+        0.005840058346483554,
+        0.006502684658135638
+      ]
+    }
+  },
+  "raw_monitor": {
+    "monitor": "shape_vs_equilibrium",
+    "definition": "||u(t) - phase-aligned unseeded rotor|| / ||u - vacuum||; added to the monitors named in the brief; identical to dev_raw in the seeded runs",
+    "statement": "The raw monitor GROWS in run r4 and does NOT pass condition (c): gamma T8 = +1.3119 > ln 2 = 0.6931, per-turn rms rising monotonically over the last six turns. It is not counted as passing.",
+    "what_the_growth_is": "a displacement of the soliton at constant velocity: the deviation splits exactly as raw^2 = projected^2 + a.G.a; the projected part falls every turn in r3, r4 and r6; the fitted displacement a(t) is a straight line in time with the velocity of the centroid; the straight-line displacement with the measured projected part reproduces the raw monitor",
+    "r4": {
+      "passed": false,
+      "pass_rate": false,
+      "pass_bounded": false,
+      "gamma_T8": 1.3119495957357816,
+      "ln2": 0.6931471805599453,
+      "monotone_growth_last6": true,
+      "per_turn_rms": [
+        0.013902007648996306,
+        0.008166937295747072,
+        0.0026803068850975074,
+        0.003153329794137864,
+        0.003834896392500342,
+        0.004553543893109363,
+        0.005297663659705396,
+        0.00605662779892371
+      ]
+    },
+    "r3_r6": {
+      "r3": {
+        "passed": true,
+        "gamma_T8": -0.3883357521411796,
+        "per_turn_rms": [
+          0.015374231637251106,
+          0.01480363328310197,
+          0.010936871622360884,
+          0.005050502778412157,
+          0.004865129213735833,
+          0.005281499465040347,
+          0.00584921240239684,
+          0.0065057736581068774
+        ],
+        "note": "passes by the wording of (c), but the per-turn rms rises again over the last three turns as the displacement overtakes the decaying projected part"
+      },
+      "r6": {
+        "passed": true,
+        "gamma_T8": -0.3780761776581337,
+        "per_turn_rms": [
+          0.01539955041414731,
+          0.014806540500596509,
+          0.010890492070747566,
+          0.004984123845223227,
+          0.0048151011080798094,
+          0.005255898180293287,
+          0.005840058346483554,
+          0.006502684658135638
+        ],
+        "note": "passes by the wording of (c), but the per-turn rms rises again over the last three turns as the displacement overtakes the decaying projected part"
+      }
+    },
+    "monitors_fixed_in_advance_pass_in_r4": true,
+    "decomposition": {
+      "r3": {
+        "reference": "unseeded equilibrium",
+        "gram_over_vacnorm2_diagonal": [
+          3.888598037444289,
+          3.888598037444289,
+          4.116688813071228
+        ],
+        "growth": {
+          "raw": {
+            "gamma_T8": -0.3883357521411796,
+            "env_first2turns": 0.023765016957285733,
+            "max_last6turns": 0.014786399140597607,
+            "per_turn_rms": [
+              0.015374231637251106,
+              0.01480363328310197,
+              0.010936871622360884,
+              0.005050502778412157,
+              0.004865129213735833,
+              0.005281499465040347,
+              0.00584921240239684,
+              0.0065057736581068774
+            ],
+            "monotone_growth_last6": false,
+            "pass_rate": true,
+            "pass_bounded": true,
+            "passed": true
+          },
+          "projected": {
+            "gamma_T8": -1.7636678514268118,
+            "env_first2turns": 0.023760151406550658,
+            "max_last6turns": 0.014691402747514418,
+            "per_turn_rms": [
+              0.015359971144543235,
+              0.01474495541705666,
+              0.010741825650973967,
+              0.0041890977086248785,
+              0.003286586263200743,
+              0.0029781035239905226,
+              0.002802947546285967,
+              0.00271757379354084
+            ],
+            "monotone_growth_last6": false,
+            "pass_rate": false,
+            "pass_bounded": true,
+            "passed": true
+          },
+          "translation": {
+            "gamma_T8": 1.677559863250928,
+            "env_first2turns": 0.0016624612582621411,
+            "max_last6turns": 0.006292830978503683,
+            "per_turn_rms": [
+              0.0006620308713738495,
+              0.0013167566706023866,
+              0.0020562934051541627,
+              0.0028211768293289778,
+              0.0035871761876002154,
+              0.004361781287457763,
+              0.0051338845702959155,
+              0.005910996833629449
+            ],
+            "monotone_growth_last6": true,
+            "pass_rate": false,
+            "pass_bounded": false,
+            "passed": false
+          },
+          "constant_velocity_model": {
+            "gamma_T8": 1.6796082922780495,
+            "env_first2turns": 0.0016598345171404977,
+            "max_last6turns": 0.006295839686141004,
+            "per_turn_rms": [
+              0.0006638595137884359,
+              0.0013149978329444474,
+              0.002054229219185743,
+              0.002819538670456485,
+              0.003586193471907901,
+              0.004361893153704958,
+              0.005133950146577288,
+              0.005913053623684312
+            ],
+            "monotone_growth_last6": true,
+            "pass_rate": false,
+            "pass_bounded": false,
+            "passed": false
+          },
+          "projected_plus_constant_velocity_model": {
+            "gamma_T8": -0.38778202903366726,
+            "env_first2turns": 0.02376442537090946,
+            "max_last6turns": 0.014786126572608313,
+            "per_turn_rms": [
+              0.015374310489099933,
+              0.014803476941301227,
+              0.010936483712824645,
+              0.005049587896710556,
+              0.0048644046792402735,
+              0.005281591851321243,
+              0.005849269959129214,
+              0.006507642467123262
+            ],
+            "monotone_growth_last6": false,
+            "pass_rate": true,
+            "pass_bounded": true,
+            "passed": true
+          },
+          "centroid_norm": {
+            "gamma_T8": 1.6772376175687937,
+            "env_first2turns": 0.000842979932654573,
+            "max_last6turns": 0.0031910465798550398,
+            "per_turn_rms": [
+              0.0003349995870413663,
+              0.0006680334568531243,
+              0.0010429518834376213,
+              0.0014307383233571743,
+              0.0018191700333858054,
+              0.002211776454987653,
+              0.0026036436190069712,
+              0.002997325913127143
+            ],
+            "monotone_growth_last6": true,
+            "pass_rate": false,
+            "pass_bounded": false,
+            "passed": false
+          }
+        },
+        "raw_minus_shape_vs_equilibrium_max": 3.469446951953614e-18,
+        "projected_minus_recorded_pythagoras_max": 3.469446951953614e-18,
+        "projected_minus_sqrt_raw2_minus_aGa_max": 4.336808689942018e-18,
+        "projected_decreases_every_turn": true,
+        "raw_decreases_every_turn": false,
+        "displacement": {
+          "velocity": [
+            -5.401098741099691e-06,
+            5.851916867398598e-05,
+            -2.24290753219268e-06
+          ],
+          "speed": 5.881067593646154e-05,
+          "intercept": [
+            -0.00022853975886659143,
+            1.9689567868881944e-06,
+            -1.958772715706007e-07
+          ],
+          "initial": [
+            -0.00024385479991842973,
+            1.018658177727578e-09,
+            5.800576956550061e-10
+          ],
+          "final": [
+            -0.0005188372318305507,
+            0.0031462746692257587,
+            -0.00012026026572710576
+          ],
+          "final_norm": 0.0031910341425403143,
+          "accumulated_norm": 0.0031605562632462396,
+          "rms_residual": 4.651475981401292e-06,
+          "rms_residual_over_final_norm": 0.00145767038948018,
+          "rms_residual_over_accumulated_norm": 0.0014717269980265163,
+          "speed_first_half": 5.8943684041044295e-05,
+          "speed_second_half": 5.874309402875827e-05,
+          "half_speed_rel_difference": 0.0034107754942782377,
+          "half_velocity_vector_rel_difference": 0.0036978781028148325,
+          "centroid_velocity": [
+            -5.405466147162693e-06,
+            5.8554227048141636e-05,
+            -2.225214310160545e-06
+          ],
+          "velocity_minus_centroid_velocity_rel": 0.0006718542043501557
+        },
+        "last_turn_translation_over_raw": 0.9085770800316311,
+        "turn_of_smallest_raw": 5,
+        "share_of_mean_square_raw_growth_measured_translation": 1.1831321620723372,
+        "share_of_mean_square_raw_growth_constant_velocity_model": 1.184813638830985,
+        "share_of_mean_square_raw_growth_projected": -0.18313216207233762,
+        "rebuilt_over_raw_per_turn_rms": [
+          1.000005128831846,
+          0.9999894389574672,
+          0.9999645319475593,
+          0.9998188533415898,
+          0.9998510760015348,
+          1.0000174924340157,
+          1.0000098400824615,
+          1.000287253924682
+        ],
+        "rebuilt_per_turn_rms_max_rel_difference": 0.000287253924682096
+      },
+      "r4": {
+        "reference": "unseeded equilibrium",
+        "gram_over_vacnorm2_diagonal": [
+          4.636881075020654,
+          4.636881075020654,
+          4.719667191869739
+        ],
+        "growth": {
+          "raw": {
+            "gamma_T8": 1.3119495957357816,
+            "env_first2turns": 0.02392421772964204,
+            "max_last6turns": 0.006398663503703167,
+            "per_turn_rms": [
+              0.013902007648996306,
+              0.008166937295747072,
+              0.0026803068850975074,
+              0.003153329794137864,
+              0.003834896392500342,
+              0.004553543893109363,
+              0.005297663659705396,
+              0.00605662779892371
+            ],
+            "monotone_growth_last6": true,
+            "pass_rate": false,
+            "pass_bounded": false,
+            "passed": false
+          },
+          "projected": {
+            "gamma_T8": -0.5811597527141437,
+            "env_first2turns": 0.023919649650420295,
+            "max_last6turns": 0.0021285340037510607,
+            "per_turn_rms": [
+              0.013887085913142907,
+              0.008061828140821254,
+              0.0017228072058722164,
+              0.0014127756651150264,
+              0.0013423637670083647,
+              0.0012821285045103885,
+              0.0012459514603747482,
+              0.0012270380899322998
+            ],
+            "monotone_growth_last6": false,
+            "pass_rate": true,
+            "pass_bounded": true,
+            "passed": true
+          },
+          "translation": {
+            "gamma_T8": 1.6842784041911179,
+            "env_first2turns": 0.0016541093436861418,
+            "max_last6turns": 0.006312413076391618,
+            "per_turn_rms": [
+              0.0006439421664556441,
+              0.001306059654275796,
+              0.0020532852528803366,
+              0.002819140597887295,
+              0.0035922819847883946,
+              0.004369314418120482,
+              0.0051490625564031755,
+              0.0059310300809008515
+            ],
+            "monotone_growth_last6": true,
+            "pass_rate": false,
+            "pass_bounded": false,
+            "passed": false
+          },
+          "constant_velocity_model": {
+            "gamma_T8": 1.6829498315325602,
+            "env_first2turns": 0.001654459343425999,
+            "max_last6turns": 0.006307719499440303,
+            "per_turn_rms": [
+              0.0006421133903189349,
+              0.001305333812148901,
+              0.002053973353574796,
+              0.002820822598852188,
+              0.0035942450044674106,
+              0.0043707525199931496,
+              0.005148949548292137,
+              0.005928170774499749
+            ],
+            "monotone_growth_last6": true,
+            "pass_rate": false,
+            "pass_bounded": false,
+            "passed": false
+          },
+          "projected_plus_constant_velocity_model": {
+            "gamma_T8": 1.3108494367395267,
+            "env_first2turns": 0.02392330524095937,
+            "max_last6turns": 0.006394033239688578,
+            "per_turn_rms": [
+              0.013901923059959692,
+              0.008166821250234185,
+              0.0026808340504030693,
+              0.0031548336270136998,
+              0.003836735283429888,
+              0.004554923829561205,
+              0.005297553821573479,
+              0.006053827814348344
+            ],
+            "monotone_growth_last6": true,
+            "pass_rate": false,
+            "pass_bounded": false,
+            "passed": false
+          },
+          "centroid_norm": {
+            "gamma_T8": 1.6843308639464818,
+            "env_first2turns": 0.0007681263681492204,
+            "max_last6turns": 0.0029314527696494763,
+            "per_turn_rms": [
+              0.0002986000314411331,
+              0.0006065064719394052,
+              0.0009535313394441574,
+              0.0013091298920071613,
+              0.001668259241761022,
+              0.00202908785609009,
+              0.0023911963148284233,
+              0.0027543633160829447
+            ],
+            "monotone_growth_last6": true,
+            "pass_rate": false,
+            "pass_bounded": false,
+            "passed": false
+          }
+        },
+        "raw_minus_shape_vs_equilibrium_max": 8.673617379884035e-19,
+        "projected_minus_recorded_pythagoras_max": 8.348356728138384e-18,
+        "projected_minus_sqrt_raw2_minus_aGa_max": 1.1492543028346347e-17,
+        "projected_decreases_every_turn": true,
+        "raw_decreases_every_turn": false,
+        "displacement": {
+          "velocity": [
+            -3.5210502030114285e-06,
+            2.9114304008625764e-05,
+            -1.0952895323009553e-06
+          ],
+          "speed": 2.9346893389222257e-05,
+          "intercept": [
+            -0.00019421140304612503,
+            -1.0633963639684885e-07,
+            -5.754490373190743e-09
+          ],
+          "initial": [
+            -0.00021710357439683463,
+            8.622347669632416e-10,
+            4.820586504482511e-10
+          ],
+          "final": [
+            -0.0005427072308658425,
+            0.002878703739151993,
+            -0.00010826423724093036
+          ],
+          "final_norm": 0.002931413908220246,
+          "accumulated_norm": 0.0028990807584685385,
+          "rms_residual": 2.984501627479895e-06,
+          "rms_residual_over_final_norm": 0.0010181099363384956,
+          "rms_residual_over_accumulated_norm": 0.001029464811824173,
+          "speed_first_half": 2.930153697446152e-05,
+          "speed_second_half": 2.9406419655492766e-05,
+          "half_speed_rel_difference": 0.003573893823792702,
+          "half_velocity_vector_rel_difference": 0.0036055367099337883,
+          "centroid_velocity": [
+            -3.5252193136348586e-06,
+            2.9118973222598666e-05,
+            -1.0922056453021815e-06
+          ],
+          "velocity_minus_centroid_velocity_rel": 0.00023777868587582872
+        },
+        "last_turn_translation_over_raw": 0.9792627643314687,
+        "turn_of_smallest_raw": 3,
+        "share_of_mean_square_raw_growth_measured_translation": 1.0495765043086256,
+        "share_of_mean_square_raw_growth_constant_velocity_model": 1.0483311849462562,
+        "share_of_mean_square_raw_growth_projected": -0.04957650430862552,
+        "rebuilt_over_raw_per_turn_rms": [
+          0.9999939153366371,
+          0.9999857908162284,
+          1.000196680950414,
+          1.0004769031385907,
+          1.00047951515278,
+          1.00030304670038,
+          0.9999792666845287,
+          0.9995376990846517
+        ],
+        "rebuilt_per_turn_rms_max_rel_difference": 0.0004795151527801078
+      },
+      "r6": {
+        "reference": "unseeded equilibrium",
+        "gram_over_vacnorm2_diagonal": [
+          3.8885984842556107,
+          3.8885984842556107,
+          4.116687943334541
+        ],
+        "growth": {
+          "raw": {
+            "gamma_T8": -0.3780761776581337,
+            "env_first2turns": 0.02376502617084644,
+            "max_last6turns": 0.014795202512887337,
+            "per_turn_rms": [
+              0.01539955041414731,
+              0.014806540500596509,
+              0.010890492070747566,
+              0.004984123845223227,
+              0.0048151011080798094,
+              0.005255898180293287,
+              0.005840058346483554,
+              0.006502684658135638
+            ],
+            "monotone_growth_last6": false,
+            "pass_rate": true,
+            "pass_bounded": true,
+            "passed": true
+          },
+          "projected": {
+            "gamma_T8": -1.7601043662465137,
+            "env_first2turns": 0.023760160619081764,
+            "max_last6turns": 0.01470006007465341,
+            "per_turn_rms": [
+              0.015385448703932394,
+              0.014748114834211264,
+              0.0106939306613583,
+              0.004106033322742554,
+              0.0032163239014649228,
+              0.002936378885655575,
+              0.0027760270356859025,
+              0.002698648741160485
+            ],
+            "monotone_growth_last6": false,
+            "pass_rate": false,
+            "pass_bounded": true,
+            "passed": true
+          },
+          "translation": {
+            "gamma_T8": 1.6775510028293534,
+            "env_first2turns": 0.0016610970238264942,
+            "max_last6turns": 0.006294516919859159,
+            "per_turn_rms": [
+              0.0006588786963695004,
+              0.001314058763040055,
+              0.0020597729372618754,
+              0.002825239964507529,
+              0.0035833586538186303,
+              0.004359144953025354,
+              0.005138088690113588,
+              0.0059162659452551255
+            ],
+            "monotone_growth_last6": true,
+            "pass_rate": false,
+            "pass_bounded": false,
+            "passed": false
+          },
+          "constant_velocity_model": {
+            "gamma_T8": 1.67946787025925,
+            "env_first2turns": 0.0016583671354924651,
+            "max_last6turns": 0.006296923020137044,
+            "per_turn_rms": [
+              0.0006606092815337537,
+              0.0013122730506704473,
+              0.0020577860743136935,
+              0.002823769382796488,
+              0.0035825379754523927,
+              0.00435937562734468,
+              0.005138141726973982,
+              0.005918075023528476
+            ],
+            "monotone_growth_last6": true,
+            "pass_rate": false,
+            "pass_bounded": false,
+            "passed": false
+          },
+          "projected_plus_constant_velocity_model": {
+            "gamma_T8": -0.37757690943663585,
+            "env_first2turns": 0.02376443477102902,
+            "max_last6turns": 0.014794909663848794,
+            "per_turn_rms": [
+              0.015399624555299507,
+              0.01480638212807566,
+              0.010890116460239466,
+              0.004983290396383811,
+              0.004814490397196059,
+              0.005256089498896561,
+              0.0058401050084163925,
+              0.006504330635221325
+            ],
+            "monotone_growth_last6": false,
+            "pass_rate": true,
+            "pass_bounded": true,
+            "passed": true
+          },
+          "centroid_norm": {
+            "gamma_T8": 1.677224860641174,
+            "env_first2turns": 0.0008422170977887466,
+            "max_last6turns": 0.003191890597829337,
+            "per_turn_rms": [
+              0.000333296927214525,
+              0.0006666622600297616,
+              0.0010447140993607776,
+              0.0014328055661492216,
+              0.0018172324410178123,
+              0.002210438673847778,
+              0.0026057743477562634,
+              0.002999996107791244
+            ],
+            "monotone_growth_last6": true,
+            "pass_rate": false,
+            "pass_bounded": false,
+            "passed": false
+          }
+        },
+        "raw_minus_shape_vs_equilibrium_max": 1.734723475976807e-18,
+        "projected_minus_recorded_pythagoras_max": 3.469446951953614e-18,
+        "projected_minus_sqrt_raw2_minus_aGa_max": 6.071532165918825e-18,
+        "projected_decreases_every_turn": true,
+        "raw_decreases_every_turn": false,
+        "displacement": {
+          "velocity": [
+            -5.401088947938787e-06,
+            5.853216773883717e-05,
+            -2.2414651886540873e-06
+          ],
+          "speed": 5.882355470577127e-05,
+          "intercept": [
+            -0.0002285459594889796,
+            1.8289652251352213e-06,
+            -2.0651815554983656e-07
+          ],
+          "initial": [
+            -0.0002438548589825211,
+            1.0186589508538772e-09,
+            5.800600413527374e-10
+          ],
+          "final": [
+            -0.0005187987268829647,
+            0.003147151434067716,
+            -0.00012017503978461155
+          ],
+          "final_norm": 0.0031918891440896094,
+          "accumulated_norm": 0.00316142247213318,
+          "rms_residual": 4.641923308595028e-06,
+          "rms_residual_over_final_norm": 0.0014542871318668547,
+          "rms_residual_over_accumulated_norm": 0.0014683021170096495,
+          "speed_first_half": 5.894737297260021e-05,
+          "speed_second_half": 5.876656070413988e-05,
+          "half_speed_rel_difference": 0.0030738072420942336,
+          "half_velocity_vector_rel_difference": 0.003390150494936903,
+          "centroid_velocity": [
+            -5.40749361362978e-06,
+            5.856716529504394e-05,
+            -2.2238042349598206e-06
+          ],
+          "velocity_minus_centroid_velocity_rel": 0.0006752567369142881
+        },
+        "last_turn_translation_over_raw": 0.9098189834337372,
+        "turn_of_smallest_raw": 5,
+        "share_of_mean_square_raw_growth_measured_translation": 1.1603183796047327,
+        "share_of_mean_square_raw_growth_constant_velocity_model": 1.161747204795056,
+        "share_of_mean_square_raw_growth_projected": -0.16031837960473297,
+        "rebuilt_over_raw_per_turn_rms": [
+          1.0000048145010862,
+          0.9999893038808868,
+          0.9999655102353815,
+          0.999832779267671,
+          0.9998731675887915,
+          1.000036400743833,
+          1.0000079899771663,
+          1.0002531226981195
+        ],
+        "rebuilt_per_turn_rms_max_rel_difference": 0.00025312269811950117
+      }
+    },
+    "displacement_velocity_r3_vs_r6_rel_difference": 0.0002223889273241205,
+    "unseeded_displacement_speeds_recorded": {
+      "r1": 5.77719724704485e-16,
+      "r2": 1.171498323549123e-15,
+      "r5": 6.410970806402497e-16
+    }
+  },
+  "time_step_series": {
+    "runs": [
+      {
+        "label": "sup_dt_upper_free_1turn_cfl0500",
+        "nsteps": 136,
+        "dt": 0.04940915498580903,
+        "corrected_final": 7.96979270642518e-08,
+        "corrected_max": 6.24091197647701e-06,
+        "continuity_defect_final": 0.00014004964772577143,
+        "projection_final": -0.00015559611558946284,
+        "remainder_final": 1.5626165790755665e-05,
+        "remainder_without_projection_term": -0.00013996994979870717,
+        "v1_integrand_corrected_final": 9.57276355437725e-08,
+        "charge_corrected_final": -6.166008153690363e-07,
+        "charge_projection_final": -2.6292000679070745e-06,
+        "charge_remainder_final": 2.012599252538038e-06,
+        "max_proj_norm": 5.347413734035911e-08,
+        "max_proj_tan": 2.828139300692367e-06
+      },
+      {
+        "label": "sup_dt_upper_free_1turn_cfl0250",
+        "nsteps": 272,
+        "dt": 0.024704577492904514,
+        "corrected_final": 4.446908635496671e-05,
+        "corrected_max": 4.450394493814479e-05,
+        "continuity_defect_final": 5.3839723720965085e-05,
+        "projection_final": -4.863022002833329e-06,
+        "remainder_final": -4.507615363165043e-06,
+        "remainder_without_projection_term": -9.370637365998372e-06,
+        "v1_integrand_corrected_final": 4.4433207384368473e-05,
+        "charge_corrected_final": -5.339074957693577e-08,
+        "charge_projection_final": -8.218138029142862e-08,
+        "charge_remainder_final": 2.8790630714492855e-08,
+        "max_proj_norm": 1.4143910487263156e-09,
+        "max_proj_tan": 9.167131775900117e-08
+      },
+      {
+        "label": "sup_dt_upper_free_1turn_cfl0125",
+        "nsteps": 544,
+        "dt": 0.012352288746452257,
+        "corrected_final": 5.3683180564487665e-05,
+        "corrected_max": 5.3683180564487665e-05,
+        "continuity_defect_final": 5.4016692052408e-05,
+        "projection_final": -1.5197717819190209e-07,
+        "remainder_final": -1.8153430972843322e-07,
+        "remainder_without_projection_term": -3.335114879203353e-07,
+        "v1_integrand_corrected_final": 5.363931384149504e-05,
+        "charge_corrected_final": -4.059215748204051e-08,
+        "charge_projection_final": -2.5679777431165385e-09,
+        "charge_remainder_final": -3.802417973892397e-08,
+        "max_proj_norm": 3.8947289837665267e-11,
+        "max_proj_tan": 2.875314264461082e-09
+      }
+    ],
+    "projection_ratio_per_halving": [
+      31.995766315432732,
+      31.99837015458186
+    ],
+    "projection_order_log2": [
+      4.999809115005868,
+      4.99992651781922
+    ],
+    "tangent_projection_ratio_per_halving": [
+      30.85086338703442,
+      31.882190719831822
+    ],
+    "converged_first_turn_drift": 5.3683180564487665e-05,
+    "converged_drift_minus_continuity_defect_rel": 0.006174230136061576,
+    "extrapolation_8_turns": {
+      "per_turn_drift_used": 5.4016692052408e-05,
+      "value": 0.000432133536419264,
+      "gate": 0.01,
+      "gate_over_value": 23.140994987016732,
+      "label": "extrapolation from one turn, upper branch, unseeded"
+    },
+    "production_run_r1_corrected_drift_8_turns": -8.511110859599235e-06,
+    "production_run_r1_corrected_drift_per_turn": [
+      -7.618359796543448e-08,
+      -1.5736750448583298e-06,
+      -1.1821673195605402e-06,
+      -1.1449378976811424e-06,
+      -1.1351604535911995e-06,
+      -1.133259437890434e-06,
+      -1.1327472342969767e-06,
+      -1.1329798737551775e-06
+    ],
+    "production_run_r1_per_turn_spread": 1.4974914468928953e-06,
+    "production_run_r1_per_turn_note": "increments of (H + E_abs - H(0)) / (E - M) over each of the eight turns of production run r1 (1076 steps over eight turns; interpolated to the turn boundaries; not the supplementary 136-step turn). In r1 the first turn is not representative of the later ones in relative terms; the spread of the increments is to be compared with the converged drift per turn used in the extrapolation",
+    "reading": "at a step within 1.1% of the production one (supplementary run, 136 steps in one turn) the drift is smaller than the time-step-converged drift because the projection loss cancels the continuity defect and the remainder; production run r1 (1076 steps over eight turns) shows first-turn and later-turn increments of the same small size. The converged value is from one upper turn only"
+  },
+  "checker_mutations": {
+    "r5_through_gate_a_b": {
+      "passes": false,
+      "pass_a": false,
+      "pass_b_rate": false
+    },
+    "absorbed_terms_dropped": {
+      "r3": {
+        "energy_drift_with_absorbed": 2.198488125992827e-05,
+        "energy_drift_absorbed_dropped": 0.008588031816239784,
+        "charge_drift_with_absorbed": 5.329495005892967e-06,
+        "charge_drift_absorbed_dropped": 0.0004473229536652868,
+        "gate_a_still_passes_without_absorbed": true
+      },
+      "r4": {
+        "energy_drift_with_absorbed": 7.009361688389029e-05,
+        "energy_drift_absorbed_dropped": 0.034626350371113494,
+        "charge_drift_with_absorbed": 3.828877220442206e-06,
+        "charge_drift_absorbed_dropped": 0.0003866565168393854,
+        "gate_a_still_passes_without_absorbed": false
+      },
+      "r6": {
+        "energy_drift_with_absorbed": 9.812020410394954e-06,
+        "energy_drift_absorbed_dropped": 0.008597939957966762,
+        "charge_drift_with_absorbed": 2.347118386646412e-06,
+        "charge_drift_absorbed_dropped": 0.00044487218446164194,
+        "gate_a_still_passes_without_absorbed": true
+      }
+    },
+    "reference_rate_shifted_2_percent": {
+      "r1": {
+        "Omega_rel_err": -0.01959534697313374,
+        "pass_b_rate": false
+      },
+      "r2": {
+        "Omega_rel_err": -0.019611566564575286,
+        "pass_b_rate": false
+      },
+      "r3": {
+        "Omega_rel_err": -0.019763865079218103,
+        "pass_b_rate": false
+      },
+      "r4": {
+        "Omega_rel_err": -0.019904667581028792,
+        "pass_b_rate": false
+      }
+    },
+    "synthetic_growth": {
+      "gamma_T_1.0": {
+        "gamma_T8": 0.9999999999985243,
+        "pass_rate": false,
+        "pass_bounded": false,
+        "passed": false
+      },
+      "gamma_T_0.5": {
+        "gamma_T8": 0.4999999999993947,
+        "pass_rate": true,
+        "pass_bounded": false,
+        "passed": true
+      }
+    },
+    "exponential_displacement": {
+      "rms_residual_over_final_norm": 0.048580753099088214,
+      "rms_residual_over_accumulated_norm": 0.05965061204877474,
+      "half_speed_rel_difference": 0.8244514374666465,
+      "half_velocity_vector_rel_difference": 0.8244514374666466
+    },
+    "v1_proca_sign_in_stage1": {
+      "upper": {
+        "grid": {
+          "N": 45,
+          "h_min": 0.3,
+          "beta": 4.0
+        },
+        "E_t": 0.36665415137100676,
+        "w_t": 1.2696328881044858e-11,
+        "E_t_corrected_sign": 8.320646572183865e-12
+      },
+      "lower": {
+        "grid": {
+          "N": 45,
+          "h_min": 0.3,
+          "beta": 4.0
+        },
+        "E_t": 0.4379711746163396,
+        "w_t": 1.2939573151180558e-11,
+        "E_t_corrected_sign": 8.124044806166126e-12
+      }
+    }
+  },
+  "not_recomputed": [
+    "the time evolution itself (GPU, about three hours for the six runs and the supplementary ones)",
+    "Stage 1 on the production and refined grids (N = 135, 165, 175): recorded tables only; the vector stationarity there is the recorded GPU value, recomputed on CPU on N = 45 and 63 only",
+    "the GPU-only self-test kernel_vs_array",
+    "condition (c) amplitudes, displacement and centroid of the unseeded runs r1, r2, r5 (series not in the receipt; recorded in summaries)",
+    "spectral peaks, continuity defect, Gauss residual, overlap moduli, filter terms (recorded in summaries)",
+    "the supplementary filter run (summary only)"
+  ],
+  "timing": {
+    "a_integrity": 0.30526912212371826,
+    "s_self_tests": 7.346839610952884,
+    "b_stage1_replay": 18.80483406269923,
+    "e_stage1_tables": 0.00028025219216942787,
+    "c_series": 0.007461202330887318,
+    "g_condition_c": 0.016963395290076733,
+    "h_time_step_series": 0.00035810424014925957,
+    "f_mutations": 0.0029402142390608788,
+    "seconds": 26.484951998107135
+  }
+}
