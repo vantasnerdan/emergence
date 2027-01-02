@@ -14,8 +14,8 @@ doi: "10.5281/zenodo.25399376"
 repository-code: "https://github.com/vantasnerdan/emergence"
 url: "https://vantasner.io/journal/shared-eft-window/"
 license: "MIT"
-version: "0.7.0"
-date-released: "2026-12-30"
+version: "1.0.0"
+date-released: "2027-01-02"
 keywords:
   - effective-field-theory
   - lean4
@@ -26,20 +26,21 @@ keywords:
   - lorentz-invariance
   - mathematical-physics
 abstract: >-
-  A five-stage continuum effective field theory program verified with 1,409
-  machine-checked Lean 4.37.1 theorem declarations across 43 modules and
+  A five-stage continuum effective field theory program verified with 1,486
+  machine-checked Lean 4.37.1 theorem declarations across 44 modules and
   55/55 reproducible Python/SymPy/SciPy/CuPy verification oracles
-  (P254-P306, P309, P310), spanning anomaly-free chiral gauge matter, induced
-  gravity, shear-stable 3D soliton quantum clocks, conserved-stress ghost-free
+  (P254-P306, P309, P310), unified in paper/v100-capstone.pdf. Covers
+  anomaly-free chiral gauge matter, induced gravity, shear-stable and
+  unrestricted 3D rotating soliton clocks with spin-projected levels and
+  inclusive radiative widths (P268, P271/0002), conserved-stress ghost-free
   bimetric gravity, UV Lorentz protection, bulk-NEC-exact UV-capped 6D
   AdS_6 stereoma unification (P280-P283), the independently audited 31-row
   benchmark suite (P284-P302, including pure-SU(3)_c Wilson lattice
   confinement and zero-fit charmonium matching in P286/0003), connected
-  v0.4.0 frontier calculations (P303-P306 and paper/frontiers-v040.pdf),
-  openly declared SU(3)_c color input (P309), and low-energy flavor limits
-  (P310). (The published paper of record at doi:10.5281/zenodo.25399376
-  corresponds to tag v0.1.0, proposals P254-P270.) Research by Vantasner AG,
-  Basel, Switzerland.
+  frontier calculations (P303-P306), openly declared SU(3)_c color input
+  (P309), and low-energy flavor limits (P310). (The published paper of record
+  at doi:10.5281/zenodo.25399376 corresponds to tag v0.1.0, proposals
+  P254-P270.) Research by Vantasner AG, Basel, Switzerland.
 preferred-citation:
   type: article
   title: "Chiral Gauge Matter, Soliton Clocks, and Bimetric Gravity in a Shared Effective Field Theory Window"

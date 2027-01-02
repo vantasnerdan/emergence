@@ -6,7 +6,9 @@ The current verification suite covers **55/55 proposals (`P254`–`P306`, `P309`
 
 ---
 
-The [four-page research note](paper/frontiers-v040.pdf) and [v0.4.0 synthesis](memory/collab/proposals/v040-frontiers-synthesis.md) follow the same inputs through gravity, baryon currents, flavor, weak thresholds and thermal production. They use attempt `0002` of P303–P306. P305 and P306 have since moved to attempt `0003`, because flavor data exclude the extra Higgs doublets of P305/0002. The headline results are a mass exclusion for two specified Hamiltonians, a conditional CP relation and a thermal abundance whose vacuum sensitivity survives static pairing. The [note source](paper/frontiers-v040.typ) reads the selected JSON files. To rebuild it from the repository root use `typst compile --root . paper/frontiers-v040.typ` with Typst 0.15.1.
+The **`v1.0.0` capstone report** ([PDF](paper/v100-capstone.pdf) · [Typst source](paper/v100-capstone.typ)) unifies the full `v1.0.0` suite (`55/55` proposals, `44` Lean modules / `1,486` theorems), binding every reported number directly from committed `results.json` and `evolution_check.json` receipts with compile-time `#assert` checks, including `P271/0002`, `P286/0003`, `P305/0003`, `P306/0003`, `P309`, `P310`, the four distinct strong-sector parameter sets, and a complete input/output ledger against SM + GR. Rebuild from the repository root with `typst compile --root . paper/v100-capstone.typ`.
+
+The earlier [four-page research note](paper/frontiers-v040.pdf) and [v0.4.0 synthesis](memory/collab/proposals/v040-frontiers-synthesis.md) are preserved as the historical `v0.4.0` record (using attempt `0002` of `P303`–`P306`, before `P310` excluded `P305/0002` and `P305`/`P306` moved to attempt `0003`). To rebuild it from the repository root use `typst compile --root . paper/frontiers-v040.typ`.
 
 The [independent checks](memory/collab/proposals/v040-independent-checks.md) show that reheating can excite the lightest endpoint mode. At 200 GeV a sudden cold start exceeds the entire relic budget if the mode survives. The fitted portal coefficient assumes negligible residual oscillations.
 
@@ -172,9 +174,10 @@ The earlier work below describes a proposed shared infrared effective field theo
 
 The standalone paper — ***Chiral Gauge Matter, Soliton Clocks, and Bimetric Gravity in a Shared Effective Field Theory Window*** — is published online and archived with a permanent DOI:
 
-* **Vantasner Journal:** [https://vantasner.io/journal/shared-eft-window/](https://vantasner.io/journal/shared-eft-window/)
+* **Vantasner Journal (`v0.1.0` paper of record):** [https://vantasner.io/journal/shared-eft-window/](https://vantasner.io/journal/shared-eft-window/)
 * **Zenodo Archive (PDF & DOI):** [https://zenodo.org/records/25399376](https://zenodo.org/records/25399376) (`doi:10.5281/zenodo.25399376`)
-* **LaTeX source & bibliography:** [`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib), [`paper/Makefile`](paper/Makefile)
+* **`v1.0.0` Capstone Report (5 pages, receipt-asserted Typst):** [`paper/v100-capstone.pdf`](paper/v100-capstone.pdf) · [`paper/v100-capstone.typ`](paper/v100-capstone.typ) (`typst compile --root . paper/v100-capstone.typ`)
+* **LaTeX source & bibliography (`v0.1.0`):** [`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib), [`paper/Makefile`](paper/Makefile)
 * **Build PDF (16 letter pages, zero warnings) or arXiv tarball:**
   ```bash
   cd paper && make pdf           # builds paper/main.pdf
