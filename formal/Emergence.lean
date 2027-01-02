@@ -43,6 +43,7 @@ public import Emergence.HiggsAxisSelection
 public import Emergence.WeakCompletionDMRelic
 public import Emergence.DeclaredColorInput
 public import Emergence.PureGaugeConfinement
+public import Emergence.ClockSpinWeights
 
 -- Inspect the full declarations, including private helpers. In the public
 -- interface alone Lean represents opaque theorem bodies as axiom stubs.
@@ -89,6 +90,7 @@ import all Emergence.HiggsAxisSelection
 import all Emergence.WeakCompletionDMRelic
 import all Emergence.DeclaredColorInput
 import all Emergence.PureGaugeConfinement
+import all Emergence.ClockSpinWeights
 meta import Lean.Util.CollectAxioms
 
 /-! Audit the declarations of the imported project modules, regardless of
@@ -282,3 +284,7 @@ run_cmd do
 #print axioms Emergence.PureGaugeConfinement.two_loop_beta_pos
 #print axioms Emergence.PureGaugeConfinement.weighted_continuum_intercept_exact
 #print axioms Emergence.PureGaugeConfinement.weighted_continuum_det_pos
+#print axioms Emergence.ClockSpinWeights.clifford
+#print axioms Emergence.ClockSpinWeights.T_sq_sum
+#print axioms Emergence.ClockSpinWeights.halfT_eq_zero
+#print axioms Emergence.ClockSpinWeights.moments
